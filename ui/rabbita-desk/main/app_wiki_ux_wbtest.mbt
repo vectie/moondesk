@@ -214,6 +214,10 @@ fn wiki_focus_test_model(warnings : Array[String]) -> Model {
 }
 
 ///|
+extern "js" fn wiki_visible_text(loader : @js.Value, markup : String) -> String =
+  #| (load, markup) => load('jsdom').JSDOM.fragment(markup).textContent || ''
+
+///|
 test "Wiki is a quiet chat and Office viewer without operator navigation" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let markup = render_test_dom(
@@ -232,7 +236,15 @@ test "Wiki is a quiet chat and Office viewer without operator navigation" {
   assert_false(markup.contains("data-testid=\"wiki-warning-popup\""))
   assert_false(markup.contains("activity-rail"))
   assert_false(markup.contains("Automations"))
-  assert_false(markup.contains("stage"))
+  // Optional Research tool metadata may mention its stages in a tooltip;
+  // operator-stage text must still stay out of the document workspace itself.
+  let visible = wiki_visible_text(
+    test_dom_loader(test_dom_package_path()),
+    markup,
+  )
+  assert_true(markup.contains("aria-label=\"Research Structure\""))
+  assert_true(visible.contains("Research"))
+  assert_false(visible.contains("stage"))
   assert_false(markup.contains("MoonClaw"))
   assert_false(markup.contains("MoonCode"))
 }
