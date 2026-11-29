@@ -127,7 +127,7 @@ test "Book document editing exposes save and cancel beside the draft" {
     markdown_editor_original: "Original report",
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_wiki_document_viewer(dispatch, model)),
+    component_of_html(render_wiki_document_viewer(dispatch, model)),
   )
   assert_true(markup.contains("aria-label=\"Save document\""))
   assert_true(markup.contains("aria-label=\"Cancel editing\""))

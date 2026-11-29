@@ -2333,14 +2333,14 @@ test "desk selection offers a destination that can display each file type" {
     entries,
   }
   let markdown = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_desk_details(dispatch, { ..base, selected_path: "wiki/index.md", }),
     ),
   )
   assert_true(markdown.contains("Preview in Desk"))
   assert_false(markdown.contains("Open in Wiki"))
   let document = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_desk_details(dispatch, {
         ..base,
         selected_path: "wiki/brief.docx",
@@ -2349,14 +2349,14 @@ test "desk selection offers a destination that can display each file type" {
   )
   assert_true(document.contains("Open in Wiki"))
   let directory = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_desk_details(dispatch, { ..base, selected_path: "wiki", }),
     ),
   )
   assert_true(directory.contains("Browse folder"))
   assert_false(directory.contains("Open in Wiki"))
   let none = render_test_dom(
-    @rabbita.static_cell(render_desk_details(dispatch, base)),
+    component_of_html(render_desk_details(dispatch, base)),
   )
   assert_false(none.contains("Open in Wiki"))
 }

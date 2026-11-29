@@ -150,7 +150,7 @@ test "Find and Add and quiet work center render as accessible product surfaces" 
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let model = init_model()
   let search_markup = render_test_dom(
-    @rabbita.static_cell(render_workspace_feature_overlays(dispatch, model)),
+    component_of_html(render_workspace_feature_overlays(dispatch, model)),
   )
   assert_true(
     search_markup.contains("data-testid=\"workspace-feature-overlays\""),
@@ -163,7 +163,7 @@ test "Find and Add and quiet work center render as accessible product surfaces" 
   assert_true(state.contains("task_id"))
   assert_true(state.contains("office"))
   let work_markup = render_test_dom(
-    @rabbita.static_cell(render_quiet_work_center(dispatch, model)),
+    component_of_html(render_quiet_work_center(dispatch, model)),
   )
   assert_true(work_markup.contains("data-testid=\"quiet-work-center\""))
   assert_true(work_markup.contains("Export Work Package"))
@@ -185,7 +185,7 @@ test "automation cards explain scope, policy, cadence, and manual run" {
     "review_policy": "bookkeeper-review",
   })
   let markup = render_test_dom(
-    @rabbita.static_cell(render_automation_card(dispatch, goal)),
+    component_of_html(render_automation_card(dispatch, goal)),
   )
   assert_true(markup.contains("data-testid=\"automation-card-host\""))
   assert_true(markup.contains("approved-sites"))
@@ -246,7 +246,7 @@ test "PDF preview uses the bounded workspace viewer surface" {
     ),
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_preview_center(dispatch, model)),
+    component_of_html(render_preview_center(dispatch, model)),
   )
   assert_true(markup.contains("data-testid=\"pdf-preview-frame\""))
   assert_true(markup.contains("data-source-path=\"documents/report.pdf\""))
@@ -274,7 +274,7 @@ test "living artifacts use the isolated workspace viewer surface" {
     selected_path: path,
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_wiki_document_viewer(dispatch, model)),
+    component_of_html(render_wiki_document_viewer(dispatch, model)),
   )
   assert_true(wiki_living_artifact_path_supported(path))
   assert_false(

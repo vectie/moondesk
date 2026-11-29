@@ -29,7 +29,7 @@ extern "js" fn test_dom_snapshot(
   #| }, false)
 
 ///|
-fn render_test_dom(root : @rabbita.Cell) -> String {
+fn render_test_dom(root : () -> @rabbita.Val[@rabbita.Html]) -> String {
   test_dom_snapshot(test_dom_loader(test_dom_package_path()), fn(id) {
     @rabbita.new(root).mount(id)
   })
@@ -38,7 +38,7 @@ fn render_test_dom(root : @rabbita.Cell) -> String {
 ///|
 test "stable DOM projection preserves text attributes controls and SVG" {
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       div([
         p("A < B & C"),
         input(value="quoted value", checked=true),

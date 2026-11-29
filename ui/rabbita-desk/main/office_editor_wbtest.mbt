@@ -60,7 +60,7 @@ fn office_view_test_dispatch(_msg : Msg) -> @rabbita.Cmd {
 test "Office editor renders honest live previews for every supported kind" {
   let item = office_test_item("section", "item", 0, 0)
   let docx = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_office_editor(office_view_test_dispatch, {
         ..office_test_state(OfficeDocx, item),
         draft_items: [{ ..item, bold: true, }],
@@ -68,7 +68,7 @@ test "Office editor renders honest live previews for every supported kind" {
     ),
   )
   let xlsx = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_office_editor(office_view_test_dispatch, {
         ..office_test_state(OfficeXlsx, item),
         draft_items: [{ ..item, text: "42", formula: "SUM(A1:A6)", }],
@@ -76,7 +76,7 @@ test "Office editor renders honest live previews for every supported kind" {
     ),
   )
   let pptx = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_office_editor(office_view_test_dispatch, {
         ..office_test_state(OfficePptx, item),
         draft_items: [{ ..item, text: "Slide title", }],
@@ -115,7 +115,7 @@ test "Office preview renders every supported item and selected geometry" {
     None => fail("office test document missing")
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_office_editor(office_view_test_dispatch, {
         ..initial,
         document: Some(document),

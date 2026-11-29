@@ -59,7 +59,7 @@ test "PR checkout uses exact remote head and exposes an isolated MoonBook" {
   )
   assert_true(pending.github_checkout_pending)
   let pending_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_context(code_mode_test_dispatch, pending, "main"),
     ),
   )
@@ -89,7 +89,7 @@ test "PR checkout uses exact remote head and exposes an isolated MoonBook" {
   )
   assert_false(failed.github_checkout_pending)
   let failed_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_context(code_mode_test_dispatch, failed, "main"),
     ),
   )
@@ -114,7 +114,7 @@ test "PR checkout uses exact remote head and exposes an isolated MoonBook" {
   assert_true(has_workspace(ready.workspaces, "pr-book"))
   assert_eq(ready.github_checkout_target_workspace_id, "pr-book")
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_context(code_mode_test_dispatch, ready, "main"),
     ),
   )

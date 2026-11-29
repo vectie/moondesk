@@ -1,6 +1,6 @@
 ///|
 fn render_accessibility_test_html(html : @rabbita.Html) -> String {
-  render_test_dom(@rabbita.static_cell(html))
+  render_test_dom(component_of_html(html))
 }
 
 ///|

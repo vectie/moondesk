@@ -10,7 +10,7 @@ test "MoonCode markdown exposes a route-runtime source boundary" {
     0,
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       div(
         mooncode_markdown_nodes(
           mooncode_markdown_test_dispatch, "", "# Result\n\nUpdated the parser.\n\n```moonbit\nfn parse() {}\n```",
@@ -43,7 +43,7 @@ test "MoonCode markdown keeps raw HTML and unsafe links as inert text" {
     mooncode_markdown_test_dispatch, "", "<script>alert('no')</script>\n\n[unsafe](javascript:alert(1))",
   )
   assert_eq(nodes.length(), 1)
-  let markup = render_test_dom(@rabbita.static_cell(div(nodes)))
+  let markup = render_test_dom(component_of_html(div(nodes)))
   assert_true(markup.contains("&lt;script&gt;"))
   assert_false(markup.contains("href=\"javascript:"))
 }

@@ -16,7 +16,7 @@ extern "js" fn source_table_import_evidence(
 test "table toolbar exposes CSV and TSV conversions in the source editor" {
   let ready = literal_search_test_state("Item,Status\nLaunch,Ready")
   let html = render_test_dom(
-    @rabbita.static_cell(render_source_editor(fn(_) { @rabbita.none }, ready)),
+    component_of_html(render_source_editor(fn(_) { @rabbita.none }, ready)),
   )
   assert_true(html.contains("data-testid=\"source-table-csv\""))
   assert_true(html.contains("data-testid=\"source-table-tsv\""))
@@ -61,7 +61,7 @@ test "CSV selection becomes a useful table through the real action path and atom
   assert_true(saving.saving)
   assert_eq(saving.pending_save.unwrap().content, expected)
   let html = render_test_dom(
-    @rabbita.static_cell(render_source_editor(fn(_) { @rabbita.none }, redone)),
+    component_of_html(render_source_editor(fn(_) { @rabbita.none }, redone)),
   )
   source_table_import_evidence(redone.draft, html)
 }
@@ -142,7 +142,7 @@ test "table controls stay inactive when source is unavailable loading or saving"
       )
     }
     let html = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_source_table_import(fn(_) { @rabbita.none }, state),
       ),
     )

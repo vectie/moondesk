@@ -7,7 +7,7 @@ test "delivery title is an escaped display hint and never changes captured work 
   assert_eq(state.target, work_handoff_from_query(handoff_desk_query()).target)
   let model = { ..handoff_desk_ready(), work_handoff: state, }
   let html = render_test_dom(
-    @rabbita.static_cell(render_work_handoff(code_mode_test_dispatch, model)),
+    component_of_html(render_work_handoff(code_mode_test_dispatch, model)),
   )
   assert_true(html.contains("Dissertation &lt;script&gt;"))
   assert_false(html.contains("Dissertation <script>"))
@@ -318,7 +318,7 @@ test "bound inspection blocks prompt retry file office drop import and setup mut
 test "inspection renders original model context return and files without composer or setup gates" {
   let model = handoff_desk_ready()
   let html = render_test_dom(
-    @rabbita.static_cell(render_mooncode_center(code_mode_test_dispatch, model)),
+    component_of_html(render_mooncode_center(code_mode_test_dispatch, model)),
   )
   assert_true(html.contains("captured-c0-model"))
   assert_true(html.contains("/book/original/context.md"))
@@ -435,7 +435,7 @@ test "canonical hidden context text requires verified captured digest and mismat
     "integrity": "verified",
   }
   let html = render_test_dom(
-    @rabbita.static_cell(render_work_handoff_context(context, canonical)),
+    component_of_html(render_work_handoff_context(context, canonical)),
   )
   assert_true(html.contains("Captured project requirements"))
   assert_true(html.contains("verified these bytes"))
@@ -451,7 +451,7 @@ test "canonical hidden context text requires verified captured digest and mismat
       "text": "must not appear",
     }
     let html = render_test_dom(
-      @rabbita.static_cell(render_work_handoff_context(response, canonical)),
+      component_of_html(render_work_handoff_context(response, canonical)),
     )
     assert_true(html.contains("Context cannot be read"))
     assert_false(html.contains("must not appear"))
@@ -465,7 +465,7 @@ test "canonical hidden context text requires verified captured digest and mismat
     "integrity": "mismatch",
   }
   let html = render_test_dom(
-    @rabbita.static_cell(render_work_handoff_context(unverified, canonical)),
+    component_of_html(render_work_handoff_context(unverified, canonical)),
   )
   assert_false(html.contains("must not appear"))
 }

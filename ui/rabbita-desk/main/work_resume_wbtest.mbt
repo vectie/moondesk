@@ -346,7 +346,7 @@ test "Resume work HTML labels stale observation new tab and exact scope forget h
   defer continuation_desk_storage_cleanup(storage)
   let ready = resume_test_resolve(handoff_desk_model())
   let html = render_test_dom(
-    @rabbita.static_cell(render_work_resume(code_mode_test_dispatch, ready)),
+    component_of_html(render_work_resume(code_mode_test_dispatch, ready)),
   )
   assert_true(html.contains("book · captured work"))
   assert_true(html.contains("Last observed original command"))
@@ -360,7 +360,7 @@ test "Resume work HTML labels stale observation new tab and exact scope forget h
     response=handoff_desk_fixture(),
   )
   let html = render_test_dom(
-    @rabbita.static_cell(render_work_resume(code_mode_test_dispatch, legacy)),
+    component_of_html(render_work_resume(code_mode_test_dispatch, legacy)),
   )
   assert_true(html.contains("no shortcut is saved"))
 }
@@ -531,7 +531,7 @@ test "Resume work same-named output versions expose distinct command and evidenc
   })
   let model = { ..ready, work_resume: { ..ready.work_resume, entries, }, }
   let html = render_test_dom(
-    @rabbita.static_cell(render_work_resume(code_mode_test_dispatch, model)),
+    component_of_html(render_work_resume(code_mode_test_dispatch, model)),
   )
   assert_true(html.contains("Output command / evidence: C1 / evidence-C1"))
   assert_true(html.contains("Output command / evidence: C2 / evidence-C2"))

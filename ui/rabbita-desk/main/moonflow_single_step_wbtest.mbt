@@ -285,7 +285,7 @@ test "single step UI restores server action and renders honest Review result" {
     pending,
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_single_step(code_mode_test_dispatch, reviewed, run),
     ),
   )
@@ -381,7 +381,7 @@ test "single step UI failed local identity save blocks execution and retains set
     ),
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_single_step(
         code_mode_test_dispatch,
         blocked,

@@ -173,7 +173,7 @@ test "compiled review UI consumes actual HTTP persisted evidence after lost ackn
     reconciled.moonflow_retained.unwrap().review.unwrap().request is None,
   )
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_exact_review(
         code_mode_test_dispatch,
         reconciled.moonflow_retained.unwrap(),
@@ -211,7 +211,7 @@ test "compiled review UI consumes actual HTTP persisted evidence after lost ackn
     loaded,
   )
   let changes_html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_exact_review(
         code_mode_test_dispatch,
         changed.moonflow_retained.unwrap(),

@@ -94,7 +94,7 @@ test "plan UI prepare double click exact response explicit import and failed run
     "prepared",
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_plan_authoring(code_mode_test_dispatch, prepared),
     ),
   )

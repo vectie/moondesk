@@ -2184,7 +2184,6 @@ fn update_mooncode_actions(
         },
       )
     RetryMoonClawStartupProbe => (fetch_moonclaw_daemon_cmd(dispatch), model)
-    RetryMoonClawStartupProbe => (fetch_moonclaw_daemon_cmd(dispatch), model)
     LoadEarlierMoonCodeMessages(session_id) => {
       let next_limit = if model.mooncode_visible_window_session_id == session_id {
         model.mooncode_visible_item_limit + 24

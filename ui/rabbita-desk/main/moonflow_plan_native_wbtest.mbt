@@ -29,7 +29,7 @@ test "plan UI renders actual native preparation import and migration receipts" {
     }
     let updated = moonflow_plan_replace(model, composition, editor)
     let markup = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_moonflow_plan_authoring(code_mode_test_dispatch, updated),
       ),
     )
@@ -56,7 +56,7 @@ test "plan UI renders actual native preparation import and migration receipts" {
       receipt: Some(applied),
     })
     let complete = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_moonflow_plan_authoring(code_mode_test_dispatch, imported),
       ),
     )

@@ -31,7 +31,7 @@ test "primary navigation localization keys remain explicit and ordered" {
 test "title bar restores primary modes and nests Wiki work as tabs" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_title_bar(dispatch, {
         ..init_model(),
         workspace_mode: RequestsWorkspace,
@@ -67,7 +67,7 @@ test "title bar restores primary modes and nests Wiki work as tabs" {
 test "focused Wiki keeps operational sections out of the document workspace" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_title_bar(dispatch, { ..init_model(), workspace_mode: MoonWiki, }),
     ),
   )
@@ -126,11 +126,11 @@ test "every workspace palette retains primary modes and Wiki tabs" {
 test "runs workspace distinguishes no book from a legitimate zero" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let no_book = render_test_dom(
-    @rabbita.static_cell(render_runs_workspace(dispatch, init_model())),
+    component_of_html(render_runs_workspace(dispatch, init_model())),
   )
   assert_true(no_book.contains("Choose a book to see its runs"))
   let empty = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_runs_workspace(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",
@@ -146,7 +146,7 @@ test "runs workspace distinguishes no book from a legitimate zero" {
 test "publish workspace blocks on review without claiming output exists" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let ready = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_publish_workspace(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",
@@ -158,7 +158,7 @@ test "publish workspace blocks on review without claiming output exists" {
   assert_true(ready.contains("Open output location"))
   assert_false(ready.contains("output is ready"))
   let pending = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_publish_workspace(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",

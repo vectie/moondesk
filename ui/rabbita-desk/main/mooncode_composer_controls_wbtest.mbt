@@ -55,7 +55,7 @@ test "MoonCode composer exposes lazy model and reasoning control state" {
     mooncode_reasoning_effort: "high",
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_composer_controls(fn(_msg) { @rabbita.none }, model),
     ),
   )
@@ -71,7 +71,7 @@ test "MoonCode composer exposes lazy model and reasoning control state" {
 ///|
 test "MoonCode task intent is visible and defaults to Auto" {
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_composer_controls(
         fn(_msg) { @rabbita.none },
         init_model(),

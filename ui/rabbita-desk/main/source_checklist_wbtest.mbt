@@ -43,7 +43,7 @@ test "checklist UI captures real UTF16 selection and excludes fenced lines" {
   )
   assert_eq(next.source_pane.search.undo.length(), 1)
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_source_editor(fn(_) { @rabbita.none }, next.source_pane),
     ),
   )
@@ -83,7 +83,7 @@ test "checklist synthetic authoring output and rendered controls" {
   println("CHECKLIST_HTML_BEGIN")
   println(
     render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_source_line_authoring(fn(_) { @rabbita.none }, completed),
       ),
     ),
@@ -109,7 +109,7 @@ test "checklist controls cannot modify unavailable or saving source" {
       assert_eq(update_source_pane(state, EditChecklist(action)), state)
     }
     let html = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_source_line_authoring(fn(_) { @rabbita.none }, state),
       ),
     )

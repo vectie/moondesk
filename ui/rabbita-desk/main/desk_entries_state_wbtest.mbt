@@ -6,9 +6,7 @@ fn desk_entries_test_entry(path : String) -> @desk.DeskFileEntry {
 ///|
 fn desk_entries_test_markup(model : Model) -> String {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
-  render_test_dom(
-    @rabbita.static_cell(render_desk_file_browser(dispatch, model)),
-  )
+  render_test_dom(component_of_html(render_desk_file_browser(dispatch, model)))
 }
 
 ///|

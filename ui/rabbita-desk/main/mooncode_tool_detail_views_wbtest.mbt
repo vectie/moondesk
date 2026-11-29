@@ -21,7 +21,7 @@ fn mooncode_tool_detail_test_row(state : String) -> MoonCodeEvidenceRow {
 ///|
 test "MoonCode tool evidence exposes stable hooks for lazy detail enhancement" {
   let failed_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_evidence(
         fn(_msg) { @rabbita.none },
         init_model(),
@@ -65,9 +65,7 @@ test "MoonCode approval exposes actionable content for lazy card enhancement" {
     ),
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(
-      render_mooncode_approval(fn(_msg) { @rabbita.none }, row),
-    ),
+    component_of_html(render_mooncode_approval(fn(_msg) { @rabbita.none }, row)),
   )
   assert_true(markup.contains("data-testid=\"mooncode-approval\""))
   assert_true(markup.contains("data-state=\"pending\""))

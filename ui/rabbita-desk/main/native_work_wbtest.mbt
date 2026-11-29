@@ -333,7 +333,7 @@ test "native work component renders saved evidence exact identity escaped output
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let ready = native_work_test_ready()
   let markup = render_test_dom(
-    @rabbita.static_cell(render_native_work(dispatch, ready)),
+    component_of_html(render_native_work(dispatch, ready)),
   )
   for
     text in [
@@ -353,7 +353,7 @@ test "native work component renders saved evidence exact identity escaped output
     ActOnNative(ready.items[0].id, SyncResults),
   )
   let pending_markup = render_test_dom(
-    @rabbita.static_cell(render_native_work(dispatch, pending)),
+    component_of_html(render_native_work(dispatch, pending)),
   )
   assert_eq(pending_markup.split(" disabled").count(), 6)
   assert_true(pending_markup.contains("pending…"))
@@ -364,12 +364,12 @@ test "native work component distinguishes empty saved status and failed reload" 
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let empty = { ..native_work_test_ready(), items: [], }
   let empty_markup = render_test_dom(
-    @rabbita.static_cell(render_native_work(dispatch, empty)),
+    component_of_html(render_native_work(dispatch, empty)),
   )
   assert_true(empty_markup.contains("No saved native work."))
   let failed = { ..empty, revision: None, error: "Town unavailable", }
   let failed_markup = render_test_dom(
-    @rabbita.static_cell(render_native_work(dispatch, failed)),
+    component_of_html(render_native_work(dispatch, failed)),
   )
   assert_false(failed_markup.contains("No saved native work."))
   assert_true(failed_markup.contains("Town unavailable"))

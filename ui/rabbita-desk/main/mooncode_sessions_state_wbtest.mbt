@@ -6,7 +6,7 @@ fn mooncode_sessions_state_test_session() -> MoonCodeSession {
 ///|
 fn mooncode_sessions_state_test_markup(model : Model) -> String {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
-  render_test_dom(@rabbita.static_cell(render_mooncode_pane(dispatch, model)))
+  render_test_dom(component_of_html(render_mooncode_pane(dispatch, model)))
 }
 
 ///|

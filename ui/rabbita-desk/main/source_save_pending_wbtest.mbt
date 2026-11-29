@@ -263,9 +263,7 @@ test "pending source replacement disables the existing conflict controls" {
   }
   let replacing = update_source_pane(conflict, ReplaceServer)
   let markup = render_test_dom(
-    @rabbita.static_cell(
-      render_source_editor(code_mode_test_dispatch, replacing),
-    ),
+    component_of_html(render_source_editor(code_mode_test_dispatch, replacing)),
   )
   assert_true(source_save_disabled_label(markup, "Replace external"))
   assert_true(source_save_disabled_label(markup, "Reload external"))

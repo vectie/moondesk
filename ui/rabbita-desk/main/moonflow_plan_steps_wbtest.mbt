@@ -47,7 +47,7 @@ test "declared step controls duplicate twice remove repair save reopen without r
   assert_eq(editor.phase, "draft")
   assert_true(editor.receipt is None)
   let rendered = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_plan_authoring(code_mode_test_dispatch, reopened),
     ),
   )

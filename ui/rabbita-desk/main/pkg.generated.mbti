@@ -11,21 +11,26 @@ import {
 // Errors
 
 // Types and methods
-type Activity derive(Eq)
+#derive(Eq)
+type Activity
 
 type ActivityButton
 
 type AgentImportEffect
 
-type AgentImportMembers derive(@json.FromJson)
+#derive(@json.FromJson)
+type AgentImportMembers
 
 type AgentImportMsg
 
-type AgentImportOperation derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type AgentImportOperation
 
-type AgentImportPending derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type AgentImportPending
 
-type AgentImportRecovery derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type AgentImportRecovery
 
 type AgentImportReply
 
@@ -33,158 +38,217 @@ type AgentImportSession
 
 type AgentImportState
 
-type AgentImportWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type AgentImportWire
 
 type AgentPassportRecord
 pub impl @json.FromJson for AgentPassportRecord
 
-type BookBaseTypeRecord derive(@json.FromJson)
+#derive(@json.FromJson)
+type BookBaseTypeRecord
 
-type BookPatternCreationResult derive(@json.FromJson)
+#derive(@json.FromJson)
+type BookPatternCreationResult
 
-type BookPatternRecord derive(@json.FromJson)
+#derive(@json.FromJson)
+type BookPatternRecord
 
 type BookWorkPosition
 
-type BrowserLocalImportBatch derive(@json.FromJson)
+#derive(@json.FromJson)
+type BrowserLocalImportBatch
 
 type CollaborationAssignmentProjection
 
-type CollaborationBudgetCeilings derive(@json.FromJson)
+#derive(@json.FromJson)
+type CollaborationBudgetCeilings
 
 type CollaborationCommentProjection
 
 type CollaborationConflictReceiptProjection
 
-type CollaborationContractRef derive(@json.FromJson)
+#derive(@json.FromJson)
+type CollaborationContractRef
 
-type CollaborationCorrelationRef derive(@json.FromJson)
+#derive(@json.FromJson)
+type CollaborationCorrelationRef
 
 type CollaborationHandoverProjection
 
-type CollaborationOperationRef derive(@json.FromJson)
+#derive(@json.FromJson)
+type CollaborationOperationRef
 
 type CollaborationPersonProjection
 
-type CollaborationPrincipalRef derive(@json.FromJson)
+#derive(@json.FromJson)
+type CollaborationPrincipalRef
 
 type CollaborationReviewProjection
 
 type CollaborationSurfaceProjection
 
-type CollaborationWorkspaceRef derive(@json.FromJson)
+#derive(@json.FromJson)
+type CollaborationWorkspaceRef
 
 type ComposerTrigger
 
-type CreatedWorkspace derive(@json.FromJson)
+#derive(@json.FromJson)
+type CreatedWorkspace
 
-type DaemonControlResult derive(@json.FromJson)
+#derive(@json.FromJson)
+type DaemonControlResult
 
-type DaemonLifecycleResult derive(@json.FromJson)
+#derive(@json.FromJson)
+type DaemonLifecycleResult
 
-type DeskDensity derive(Eq)
+#derive(Eq)
+type DeskDensity
 
-type DeskEntryCopied derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeskEntryCopied
 
-type DeskEntryCreated derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeskEntryCreated
 
-type DeskEntryMoved derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeskEntryMoved
 
-type DeskEntryRenamed derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeskEntryRenamed
 
-type DeskEntryRestored derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeskEntryRestored
 
-type DeskEntryTrashed derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeskEntryTrashed
 
-type DeskEvent derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeskEvent
 
-type DeskFilesImported derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeskFilesImported
 
 type DeskQuickAccessBook
 
-type DeskSortKey derive(Eq)
+#derive(Eq)
+type DeskSortKey
 
-type DeskTrashEntry derive(@json.FromJson)
+#derive(@json.FromJson)
+type DeskTrashEntry
 
-type GitChangeProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitChangeProjection
 
-type GitDiffProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitDiffProjection
 
-type GitHubCheckProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitHubCheckProjection
 
-type GitHubCheckoutProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitHubCheckoutProjection
 
-type GitHubCommentDraftProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitHubCommentDraftProjection
 
-type GitHubContextProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitHubContextProjection
 
-type GitHubInlineDraftProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitHubInlineDraftProjection
 
-type GitHubInlineFileProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitHubInlineFileProjection
 
-type GitHubInlineReviewProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitHubInlineReviewProjection
 
-type GitHubIssueProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitHubIssueProjection
 
-type GitHubPullProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitHubPullProjection
 
-type GitRepositoryProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitRepositoryProjection
 
-type GitReviewFileProgress derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitReviewFileProgress
 
-type GitReviewProgress derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitReviewProgress
 
-type GitReviewProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitReviewProjection
 
-type GitReviewRecord derive(@json.FromJson)
+#derive(@json.FromJson)
+type GitReviewRecord
 
-type InboxCreated derive(@json.FromJson)
+#derive(@json.FromJson)
+type InboxCreated
 
-type InboxImportResult derive(@json.FromJson)
+#derive(@json.FromJson)
+type InboxImportResult
 
-type LaunchAgentResult derive(@json.FromJson)
+#derive(@json.FromJson)
+type LaunchAgentResult
 
-type LocalImportFile derive(@json.FromJson)
+#derive(@json.FromJson)
+type LocalImportFile
 
-type MarkdownEditResult derive(@json.FromJson)
+#derive(@json.FromJson)
+type MarkdownEditResult
 
 type Model
 
-type MoonBookAction derive(Eq)
+#derive(Eq)
+type MoonBookAction
 
-type MoonClawAuthStatus derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonClawAuthStatus
 
-type MoonClawCodexAuthFlow derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonClawCodexAuthFlow
 
-type MoonClawCopilotAuthFlow derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonClawCopilotAuthFlow
 
-type MoonClawDaemonStatus derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonClawDaemonStatus
 
-type MoonClawModel derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonClawModel
 
-type MoonClawModelsResult derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonClawModelsResult
 
-type MoonClawSetupResult derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonClawSetupResult
 
 type MoonCodeActivityRow
 
 type MoonCodeApprovalIntent
 
-type MoonCodeBrowserWatchEnvelope derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonCodeBrowserWatchEnvelope
 
 type MoonCodeCanonicalTurn
 
 type MoonCodeEvidenceRow
 
-type MoonCodeJobHistory derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonCodeJobHistory
 
-type MoonCodeJobRun derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonCodeJobRun
 
 type MoonCodeOptimisticRow
 
-type MoonCodeSchedule derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonCodeSchedule
 
-type MoonCodeScheduleState derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonCodeScheduleState
 
 type MoonCodeSession
 
@@ -192,298 +256,422 @@ type MoonCodeSessionEffect
 
 type MoonCodeSessionGroup
 
-type MoonCodeSkillCatalogProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonCodeSkillCatalogProjection
 
-type MoonCodeSkillProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonCodeSkillProjection
 
-type MoonCodeSummary derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonCodeSummary
 
 type MoonCodeTranscriptItem
 
 type MoonCodeTranscriptRow
 
-type MoonFlowArtifactOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowArtifactOperatorProjection
 
-type MoonFlowAutonomyBinding derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowAutonomyBinding
 
-type MoonFlowBrowserResponse derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowBrowserResponse
 
-type MoonFlowBudget derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowBudget
 
-type MoonFlowCallbackOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowCallbackOperatorProjection
 
-type MoonFlowCapabilityEvidence derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowCapabilityEvidence
 
-type MoonFlowCollaborationAssignment derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowCollaborationAssignment
 
-type MoonFlowCollaborationComment derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowCollaborationComment
 
-type MoonFlowCollaborationMembership derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowCollaborationMembership
 
-type MoonFlowCollaborationPayload derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowCollaborationPayload
 
-type MoonFlowCollaborationReply derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowCollaborationReply
 
-type MoonFlowCollaborationReview derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowCollaborationReview
 
-type MoonFlowCollaborationSnapshot derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowCollaborationSnapshot
 
-type MoonFlowComposition derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowComposition
 
-type MoonFlowCompositionItem derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowCompositionItem
 
-type MoonFlowCompositionNodePosition derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type MoonFlowCompositionNodePosition
 
-type MoonFlowDeliveryOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowDeliveryOperatorProjection
 
-type MoonFlowDueActionOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowDueActionOperatorProjection
 
-type MoonFlowEnvelopeSummary derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowEnvelopeSummary
 
-type MoonFlowEvaluationOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowEvaluationOperatorProjection
 
 type MoonFlowExactReviewMsg
 
 type MoonFlowExactReviewState
 
-type MoonFlowFinalDeliverableOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowFinalDeliverableOperatorProjection
 
-type MoonFlowHandoverCatalog derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowHandoverCatalog
 
-type MoonFlowHandoverCatalogEntry derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowHandoverCatalogEntry
 
-type MoonFlowHumanAdoptionOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowHumanAdoptionOperatorProjection
 
-type MoonFlowImportResult derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowImportResult
 
-type MoonFlowInterventionScorecard derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowInterventionScorecard
 
-type MoonFlowItemProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowItemProjection
 
-type MoonFlowManualInterventionOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowManualInterventionOperatorProjection
 
-type MoonFlowOperatorAction derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowOperatorAction
 
-type MoonFlowOperatorActionReceipt derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowOperatorActionReceipt
 
-type MoonFlowOperatorActions derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowOperatorActions
 
-type MoonFlowOperatorAppEntrypoint derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowOperatorAppEntrypoint
 
-type MoonFlowOperatorEvidenceRef derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowOperatorEvidenceRef
 
-type MoonFlowOperatorReceiver derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowOperatorReceiver
 
 type MoonFlowOperatorRowView
 
-type MoonFlowOperatorSurface derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowOperatorSurface
 
-type MoonFlowOutcomeOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowOutcomeOperatorProjection
 
-type MoonFlowOwnerAction derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type MoonFlowOwnerAction
 
-type MoonFlowOwnerEvidence derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type MoonFlowOwnerEvidence
 
-type MoonFlowOwnerSummary derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type MoonFlowOwnerSummary
 
-type MoonFlowPlanEditor derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowPlanEditor
 
-type MoonFlowPlanFields derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type MoonFlowPlanFields
 
 type MoonFlowPlanMsg
 
-type MoonFlowProposalOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowProposalOperatorProjection
 
-type MoonFlowQuarantineOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowQuarantineOperatorProjection
 
-type MoonFlowRecoveryOperatorProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowRecoveryOperatorProjection
 
 type MoonFlowRetainedMsg
 
 type MoonFlowRetainedState
 
-type MoonFlowRunControl derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowRunControl
 
-type MoonFlowRunProjection derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowRunProjection
 
-type MoonFlowSingleStepAction derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonFlowSingleStepAction
 
 type MoonFlowSingleStepMsg
 
 type MoonFlowSingleStepState
 
-type MoonSuiteProduct derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonSuiteProduct
 
-type MoonclawProgress derive(@json.FromJson)
+#derive(@json.FromJson)
+type MoonclawProgress
 
 type Msg
 
-type NativeWorkAction derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type NativeWorkAction
 
-type NativeWorkEffect derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type NativeWorkEffect
 
-type NativeWorkEnvelope derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type NativeWorkEnvelope
 
 type NativeWorkMsg
 
-type NativeWorkOperation derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type NativeWorkOperation
 
-type NativeWorkPending derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type NativeWorkPending
 
-type NativeWorkState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type NativeWorkState
 
-type NativeWorkStatus derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type NativeWorkStatus
 
-type OfficeEditorDocument derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type OfficeEditorDocument
 
-type OfficeEditorItem derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type OfficeEditorItem
 
-type OfficeEditorKind derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type OfficeEditorKind
 
-type OfficeEditorMsg derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type OfficeEditorMsg
 
-type OfficeEditorRequestIdentity derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type OfficeEditorRequestIdentity
 
-type OfficeEditorState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type OfficeEditorState
 
-type PackAppCatalog derive(@json.FromJson)
+#derive(@json.FromJson)
+type PackAppCatalog
 
-type PackAppRecord derive(@json.FromJson)
+#derive(@json.FromJson)
+type PackAppRecord
 
-type PackInspection derive(Eq)
+#derive(Eq)
+type PackInspection
 
-type PackTemplateCeilings derive(@json.FromJson)
+#derive(@json.FromJson)
+type PackTemplateCeilings
 
-type PackTemplateCostCeiling derive(@json.FromJson)
+#derive(@json.FromJson)
+type PackTemplateCostCeiling
 
-type PackTemplateLicensingCeiling derive(@json.FromJson)
+#derive(@json.FromJson)
+type PackTemplateLicensingCeiling
 
-type PackTemplateMigrationPolicy derive(@json.FromJson)
+#derive(@json.FromJson)
+type PackTemplateMigrationPolicy
 
-type PackTemplateOperation derive(@json.FromJson)
+#derive(@json.FromJson)
+type PackTemplateOperation
 
-type PackTemplateRecord derive(@json.FromJson)
+#derive(@json.FromJson)
+type PackTemplateRecord
 
-type PackTemplateRecovery derive(@json.FromJson)
+#derive(@json.FromJson)
+type PackTemplateRecovery
 
-type PackTemplateRequirements derive(@json.FromJson)
+#derive(@json.FromJson)
+type PackTemplateRequirements
 
-type PackTemplateReviewCeiling derive(@json.FromJson)
+#derive(@json.FromJson)
+type PackTemplateReviewCeiling
 
-type PagesSearchResponse derive(@json.FromJson)
+#derive(@json.FromJson)
+type PagesSearchResponse
 
-type PendingMarkdownNavigation derive(Eq)
+#derive(Eq)
+type PendingMarkdownNavigation
 
-type PortableBookCatalog derive(@json.FromJson)
+#derive(@json.FromJson)
+type PortableBookCatalog
 
-type PortableBookEffect derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type PortableBookEffect
 
-type PortableBookExclusion derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type PortableBookExclusion
 
-type PortableBookExport derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type PortableBookExport
 
-type PortableBookGroup derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type PortableBookGroup
 
-type PortableBookGroupFile derive(Eq, ToJson, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
+type PortableBookGroupFile
 
-type PortableBookHumanRecord derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type PortableBookHumanRecord
 
-type PortableBookHumanResult derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type PortableBookHumanResult
 
-type PortableBookHumanRevision derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type PortableBookHumanRevision
 
-type PortableBookInspection derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type PortableBookInspection
 
-type PortableBookMember derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type PortableBookMember
 
 type PortableBookMsg
 
-type PortableBookOperation derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type PortableBookOperation
 
-type PortableBookPending derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type PortableBookPending
 
-type PortableBookPrepared derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type PortableBookPrepared
 
-type PortableBookSource derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type PortableBookSource
 
 type PortableBookState
 
-type PortableBookVerification derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type PortableBookVerification
 
 type PortableGroupMsg
 
 type PreviewTab
 
-type RequestRecord derive(@json.FromJson)
+#derive(@json.FromJson)
+type RequestRecord
 
-type RevealResult derive(@json.FromJson)
+#derive(@json.FromJson)
+type RevealResult
 
-type ReviewDecisionResult derive(@json.FromJson)
+#derive(@json.FromJson)
+type ReviewDecisionResult
 
-type ReviewItem derive(@json.FromJson)
+#derive(@json.FromJson)
+type ReviewItem
 
-type SavedViewRecord derive(@json.FromJson)
+#derive(@json.FromJson)
+type SavedViewRecord
 
-type SearchHit derive(@json.FromJson)
+#derive(@json.FromJson)
+type SearchHit
 
-type SourceLiteralSnapshot derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SourceLiteralSnapshot
 
-type SourceLiteralState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SourceLiteralState
 
-type SourcePaneBuffer derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SourcePaneBuffer
 
-type SourcePaneContent derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SourcePaneContent
 
-type SourcePaneMsg derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SourcePaneMsg
 
-type SourcePaneRequestIdentity derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SourcePaneRequestIdentity
 
-type SourcePaneSaveRequest derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SourcePaneSaveRequest
 
-type SourcePaneState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SourcePaneState
 
-type SourceSaveOutcome derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SourceSaveOutcome
 
 type SpecialistAgentCatalog
 pub impl @json.FromJson for SpecialistAgentCatalog
 
-type StandingGoalRecord derive(@json.FromJson)
+#derive(@json.FromJson)
+type StandingGoalRecord
 
-type SurfaceState derive(Eq)
+#derive(Eq)
+type SurfaceState
 
-type TownAnalytics derive(@json.FromJson)
+#derive(@json.FromJson)
+type TownAnalytics
 
-type TownMessage derive(@json.FromJson)
+#derive(@json.FromJson)
+type TownMessage
 
-type TownProgress derive(@json.FromJson)
+#derive(@json.FromJson)
+type TownProgress
 
-type WikiChatContextItem derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type WikiChatContextItem
 
-type WikiChatEntry derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type WikiChatEntry
 
-type WikiChatStreamEnvelope derive(@json.FromJson)
+#derive(@json.FromJson)
+type WikiChatStreamEnvelope
 
-type WikiChatSubmission derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type WikiChatSubmission
 
 type WorkAgendaItem
 
-type WorkAgendaState derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type WorkAgendaState
 
 type WorkContinuationMsg
 
 type WorkContinuationState
 
-type WorkHandoffCanonical derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type WorkHandoffCanonical
 
 type WorkHandoffMsg
 
 type WorkHandoffState
 
-type WorkHandoffTarget derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type WorkHandoffTarget
 
-type WorkHumanComparison derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type WorkHumanComparison
 
-type WorkHumanLineChange derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type WorkHumanLineChange
 
 type WorkHumanRevisionMsg
 
@@ -493,9 +681,11 @@ type WorkLocation
 
 type WorkResumeState
 
-type WorkspaceMetadata derive(@json.FromJson)
+#derive(@json.FromJson)
+type WorkspaceMetadata
 
-type WorkspaceMode derive(Eq)
+#derive(Eq)
+type WorkspaceMode
 
 // Type aliases
 

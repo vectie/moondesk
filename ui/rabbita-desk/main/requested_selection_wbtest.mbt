@@ -147,7 +147,7 @@ test "requested missing session cannot silently create a different chat" {
 test "requested missing session shows recovery instead of a new chat invitation" {
   let model = requested_selection_test_model()
   let markup = render_test_dom(
-    @rabbita.static_cell(render_mooncode_center(code_mode_test_dispatch, model)),
+    component_of_html(render_mooncode_center(code_mode_test_dispatch, model)),
   )
   assert_true(markup.contains("data-testid=\"requested-selection\""))
   assert_true(markup.contains("session-requested"))
@@ -434,7 +434,7 @@ test "requested mismatched workspace and session never open the other book" {
     assert_eq(next.selected_mooncode_session_id, "session-requested")
     assert_true(selected_mooncode_session(next) is None)
     let markup = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_requested_selection(code_mode_test_dispatch, next),
       ),
     )
@@ -470,7 +470,7 @@ test "requested missing workspace renders recoverable Desk state" {
     workspace_mode: Desk,
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_app(code_mode_test_dispatch, model)),
+    component_of_html(render_app(code_mode_test_dispatch, model)),
   )
   assert_true(markup.contains("data-testid=\"requested-selection\""))
   assert_true(markup.contains("book-requested"))

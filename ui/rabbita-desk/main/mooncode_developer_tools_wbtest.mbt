@@ -1,7 +1,7 @@
 ///|
 test "MoonCode developer tools remain disclosed and identify honest execution boundaries" {
   let markup = render_test_dom(
-    @rabbita.static_cell(render_mooncode_developer_tools(init_model())),
+    component_of_html(render_mooncode_developer_tools(init_model())),
   )
   assert_true(markup.has_prefix("<details"))
   assert_true(markup.contains("data-testid=\"mooncode-developer-tools\""))
@@ -43,7 +43,7 @@ test "HTML workspace preview opens directly in MoonCode browser tools" {
     ),
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_mooncode_developer_tools(model)),
+    component_of_html(render_mooncode_developer_tools(model)),
   )
   assert_true(markup.contains("data-preferred-tool=\"browser\""))
   assert_true(

@@ -357,7 +357,7 @@ test "fresh and copied clean-Mac evidence remains installable or repairable" {
   assert_code_assistance_i18n_key(repairing_markup, "code.assistance_repairing")
   let dispatch : Dispatch[Msg] = fn(_) { @rabbita.none }
   let runtime_markup = render_test_dom(
-    @rabbita.static_cell(render_mooncode_runtime_setup(dispatch, repairing)),
+    component_of_html(render_mooncode_runtime_setup(dispatch, repairing)),
   )
   assert_true(runtime_markup.contains(">Repairing Code assistance…<"))
   assert_code_assistance_i18n_key(runtime_markup, "code.assistance_repairing")
@@ -769,7 +769,7 @@ test "Requests capability rendering keeps setup technical and composer usable" {
   }
   assert_false(wiki_task_start_disabled(stopped))
   let stopped_markup = render_test_dom(
-    @rabbita.static_cell(render_town_pane(dispatch, stopped)),
+    component_of_html(render_town_pane(dispatch, stopped)),
   )
   assert_true(stopped_markup.contains("data-testid=\"requests-capability\""))
   assert_true(stopped_markup.contains("data-testid=\"requests-prompt\""))
@@ -797,7 +797,7 @@ test "Requests capability rendering keeps setup technical and composer usable" {
     ),
   }
   let invalid_markup = render_test_dom(
-    @rabbita.static_cell(render_town_pane(dispatch, invalid)),
+    component_of_html(render_town_pane(dispatch, invalid)),
   )
   assert_true(invalid_markup.contains("data-state=\"misconfigured\""))
   assert_true(invalid_markup.contains("<details"))
@@ -814,7 +814,7 @@ test "Requests capability rendering keeps setup technical and composer usable" {
     ),
   )
   let unavailable_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_town_pane(dispatch, {
         ..stopped,
         town_capability_probe_available: false,
@@ -834,7 +834,7 @@ test "Requests capability rendering keeps setup technical and composer usable" {
 ///|
 fn home_code_capability_markup(model : Model) -> String {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
-  render_test_dom(@rabbita.static_cell(render_moongate_setup(dispatch, model)))
+  render_test_dom(component_of_html(render_moongate_setup(dispatch, model)))
 }
 
 ///|
@@ -842,7 +842,7 @@ fn home_code_capability_public_markup(model : Model) -> String {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let state = moonclaw_capability_state(model.moonclaw_daemon)
   render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_home_code_assistance_public(
         dispatch,
         model,
@@ -1082,14 +1082,14 @@ test "ordinary Code assistance markup excludes raw service diagnostics" {
   assert_false(public_markup.contains("daemon"))
   assert_false(public_markup.contains("/private/tmp/tool"))
   let shared_summary = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_code_capability_summary(moonclaw_capability_state(Some(daemon))),
     ),
   )
   assert_false(shared_summary.contains("MoonClaw"))
   assert_false(shared_summary.contains("daemon"))
   let progress = render_test_dom(
-    @rabbita.static_cell(render_moonclaw_install_progress(model)),
+    component_of_html(render_moonclaw_install_progress(model)),
   )
   assert_true(progress.contains("Preparing Code assistance"))
   assert_false(progress.contains("MoonClaw"))
@@ -1118,7 +1118,7 @@ test "exact Code assistance diagnostics remain in one closed disclosure" {
     moonclaw_install_feedback: "raw installer path /private/tmp/tool",
   }
   let technical_markup = render_test_dom(
-    @rabbita.static_cell(render_code_assistance_technical_details(model)),
+    component_of_html(render_code_assistance_technical_details(model)),
   )
   assert_true(
     technical_markup.contains(
@@ -1309,7 +1309,7 @@ test "Code setup renders every non-ready typed state including unavailable" {
   for item in cases {
     let (model, state, action) = item
     let markup = render_test_dom(
-      @rabbita.static_cell(render_mooncode_runtime_setup(dispatch, model)),
+      component_of_html(render_mooncode_runtime_setup(dispatch, model)),
     )
     if state == "detected-running" {
       assert_eq(markup, "")
@@ -1345,7 +1345,7 @@ test "Code setup renders every non-ready typed state including unavailable" {
   }
   let unavailable = init_model()
   let unavailable_markup = render_test_dom(
-    @rabbita.static_cell(render_mooncode_runtime_setup(dispatch, unavailable)),
+    component_of_html(render_mooncode_runtime_setup(dispatch, unavailable)),
   )
   assert_true(
     unavailable_markup.contains("Code assistance status is unavailable"),
@@ -1357,7 +1357,7 @@ test "Code setup renders every non-ready typed state including unavailable" {
   )
   assert_false(unavailable_markup.contains(" open=\""))
   let unavailable_summary = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_code_capability_summary(
         moonclaw_capability_state(unavailable.moonclaw_daemon),
       ),
@@ -1371,7 +1371,7 @@ test "Code setup renders every non-ready typed state including unavailable" {
     moonclaw_installing: true,
   }
   let installing_markup = render_test_dom(
-    @rabbita.static_cell(render_mooncode_runtime_setup(dispatch, installing)),
+    component_of_html(render_mooncode_runtime_setup(dispatch, installing)),
   )
   assert_true(installing_markup.contains("Installing Code assistance…"))
   assert_true(

@@ -76,7 +76,7 @@ test "continuation output inspection links are read only new tabs without replac
   }
   for record in state.records {
     let html = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_work_continuation_outputs(
           model.work_handoff.target.unwrap(),
           record,
@@ -159,7 +159,7 @@ test "continuation missing and legacy output refs remain explicitly unavailable 
     guard record is Object(fields) else { fail("fixture") }
     fields["output_refs"] = Json::array(outputs)
     let html = render_test_dom(
-      @rabbita.static_cell(render_work_continuation_outputs(target, record)),
+      component_of_html(render_work_continuation_outputs(target, record)),
     )
     assert_false(html.contains("<a "))
     assert_false(html.contains("<details"))
@@ -210,7 +210,7 @@ test "continuation output route still requires verified host response and preser
     loading,
   )
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_work_output(
         ready.work_handoff,
         ready.work_handoff.canonical.unwrap(),
@@ -233,7 +233,7 @@ test "continuation output route still requires verified host response and preser
     loading,
   )
   let unavailable_html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_work_output(
         unavailable.work_handoff,
         unavailable.work_handoff.canonical.unwrap(),

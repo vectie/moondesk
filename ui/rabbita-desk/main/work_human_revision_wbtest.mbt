@@ -406,7 +406,7 @@ test "unavailable native identity keeps operation and exact draft visible withou
     },
   }
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_work_human_revision_pending(
         code_mode_test_dispatch,
         unavailable.work_handoff,
@@ -446,7 +446,7 @@ test "human revision ordered view returns only identity hint and exposes truthfu
   )
   let state = saved.work_handoff
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_work_human_revision(
         code_mode_test_dispatch,
         state,

@@ -160,7 +160,7 @@ test "Flow composition exposes exact catalog-bound contract metadata" {
   assert_eq(composition.validation_status, Some("accepted"))
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_composition_canvas(dispatch, {
         ..init_model(),
         moonflow_composition: Some(composition),
@@ -176,7 +176,7 @@ test "Flow composition exposes exact catalog-bound contract metadata" {
   assert_true(markup.contains("validation accepted"))
   assert_true(markup.contains("aria-label=\"Fit canvas\""))
   let continuation = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_composition_continuation(Some(composition)),
     ),
   )

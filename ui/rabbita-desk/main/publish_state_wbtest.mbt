@@ -148,12 +148,12 @@ test "Publish owns all eight state mappings and bounded actions" {
 test "Publish renders honest readiness states without false output evidence" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let no_book = render_test_dom(
-    @rabbita.static_cell(render_publish_workspace(dispatch, init_model())),
+    component_of_html(render_publish_workspace(dispatch, init_model())),
   )
   assert_true(no_book.contains("Choose a book to check publishing"))
   assert_false(no_book.contains("data-testid=\"publish-state-panel\""))
   let failed = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_publish_workspace(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",
@@ -168,7 +168,7 @@ test "Publish renders honest readiness states without false output evidence" {
   assert_true(failed.contains("private readiness failure"))
   assert_false(failed.contains("data-testid=\"publish-output-check\""))
   let zero = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_publish_workspace(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",
@@ -182,7 +182,7 @@ test "Publish renders honest readiness states without false output evidence" {
   assert_true(zero.contains("Technical and portable exports"))
   assert_false(zero.contains("output is ready"))
   let loading = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_publish_workspace(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",
@@ -194,7 +194,7 @@ test "Publish renders honest readiness states without false output evidence" {
   assert_true(loading.contains("data-state=\"loading\""))
   assert_true(loading.contains("data-testid=\"publish-review-required\""))
   let stale = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_publish_workspace(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",
@@ -221,7 +221,7 @@ test "Publish renders honest readiness states without false output evidence" {
       TerminalError,
     ] {
     let markup = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_publish_workspace(dispatch, {
           ..init_model(),
           selected_workspace_id: "book-demo",

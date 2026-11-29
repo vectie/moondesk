@@ -305,7 +305,7 @@ test "Quick Access ignores old preview completion after a newer Book choice" {
 test "Quick Access current Book empty state and rendered history controls stay honest" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let empty = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_desk_workspace_sidebar(dispatch, quick_access_test_model()),
     ),
   )
@@ -317,7 +317,7 @@ test "Quick Access current Book empty state and rendered history controls stay h
     quick_access_test_model(),
   )
   let rendered = render_test_dom(
-    @rabbita.static_cell(render_desk_file_browser(dispatch, opened)),
+    component_of_html(render_desk_file_browser(dispatch, opened)),
   )
   assert_true(rendered.contains("data-testid=\"desk-back\""))
   assert_true(rendered.contains("value=\"raw\""))

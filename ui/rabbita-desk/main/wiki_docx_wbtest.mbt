@@ -70,7 +70,7 @@ test "Wiki DOCX edits prose across runs and multiple paragraphs in one save" {
     office_editor_dirty(update_office_editor(pending, OfficeCancelDocumentEdit)),
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_wiki_document_viewer(office_view_test_dispatch, {
         ..init_model(),
         selected_path: "thesis.docx",

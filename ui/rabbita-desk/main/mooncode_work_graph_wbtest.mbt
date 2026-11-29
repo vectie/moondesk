@@ -49,7 +49,7 @@ test "work graph reuses evidence once, retains failed output and links resources
     },
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_activity_body(code_mode_test_dispatch, init_model(), row),
     ),
   )
@@ -97,7 +97,7 @@ test "activity body renders live thinking card and typed search/web/read tool ba
     graph: Json::null(),
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_activity_body(code_mode_test_dispatch, init_model(), row),
     ),
   )

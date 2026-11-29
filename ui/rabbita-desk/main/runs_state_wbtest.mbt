@@ -149,12 +149,12 @@ test "runs owns all eight plain-language mappings and actions" {
 test "runs render has stable state hook disclosure and retained artifact action" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let no_book = render_test_dom(
-    @rabbita.static_cell(render_runs_workspace(dispatch, init_model())),
+    component_of_html(render_runs_workspace(dispatch, init_model())),
   )
   assert_true(no_book.contains("Choose a book to see its runs"))
   assert_false(no_book.contains("data-testid=\"runs-state-panel\""))
   let stale = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_runs_workspace(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",
@@ -172,7 +172,7 @@ test "runs render has stable state hook disclosure and retained artifact action"
   assert_true(stale.contains("run-private-123"))
   assert_true(stale.contains("data-testid=\"runs-refresh\""))
   let loading = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_runs_workspace(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",
@@ -197,7 +197,7 @@ test "runs render has stable state hook disclosure and retained artifact action"
   ]
   for state in states {
     let markup = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_runs_workspace(dispatch, {
           ..init_model(),
           selected_workspace_id: "book-demo",

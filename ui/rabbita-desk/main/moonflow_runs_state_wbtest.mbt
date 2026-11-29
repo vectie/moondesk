@@ -173,7 +173,7 @@ test "Flow run listing renders owned copy and confines refresh diagnostics" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let selected_run = moonflow_runs_test_run("book-selected", "run-selected")
   let loading_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_workspace(dispatch, {
         ..moonflow_runs_test_model(),
         moonflow_runs: [selected_run],
@@ -185,7 +185,7 @@ test "Flow run listing renders owned copy and confines refresh diagnostics" {
   assert_true(loading_markup.contains("Refreshing executable work"))
   assert_true(loading_markup.contains("run-selected"))
   let ready_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_workspace(dispatch, {
         ..moonflow_runs_test_model(),
         moonflow_runs: [selected_run],
@@ -197,7 +197,7 @@ test "Flow run listing renders owned copy and confines refresh diagnostics" {
   assert_true(ready_markup.contains("Ingest latest revision"))
   assert_false(ready_markup.contains("moonflow-runs-state-announcement"))
   let zero_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_workspace(dispatch, {
         ..moonflow_runs_test_model(),
         moonflow_runs_state: Some(LegitimateZero),
@@ -214,7 +214,7 @@ test "Flow run listing renders owned copy and confines refresh diagnostics" {
   assert_eq(zero_before_canvas.length(), 2)
   assert_true(zero_before_canvas[0].contains("data-state=\"legitimate-zero\""))
   let stale_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_workspace(dispatch, {
         ..moonflow_runs_test_model(),
         moonflow_runs: [selected_run],
@@ -229,7 +229,7 @@ test "Flow run listing renders owned copy and confines refresh diagnostics" {
     stale_markup.contains("</summary><code>private refresh failure</code>"),
   )
   let failed_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_workspace(dispatch, {
         ..moonflow_runs_test_model(),
         moonflow_runs_state: Some(RecoverableError),
@@ -263,7 +263,7 @@ test "workflow read failure remains distinct from an empty successful collection
   )
   assert_true(failed.moonflow_composition_load_failed)
   let markup = render_test_dom(
-    @rabbita.static_cell(render_moonflow_workspace(dispatch, failed)),
+    component_of_html(render_moonflow_workspace(dispatch, failed)),
   )
   assert_true(markup.contains("Workflow couldn’t be loaded"))
   assert_true(markup.contains(">Retry</button>"))
@@ -301,7 +301,7 @@ test "Flow capability limits preparation without erasing run history" {
   assert_true(limited.moonflow_runs_state is None)
   assert_eq(moonflow_selected_runs(limited).length(), 1)
   let markup = render_test_dom(
-    @rabbita.static_cell(render_moonflow_workspace(dispatch, limited)),
+    component_of_html(render_moonflow_workspace(dispatch, limited)),
   )
   assert_true(markup.contains("data-state=\"capability-limited\""))
   assert_eq(markup.split("Execution controls are unavailable").count(), 3)
@@ -366,7 +366,7 @@ test "Flow renders missing autonomy scorecard and control evidence unavailable" 
     run_control: None,
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_moonflow_run(dispatch, init_model(), run)),
+    component_of_html(render_moonflow_run(dispatch, init_model(), run)),
   )
   assert_true(markup.contains("Autonomy binding evidence unavailable."))
   assert_true(markup.contains("Intervention scorecard evidence unavailable."))
@@ -448,7 +448,7 @@ test "configured v2 receiver actions replace the unavailable operator projection
     },
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_operator_surface(dispatch, with_actions, run),
     ),
   )

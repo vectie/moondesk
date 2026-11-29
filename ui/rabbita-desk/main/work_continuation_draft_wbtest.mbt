@@ -462,7 +462,7 @@ test "draft composer exposes saved unsaved restored and discard status without a
   for status in ["saved", "restored", "storage_failed", "invalid"] {
     let state = { ..model.work_handoff.continuation, draft_status: status, }
     let html = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_work_continuation(
           code_mode_test_dispatch,
           { ..model.work_handoff, continuation: state, },

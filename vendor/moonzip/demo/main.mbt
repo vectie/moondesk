@@ -142,6 +142,7 @@ priv struct DemoState {
 let demo_state : DemoState = { level: 6, encoding: "", }
 
 ///|
+#export_name("set_level")
 pub fn set_level(level_str : String) -> String {
   let lv = parse_int(level_str)
   demo_state.level = if lv > 9 { 9 } else { lv }
@@ -181,6 +182,7 @@ fn normalize_encoding(encoding : String) -> String {
 }
 
 ///|
+#export_name("set_encoding")
 pub fn set_encoding(encoding : String) -> String {
   demo_state.encoding = normalize_encoding(encoding)
   "ok:" + demo_state.encoding
@@ -199,6 +201,7 @@ fn make_decoder() -> ((FixedArray[Byte]) -> String)? {
 // Compress / Decompress
 
 ///|
+#export_name("gzip_compress")
 pub fn gzip_compress(input : String) -> String {
   let data = str_to_bytes(input)
   let opts : @types.GzipOptions = {
@@ -214,6 +217,7 @@ pub fn gzip_compress(input : String) -> String {
 }
 
 ///|
+#export_name("gzip_decompress")
 pub fn gzip_decompress(hex_input : String) -> String {
   let data = hex_to_bytes(hex_input)
   try {
@@ -225,6 +229,7 @@ pub fn gzip_decompress(hex_input : String) -> String {
 }
 
 ///|
+#export_name("zlib_compress")
 pub fn zlib_compress(input : String) -> String {
   let data = str_to_bytes(input)
   let opts : @types.ZlibOptions = {
@@ -237,6 +242,7 @@ pub fn zlib_compress(input : String) -> String {
 }
 
 ///|
+#export_name("zlib_decompress")
 pub fn zlib_decompress(hex_input : String) -> String {
   let data = hex_to_bytes(hex_input)
   try {
@@ -248,6 +254,7 @@ pub fn zlib_decompress(hex_input : String) -> String {
 }
 
 ///|
+#export_name("deflate_compress")
 pub fn deflate_compress(input : String) -> String {
   let data = str_to_bytes(input)
   let opts : @types.DeflateOptions = {
@@ -260,6 +267,7 @@ pub fn deflate_compress(input : String) -> String {
 }
 
 ///|
+#export_name("deflate_decompress")
 pub fn deflate_decompress(hex_input : String) -> String {
   let data = hex_to_bytes(hex_input)
   try {
@@ -271,6 +279,7 @@ pub fn deflate_decompress(hex_input : String) -> String {
 }
 
 ///|
+#export_name("decompress_auto")
 pub fn decompress_auto(hex_input : String) -> String {
   let data = hex_to_bytes(hex_input)
   try {
@@ -300,6 +309,7 @@ pub fn decompress_auto(hex_input : String) -> String {
 // ZIP list / extract
 
 ///|
+#export_name("unzip_list")
 pub fn unzip_list(data : FixedArray[Byte]) -> String {
   try {
     let decoder = make_decoder()
@@ -337,6 +347,7 @@ pub fn unzip_list(data : FixedArray[Byte]) -> String {
 }
 
 ///|
+#export_name("unzip_extract")
 pub fn unzip_extract(data : FixedArray[Byte], filename : String) -> String {
   try {
     let decoder = make_decoder()
@@ -364,12 +375,14 @@ pub fn unzip_extract(data : FixedArray[Byte], filename : String) -> String {
 let zip_entries : Array[(String, String)] = Array()
 
 ///|
+#export_name("zip_add_entry")
 pub fn zip_add_entry(name : String, content : String) -> String {
   zip_entries.push((name, content))
   "ok:" + zip_entries.length().to_string()
 }
 
 ///|
+#export_name("zip_build")
 pub fn zip_build() -> String {
   let files : Array[(String, FixedArray[Byte])] = Array()
   let mut i = 0
@@ -391,14 +404,10 @@ pub fn zip_build() -> String {
 }
 
 ///|
+#export_name("zip_clear")
 pub fn zip_clear() -> String {
   while zip_entries.length() > 0 {
     let _ = zip_entries.pop()
   }
   "ok:0"
-}
-
-///|
-fn main {
-  ()
 }

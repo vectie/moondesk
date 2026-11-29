@@ -148,7 +148,7 @@ test "Flow node grips expose keyboard movement and Arrow keys persist geometry" 
     "Unsaved node position · stage-0",
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_flow_canvas_node(
         dispatch,
         shifted,

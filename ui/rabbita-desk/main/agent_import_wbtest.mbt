@@ -564,7 +564,7 @@ test "package receive renders all actual retained export proof contents with col
     agent_import: inspected,
   }
   let html = render_test_dom(
-    @rabbita.static_cell(render_agent_import(dispatch, model)),
+    component_of_html(render_agent_import(dispatch, model)),
   )
   assert_eq(
     html.split("data-testid=\"agent-import-member\"").count(),

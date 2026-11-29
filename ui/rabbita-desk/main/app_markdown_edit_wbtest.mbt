@@ -423,7 +423,7 @@ test "browser local import parser preserves files and errors" {
 test "Book document preview preserves report Markdown for the shared renderer" {
   let body = "# Revenue\n\n| Period | Revenue |\n| --- | --- |\n| Current | 120 |\n\nA **20% increase**.\n\n```text\n  indentation\n```\n"
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       div(
         render_markdown_document(markdown_edit_preview("wiki/report.md", body)),
       ),

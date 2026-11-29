@@ -40,7 +40,7 @@ test "Code image-only prompt remains a typed ordered command" {
 test "Code image tray stays visible and removable" {
   let model = { ..init_model(), mooncode_images: [mooncode_test_png_image()], }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_image_tray(fn(_msg) { @rabbita.none }, model),
     ),
   )
@@ -58,7 +58,7 @@ test "Code image tray stays visible and removable" {
 ///|
 test "Code composer exposes a directly clickable image file input" {
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_center(fn(_msg) { @rabbita.none }, init_model()),
     ),
   )
@@ -123,7 +123,7 @@ test "canonical Code image uses a bounded same-origin media reference" {
     { "type": "text", "text": "screenshot" },
   ]
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_ordered_user_content("session-1", "cmd-1", parts),
     ),
   )

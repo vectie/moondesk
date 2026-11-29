@@ -142,7 +142,7 @@ test "cold start copy state keys and primary actions are exact" {
 test "empty-library creation fields have stable accessible names" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_new_moonbook_panel_open(dispatch, init_model())),
+    component_of_html(render_new_moonbook_panel_open(dispatch, init_model())),
   )
   assert_true(markup.contains("data-testid=\"desk-new-book-name\""))
   assert_true(markup.contains("aria-label=\"MoonBook name\""))
@@ -199,7 +199,7 @@ test "restored Flow workspace immediately hydrates its full operator state" {
     "Loading operator actions…",
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(render_moonflow_composition_canvas(dispatch, restored)),
+    component_of_html(render_moonflow_composition_canvas(dispatch, restored)),
   )
   assert_true(markup.contains("Loading executable Work graph"))
   assert_false(markup.contains("No executable Work graph yet"))

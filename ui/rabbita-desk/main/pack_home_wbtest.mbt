@@ -134,7 +134,7 @@ test "Pack Home exposes a complete generic app area" {
   assert_eq(pack_area_value(record.area_id), "finance.research")
   assert_eq(pack_area_value(record.area_category), "finance")
   assert_eq(pack_area_value(record.area_label), "Finance")
-  let markup = render_test_dom(@rabbita.static_cell(render_pack_area(record)))
+  let markup = render_test_dom(component_of_html(render_pack_area(record)))
   assert_true(markup.contains(">Finance</span>"))
   assert_true(markup.contains("data-area-id=\"finance.research\""))
   assert_true(markup.contains("data-area-category=\"finance\""))
@@ -155,15 +155,13 @@ test "Pack Home distinguishes installed state from runtime readiness" {
 ///|
 test "Pack Home exposes common lifecycle without absorbing domain rules" {
   let pack_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_pack_bridge_status(pack_home_test_record("configured")),
     ),
   )
   assert_true(pack_markup.contains("Town bridge ready"))
   assert_true(pack_markup.contains("data-bridge-ready=\"true\""))
-  let studio_markup = render_test_dom(
-    @rabbita.static_cell(render_pack_studio()),
-  )
+  let studio_markup = render_test_dom(component_of_html(render_pack_studio()))
   assert_true(studio_markup.contains("Pack Studio"))
   assert_true(studio_markup.contains("moondesk pack create"))
   assert_true(studio_markup.contains("draft → active → projecting"))
@@ -210,7 +208,7 @@ test "Packs contains applications and templates without duplicating MoonBooks" {
     ],
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_pack_home(code_mode_test_dispatch, model)),
+    component_of_html(render_pack_home(code_mode_test_dispatch, model)),
   )
   assert_true(markup.contains("Applications"))
   assert_true(markup.contains("Sample Pack"))
@@ -223,14 +221,14 @@ test "Packs contains applications and templates without duplicating MoonBooks" {
 ///|
 test "Packs icon launches preserve destinations and unavailable app behavior" {
   let available = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_pack_primary_action(pack_home_test_record("configured")),
     ),
   )
   assert_true(available.contains("href=\"/pack-apps/sample/\""))
   assert_true(available.contains("aria-label=\"Open Sample Pack\""))
   let unavailable = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_pack_primary_action(pack_home_test_record("workflow_only")),
     ),
   )
@@ -251,7 +249,7 @@ test "template launch preserves safe default context and states the owner bounda
     "/pack-apps/sample/?seed=20260727&template=sample-template&template_version=1.0.0&template_catalog=sample.templates&template_catalog_version=1.0.0&template_catalog_digest=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&template_source_digest=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(render_template_card(pack, template)),
+    component_of_html(render_template_card(pack, template)),
   )
   assert_true(markup.contains("Review in Sample Pack"))
   assert_true(markup.contains("does not create an instance or start execution"))
@@ -268,7 +266,7 @@ test "collaboration surface is honest and read only before a typed adapter publi
     collaboration_next_action: "initialize_in_moonflow",
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_collaboration_surface(code_mode_test_dispatch, model),
     ),
   )
@@ -294,7 +292,7 @@ test "Packs inspector opens and dismisses the documented collaboration surface" 
   )
   assert_true(opened.pack_inspection == Some(Collaboration))
   let markup = render_test_dom(
-    @rabbita.static_cell(render_app(code_mode_test_dispatch, opened)),
+    component_of_html(render_app(code_mode_test_dispatch, opened)),
   )
   assert_true(markup.contains("aria-label=\"Collaboration\""))
   assert_true(markup.contains("aria-controls=\"pack-inspector\""))
@@ -309,7 +307,7 @@ test "Packs inspector opens and dismisses the documented collaboration surface" 
   assert_true(dismissed.pack_inspection == None)
   assert_false(
     render_test_dom(
-      @rabbita.static_cell(render_app(code_mode_test_dispatch, dismissed)),
+      component_of_html(render_app(code_mode_test_dispatch, dismissed)),
     ).contains("data-testid=\"collaboration-surface\""),
   )
 }

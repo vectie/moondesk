@@ -46,7 +46,7 @@ test "output renders existing confined file route with honest current-byte label
   assert_eq(handoff_text(output, "state"), "ready")
   let state = { ..model.work_handoff, output_hint: output_desk_hint(), output, }
   let html = render_test_dom(
-    @rabbita.static_cell(render_work_output(state, canonical)),
+    component_of_html(render_work_output(state, canonical)),
   )
   assert_true(
     html.contains(

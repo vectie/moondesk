@@ -89,7 +89,7 @@ test "revision comparison bounds exact and coarse rows without mutating text" {
 fn revision_comparison_test_html(model : Model) -> String {
   let state = model.work_handoff
   render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_work_human_revision(
         code_mode_test_dispatch,
         state,
@@ -105,7 +105,7 @@ test "revision comparison has keyboard disclosure escaped bounded text and full 
   let before = "<script>alert('before')</script>\r\n"
   let after = "<img src=x onerror=evil()> & 😀\n"
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_work_human_revision_comparison(
         before, after, "Review my changes", "file when editing began", "my draft",
       ),
@@ -130,7 +130,7 @@ test "revision comparison has keyboard disclosure escaped bounded text and full 
   )
   assert_true(html.contains(work_human_revision_download_url(after)))
   let bounded = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_work_human_revision_comparison(
         Array::make(1000, "old\n").join(""),
         Array::make(1000, "new\n").join(""),

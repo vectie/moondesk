@@ -88,7 +88,7 @@ fn sandbox_ui_promotion_result(
 test "sandbox receipt renders bounded evidence and explicit per-file review" {
   let receipt = sandbox_ui_test_receipt()
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_sandbox_receipt(
         code_mode_test_dispatch,
         init_model(),
@@ -231,7 +231,7 @@ test "sandbox promotion locks applied and recovery outcomes but not safe refusal
     recovery_locked.mooncode_sandbox_promotion_status.contains("/private/"),
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_sandbox_receipt(
         code_mode_test_dispatch, recovery_locked, receipt,
       ),
@@ -294,7 +294,7 @@ test "malformed sandbox evidence renders a non-promotable alert" {
     sandbox_receipt_invalid: true,
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_evidence(
         code_mode_test_dispatch,
         init_model(),

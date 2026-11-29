@@ -87,7 +87,7 @@ fn capability_setup_markup(
     None
   }
   render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_runtime_setup(dispatch, {
         ..init_model(),
         mooncode_capability: state,

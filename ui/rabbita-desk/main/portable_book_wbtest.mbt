@@ -346,7 +346,7 @@ test "portable Book changed inputs invalidate the exact prepared download" {
 test "portable Book complete inspection shows every member exclusion and private flag" {
   let bundle = portable_book_test_package()
   let html = render_test_dom(
-    @rabbita.static_cell(render_portable_book_inspection(bundle, true)),
+    component_of_html(render_portable_book_inspection(bundle, true)),
   )
   assert_eq(html.split("data-testid=\"portable-book-member\"").count(), 3)
   assert_eq(html.split("data-testid=\"portable-book-exclusion\"").count(), 2)
@@ -411,12 +411,12 @@ test "portable Book hides download until inspected and refuses stale Book render
     workspace_library_path: "/library-a",
   }
   let html = render_test_dom(
-    @rabbita.static_cell(render_portable_book(dispatch, model)),
+    component_of_html(render_portable_book(dispatch, model)),
   )
   assert_false(html.contains("portable-book-download"))
   assert_false(html.contains("memory/preferences.json"))
   let draft = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_portable_book(dispatch, {
         ..model,
         selected_workspace_id: "book-a",
@@ -433,7 +433,7 @@ test "portable Book hides download until inspected and refuses stale Book render
   assert_true(draft.contains("Prepare local package"))
   assert_false(draft.contains("Send to Town"))
   let blocked = render_test_dom(
-    @rabbita.static_cell(render_portable_book_inspection(bundle, false)),
+    component_of_html(render_portable_book_inspection(bundle, false)),
   )
   assert_false(blocked.contains("portable-book-download"))
 }

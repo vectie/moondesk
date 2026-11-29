@@ -220,7 +220,7 @@ test "accepted human result prepare wire preserves four old fields and exact opt
 test "accepted human result preview escapes full text and labels captured unsigned provenance" {
   let source = portable_human_test_source()
   let html = render_test_dom(
-    @rabbita.static_cell(render_portable_book_human_result_preview(source)),
+    component_of_html(render_portable_book_human_result_preview(source)),
   )
   assert_true(html.contains("&lt;script&gt;"))
   assert_false(html.contains("<script>"))
@@ -241,7 +241,7 @@ test "accepted human result preview escapes full text and labels captured unsign
   }
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_portable_book_human_result_picker(
         dispatch,
         portable_human_test_selected(),

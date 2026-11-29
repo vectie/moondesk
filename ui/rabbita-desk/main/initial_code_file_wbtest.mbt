@@ -52,7 +52,7 @@ test "initial Office file opens its real structured editor, never an empty text 
   assert_true(opened.workspace_mode is MoonWiki)
   assert_true(opened.source_pane.content is Empty)
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_workspace_editors(code_mode_test_dispatch, opened),
     ),
   )

@@ -57,7 +57,7 @@ test "Code job history shows failed and interrupted runs for selected session on
     opened,
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_job_history(code_mode_test_dispatch, loaded),
     ),
   )
@@ -70,7 +70,7 @@ test "Code job history shows failed and interrupted runs for selected session on
   assert_false(markup.contains("Completed"))
   let switched = { ..loaded, selected_mooncode_session_id: "session-b", }
   let switched_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_job_history(code_mode_test_dispatch, switched),
     ),
   )

@@ -12,7 +12,7 @@ fn code_mode_test_summary() -> MoonCodeSummary {
 test "Code workspace keeps source and Office editors in one disclosure" {
   let model = init_model()
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_workspace_editors(code_mode_test_dispatch, model),
     ),
   )
@@ -43,7 +43,7 @@ test "Code workspace keeps source and Office editors in one disclosure" {
     source_pane: { ..model.source_pane, requested_path: "src/main.mbt", },
   }
   let editing_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_workspace_editors(code_mode_test_dispatch, editing),
     ),
   )
@@ -2346,12 +2346,12 @@ test "code mode approval copy identifies ownership and durable decisions" {
     ),
   }
   let allow_html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_approval(fn(_msg) { @rabbita.none }, approved),
     ),
   )
   let deny_html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_approval(fn(_msg) { @rabbita.none }, denied),
     ),
   )
@@ -3529,7 +3529,7 @@ test "running MoonCode shows distinct guidance and next-turn actions" {
     mooncode_prompt: "Consider the parser",
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_mooncode_center(code_mode_test_dispatch, model)),
+    component_of_html(render_mooncode_center(code_mode_test_dispatch, model)),
   )
   assert_true(markup.contains("data-testid=\"mooncode-guide-current\""))
   assert_true(markup.contains("Guide current"))
@@ -3763,7 +3763,7 @@ test "Code unavailable blocks submission and preserves the draft" {
     "Code runtime is unavailable; draft preserved",
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(render_mooncode_center(code_mode_test_dispatch, next)),
+    component_of_html(render_mooncode_center(code_mode_test_dispatch, next)),
   )
   assert_true(markup.contains("data-testid=\"mooncode-send\""))
   assert_true(markup.contains("disabled"))

@@ -299,7 +299,7 @@ test "Review transitions distinguish loading zero ready stale and failure" {
 test "Review renders surface-owned state copy and preserves stale items" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let empty_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_review_pane(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",
@@ -312,7 +312,7 @@ test "Review renders surface-owned state copy and preserves stale items" {
   assert_true(empty_markup.contains("Nothing needs review"))
   assert_false(empty_markup.contains("No matching pages"))
   let stale_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_review_pane(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",

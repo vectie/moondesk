@@ -36,7 +36,7 @@ test "wiki library overview keeps operational roots out of the default tree" {
 test "wiki tree exposes stable path hooks for executable user journeys" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_tree(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",
@@ -98,13 +98,13 @@ test "empty Book has one document picker and no empty export action" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let empty = init_model()
   let markup = render_test_dom(
-    @rabbita.static_cell(render_wiki_focus_workspace(dispatch, empty)),
+    component_of_html(render_wiki_focus_workspace(dispatch, empty)),
   )
   assert_false(markup.contains("aria-label=\"Export work\""))
   assert_eq(markup.split("Choose document</span>").count(), 2)
   assert_false(markup.contains("aria-label=\"Choose document\""))
   let chat = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_wiki_chat(dispatch, {
         ..empty,
         wiki_chat_entries: [{ role: "assistant", content: "A report draft", }],
@@ -113,7 +113,7 @@ test "empty Book has one document picker and no empty export action" {
   )
   assert_true(chat.contains("aria-label=\"Export work\""))
   let markdown = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_wiki_chat(dispatch, { ..empty, selected_path: "wiki/report.md", }),
     ),
   )
@@ -131,14 +131,14 @@ test "Book file failures expose retry instead of indefinite loading" {
     preview_error: "file not found",
   }
   let failed = render_test_dom(
-    @rabbita.static_cell(render_wiki_office_document(dispatch, base)),
+    component_of_html(render_wiki_office_document(dispatch, base)),
   )
   assert_true(failed.contains("Preview couldn’t be opened"))
   assert_true(failed.contains(">Retry</button>"))
   assert_true(failed.contains("file not found"))
   assert_false(failed.contains("Opening file"))
   let loading = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_wiki_office_document(dispatch, {
         ..base,
         preview_state: Some(Loading),
@@ -150,7 +150,7 @@ test "Book file failures expose retry instead of indefinite loading" {
   assert_false(loading.contains(">Retry</button>"))
   assert_false(loading.contains("file not found"))
   let failed_viewer = render_test_dom(
-    @rabbita.static_cell(render_wiki_document_viewer(dispatch, base)),
+    component_of_html(render_wiki_document_viewer(dispatch, base)),
   )
   assert_false(failed_viewer.contains("aria-label=\"Edit document\""))
   let office = {
@@ -164,7 +164,7 @@ test "Book file failures expose retry instead of indefinite loading" {
     },
   }
   let office_failed = render_test_dom(
-    @rabbita.static_cell(render_wiki_office_document(dispatch, office)),
+    component_of_html(render_wiki_office_document(dispatch, office)),
   )
   assert_true(office_failed.contains("Preview couldn’t be opened"))
   assert_true(office_failed.contains(">Retry</button>"))
@@ -217,7 +217,7 @@ fn wiki_focus_test_model(warnings : Array[String]) -> Model {
 test "Wiki is a quiet chat and Office viewer without operator navigation" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_wiki_focus_workspace(dispatch, wiki_focus_test_model([])),
     ),
   )
@@ -242,7 +242,7 @@ test "Wiki interrupts only when the document reports a warning" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let warning = "A linked chart could not be validated."
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_wiki_focus_workspace(dispatch, wiki_focus_test_model([warning])),
     ),
   )
@@ -355,9 +355,7 @@ test "Wiki chat keeps typed sources artifacts and automation separate from answe
   assert_eq(deduplicated.wiki_chat_entries.length(), 1)
   assert_eq(deduplicated.wiki_chat_entries[0].role, "source_ref")
   let markup = render_test_dom(
-    @rabbita.static_cell(
-      wiki_chat_entry_view(deduplicated.wiki_chat_entries[0]),
-    ),
+    component_of_html(wiki_chat_entry_view(deduplicated.wiki_chat_entries[0])),
   )
   assert_true(markup.contains("wiki-chat-fragment"))
   assert_true(markup.contains("data-kind=\"source_ref\""))
@@ -430,7 +428,7 @@ test "Wiki chat file search rejects stale replies and scopes results to the book
 test "Wiki chat renders file search and a non-importing drop target" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_wiki_focus_workspace(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-demo",
@@ -488,7 +486,7 @@ test "Wiki chat keeps a general task conversation without exposing its id" {
     [{ role: "user", content: "Validate this presentation.", }],
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(render_wiki_focus_workspace(dispatch, next)),
+    component_of_html(render_wiki_focus_workspace(dispatch, next)),
   )
   assert_true(markup.contains("Validate this presentation."))
   assert_false(markup.contains("general-task-2"))
@@ -525,7 +523,7 @@ test "Wiki chat keeps removable typed context visible beside the composer" {
     1,
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(render_wiki_focus_workspace(dispatch, with_context)),
+    component_of_html(render_wiki_focus_workspace(dispatch, with_context)),
   )
   assert_true(markup.contains("sample.docx · paragraph 2"))
   assert_true(markup.contains("Remove context sample.docx · paragraph 2"))
@@ -574,7 +572,7 @@ test "Wiki chat reports approved preferences used without exposing prompt intern
 test "Inbox note composer has stable accessible keyboard targets" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_inbox_pane(dispatch, init_model())),
+    component_of_html(render_inbox_pane(dispatch, init_model())),
   )
   assert_true(markup.contains("data-testid=\"wiki-inbox-title\""))
   assert_true(markup.contains("aria-label=\"Inbox note title\""))
@@ -706,7 +704,7 @@ test "captured media is visible and sent through normal document chat" {
     ],
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(render_wiki_focus_workspace(dispatch, model)),
+    component_of_html(render_wiki_focus_workspace(dispatch, model)),
   )
   assert_true(markup.contains("inbox/imports/whiteboard.png"))
   assert_true(markup.contains("Remove captured file"))
@@ -1034,7 +1032,7 @@ test "wiki chat hides terminal status labels and renders assistant messages with
     Some("MoonDesk is working quietly…"),
   )
   let assistant_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       wiki_chat_entry_view({
         role: "assistant",
         content: "**Summary**\n> First section.",

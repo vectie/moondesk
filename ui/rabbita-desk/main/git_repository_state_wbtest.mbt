@@ -35,7 +35,7 @@ test "Code repository context shows branch, paths, and truthful change states" {
     git_projection: Some(projection),
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_git_repository_context(code_mode_test_dispatch, model),
     ),
   )
@@ -55,7 +55,7 @@ test "Code repository context shows branch, paths, and truthful change states" {
     model,
   )
   let searched_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_git_repository_context(code_mode_test_dispatch, searched),
     ),
   )
@@ -68,7 +68,7 @@ test "Code repository context shows branch, paths, and truthful change states" {
     model,
   )
   let reviewed_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_git_repository_context(code_mode_test_dispatch, reviewed_only),
     ),
   )
@@ -163,7 +163,7 @@ test "Code diff result stays scoped to the selected file and HEAD" {
     opened,
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_git_repository_context(code_mode_test_dispatch, loaded),
     ),
   )
@@ -183,7 +183,7 @@ test "Code diff result stays scoped to the selected file and HEAD" {
   )
   assert_eq(selected_line.git_diff_selected_line, 1)
   let selected_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_git_repository_context(code_mode_test_dispatch, selected_line),
     ),
   )
@@ -194,7 +194,7 @@ test "Code diff result stays scoped to the selected file and HEAD" {
     loaded,
   )
   let second_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_git_repository_context(code_mode_test_dispatch, second_hunk),
     ),
   )
@@ -223,7 +223,7 @@ test "Code diff result stays scoped to the selected file and HEAD" {
     opened,
   )
   let failure_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_git_repository_context(code_mode_test_dispatch, failed),
     ),
   )
@@ -245,7 +245,7 @@ test "Code diff result stays scoped to the selected file and HEAD" {
     opened,
   )
   let binary_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_git_repository_context(code_mode_test_dispatch, binary),
     ),
   )
@@ -347,7 +347,7 @@ test "review progress follows current HEAD and unsent notes block file switches"
     ],
   }
   let complete_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_git_repository_context(code_mode_test_dispatch, {
         ..current,
         git_review_progress: Some(complete),
@@ -365,7 +365,7 @@ test "review progress follows current HEAD and unsent notes block file switches"
   )
   assert_true(outdated_progress.git_review_progress is None)
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_git_repository_context(code_mode_test_dispatch, current),
     ),
   )
@@ -482,7 +482,7 @@ test "local Code review is tied to the loaded patch and preserves failed notes" 
     model,
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_git_review_controls(code_mode_test_dispatch, loaded, diff),
     ),
   )
@@ -580,7 +580,7 @@ test "GitHub context names remote authority and refuses stale branch responses" 
     model,
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_context(code_mode_test_dispatch, loaded, "feature/review"),
     ),
   )
@@ -642,7 +642,7 @@ test "GitHub PR comment draft survives failed publication and rejects stale resu
     github_context: Some(context),
   }
   let context_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_context(code_mode_test_dispatch, model, "feature/review"),
     ),
   )
@@ -679,7 +679,7 @@ test "GitHub PR comment draft survives failed publication and rejects stale resu
   )
   assert_eq(stale.github_comment_draft, "Please review this")
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_context(code_mode_test_dispatch, failed, "feature/review"),
     ),
   )
@@ -696,7 +696,7 @@ test "GitHub PR comment draft survives failed publication and rejects stale resu
     }),
   }
   let disconnected_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_context(
         code_mode_test_dispatch, disconnected, "feature/review",
       ),
@@ -716,7 +716,7 @@ test "GitHub PR comment draft survives failed publication and rejects stale resu
     github_comment_error: "",
   }
   let moved_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_context(code_mode_test_dispatch, moved, "feature/review"),
     ),
   )
@@ -770,7 +770,7 @@ test "GitHub saved draft restores and discard waits for storage receipt" {
     github_context: Some({ ..context, state: "unavailable", pull_requests: [], }),
   }
   let offline_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_context(code_mode_test_dispatch, offline, "feature/review"),
     ),
   )
@@ -870,7 +870,7 @@ test "GitHub remote line review stays bound to exact PR head and retains failed 
     opened,
   )
   let recovery_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_inline_review(
         code_mode_test_dispatch, failed_load, "book-a", head,
       ),
@@ -931,7 +931,7 @@ test "GitHub remote line review stays bound to exact PR head and retains failed 
   )
   assert_eq(loaded.github_inline_path, "src/main.mbt")
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_inline_review(
         code_mode_test_dispatch, loaded, "book-a", head,
       ),
@@ -950,7 +950,7 @@ test "GitHub remote line review stays bound to exact PR head and retains failed 
     loaded,
   )
   let filtered_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_inline_review(
         code_mode_test_dispatch, filtered, "book-a", head,
       ),
@@ -965,7 +965,7 @@ test "GitHub remote line review stays bound to exact PR head and retains failed 
     loaded,
   )
   let empty_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_inline_review(
         code_mode_test_dispatch, no_matches, "book-a", head,
       ),
@@ -1093,7 +1093,7 @@ test "saved PR line draft remains accessible when GitHub is offline" {
     github_context: Some(context),
   }
   let inventory = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_context(code_mode_test_dispatch, model, "feature/review"),
     ),
   )
@@ -1106,7 +1106,7 @@ test "saved PR line draft remains accessible when GitHub is offline" {
   assert_eq(opened.github_inline_draft, "Retained line note")
   assert_true(opened.github_inline_saved)
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_github_inline_review(
         code_mode_test_dispatch, opened, "book-a", head,
       ),

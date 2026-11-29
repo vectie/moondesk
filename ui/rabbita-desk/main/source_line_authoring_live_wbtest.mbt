@@ -52,7 +52,7 @@ async test "line authoring live host indents duplicates edits saves and reopens 
   let expected = "fn main {\n  println(\"Hello 🚀\")\n  println(\"Launch\")\n  println(\"Ready\")\n}\n"
   source_literal_live_send(cell, EditDraft(expected))
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_source_editor(fn(_) { @rabbita.none }, cell.val.source_pane),
     ),
   )

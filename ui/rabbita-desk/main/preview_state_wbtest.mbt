@@ -151,7 +151,7 @@ test "preview rendering follows typed state instead of status prose" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let path = "wiki/current.md"
   let loading_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_desk_inline_preview(dispatch, {
         ..preview_state_test_model(path),
         preview_state: Some(Loading),
@@ -162,7 +162,7 @@ test "preview rendering follows typed state instead of status prose" {
   assert_true(loading_markup.contains("data-state=\"loading\""))
   assert_true(loading_markup.contains("Opening preview"))
   let ready_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_desk_inline_preview(dispatch, {
         ..preview_state_test_model(path),
         preview: Some(preview_state_test_preview(path, "ready body")),
@@ -174,7 +174,7 @@ test "preview rendering follows typed state instead of status prose" {
   assert_true(ready_markup.contains("ready body"))
   assert_false(ready_markup.contains("Opening preview"))
   let failed_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_desk_inline_preview(dispatch, {
         ..preview_state_test_model(path),
         preview_state: Some(RecoverableError),

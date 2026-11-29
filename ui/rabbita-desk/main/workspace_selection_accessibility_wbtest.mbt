@@ -2,7 +2,7 @@
 test "MoonBook rows expose exactly one semantic selection" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_desk_workspace_sidebar(dispatch, {
         ..init_model(),
         selected_workspace_id: "book-alpha",

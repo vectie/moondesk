@@ -15,7 +15,7 @@ test "Code export appears only for a canonical selected conversation" {
     mooncode_sessions: [session],
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_mooncode_center(code_mode_test_dispatch, model)),
+    component_of_html(render_mooncode_center(code_mode_test_dispatch, model)),
   )
   assert_true(markup.contains("data-testid=\"mooncode-export-conversation\""))
   assert_true(markup.contains("/api/mooncode/sessions/session-export/export"))
@@ -23,7 +23,7 @@ test "Code export appears only for a canonical selected conversation" {
     markup.contains("data-i18n-aria-label=\"code.export_conversation\""),
   )
   let empty = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_center(code_mode_test_dispatch, init_model()),
     ),
   )

@@ -21,7 +21,7 @@ test "owner card decodes actual CLI fixtures and keeps exact action and evidence
     )
     let value = run.owner_summary.unwrap()
     let html = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_moonflow_owner_summary(
           dispatch,
           { ..init_model(), moonflow_runs_state: None, },
@@ -62,7 +62,7 @@ test "owner completion is hidden for stale loading mismatched and legacy observa
   let ready_model = { ..init_model(), moonflow_runs_state: None, }
   for state in [Some(Stale), Some(Loading), Some(RecoverableError)] {
     let html = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_moonflow_owner_summary(
           dispatch,
           { ..ready_model, moonflow_runs_state: state, },
@@ -96,7 +96,7 @@ test "owner completion is hidden for stale loading mismatched and legacy observa
     ] {
     assert_true(moonflow_owner_unavailable(ready_model, run) is Some(_))
     let html = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_moonflow_owner_summary(dispatch, ready_model, run),
       ),
     )

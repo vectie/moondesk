@@ -262,14 +262,14 @@ test "Town exact import view explains original binding privacy ordinary route an
     agent_import: inspected,
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_agent_import(dispatch, model)),
+    component_of_html(render_agent_import(dispatch, model)),
   )
   assert_true(markup.contains("publisher-original"))
   assert_true(markup.contains("listing-original"))
   assert_true(markup.contains("not a signature"))
   assert_true(markup.contains("does not launch packaged apps"))
   let waiting = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_agent_import(dispatch, {
         ..model,
         agent_import: exact_import_awaiting_binding(),

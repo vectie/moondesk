@@ -15,7 +15,13 @@ fn legacy_show_bytes(values : FixedArray[Byte]) -> String {
     if i > 0 {
       out.write_string(", ")
     }
-    out.write_string(Show::to_string(value))
+    // Byte now renders as UInt8 decimal; keep this library's legacy text API.
+    let hex = "0123456789ABCDEF"
+    let byte = value.to_int()
+    out.write_string("b'\\x")
+    out.write_char(hex[byte / 16].to_int().unsafe_to_char())
+    out.write_char(hex[byte % 16].to_int().unsafe_to_char())
+    out.write_string("'")
   }
   out.write_string("]")
   out.to_string()

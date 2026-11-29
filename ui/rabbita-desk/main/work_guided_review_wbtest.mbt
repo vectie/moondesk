@@ -18,7 +18,7 @@ extern "js" fn guided_desk_visible(html : String, text : String) -> Bool =
 ///|
 fn guided_desk_markup(model : Model) -> String {
   render_test_dom(
-    @rabbita.static_cell(render_work_handoff(code_mode_test_dispatch, model)),
+    component_of_html(render_work_handoff(code_mode_test_dispatch, model)),
   )
 }
 
@@ -106,14 +106,14 @@ test "guided original result never substitutes later session messages" {
     ),
   }
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_work_handoff_original_result(model, session, "C?0"),
     ),
   )
   assert_true(html.contains("Original result &lt;exact&gt;"))
   assert_false(html.contains("Later result"))
   let absent = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_work_handoff_original_result(model, session, "missing"),
     ),
   )

@@ -106,7 +106,7 @@ test "retained UI binds all context and escapes bounded preview before exact dow
   )
   assert_false(url.contains("retained/output.json"))
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_retained(
         code_mode_test_dispatch,
         ready,
@@ -238,7 +238,7 @@ test "retained UI rejects mismatched response and shows missing changed unsuppor
       pending,
     )
     let html = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_moonflow_retained(
           code_mode_test_dispatch,
           unavailable,
@@ -252,7 +252,7 @@ test "retained UI rejects mismatched response and shows missing changed unsuppor
   let run = pending.moonflow_runs[0]
   let unsupported = { ..run, single_step_actions: None, }
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_retained_references(
         code_mode_test_dispatch,
         pending,
@@ -319,7 +319,7 @@ test "retained compiled UI consumes actual native HTTP and preserves exact downl
       pending,
     )
     let html = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_moonflow_retained(code_mode_test_dispatch, ready, run),
       ),
     )

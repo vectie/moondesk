@@ -323,7 +323,7 @@ test "exact review UI disables unmapped humans and binds head bytes subject and 
     unchanged.moonflow_retained.unwrap().review.unwrap().request is None,
   )
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_exact_review(code_mode_test_dispatch, retained),
     ),
   )

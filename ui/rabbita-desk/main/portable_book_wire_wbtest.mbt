@@ -261,7 +261,7 @@ test "portable Book decodes and renders unchanged real pack wire proof" {
   assert_true(ready.prepared is Some(_))
   assert_eq(ready.error, "")
   let html = render_test_dom(
-    @rabbita.static_cell(render_portable_book_inspection(prepared, true)),
+    component_of_html(render_portable_book_inspection(prepared, true)),
   )
   assert_eq(
     html.split("data-testid=\"portable-book-member\"").count(),

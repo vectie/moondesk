@@ -431,7 +431,7 @@ test "followup view separates original pending guidance immutable input and actu
     work_handoff: { ..model.work_handoff, continuation: state, },
   }
   let html = render_test_dom(
-    @rabbita.static_cell(render_work_handoff(code_mode_test_dispatch, model)),
+    component_of_html(render_work_handoff(code_mode_test_dispatch, model)),
   )
   for
     text in [

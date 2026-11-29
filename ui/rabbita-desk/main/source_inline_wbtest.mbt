@@ -28,7 +28,7 @@ test "inline toolbar captures actual backward UTF16 selection with one undo step
   assert_eq(undone.draft, text)
   assert_eq(update_source_pane(undone, RedoEdit).draft, next.source_pane.draft)
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_source_editor(fn(_) { @rabbita.none }, next.source_pane),
     ),
   )
@@ -100,7 +100,7 @@ test "inline empty multiline repeated and unavailable states remain explicit" {
   for state in [saving, init_source_pane("book-demo", "")] {
     assert_eq(update_source_pane(state, WrapMarkdown(Bold)), state)
     let html = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_source_line_authoring(fn(_) { @rabbita.none }, state),
       ),
     )

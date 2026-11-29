@@ -150,7 +150,7 @@ test "library selection errors stay visible without clearing current state" {
 test "library selection status is rendered beside the library control" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_desk_library_diagnostics(dispatch, {
         ..init_model(),
         host_status: "Could not choose a library folder",

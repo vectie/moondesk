@@ -6,32 +6,12 @@ import {
   "ivgtr/moonzip/internal/zip",
 }
 
-pkgtype(kind: "executable")
+pkgtype(kind: "foreign_library")
 
 options(
   targets: {
     "js_ffi.mbt": [ "js" ],
     "wasm_ffi.mbt": [ "wasm", "wasm-gc", "native", "llvm" ],
   },
-  link: {
-    "js": {
-      "exports": [
-        "set_level",
-        "set_encoding",
-        "gzip_compress",
-        "gzip_decompress",
-        "zlib_compress",
-        "zlib_decompress",
-        "deflate_compress",
-        "deflate_decompress",
-        "decompress_auto",
-        "unzip_list",
-        "unzip_extract",
-        "zip_add_entry",
-        "zip_build",
-        "zip_clear",
-      ],
-      "format": "iife",
-    },
-  },
+  link: { "js": { "format": "iife" } },
 )

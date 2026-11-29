@@ -227,7 +227,7 @@ test "named deliverable view offers actual file actions with no acknowledgment g
   )
   let dispatch : Dispatch[Msg] = _ => @rabbita.none
   let markup = render_test_dom(
-    @rabbita.static_cell(render_portable_book_groups(dispatch, state)),
+    component_of_html(render_portable_book_groups(dispatch, state)),
   )
   for
     text in [
@@ -238,7 +238,7 @@ test "named deliverable view offers actual file actions with no acknowledgment g
   }
   assert_false(markup.contains("checkbox"))
   let picker = render_test_dom(
-    @rabbita.static_cell(render_portable_book_picker(dispatch, state)),
+    component_of_html(render_portable_book_picker(dispatch, state)),
   )
   assert_true(picker.contains("In Demo app: index.html"))
   assert_true(picker.contains("Add to Demo app: css/main.css"))

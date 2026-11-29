@@ -73,7 +73,7 @@ test "work agenda renders normal-language schedule and recent results" {
     ],
   }
   let markup = render_test_dom(
-    @rabbita.static_cell(render_work_agenda(code_mode_test_dispatch, model)),
+    component_of_html(render_work_agenda(code_mode_test_dispatch, model)),
   )
   assert_true(markup.contains("Agenda"))
   assert_true(markup.contains("Due now"))

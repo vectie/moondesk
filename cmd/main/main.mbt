@@ -4,8 +4,8 @@ async fn main {
   match args[1:] {
     ["serve", .. rest] => run_serve(rest.to_owned())
     ["desktop", .. rest] => run_desktop(rest.to_owned())
-    ["bundle", .. rest] => if !run_bundle(rest.to_owned()) { @sys.exit(1) }
-    ["release", .. rest] => if !run_release(rest.to_owned()) { @sys.exit(1) }
+    ["bundle", .. rest] => if !run_bundle(rest.to_owned()) { @env.exit(1) }
+    ["release", .. rest] => if !run_release(rest.to_owned()) { @env.exit(1) }
     ["launch-agent", .. rest] => run_launch_agent(rest.to_owned())
     ["install-launch-agent", .. rest] =>
       run_install_launch_agent(rest.to_owned())

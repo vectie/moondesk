@@ -61,7 +61,7 @@ async test "Markdown authoring live host opens reorders edits saves and reopens 
   let expected = cell.val.source_pane.draft
   assert_true(expected.contains("Launch email ready for the pilot group."))
   let html = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_source_editor(fn(_) { @rabbita.none }, cell.val.source_pane),
     ),
   )

@@ -40,7 +40,7 @@ test "desk hides dot files and dot folders by default and toggles them cleanly" 
   assert_eq(filtered_desk_entries(model)[1].path, "notes/opening.md")
 
   let outline_hidden = render_test_dom(
-    @rabbita.static_cell(render_desk_folder_outline(dispatch, model)),
+    component_of_html(render_desk_folder_outline(dispatch, model)),
   )
   assert_false(outline_hidden.contains(".moonsuite"))
   assert_false(outline_hidden.contains(".git"))
@@ -55,7 +55,7 @@ test "desk hides dot files and dot folders by default and toggles them cleanly" 
   assert_eq(filtered_desk_entries(toggled).length(), 6)
 
   let outline_shown = render_test_dom(
-    @rabbita.static_cell(render_desk_folder_outline(dispatch, toggled)),
+    component_of_html(render_desk_folder_outline(dispatch, toggled)),
   )
   assert_true(outline_shown.contains(".moonsuite"))
   assert_true(outline_shown.contains(".git"))

@@ -77,7 +77,7 @@ test "single step compiled UI renders actual HTTP Review after lost response rec
     pending,
   )
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_moonflow_single_step(code_mode_test_dispatch, reviewed, projection),
     ),
   )

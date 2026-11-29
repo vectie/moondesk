@@ -37,7 +37,7 @@ test "Code skill catalog keeps MoonClaw provenance and ignores old workspace rep
   )
   assert_false(loaded.mooncode_skills_loading)
   let markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_skill_catalog(code_mode_test_dispatch, loaded),
     ),
   )
@@ -55,7 +55,7 @@ test "Code skill catalog keeps MoonClaw provenance and ignores old workspace rep
   assert_false(hidden.mooncode_skills_visible)
   let switched = { ..loaded, selected_workspace_id: "book-b", }
   let switched_markup = render_test_dom(
-    @rabbita.static_cell(
+    component_of_html(
       render_mooncode_skill_catalog(code_mode_test_dispatch, switched),
     ),
   )

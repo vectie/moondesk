@@ -62,7 +62,7 @@ test "compiled step UI renders actual native HTTP preparation and imported revis
       "prepared",
     )
     let markup = render_test_dom(
-      @rabbita.static_cell(
+      component_of_html(
         render_moonflow_plan_authoring(code_mode_test_dispatch, prepared),
       ),
     )
