@@ -12,6 +12,34 @@ test "source path typing does not open until explicit request" {
 }
 
 ///|
+test "saved TeX sources offer MoonStem PDF builds" {
+  let loading = update_source_pane(
+    init_source_pane("book", "chat"),
+    RequestSource("paper/main.tex"),
+  )
+  let preview = @desk.preview(
+    @desk.file_entry(workspace_id="book", path="paper/main.tex"),
+    body="\\documentclass{article}",
+  )
+  let ready = update_source_pane(
+    loading,
+    PreviewResult(source_pane_identity(loading), Ok(preview)),
+  )
+  let dispatch = fn(_) { @rabbita.none }
+  let saved = render_test_dom(
+    component_of_html(render_source_editor(dispatch, ready)),
+  )
+  assert_true(saved.contains("data-action=\"source-latex-build\""))
+  assert_true(saved.contains("Build PDF"))
+  assert_true(saved.contains("data-testid=\"moonstem-preview\""))
+  let dirty = update_source_pane(ready, EditDraft("New draft"))
+  let markup = render_test_dom(
+    component_of_html(render_source_editor(dispatch, dirty)),
+  )
+  assert_true(markup.contains("Save to build PDF"))
+}
+
+///|
 test "empty source view has no saved claim and cannot open a blank path" {
   let source = init_source_pane("book", "chat")
   let markup = render_test_dom(

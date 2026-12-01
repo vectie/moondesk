@@ -3,6 +3,8 @@ fn render_source_editor(
   dispatch : Dispatch[Msg],
   source : SourcePaneState,
 ) -> @rabbita.Html {
+  let latex = source.content is Ready(_) &&
+    source.requested_path.to_lower().has_suffix(".tex")
   section(
     class="source-editor",
     attrs=@html.Attrs::build()
@@ -124,6 +126,11 @@ fn render_source_editor(
             span(if source.saving { "Saving..." } else { "Save" }),
           ],
         ),
+        if latex {
+          render_moonstem_build_action(source)
+        } else {
+          @html.nothing
+        },
         details(
           class="source-file-actions",
           attrs=@html.Attrs::build().data_set("popup", "source-actions"),
@@ -181,61 +188,74 @@ fn render_source_editor(
           ]),
         ]),
       ]),
-      div(class="source-editor-workbench", [
-        pre(
-          class="source-editor-line-numbers",
-          attrs=@html.Attrs::build()
-            .data_set("testid", "source-line-numbers")
-            .aria_hidden("true"),
-          source_pane_line_numbers(source),
-        ),
-        pre(
-          class="source-editor-highlight",
-          attrs=@html.Attrs::build()
-            .data_set("testid", "source-highlight")
-            .aria_hidden("true"),
-          code(""),
-        ),
-        textarea(
-          class="source-editor-input",
-          attrs=@html.Attrs::build()
-            .data_set("testid", "source-editor-input")
-            .aria_label("Source editor")
-            .wrap("off")
-            .spellcheck(false)
-            .autocapitalize("off")
-            .on_keydown(keyboard => {
-              if !source_pane_editable(source) {
-                return @rabbita.none
-              }
-              match
-                source_line_shortcut(
-                  keyboard.key(),
-                  keyboard.ctrl_key() || keyboard.meta_key(),
-                  keyboard.shift_key(),
-                  keyboard.alt_key(),
-                  keyboard.is_composing(),
-                ) {
-                Some(action) => {
-                  @dom.IsEvent::prevent_default(keyboard)
-                  @dom.IsEvent::stop_propagation(keyboard)
-                  dispatch(SourcePane(action))
+      div(class="source-editor-document", [
+        div(class="source-editor-workbench", [
+          pre(
+            class="source-editor-line-numbers",
+            attrs=@html.Attrs::build()
+              .data_set("testid", "source-line-numbers")
+              .aria_hidden("true"),
+            source_pane_line_numbers(source),
+          ),
+          pre(
+            class="source-editor-highlight",
+            attrs=@html.Attrs::build()
+              .data_set("testid", "source-highlight")
+              .aria_hidden("true"),
+            code(""),
+          ),
+          textarea(
+            class="source-editor-input",
+            attrs=@html.Attrs::build()
+              .data_set("testid", "source-editor-input")
+              .aria_label("Source editor")
+              .wrap("off")
+              .spellcheck(false)
+              .autocapitalize("off")
+              .on_keydown(keyboard => {
+                if !source_pane_editable(source) {
+                  return @rabbita.none
                 }
-                None => @rabbita.none
-              }
-            })
-            .disabled(!source_pane_editable(source)),
-          rows=12,
-          value=source.draft,
-          placeholder=match source.content {
-            Empty => "Open a workspace source file to begin editing."
-            Loading => "Loading source..."
-            Unsupported(reason) | Failed(reason) => reason
-            Ready(_) => ""
-          },
-          on_input=fn(value) { dispatch(SourcePane(EditDraft(value))) },
-          "",
-        ),
+                match
+                  source_line_shortcut(
+                    keyboard.key(),
+                    keyboard.ctrl_key() || keyboard.meta_key(),
+                    keyboard.shift_key(),
+                    keyboard.alt_key(),
+                    keyboard.is_composing(),
+                  ) {
+                  Some(action) => {
+                    @dom.IsEvent::prevent_default(keyboard)
+                    @dom.IsEvent::stop_propagation(keyboard)
+                    dispatch(SourcePane(action))
+                  }
+                  None => @rabbita.none
+                }
+              })
+              .disabled(!source_pane_editable(source)),
+            rows=12,
+            value=source.draft,
+            placeholder=match source.content {
+              Empty => "Open a workspace source file to begin editing."
+              Loading => "Loading source..."
+              Unsupported(reason) | Failed(reason) => reason
+              Ready(_) => ""
+            },
+            on_input=fn(value) { dispatch(SourcePane(EditDraft(value))) },
+            "",
+          ),
+        ]),
+        if latex {
+          div(
+            class="moonstem-preview",
+            attrs=@html.Attrs::build()
+              .data_set("testid", "moonstem-preview")
+              .hidden(true),
+            ([] : Array[@rabbita.Html]),
+          )
+        } else {
+          @html.nothing
+        },
       ]),
       div(
         class="source-editor-assist",

@@ -295,6 +295,8 @@ fn source_pane_language_label(state : SourcePaneState) -> String {
     "Markdown"
   } else if path.has_suffix(".json") {
     "JSON"
+  } else if path.has_suffix(".tex") {
+    "LaTeX"
   } else if path.has_suffix(".js") || path.has_suffix(".mjs") {
     "JavaScript"
   } else if path.has_suffix(".ts") || path.has_suffix(".tsx") {

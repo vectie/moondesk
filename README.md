@@ -109,6 +109,19 @@ Desktop launch mode:
 moon run cmd/main -- desktop <workspace-root> --ui ui/rabbita-desk/dist --port 4199
 ```
 
+### LaTeX in Code
+
+On macOS, build the sibling MoonStem project in `../moonstem` and set
+`MOONSTEM_BIN` to its executable when starting MoonDesk. MoonDesk also
+discovers the helper at `~/.local/bin/moonstem`. Install Tectonic or set
+`MOONSTEM_TECTONIC` to its absolute executable path. Set
+`MOONSTEM_TEXLIVE_ROOT` to use XeLaTeX with Biber or BibTeX through a macOS
+TeX Live installation. A bundle that ships TeX Live can set this in its launcher.
+
+Open your Book's main `.tex` file in Code. Save changes, then choose **Build
+PDF** to preview and download the compiled document. Build errors appear
+beside the editor and link to project files when line information is available.
+
 Create a LaunchAgent template for login startup:
 
 ```sh

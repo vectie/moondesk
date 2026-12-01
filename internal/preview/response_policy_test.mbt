@@ -4,6 +4,7 @@ test "classifies every supported MIME type and fallback exactly" {
     ("index.html", "text/html; charset=utf-8"),
     ("styles.css", "text/css; charset=utf-8"),
     ("app.js", "application/javascript"),
+    ("pdf.worker.mjs", "application/javascript"),
     ("data.json", "application/json"),
     ("icon.svg", "image/svg+xml"),
     ("image.png", "image/png"),

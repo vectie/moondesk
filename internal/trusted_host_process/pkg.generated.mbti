@@ -13,6 +13,8 @@ pub async fn bootout_launch_agent(ManagedLaunchAgent) -> Int32
 
 pub async fn bootstrap_launch_agent(ManagedLaunchAgent) -> Int32
 
+pub async fn build_latex_pdf(String, String) -> Result[Bytes, @json.Json]
+
 pub async fn build_lepusa_runtime(String) -> Int32
 
 pub async fn build_moondesk_sidecar(String) -> Int32

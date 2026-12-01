@@ -1,0 +1,71 @@
+.source-editor-document {
+  min-width: 0;
+}
+
+.source-editor-document:has(.moonstem-preview:not([hidden])) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.source-editor-document:has(.moonstem-preview:not([hidden])) > * {
+  flex: 1 1 min(100%, 270px);
+}
+
+.source-editor-document:has(.moonstem-preview:not([hidden])) .source-editor-input {
+  min-height: 220px;
+}
+
+.moonstem-preview {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--mooncode-line);
+  border-radius: 8px;
+  background: var(--mooncode-field);
+}
+
+.moonstem-preview[hidden], .moonstem-preview [hidden] { display: none; }
+
+.moonstem-preview-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px;
+  border-bottom: 1px solid var(--mooncode-line);
+}
+
+.moonstem-preview-toolbar a { text-decoration: none; }
+.moonstem-preview-toolbar :is(button, a) { flex-shrink: 0; }
+.moonstem-preview-toolbar a { margin-inline-start: auto; }
+.moonstem-preview-toolbar button:disabled { opacity: .45; cursor: default; }
+.moonstem-status:not(:empty), .moonstem-diagnostics { padding: 8px; }
+.moonstem-status { margin: 0; overflow-wrap: anywhere; }
+.moonstem-status[data-error] { font-weight: 600; }
+.moonstem-diagnostics { max-height: 11rem; overflow: auto; }
+.moonstem-diagnostics summary { cursor: pointer; }
+.moonstem-diagnostics pre { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.moonstem-diagnostics button { display: block; margin-block-start: 8px; text-align: start; }
+
+.moonstem-preview-page {
+  min-height: 0;
+  max-height: min(60vh, 660px);
+  overflow: auto;
+  padding: 10px;
+}
+
+.moonstem-preview-page canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+  background: white;
+}
+
+.moonstem-preview-page[data-actual-size] canvas {
+  width: var(--moonstem-pdf-page-width);
+  max-width: none;
+}

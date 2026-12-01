@@ -788,6 +788,10 @@ export function installSourceEditorRuntime() {
     else if (action.dataset.action.startsWith('source-json-')) actJsonExplorer(editorParts(action), action, revealSourceLocation)
     else if (action.dataset.action === 'source-code-outline-select') selectCodeOutline(editorParts(action), action)
     else if (action.dataset.action.startsWith('source-navigation-')) navigateAction(editorParts(action), action.dataset.action.slice('source-navigation-'.length))
+    else if (action.dataset.action === 'source-latex-build' && !action.disabled) {
+      const parts = editorParts(action)
+      if (parts) void import('./moonstem-preview-runtime.js').then(module => module.buildMoonStemPreview(parts.surface))
+    }
     else if (action.dataset.action === 'source-compiler-check') void runCompilerDiagnostics(action)
     else if (action.dataset.action === 'source-go-definition') void runDefinitionLookup(action)
     else if (action.dataset.action === 'source-find-references') void runReferencesLookup(action)

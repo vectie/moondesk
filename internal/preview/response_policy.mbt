@@ -3,7 +3,7 @@ pub fn content_type(path : String) -> String {
   match @pathx.ext(path) {
     ".html" => "text/html; charset=utf-8"
     ".css" => "text/css; charset=utf-8"
-    ".js" => "application/javascript"
+    ".js" | ".mjs" => "application/javascript"
     ".json" => "application/json"
     ".svg" => "image/svg+xml"
     ".png" => "image/png"
