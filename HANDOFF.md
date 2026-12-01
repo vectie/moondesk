@@ -3,6 +3,15 @@
 Read this with `AGENTS.md` before starting work. Record concrete pitfalls and
 their resolution here; keep task-specific evidence in `docs/`.
 
+## LaTeX build and preview
+
+MoonDesk compiles saved LaTeX sources through MoonStem. Serve the PDF.js
+worker as JavaScript and load the preview on demand.
+
+Set `MOONSTEM_TEXLIVE_ROOT` for projects that need XeLaTeX and Biber. Bundle
+Biber for the target architecture so its bootstrap runs inside the compiler
+sandbox. Preserve compiler file-and-line diagnostics for source navigation.
+
 ## Pure-UI audit fixes: MoonGate links, storage guards & Code title clamping — 2026-11-25
 
 - Added a direct **Open MoonGate** link (`http://127.0.0.1:15721/ui/rabbita#providers`, `data-testid="moonclaw-open-moongate"`) inside `Coding setup → Models` (`mooncode-setup-runtime.js`).
