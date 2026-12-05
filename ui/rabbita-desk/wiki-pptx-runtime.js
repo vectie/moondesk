@@ -121,18 +121,102 @@ async function enhancePptxHost(host) {
     status.style.cssText = 'margin-left:auto;color:#64748b;font-size:11px;'
     status.textContent = `Slide ${idx + 1} / ${preview.slides.length}`
 
-    const duplicateBtn = makeBtn('+ Duplicate slide', 'Clone this slide after current', async () => {
+    const slideSelect = document.createElement('select')
+    slideSelect.id = 'pptx-slide-select'
+    slideSelect.title = 'Jump to slide'
+    slideSelect.style.cssText = 'height:28px;max-width:220px;padding:0 6px;font-size:12px;border:1px solid rgba(15,23,42,0.16);border-radius:6px;background:var(--bg-raised,#fff);color:inherit;'
+    for (let si = 0; si < preview.slides.length; si++) {
+      const opt = document.createElement('option')
+      opt.value = String(si)
+      const t = String(preview.slides[si]?.title || '').trim()
+      opt.textContent = t ? `${si + 1}. ${t.slice(0, 26)}` : `Slide ${si + 1}`
+      if (si === idx) opt.selected = true
+      slideSelect.appendChild(opt)
+    }
+    slideSelect.addEventListener('change', () => {
+      host.dataset.pptxSlideIndex = slideSelect.value
+      host.dataset.pptxRenderedKey = ''
+      void enhancePptxHost(host)
+    })
+
+    const moveSlide = async (delta) => {
+      const target = idx + delta
+      if (target < 0 || target >= preview.slides.length) return
+      status.textContent = 'Reordering…'
+      const order = preview.slides.map((_, i) => i)
+      const [moved] = order.splice(idx, 1)
+      order.splice(target, 0, moved)
+      try {
+        await savePptxOps(workspaceId, path, data.baseline, [
+          { op: 'reorder_slides', order },
+        ])
+        host.dataset.pptxSlideIndex = String(target)
+        host.dataset.pptxRenderedKey = ''
+        status.textContent = `Moved to ${target + 1}`
+        await enhancePptxHost(host)
+      } catch (e) {
+        status.textContent = String(e?.message || e)
+      }
+    }
+
+    const moveLeftBtn = makeBtn('Move ◀', 'Move slide earlier', () => void moveSlide(-1))
+    moveLeftBtn.disabled = idx <= 0
+    const moveRightBtn = makeBtn('Move ▶', 'Move slide later', () => void moveSlide(1))
+    moveRightBtn.disabled = idx >= preview.slides.length - 1
+
+    const duplicateBtn = makeBtn('+ Duplicate', 'Clone this slide after current', async () => {
       status.textContent = 'Duplicating…'
       try {
         await savePptxOps(workspaceId, path, data.baseline, [
           { op: 'clone_slide', template_slide: idx, insert_at: idx + 1 },
         ])
+        host.dataset.pptxSlideIndex = String(idx + 1)
         host.dataset.pptxRenderedKey = ''
         status.textContent = 'Duplicated'
         await enhancePptxHost(host)
       } catch (e) {
         status.textContent = String(e?.message || e)
       }
+    })
+
+    const deleteBtn = makeBtn('Delete slide', 'Delete current slide from PPTX', async () => {
+      if (preview.slides.length <= 1) return
+      status.textContent = 'Deleting…'
+      try {
+        await savePptxOps(workspaceId, path, data.baseline, [
+          { op: 'delete_slide', slide: idx },
+        ])
+        host.dataset.pptxSlideIndex = String(Math.max(0, idx - 1))
+        host.dataset.pptxRenderedKey = ''
+        status.textContent = 'Deleted'
+        await enhancePptxHost(host)
+      } catch (e) {
+        status.textContent = String(e?.message || e)
+      }
+    })
+    deleteBtn.disabled = preview.slides.length <= 1
+
+    const exportNotesBtn = makeBtn('Export Notes', 'Download page-by-page speaker script (.md)', () => {
+      const md = (summary?.slides || preview.slides).map((sm, si) => {
+        const title = String(preview.slides[si]?.title || `Slide ${si + 1}`).trim()
+        const notes = String(sm?.notes || '').trim() || '(No speaker notes)'
+        return `## Slide ${String(si + 1).padStart(2, '0')}｜${title}\n\n${notes}\n`
+      }).join('\n---\n\n')
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${(path.split('/').pop() || 'presentation').replace(/\.pptx$/i, '')}-speaker-notes.md`
+      a.click()
+      globalThis.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      status.textContent = 'Notes exported'
+    })
+
+    const refreshBtn = makeBtn('↻', 'Reload PPTX from disk', async () => {
+      status.textContent = 'Reloading…'
+      cache.delete(`${workspaceId}::${path}`)
+      host.dataset.pptxRenderedKey = ''
+      await enhancePptxHost(host)
     })
 
     const askAiBtn = makeBtn('✨ Ask AI', 'Send slide context to Wiki Chat', () => {
@@ -207,7 +291,7 @@ async function enhancePptxHost(host) {
       globalThis.setTimeout(() => win.print(), 150)
     })
 
-    bar.append(prevBtn, nextBtn, duplicateBtn, exportPdfBtn, askAiBtn, status)
+    bar.append(prevBtn, slideSelect, nextBtn, moveLeftBtn, moveRightBtn, duplicateBtn, deleteBtn, exportNotesBtn, exportPdfBtn, refreshBtn, askAiBtn, status)
 
     // Inline shape editor when user clicks a shape in the SVG
     const shapeEditor = document.createElement('div')
@@ -251,17 +335,31 @@ async function enhancePptxHost(host) {
       })
     }
 
-    // Speaker notes inline editor
-    const notesRow = document.createElement('div')
-    notesRow.style.cssText = 'display:flex;gap:6px;align-items:center;'
-    const notesInput = document.createElement('input')
+    // Multi-line speaker notes editor (preserves paragraphs & shows speaking pace)
+    const notesBox = document.createElement('div')
+    notesBox.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(15,23,42,0.08);'
+    const notesHeader = document.createElement('div')
+    notesHeader.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;'
+    const notesTitle = document.createElement('strong')
+    notesTitle.style.cssText = 'font-size:12px;'
+    const notesMeta = document.createElement('span')
+    notesMeta.style.cssText = 'font-size:11px;color:#64748b;'
+    const notesInput = document.createElement('textarea')
     notesInput.id = 'pptx-slide-notes-input'
     notesInput.name = 'pptx_slide_notes'
-    notesInput.type = 'text'
+    notesInput.rows = 5
     notesInput.value = slideMeta.notes || ''
-    notesInput.placeholder = 'Speaker notes for this slide…'
-    notesInput.style.cssText = 'flex:1;height:28px;padding:0 8px;border:1px solid rgba(15,23,42,0.14);border-radius:6px;font-size:12px;'
-    const saveNotesBtn = makeBtn('Save notes', 'Save speaker notes to PPTX', async () => {
+    notesInput.placeholder = 'Speaker notes / spoken script for this slide (Cmd/Ctrl+Enter to save)…'
+    notesInput.style.cssText = 'width:100%;min-height:92px;padding:8px 10px;border:1px solid rgba(15,23,42,0.16);border-radius:6px;font-size:12.5px;line-height:1.55;font-family:inherit;resize:vertical;'
+    const syncNotesMeta = () => {
+      const len = notesInput.value.trim().length
+      const sec = Math.max(0, Math.round((len / 220) * 60))
+      notesTitle.textContent = `Speaker Script · Slide ${idx + 1}`
+      notesMeta.textContent = len > 0 ? `${len} chars · ~${sec}s` : 'Empty'
+    }
+    syncNotesMeta()
+    notesInput.addEventListener('input', syncNotesMeta)
+    const doSaveNotes = async () => {
       status.textContent = 'Saving notes…'
       try {
         await savePptxOps(workspaceId, path, data.baseline, [{
@@ -275,10 +373,21 @@ async function enhancePptxHost(host) {
       } catch (e) {
         status.textContent = String(e?.message || e)
       }
+    }
+    notesInput.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault()
+        void doSaveNotes()
+      }
     })
-    notesRow.append(notesInput, saveNotesBtn)
+    const saveNotesBtn = makeBtn('Save notes', 'Save multi-line speaker notes to PPTX', () => void doSaveNotes(), true)
+    const notesLeft = document.createElement('div')
+    notesLeft.style.cssText = 'display:flex;align-items:center;gap:8px;'
+    notesLeft.append(notesTitle, notesMeta)
+    notesHeader.append(notesLeft, saveNotesBtn)
+    notesBox.append(notesHeader, notesInput)
 
-    panel.append(bar, shapeEditor, notesRow)
+    panel.append(bar, shapeEditor, notesBox)
     host.appendChild(panel)
     host.dataset.pptxRenderedKey = renderKey
   } finally {
