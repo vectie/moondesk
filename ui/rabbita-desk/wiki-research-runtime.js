@@ -1,59 +1,97 @@
-// Domain-Agnostic 6-Stage Research Rigor & Independent Audit Workbench for MoonDesk.
-// Designed around universal principles of good research (Tension, Scope, Mechanism & Rivals,
-// Non-Tautology Measurement, Falsifiability, Bounded Contribution) — independent of any
-// specific paper — and capable of auditing any active MoonBook manuscript against those criteria.
+// General-Purpose 6-Stage Research Mind-Clarifier & Adversarial Critic Workbench.
+// Designed to clean up a researcher's thinking from raw ideas to bounded conclusions:
+// - Every stage has concise, editable fields that drive a live SVG diagram in real time.
+// - No fake regex "6/6 PASS" scorecards: shows honest structural completeness (what you've
+//   actually articulated vs. what is still blank/untested) and dispatches your structured
+//   thinking directly to MoonDesk's AI chat for brutal, adversarial peer-review critique.
 
-const STORAGE_KEY = 'moondesk.research_rigor.v2'
+const STORAGE_KEY = 'moondesk.research_mind_canvas.v3'
 
-const UNIVERSAL_STAGES = [
-  { id: 1, short: '1. 现象张力', title: 'Stage 1 · 真实张力 (Genuine Tension)', pillar: '准则 1：预期与现实的反差' },
-  { id: 2, short: '2. 边界单位', title: 'Stage 2 · 概念边界与分析单位 (Scope & Unit)', pillar: '准则 2：精确边界与排除项' },
-  { id: 3, short: '3. 机制与对手', title: 'Stage 3 · 因果机制与竞争性解释 (Mechanism & Rivals)', pillar: '准则 3：清晰机制与排除替代解释' },
-  { id: 4, short: '4. 独立测量', title: 'Stage 4 · 非同源独立测量 (Non-Tautology)', pillar: '准则 4：自变量与因变量物理/时间隔离' },
-  { id: 5, short: '5. 证伪检验', title: 'Stage 5 · 可证伪性与压力测试 (Falsifiability)', pillar: '准则 5：显式反驳条件与稳健性' },
-  { id: 6, short: '6. 适用边界', title: 'Stage 6 · 有界贡献与失效区 (Bounded Contribution)', pillar: '准则 5：声明结论在何处失效' },
+const STAGES = [
+  { id: 1, short: '1. 张力', title: 'Stage 1 · 真实张力 (Expected vs. Reality)', prompt: '不要写背景趋势，只写“常识预期”和“反常现实”的尖锐冲突。' },
+  { id: 2, short: '2. 边界', title: 'Stage 2 · 边界与排除项 (Scope & Exclusions)', prompt: '好研究靠“砍掉什么”来变锋利：写清核心分析单位和明确不研究什么。' },
+  { id: 3, short: '3. 机制', title: 'Stage 3 · 因果机制与对手 (Mechanism & Rivals)', prompt: '画出 X → M → Y 的主路径，并逼自己写下最可能推翻你的竞争性解释。' },
+  { id: 4, short: '4. 测量', title: 'Stage 4 · 非同源独立测量 (Non-Tautology)', prompt: '如果 X 和 Y 来自同一张问卷或同一种主观判断，整个研究就是循环论证。' },
+  { id: 5, short: '5. 证伪', title: 'Stage 5 · 可证伪性与可行性 (Falsifier & Data)', prompt: '写不出“什么结果会推翻它”的假设，不是科学假设；拿不到数据的设计只是空想。' },
+  { id: 6, short: '6. 失效区', title: 'Stage 6 · 有界贡献与失效区 (Where It Fails)', prompt: '诚实标出你的结论在什么条件下成立、在什么条件下一定会失效。' },
 ]
 
-const DEFAULT_GENERIC_MODEL = {
+const EMPTY_CANVAS = {
+  viewMode: 'single', // 'single' | 'overview'
   activeStage: 1,
-  // Stage 1 generic curve parameters: Expected linear vs Reality with friction
-  intensityX: 12,
-  moderatorQ: 1.6,
-  frictionBeta: 0.12,
-  // Stage 2 generic scope focus
-  selectedRing: 'core',
-  selectedRq: 'RQ1',
-  // Stage 3 generic DAG toggles
-  showRivals: true,
-  selectedNode: 'M',
-  // Stage 4 generic measurement focus
-  selectedSource: 'predictor',
-  // Stage 5 generic hypothesis focus
-  selectedHypothesis: 'H1',
-  // Stage 6 generic regime focus
-  selectedRegime: 'sweet_spot',
-  // Independent audit state (persisted per workspace)
-  audit: null,
+  // Stage 1
+  expected: '',
+  reality: '',
+  gapLabel: '',
+  // Stage 2
+  coreUnit: '',
+  contextBound: '',
+  outOfScope: '',
+  coreRq: '',
+  // Stage 3
+  driverX: '',
+  mechanismM: '',
+  outcomeY: '',
+  rival1: '',
+  rival2: '',
+  // Stage 4
+  xSource: '',
+  separation: '',
+  ySource: '',
+  // Stage 5
+  claim: '',
+  falsifier: '',
+  feasibility: '',
+  // Stage 6
+  holdsWhen: '',
+  failsWhen: '',
+  overEngWhen: '',
+  baselineWhen: '',
 }
 
-function readState(workspaceId) {
+const EXAMPLE_CANVAS = {
+  expected: '增加自动化工具投入，团队产出应线性增长',
+  reality: '超过临界规模后，返工与协调成本暴涨，净产出不升反降',
+  gapLabel: '非线性协调摩擦',
+  coreUnit: '单人/小团队—任务闭环（按周追踪）',
+  contextBound: '高复杂度、需要持续交付的知识工作',
+  outOfScope: '一次性玩具Demo、大企业科层政治、宏观融资',
+  coreRq: '在什么机制条件下，高密度工具投入会从“提效”逆转为“过载”？',
+  driverX: '自动化/并发投入密度',
+  mechanismM: '结构化规约与闭环验证能力',
+  outcomeY: '长期净交付质量与留存',
+  rival1: '操盘者既有经验/能力差异（选择偏差）',
+  rival2: '底层工具代际升级（外部冲击）',
+  xSource: '客观过程日志与事前协议编码 (t₀)',
+  separation: '物理数据源隔离 + 滞后 3 个月盲审',
+  ySource: '独立外部交付记录、返工率与真实留存 (t₁)',
+  claim: '只有在高规约能力下，提高并发密度才提升净产出；否则导致坍塌',
+  falsifier: '若低规约组提高并发后仍持续线性提效且无拐点，则核心命题被证伪',
+  feasibility: '已有 15 个真实项目周度日志，可在 12 周内补齐独立验收记录',
+  holdsWhen: '高耦合复杂任务 × 高规约/验证能力',
+  failsWhen: '高耦合复杂任务 × 低规约能力（失控坍塌）',
+  overEngWhen: '低耦合简单任务 × 高规约（过度工程化）',
+  baselineWhen: '低耦合简单任务 × 低规约（常规脚本即可）',
+}
+
+function readCanvas(workspaceId) {
   try {
     const all = JSON.parse(globalThis.localStorage?.getItem(STORAGE_KEY) || '{}')
-    return { ...DEFAULT_GENERIC_MODEL, ...(all[workspaceId] || {}) }
+    return { ...EMPTY_CANVAS, ...(all[workspaceId] || {}) }
   } catch {
-    return { ...DEFAULT_GENERIC_MODEL }
+    return { ...EMPTY_CANVAS }
   }
 }
 
-function writeState(workspaceId, patch) {
+function writeCanvas(workspaceId, patch) {
   try {
     const all = JSON.parse(globalThis.localStorage?.getItem(STORAGE_KEY) || '{}')
-    const next = { ...DEFAULT_GENERIC_MODEL, ...(all[workspaceId] || {}), ...patch }
+    const next = { ...EMPTY_CANVAS, ...(all[workspaceId] || {}), ...patch }
     all[workspaceId] = next
     globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(all))
     return next
   } catch {
-    return { ...DEFAULT_GENERIC_MODEL, ...patch }
+    return { ...EMPTY_CANVAS, ...patch }
   }
 }
 
@@ -64,714 +102,485 @@ function el(tag, className, text = '') {
   return node
 }
 
-function escapeHtml(text) {
-  return String(text || '')
+function esc(text, fallback = '（待填写）') {
+  const s = String(text || '').trim() || fallback
+  return s
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
 }
 
-// --- Independent Paper Audit Engine (Domain-Agnostic) ---
-
-async function collectWorkspaceMarkdownPaths(workspaceId) {
-  const paths = []
-  const queue = ['wiki', '']
-  const seenDirs = new Set()
-
-  while (queue.length > 0) {
-    const dir = queue.shift()
-    if (seenDirs.has(dir)) continue
-    seenDirs.add(dir)
-    try {
-      const url = `/api/workspaces/${encodeURIComponent(workspaceId)}/entries${dir ? `?path=${encodeURIComponent(dir)}` : ''}`
-      const res = await fetch(url)
-      if (!res.ok) continue
-      const entries = await res.json()
-      if (!Array.isArray(entries)) continue
-      for (const entry of entries) {
-        if (!entry || !entry.path) continue
-        if (entry.kind === 'Directory') {
-          if (entry.path.startsWith('wiki') && !entry.path.includes('/figures') && !entry.path.includes('/slides')) {
-            queue.push(entry.path)
-          }
-        } else if (
-          entry.path.endsWith('.md') &&
-          !entry.path.endsWith('04-research-structure.md') &&
-          !entry.path.endsWith('references.md') &&
-          !entry.path.endsWith('current-work.md') &&
-          !entry.path.endsWith('SUMMARY.md')
-        ) {
-          paths.push(entry.path)
-        }
-      }
-    } catch {
-      // ignore unreachable directory
-    }
-  }
-  return [...new Set(paths)]
+function clip(text, max = 18, fallback = '待填写') {
+  const s = String(text || '').trim()
+  if (!s) return fallback
+  return s.length > max ? `${s.slice(0, max - 1)}…` : s
 }
 
-function findSnippets(docs, regex, maxSnippets = 2) {
-  const hits = []
-  for (const doc of docs) {
-    const lines = doc.text.split(/\r?\n/)
-    for (let i = 0; i < lines.length; i += 1) {
-      const line = lines[i].trim()
-      if (!line || line.startsWith('```') || line.startsWith('| ---')) continue
-      if (regex.test(line)) {
-        const clean = line.replace(/^#+\s*/, '').slice(0, 120)
-        hits.push({ file: doc.path, line: i + 1, excerpt: clean })
-        if (hits.length >= maxSnippets) return hits
-      }
-    }
+function stageCompleteness(state) {
+  const filled = v => Boolean(String(v || '').trim())
+  const map = {
+    1: { done: filled(state.expected) && filled(state.reality), missing: [!filled(state.expected) && '常识预期', !filled(state.reality) && '反常现实'].filter(Boolean) },
+    2: { done: filled(state.coreUnit) && filled(state.outOfScope), missing: [!filled(state.coreUnit) && '核心分析单位', !filled(state.outOfScope) && '显式排除项'].filter(Boolean) },
+    3: { done: filled(state.driverX) && filled(state.mechanismM) && filled(state.outcomeY) && filled(state.rival1), missing: [!filled(state.driverX) && '驱动 X', !filled(state.mechanismM) && '机制 M', !filled(state.outcomeY) && '结果 Y', !filled(state.rival1) && '竞争性解释'].filter(Boolean) },
+    4: { done: filled(state.xSource) && filled(state.separation) && filled(state.ySource), missing: [!filled(state.xSource) && 'X 数据源', !filled(state.separation) && '隔离屏障', !filled(state.ySource) && 'Y 数据源'].filter(Boolean) },
+    5: { done: filled(state.claim) && filled(state.falsifier) && filled(state.feasibility), missing: [!filled(state.claim) && '核心主张', !filled(state.falsifier) && '显式证伪条件', !filled(state.feasibility) && '数据可行性'].filter(Boolean) },
+    6: { done: filled(state.holdsWhen) && filled(state.failsWhen), missing: [!filled(state.holdsWhen) && '有效区间', !filled(state.failsWhen) && '失效边界'].filter(Boolean) },
   }
-  return hits
+  const doneCount = Object.values(map).filter(item => item.done).length
+  return { map, doneCount }
 }
 
-function evaluateDocsAgainstRigor(docs) {
-  const combined = docs.map(d => d.text).join('\n')
-  const totalChars = combined.length
+// --- Live SVG Renderers (100% driven by user's own text) ---
 
-  const checks = [
-    {
-      stage: 1,
-      name: '现象与真实张力',
-      required: '必须明确指出“常识/基线预期”与“反常现实”之间的尖锐冲突（而非仅描述背景趋势）。',
-      signals: [
-        { label: '反常/悖论/张力表述', re: /(悖论|反常|张力|矛盾|却反而|不升反降|坍塌|paradox|tension|puzzle|counter-?intuitive|however)/i },
-        { label: '形式化或对比基线', re: /(预期|基线|线性|公式|模型|baseline|linear|expected)/i },
-      ],
-      gapHint: '未发现明确的反常张力或“预期 vs. 现实”分化表述，易沦为纯现状综述。',
-    },
-    {
-      stage: 2,
-      name: '概念边界与分析单位',
-      required: '必须界定核心构念的操作性边界、分析单位，并显式声明“不研究什么（排除项）”。',
-      signals: [
-        { label: '分析单位界定', re: /(分析单位|研究对象|样本|unit of analysis|sample|level of analysis)/i },
-        { label: '显式排除边界', re: /(排除|不纳入|不研究|边界|界定|exclude|out of scope|boundary|delimitation)/i },
-      ],
-      gapHint: '缺少显式的“排除项（Out of Scope）”或分析单位层级切分，概念容易泛化。',
-    },
-    {
-      stage: 3,
-      name: '因果机制与竞争性解释',
-      required: '必须说明中介/调节机制，并正面识别与控制替代性解释（内生性、选择偏差、混杂变量）。',
-      signals: [
-        { label: '机制/中介/调节路径', re: /(机制|中介|调节|门槛|路径|mechanism|mediat|moderat|threshold)/i },
-        { label: '竞争性解释/内生性控制', re: /(竞争性|替代解释|内生性|混杂|偏差|固定效应|安慰剂|工具变量|rival|confound|endogeneit|selection bias|alternative explanation)/i },
-      ],
-      gapHint: '未见系统的竞争性假说/替代解释检验（如内生性、选择偏差、遗漏变量控制）。',
-    },
-    {
-      stage: 4,
-      name: '非同源独立测量',
-      required: '自变量与因变量必须来自独立数据源或时间滞后窗口，避免同源偏差与循环定义（Tautology）。',
-      signals: [
-        { label: '多源/独立数据隔离', re: /(独立|账务|遥测|客观|双人|盲审|滞后|independent|archival|telemetry|lagged|multi-?source)/i },
-        { label: '同源偏差/构念效度防范', re: /(同源|共同方法|循环定义|构念效度|信效度|common method|tautolog|discriminant validity)/i },
-      ],
-      gapHint: '缺乏对“同源偏差 / 循环定义”的显式隔离设计（自变量与因变量可能源自同一批受访者或同一时点）。',
-    },
-    {
-      stage: 5,
-      name: '可证伪性与压力测试',
-      required: '每个核心假设都应给出明确的“证伪条件（什么结果会推翻它）”及稳健性/压力测试。',
-      signals: [
-        { label: '显式证伪条件', re: /(证伪|推翻|反驳|不显著则|拒绝原假设|falsif|disprov|refut)/i },
-        { label: '稳健性/敏感性分析', re: /(稳健性|敏感性|分组检验|交叉验证|bootstrap|robustness|sensitivity|placebo)/i },
-      ],
-      gapHint: '假设多为证实性陈述，缺少“若观测到何种反例即证伪本假设”的显式可证伪标准。',
-    },
-    {
-      stage: 6,
-      name: '有界贡献与失效区',
-      required: '必须诚实标定理论失效的边界条件与局限性，而非宣称普适成立。',
-      signals: [
-        { label: '适用边界与失效条件', re: /(适用边界|边界条件|局限|失效|不适用|前提条件|limitation|boundary condition|scope condition|fails when)/i },
-        { label: '理论/方法/实践贡献分层', re: /(理论贡献|方法贡献|实践启示|contribution|implication)/i },
-      ],
-      gapHint: '结论部分缺少显式的“失效区间 / 负向适用边界”声明。',
-    },
-  ]
-
-  const stages = checks.map(c => {
-    const matchedSignals = []
-    const missingSignals = []
-    const evidence = []
-    for (const sig of c.signals) {
-      const hits = findSnippets(docs, sig.re, 2)
-      if (hits.length > 0) {
-        matchedSignals.push(sig.label)
-        evidence.push(...hits)
-      } else {
-        missingSignals.push(sig.label)
-      }
-    }
-    let status = 'GAP'
-    if (matchedSignals.length === c.signals.length) status = 'PASS'
-    else if (matchedSignals.length > 0) status = 'PARTIAL'
-
-    return {
-      stage: c.stage,
-      name: c.name,
-      required: c.required,
-      status,
-      matchedSignals,
-      missingSignals,
-      evidence: evidence.slice(0, 3),
-      gapHint: status === 'PASS' ? '' : c.gapHint,
-    }
-  })
-
-  const passCount = stages.filter(s => s.status === 'PASS').length
-  const partialCount = stages.filter(s => s.status === 'PARTIAL').length
-  const gapCount = stages.filter(s => s.status === 'GAP').length
-
-  return {
-    auditedAt: new Date().toISOString(),
-    docCount: docs.length,
-    docPaths: docs.map(d => d.path),
-    totalChars,
-    passCount,
-    partialCount,
-    gapCount,
-    stages,
-  }
-}
-
-async function runIndependentPaperAudit(workspaceId) {
-  const paths = await collectWorkspaceMarkdownPaths(workspaceId)
-  const docs = []
-  for (const path of paths.slice(0, 12)) {
-    try {
-      const res = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/raw?path=${encodeURIComponent(path)}`)
-      if (!res.ok) continue
-      const text = await res.text()
-      if (text && text.trim().length > 0) {
-        docs.push({ path, text })
-      }
-    } catch {
-      // skip unreadable file
-    }
-  }
-  return evaluateDocsAgainstRigor(docs)
-}
-
-// --- Stage Visualizers (Domain-Agnostic, Model-Driven) ---
-
-function renderStage1Tension(state, rerender) {
-  const wrap = el('div', 'research-stage-viz')
-  const X = Number(state.intensityX) || 12
-  const Q = Number(state.moderatorQ) || 1.6
-  const beta = Number(state.frictionBeta) || 0.12
-  const alpha = 0.55
-  const gamma = 1.5
-
-  const calcLinear = x => x * Q - alpha * x - gamma
-  const calcActual = x => x * Q - alpha * x - (beta * x * x) / Q - gamma
-
-  const W = 480
-  const H = 225
-  const padL = 48
-  const padR = 20
-  const padT = 22
-  const padB = 34
-  const plotW = W - padL - padR
-  const plotH = H - padT - padB
-  const maxX = 20
-  const minY = -20
-  const maxY = 45
-
-  const px = x => padL + (x / maxX) * plotW
-  const py = y => padT + ((maxY - Math.max(minY, Math.min(maxY, y))) / (maxY - minY)) * plotH
-
-  const ptsLin = []
-  const ptsAct = []
-  for (let i = 0; i <= 40; i += 1) {
-    const x = (i / 40) * maxX
-    ptsLin.push(`${px(x).toFixed(1)},${py(calcLinear(x)).toFixed(1)}`)
-    ptsAct.push(`${px(x).toFixed(1)},${py(calcActual(x)).toFixed(1)}`)
-  }
-
-  const curLin = calcLinear(X)
-  const curAct = calcActual(X)
-  const gap = Math.max(0, curLin - curAct)
-  const yZero = py(0).toFixed(1)
-
-  wrap.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
-      <strong style="font-size:13px;color:#252925;">通用张力模型：基线预期 vs. 非线性现实</strong>
-      <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:#FDECE8;color:#B84A39;font-weight:600;">
-        理论缺口 Δ = ${gap.toFixed(1)}
-      </span>
-    </div>
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
-      <line x1="${padL}" y1="${yZero}" x2="${W - padR}" y2="${yZero}" stroke="#C9C2B6" stroke-dasharray="4 3" />
-      <text x="${padL - 6}" y="${Number(yZero) + 4}" text-anchor="end" font-size="10" fill="#7A766E">0</text>
-      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#9E988E" />
-      <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#9E988E" />
-      <text x="${padL + plotW / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#5D5952">驱动强度 / 投入规模 X = ${X}（当前实际结果 Y = ${curAct.toFixed(1)}）</text>
-      <text x="14" y="${padT + plotH / 2}" text-anchor="middle" font-size="10.5" fill="#5D5952" transform="rotate(-90 14 ${padT + plotH / 2})">净结果 Y</text>
-
-      <polyline fill="none" stroke="#8C9991" stroke-width="2" stroke-dasharray="5 4" points="${ptsLin.join(' ')}" />
-      <polyline fill="none" stroke="#365A50" stroke-width="2.6" points="${ptsAct.join(' ')}" />
-
-      <line x1="${px(X).toFixed(1)}" y1="${py(curLin).toFixed(1)}" x2="${px(X).toFixed(1)}" y2="${py(curAct).toFixed(1)}" stroke="#B84A39" stroke-width="2" />
-      <circle cx="${px(X).toFixed(1)}" cy="${py(curLin).toFixed(1)}" r="4" fill="#8C9991" />
-      <circle cx="${px(X).toFixed(1)}" cy="${py(curAct).toFixed(1)}" r="4.5" fill="#365A50" />
-      <text x="${Math.min(W - 72, px(X) + 6).toFixed(1)}" y="${((py(curLin) + py(curAct)) / 2).toFixed(1)}" font-size="10" font-weight="600" fill="#B84A39">Δ=${gap.toFixed(1)}</text>
-
-      <text x="${padL + 8}" y="${padT + 14}" font-size="10" fill="#6F7A73">-- 朴素线性预期 (无摩擦)</text>
-      <text x="${padL + 8}" y="${padT + 28}" font-size="10" font-weight="600" fill="#365A50">― 实际系统响应 (含非线性摩擦 βX²/M)</text>
+function svgStage1(state) {
+  const exp = esc(clip(state.expected, 22, '未填：常识/基线预期'))
+  const real = esc(clip(state.reality, 22, '未填：反常现实'))
+  const gap = esc(clip(state.gapLabel, 14, '核心张力 Δ'))
+  const hasBoth = Boolean(state.expected.trim() && state.reality.trim())
+  return `
+    <svg viewBox="0 0 460 175" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
+      <line x1="42" y1="145" x2="435" y2="145" stroke="#9E988E" />
+      <line x1="42" y1="20" x2="42" y2="145" stroke="#9E988E" />
+      <path d="M 48 135 L 405 34" fill="none" stroke="#8C9991" stroke-width="2" stroke-dasharray="5 4" />
+      <path d="M 48 135 Q 195 48 270 84 T 405 132" fill="none" stroke="${hasBoth ? '#365A50' : '#C9C2B6'}" stroke-width="2.6" />
+      <line x1="355" y1="48" x2="355" y2="122" stroke="#B84A39" stroke-width="2" />
+      <circle cx="355" cy="48" r="4" fill="#8C9991" />
+      <circle cx="355" cy="122" r="4.5" fill="#365A50" />
+      <text x="54" y="34" font-size="10.5" fill="#5D5952">-- 预期：${exp}</text>
+      <text x="54" y="50" font-size="10.5" font-weight="600" fill="${hasBoth ? '#365A50' : '#8C867C'}">― 现实：${real}</text>
+      <rect x="275" y="74" width="146" height="22" rx="4" fill="#FDECE8" stroke="#B84A39" stroke-width="1" />
+      <text x="348" y="89" text-anchor="middle" font-size="10" font-weight="600" fill="#B84A39">${gap}</text>
+      <text x="240" y="164" text-anchor="middle" font-size="10" fill="#7A766E">投入 / 规模 / 进程 →</text>
     </svg>
-    <div style="display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:12px;color:#454944;">
-      <label style="display:flex;align-items:center;gap:6px;">
-        <span>强度 X:</span>
-        <input type="range" min="1" max="20" value="${X}" data-role="x-slider" style="width:110px;">
-        <strong>${X}</strong>
-      </label>
-      <div style="display:flex;align-items:center;gap:4px;">
-        <span>调节能力 M:</span>
-        ${[0.8, 1.6, 3.2].map(val => `<button type="button" data-q="${val}" class="${Q === val ? 'primary-button' : 'secondary-button'}" style="padding:2px 8px;font-size:11px;">M=${val}</button>`).join('')}
-      </div>
-    </div>
   `
-  const slider = wrap.querySelector('[data-role="x-slider"]')
-  slider?.addEventListener('input', e => rerender({ intensityX: Number(e.target.value) }))
-  for (const btn of wrap.querySelectorAll('[data-q]')) {
-    btn.addEventListener('click', () => rerender({ moderatorQ: Number(btn.getAttribute('data-q')) }))
-  }
-  return wrap
 }
 
-function renderStage2Scope(state, rerender) {
-  const wrap = el('div', 'research-stage-viz')
-  const ringNotes = {
-    core: '核心分析单位 (Core Unit)：明确直接观测与因果推断的主体（例如个体-任务闭环、组织-周面板），避免分析单位混淆。',
-    context: '情境边界 (Contextual Boundary)：限定研究结论成立的历史、行业或技术条件，避免把特定情境当成无条件定律。',
-    outer: '显式排除项 (Out of Scope)：必须写明“不研究什么”，防止概念过度膨胀导致无法证伪。',
-  }
-  const rqNotes = {
-    RQ1: 'RQ1（描述/分类问题）：核心构念的操作性定义与判别边界是什么？',
-    RQ2: 'RQ2（机制/因果问题）：核心驱动因素通过何种中介/调节机制影响结果？',
-    RQ3: 'RQ3（边界/异质性问题）：上述机制在何种情境下强化、逆转或失效？',
-  }
-  const ringColor = key => (state.selectedRing === key ? '#365A50' : '#D9D3C7')
-  const ringFill = key => (state.selectedRing === key ? 'rgba(54, 90, 80, 0.14)' : 'rgba(245, 242, 235, 0.7)')
-
-  wrap.innerHTML = `
-    <strong style="font-size:13px;color:#252925;display:block;margin-bottom:8px;">通用边界同心圆：分析单位与显式排除</strong>
-    <svg viewBox="0 0 480 215" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
-      <ellipse cx="240" cy="108" rx="210" ry="92" fill="${ringFill('outer')}" stroke="${ringColor('outer')}" stroke-width="2" stroke-dasharray="5 4" data-ring="outer" style="cursor:pointer;" />
-      <text x="240" y="34" text-anchor="middle" font-size="10.5" fill="#5D5952" style="pointer-events:none;">外围排除区 (Out of Scope：明确不纳入解释的变量)</text>
-
-      <ellipse cx="240" cy="116" rx="150" ry="66" fill="${ringFill('context')}" stroke="${ringColor('context')}" stroke-width="2" data-ring="context" style="cursor:pointer;" />
-      <text x="240" y="69" text-anchor="middle" font-size="10.5" fill="#42544D" style="pointer-events:none;">情境样本边界 (Contextual Sample)</text>
-
-      <ellipse cx="240" cy="126" rx="92" ry="40" fill="${ringFill('core')}" stroke="${ringColor('core')}" stroke-width="2.4" data-ring="core" style="cursor:pointer;" />
-      <text x="240" y="124" text-anchor="middle" font-size="11.5" font-weight="600" fill="#252925" style="pointer-events:none;">核心分析单位</text>
-      <text x="240" y="140" text-anchor="middle" font-size="9.5" fill="#4F544E" style="pointer-events:none;">Core Unit of Analysis</text>
+function svgStage2(state) {
+  const core = esc(clip(state.coreUnit, 18, '核心分析单位？'))
+  const ctx = esc(clip(state.contextBound, 24, '情境样本边界？'))
+  const out = esc(clip(state.outOfScope, 26, '明确不研究什么（排除项）？'))
+  const outOk = Boolean(state.outOfScope.trim())
+  return `
+    <svg viewBox="0 0 460 180" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
+      <ellipse cx="230" cy="92" rx="205" ry="78" fill="${outOk ? '#FDECE8' : '#F5F2EB'}" stroke="${outOk ? '#B84A39' : '#C9C2B6'}" stroke-width="1.6" stroke-dasharray="5 4" />
+      <text x="230" y="31" text-anchor="middle" font-size="10" font-weight="600" fill="${outOk ? '#B84A39' : '#8C867C'}">排除：${out}</text>
+      <ellipse cx="230" cy="100" rx="146" ry="54" fill="#F4F0E7" stroke="#8C9991" stroke-width="1.6" />
+      <text x="230" y="64" text-anchor="middle" font-size="10" fill="#42544D">情境：${ctx}</text>
+      <ellipse cx="230" cy="110" rx="90" ry="32" fill="#E7F0EC" stroke="#365A50" stroke-width="2" />
+      <text x="230" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#252925">${core}</text>
     </svg>
-    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-      ${Object.keys(rqNotes).map(rq => `<button type="button" data-rq="${rq}" class="${state.selectedRq === rq ? 'primary-button' : 'secondary-button'}" style="padding:3px 9px;font-size:11px;">${rq}</button>`).join('')}
-    </div>
-    <p style="margin:8px 0 0;font-size:12px;color:#3E423D;background:#F4F0E7;padding:8px 10px;border-radius:6px;line-height:1.5;">
-      <strong>边界要求：</strong>${ringNotes[state.selectedRing] || ringNotes.core}<br>
-      <strong>问题映射：</strong>${rqNotes[state.selectedRq] || rqNotes.RQ1}
-    </p>
   `
-  for (const r of wrap.querySelectorAll('[data-ring]')) {
-    r.addEventListener('click', () => rerender({ selectedRing: r.getAttribute('data-ring') }))
-  }
-  for (const b of wrap.querySelectorAll('[data-rq]')) {
-    b.addEventListener('click', () => rerender({ selectedRq: b.getAttribute('data-rq') }))
-  }
-  return wrap
 }
 
-function renderStage3Mechanism(state, rerender) {
-  const wrap = el('div', 'research-stage-viz')
-  const showRivals = state.showRivals !== false
-  const nodeNotes = {
-    M: '核心机制路径 (Mediator/Mechanism)：解释“为什么 X 会导致 Y”，而非仅仅展示相关性。',
-    X: '关键自变量 (Driver X)：必须独立于结果测量，避免事后倒推。',
-    Y: '目标因变量 (Outcome Y)：应具备客观可验证性或时间滞后性。',
-    Rivals: '竞争性解释 (Rival Pathways)：如选择偏差、能力混杂、外部冲击；好研究必须证明其不能完全吸收主效应。',
-  }
-
-  wrap.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
-      <strong style="font-size:13px;color:#252925;">通用因果机制与竞争假说 DAG</strong>
-      <button type="button" data-role="toggle-rivals" class="secondary-button" style="padding:2px 8px;font-size:11px;">${showRivals ? '隐藏竞争性解释' : '显示竞争性解释'}</button>
-    </div>
-    <svg viewBox="0 0 480 210" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
+function svgStage3(state) {
+  const x = esc(clip(state.driverX, 12, '驱动 X？'))
+  const m = esc(clip(state.mechanismM, 12, '机制 M？'))
+  const y = esc(clip(state.outcomeY, 12, '结果 Y？'))
+  const r1 = esc(clip(state.rival1, 18, '未写竞争性解释！'))
+  const r2 = state.rival2.trim() ? esc(clip(state.rival2, 18)) : ''
+  const hasRival = Boolean(state.rival1.trim())
+  return `
+    <svg viewBox="0 0 460 180" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
       <defs>
-        <marker id="res-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <marker id="mc-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#365A50" />
         </marker>
-        <marker id="res-arrow-rival" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <marker id="mc-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#B84A39" />
         </marker>
       </defs>
+      <line x1="126" y1="54" x2="174" y2="54" stroke="#365A50" stroke-width="2" marker-end="url(#mc-arr)" />
+      <line x1="286" y1="54" x2="334" y2="54" stroke="#365A50" stroke-width="2" marker-end="url(#mc-arr)" />
+      <line x1="230" y1="122" x2="352" y2="80" stroke="#B84A39" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#mc-arr-r)" />
 
-      <line x1="126" y1="68" x2="188" y2="68" stroke="#365A50" stroke-width="2" marker-end="url(#res-arrow)" />
-      <line x1="296" y1="68" x2="346" y2="104" stroke="#365A50" stroke-width="2" marker-end="url(#res-arrow)" />
-      <line x1="126" y1="142" x2="344" y2="122" stroke="#365A50" stroke-width="2" marker-end="url(#res-arrow)" />
-      ${showRivals ? `<line x1="238" y1="168" x2="348" y2="132" stroke="#B84A39" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#res-arrow-rival)" />` : ''}
+      <rect x="16" y="30" width="110" height="48" rx="8" fill="#EFECE4" stroke="#365A50" stroke-width="1.5" />
+      <text x="71" y="50" text-anchor="middle" font-size="9.5" fill="#5D5952">驱动 X</text>
+      <text x="71" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${x}</text>
 
-      <g data-node="X" style="cursor:pointer;">
-        <rect x="20" y="122" width="106" height="44" rx="8" fill="${state.selectedNode === 'X' ? '#365A50' : '#EFECE4'}" stroke="#365A50" stroke-width="1.5" />
-        <text x="73" y="142" text-anchor="middle" font-size="11" font-weight="600" fill="${state.selectedNode === 'X' ? '#fff' : '#252925'}">核心自变量 X</text>
-        <text x="73" y="157" text-anchor="middle" font-size="9.5" fill="${state.selectedNode === 'X' ? '#E4EFEA' : '#5D5952'}">Driver / Exposure</text>
-      </g>
+      <rect x="176" y="30" width="110" height="48" rx="8" fill="#E7F0EC" stroke="#365A50" stroke-width="1.8" />
+      <text x="231" y="50" text-anchor="middle" font-size="9.5" fill="#365A50">核心机制 M</text>
+      <text x="231" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${m}</text>
 
-      <g data-node="M" style="cursor:pointer;">
-        <rect x="20" y="42" width="106" height="48" rx="8" fill="${state.selectedNode === 'M' ? '#365A50' : '#E7F0EC'}" stroke="#365A50" stroke-width="1.5" />
-        <text x="73" y="63" text-anchor="middle" font-size="11" font-weight="600" fill="${state.selectedNode === 'M' ? '#fff' : '#252925'}">机制要素 M</text>
-        <text x="73" y="79" text-anchor="middle" font-size="9.5" fill="${state.selectedNode === 'M' ? '#E4EFEA' : '#365A50'}">Mechanism</text>
-      </g>
+      <rect x="336" y="30" width="110" height="48" rx="8" fill="#EFECE4" stroke="#365A50" stroke-width="1.8" />
+      <text x="391" y="50" text-anchor="middle" font-size="9.5" fill="#5D5952">结果 Y</text>
+      <text x="391" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${y}</text>
 
-      <g data-node="M" style="cursor:pointer;">
-        <rect x="190" y="42" width="106" height="48" rx="8" fill="${state.selectedNode === 'M' ? '#365A50' : '#E7F0EC'}" stroke="#365A50" stroke-width="1.8" />
-        <text x="243" y="63" text-anchor="middle" font-size="11" font-weight="600" fill="${state.selectedNode === 'M' ? '#fff' : '#252925'}">协调/调节品质 Q</text>
-        <text x="243" y="79" text-anchor="middle" font-size="9.5" fill="${state.selectedNode === 'M' ? '#E4EFEA' : '#365A50'}">Threshold θ?</text>
-      </g>
-
-      <g data-node="Y" style="cursor:pointer;">
-        <rect x="350" y="94" width="112" height="50" rx="8" fill="${state.selectedNode === 'Y' ? '#365A50' : '#EFECE4'}" stroke="#365A50" stroke-width="1.8" />
-        <text x="406" y="116" text-anchor="middle" font-size="11" font-weight="600" fill="${state.selectedNode === 'Y' ? '#fff' : '#252925'}">独立结果 Y</text>
-        <text x="406" y="132" text-anchor="middle" font-size="9.5" fill="${state.selectedNode === 'Y' ? '#E4EFEA' : '#5D5952'}">Outcome</text>
-      </g>
-
-      ${showRivals ? `
-      <g data-node="Rivals" style="cursor:pointer;">
-        <rect x="138" y="162" width="146" height="36" rx="8" fill="#FDECE8" stroke="#B84A39" stroke-width="1.5" stroke-dasharray="4 3" />
-        <text x="211" y="184" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B84A39">竞争性解释 (Rivals / Confounders)</text>
-      </g>` : ''}
+      <rect x="92" y="116" width="210" height="${r2 ? '50' : '38'}" rx="8" fill="${hasRival ? '#FDECE8' : '#FAF7F0'}" stroke="#B84A39" stroke-width="1.5" stroke-dasharray="4 3" />
+      <text x="197" y="135" text-anchor="middle" font-size="10" font-weight="600" fill="#B84A39">竞争性解释：${r1}</text>
+      ${r2 ? `<text x="197" y="153" text-anchor="middle" font-size="9.5" fill="#7F1D1D">+ ${r2}</text>` : ''}
     </svg>
-    <p style="margin:8px 0 0;font-size:12px;color:#3E423D;background:#F4F0E7;padding:8px 10px;border-radius:6px;line-height:1.5;">
-      ${nodeNotes[state.selectedNode] || nodeNotes.M}
-    </p>
   `
-  wrap.querySelector('[data-role="toggle-rivals"]')?.addEventListener('click', () => rerender({ showRivals: !showRivals }))
-  for (const n of wrap.querySelectorAll('[data-node]')) {
-    n.addEventListener('click', () => rerender({ selectedNode: n.getAttribute('data-node') }))
-  }
-  return wrap
 }
 
-function renderStage4Measurement(state, rerender) {
-  const wrap = el('div', 'research-stage-viz')
-  const details = {
-    predictor: '自变量/机制测量端 (X / M)：必须基于行为日志、协议文本或独立事前编码，不得混入结果绩效指标。',
-    barrier: '隔离屏障 (Non-Tautology Barrier)：通过物理数据源分离、时间滞后 (t₀ → t₀+Δt) 与盲审消除同源偏差。',
-    outcome: '因变量测量端 (Y)：必须来自独立外部记录（如客观产出、账务/留存、第三方评估），绝不可用“主观自我感觉良好”验证“能力强”。',
-  }
-  const active = state.selectedSource || 'predictor'
+function svgStage4(state) {
+  const xs = esc(clip(state.xSource, 16, '未填 X 来源'))
+  const sep = esc(clip(state.separation, 16, '未填隔离方式！'))
+  const ys = esc(clip(state.ySource, 16, '未填 Y 来源'))
+  const sameSourceRisk =
+    state.xSource.trim() &&
+    state.ySource.trim() &&
+    state.xSource.trim().toLowerCase() === state.ySource.trim().toLowerCase()
+  const ok = Boolean(state.separation.trim()) && !sameSourceRisk
+  return `
+    <svg viewBox="0 0 460 150" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
+      <rect x="14" y="24" width="132" height="100" rx="8" fill="#E7F0EC" stroke="#365A50" stroke-width="1.5" />
+      <text x="80" y="50" text-anchor="middle" font-size="10" font-weight="600" fill="#252925">X 测量来源 (t₀)</text>
+      <text x="80" y="80" text-anchor="middle" font-size="10" fill="#365A50">${xs}</text>
 
-  wrap.innerHTML = `
-    <strong style="font-size:13px;color:#252925;display:block;margin-bottom:8px;">非同源双源隔离图 (Anti-Tautology Design)</strong>
-    <svg viewBox="0 0 480 200" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
-      <g data-src="predictor" style="cursor:pointer;">
-        <rect x="16" y="24" width="136" height="148" rx="8" fill="${active === 'predictor' ? '#E7F0EC' : '#F4F0E7'}" stroke="#365A50" stroke-width="${active === 'predictor' ? '2.2' : '1.2'}" />
-        <text x="84" y="48" text-anchor="middle" font-size="11" font-weight="600" fill="#252925">自变量测量端 (t₀)</text>
-        <text x="84" y="84" text-anchor="middle" font-size="10" fill="#365A50">行为日志 / 结构化编码</text>
-        <text x="84" y="106" text-anchor="middle" font-size="10" fill="#365A50">事前问卷 / 协议文本</text>
-        <text x="84" y="148" text-anchor="middle" font-size="9.5" fill="#5D5952">仅测量“投入与能力”</text>
-      </g>
+      <rect x="164" y="30" width="132" height="88" rx="8" fill="${ok ? '#FAF7F0' : '#FDECE8'}" stroke="${ok ? '#365A50' : '#B84A39'}" stroke-width="1.6" stroke-dasharray="4 3" />
+      <text x="230" y="58" text-anchor="middle" font-size="10" font-weight="600" fill="${ok ? '#365A50' : '#B84A39'}">${sameSourceRisk ? '⚠ 同源循环风险!' : '物理/时间隔离'}</text>
+      <text x="230" y="84" text-anchor="middle" font-size="10" fill="#5D5952">${sep}</text>
 
-      <g data-src="barrier" style="cursor:pointer;">
-        <rect x="174" y="34" width="132" height="128" rx="8" fill="${active === 'barrier' ? '#FDECE8' : '#FAF7F0'}" stroke="#B84A39" stroke-width="${active === 'barrier' ? '2.2' : '1.4'}" stroke-dasharray="5 3" />
-        <text x="240" y="64" text-anchor="middle" font-size="11" font-weight="600" fill="#B84A39">独立数据源屏障</text>
-        <text x="240" y="96" text-anchor="middle" font-size="10" fill="#5D5952">• 时间滞后 (t₀ + Δt)</text>
-        <text x="240" y="116" text-anchor="middle" font-size="10" fill="#5D5952">• 盲审 / 双评分</text>
-        <text x="240" y="136" text-anchor="middle" font-size="10" fill="#5D5952">• 禁止同源共享偏差</text>
-      </g>
-
-      <g data-src="outcome" style="cursor:pointer;">
-        <rect x="328" y="24" width="136" height="148" rx="8" fill="${active === 'outcome' ? '#E7F0EC' : '#F4F0E7'}" stroke="#365A50" stroke-width="${active === 'outcome' ? '2.2' : '1.2'}" />
-        <text x="396" y="48" text-anchor="middle" font-size="11" font-weight="600" fill="#252925">因变量测量端 (t₁)</text>
-        <text x="396" y="84" text-anchor="middle" font-size="10" fill="#365A50">独立商业/系统记录</text>
-        <text x="396" y="106" text-anchor="middle" font-size="10" fill="#365A50">外部留存 / 客观返工率</text>
-        <text x="396" y="148" text-anchor="middle" font-size="9.5" fill="#5D5952">仅测量“真实结果”</text>
-      </g>
+      <rect x="314" y="24" width="132" height="100" rx="8" fill="#E7F0EC" stroke="#365A50" stroke-width="1.5" />
+      <text x="380" y="50" text-anchor="middle" font-size="10" font-weight="600" fill="#252925">Y 测量来源 (t₁)</text>
+      <text x="380" y="80" text-anchor="middle" font-size="10" fill="#365A50">${ys}</text>
     </svg>
-    <p style="margin:8px 0 0;font-size:12px;color:#3E423D;background:#F4F0E7;padding:8px 10px;border-radius:6px;line-height:1.5;">
-      ${details[active]}
-    </p>
   `
-  for (const node of wrap.querySelectorAll('[data-src]')) {
-    node.addEventListener('click', () => rerender({ selectedSource: node.getAttribute('data-src') }))
-  }
-  return wrap
 }
 
-function renderStage5Falsification(state, rerender) {
-  const wrap = el('div', 'research-stage-viz')
-  const items = [
-    {
-      id: 'H1',
-      label: 'H1 主效应与门槛',
-      prediction: '核心驱动 X 在低/高调节组之间呈现显著斜率反转或非线性门槛 θ。',
-      falsifier: '若低调节组随 X 增加仍单调递增且无统计拐点，则核心张力假说被证伪。',
-      stress: '门槛回归 + 分位数检验 + 置信区间估计',
-    },
-    {
-      id: 'H2',
-      label: 'H2 中介机制排他性',
-      prediction: '提出的中介机制 M 在控制竞争性变量后仍解释显著增量方差。',
-      falsifier: '若加入基线经验/外部能力控制后 M 的系数归零，则机制归因被证伪。',
-      stress: '巢式模型 AIC/BIC 比较 + 工具变量/面板固定效应',
-    },
-    {
-      id: 'H3',
-      label: 'H3 边界调节检验',
-      prediction: '任务复杂度/情境压力显著放大机制 M 对结果 Y 的边际效应。',
-      falsifier: '若简单任务与高复杂度任务子样本中 M 的斜率无统计差异，则边界条件被证伪。',
-      stress: '分组交互项检验 + 倾向得分匹配',
-    },
-  ]
-  const active = items.find(i => i.id === state.selectedHypothesis) || items[0]
+function svgStage5(state) {
+  const claim = esc(clip(state.claim, 28, '核心可检验主张？'))
+  const fals = esc(clip(state.falsifier, 28, '什么结果会直接推翻它？'))
+  const feas = esc(clip(state.feasibility, 28, '真实数据从哪来、周期多久？'))
+  const hasFals = Boolean(state.falsifier.trim())
+  return `
+    <svg viewBox="0 0 460 156" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
+      <rect x="16" y="14" width="428" height="36" rx="6" fill="#EFECE4" stroke="#C9C2B6" />
+      <text x="28" y="36" font-size="10.5" fill="#252925"><tspan font-weight="600">主张：</tspan>${claim}</text>
 
-  wrap.innerHTML = `
-    <strong style="font-size:13px;color:#252925;display:block;margin-bottom:8px;">可证伪性矩阵 (Falsifiability & Stress Tests)</strong>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-      ${items.map(i => `<button type="button" data-hyp="${i.id}" class="${active.id === i.id ? 'primary-button' : 'secondary-button'}" style="padding:3px 9px;font-size:11px;">${i.label}</button>`).join('')}
-    </div>
-    <div style="border:1px solid #E2DDD3;border-radius:8px;padding:12px;background:#FCFBF8;font-size:12px;line-height:1.55;">
-      <div><strong>预测信号：</strong>${active.prediction}</div>
-      <div style="margin-top:6px;color:#B84A39;"><strong>显式证伪条件（什么会推翻它）：</strong>${active.falsifier}</div>
-      <div style="margin-top:6px;color:#365A50;"><strong>压力测试与稳健性：</strong>${active.stress}</div>
-    </div>
-  `
-  for (const b of wrap.querySelectorAll('[data-hyp]')) {
-    b.addEventListener('click', () => rerender({ selectedHypothesis: b.getAttribute('data-hyp') }))
-  }
-  return wrap
-}
+      <rect x="16" y="60" width="428" height="36" rx="6" fill="${hasFals ? '#FDECE8' : '#FAF7F0'}" stroke="#B84A39" stroke-dasharray="${hasFals ? '' : '4 3'}" />
+      <text x="28" y="82" font-size="10.5" fill="#B84A39"><tspan font-weight="600">证伪条件：</tspan>${fals}</text>
 
-function renderStage6Contribution(state, rerender) {
-  const wrap = el('div', 'research-stage-viz')
-  const regimes = {
-    sweet_spot: '有效高杠杆区 (High M × Complex Context)：机制成立且产生显著增量价值——这是论文的核心有效范围。',
-    over_eng: '边际溢出区 (High M × Simple Context)：简单问题无需复杂机制，过度设计反而增加不必要摩擦。',
-    baseline: '平庸基线区 (Low M × Simple Context)：常规工具即可跑通，研究机制在此处不产生差异化。',
-    collapse: '失控/失效区 (Low M × Complex Context)：机制缺失下盲目扩张导致系统返工与绩效坍塌（理论负向边界）。',
-  }
-  const active = state.selectedRegime || 'sweet_spot'
-
-  wrap.innerHTML = `
-    <strong style="font-size:13px;color:#252925;display:block;margin-bottom:8px;">2×2 适用边界矩阵 (Where Claims Hold vs. Fail)</strong>
-    <svg viewBox="0 0 480 205" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
-      <text x="155" y="18" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4F544E">低复杂度 / 独立情境</text>
-      <text x="365" y="18" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4F544E">高复杂度 / 强耦合情境</text>
-
-      <rect x="44" y="28" width="206" height="76" rx="6" fill="${active === 'over_eng' ? '#365A50' : '#EFECE4'}" stroke="#C9C2B6" data-reg="over_eng" style="cursor:pointer;" />
-      <text x="147" y="62" text-anchor="middle" font-size="11" font-weight="600" fill="${active === 'over_eng' ? '#fff' : '#252925'}" style="pointer-events:none">边际溢出区</text>
-      <text x="147" y="80" text-anchor="middle" font-size="9.5" fill="${active === 'over_eng' ? '#E4EFEA' : '#5D5952'}" style="pointer-events:none">高机制投入回报递减</text>
-
-      <rect x="260" y="28" width="206" height="76" rx="6" fill="${active === 'sweet_spot' ? '#365A50' : '#E7F0EC'}" stroke="#365A50" stroke-width="1.8" data-reg="sweet_spot" style="cursor:pointer;" />
-      <text x="363" y="62" text-anchor="middle" font-size="11" font-weight="600" fill="${active === 'sweet_spot' ? '#fff' : '#252925'}" style="pointer-events:none">核心有效区 (Sweet Spot)</text>
-      <text x="363" y="80" text-anchor="middle" font-size="9.5" fill="${active === 'sweet_spot' ? '#E4EFEA' : '#365A50'}" style="pointer-events:none">理论成立并产生显著杠杆</text>
-
-      <rect x="44" y="114" width="206" height="76" rx="6" fill="${active === 'baseline' ? '#5D5952' : '#F5F2EB'}" stroke="#C9C2B6" data-reg="baseline" style="cursor:pointer;" />
-      <text x="147" y="148" text-anchor="middle" font-size="11" font-weight="600" fill="${active === 'baseline' ? '#fff' : '#252925'}" style="pointer-events:none">平庸基线区</text>
-      <text x="147" y="166" text-anchor="middle" font-size="9.5" fill="${active === 'baseline' ? '#EFECE4' : '#5D5952'}" style="pointer-events:none">常规脚本即可覆盖</text>
-
-      <rect x="260" y="114" width="206" height="76" rx="6" fill="${active === 'collapse' ? '#B84A39' : '#FDECE8'}" stroke="#B84A39" stroke-width="1.6" data-reg="collapse" style="cursor:pointer;" />
-      <text x="363" y="148" text-anchor="middle" font-size="11" font-weight="600" fill="${active === 'collapse' ? '#fff' : '#B84A39'}" style="pointer-events:none">失效 / 坍塌区 (Failure Bound)</text>
-      <text x="363" y="166" text-anchor="middle" font-size="9.5" fill="${active === 'collapse' ? '#FEE2E2' : '#7F1D1D'}" style="pointer-events:none">盲目扩张导致系统过载</text>
-
-      <text x="18" y="66" text-anchor="middle" font-size="10" font-weight="600" fill="#365A50" transform="rotate(-90 18 66)">高 M</text>
-      <text x="18" y="152" text-anchor="middle" font-size="10" font-weight="600" fill="#B84A39" transform="rotate(-90 18 152)">低 M</text>
+      <rect x="16" y="106" width="428" height="36" rx="6" fill="#E7F0EC" stroke="#365A50" />
+      <text x="28" y="128" font-size="10.5" fill="#365A50"><tspan font-weight="600">数据可行性：</tspan>${feas}</text>
     </svg>
-    <p style="margin:8px 0 0;font-size:12px;color:#252925;background:#F4F0E7;padding:8px 10px;border-radius:6px;line-height:1.5;">${regimes[active]}</p>
   `
-  for (const r of wrap.querySelectorAll('[data-reg]')) {
-    r.addEventListener('click', () => rerender({ selectedRegime: r.getAttribute('data-reg') }))
-  }
-  return wrap
 }
 
-function renderStageAuditBox(audit, stageId) {
-  const box = el('div', '')
-  box.style.cssText = 'margin-top:12px;border:1px solid #DFD9CE;border-radius:8px;padding:10px 12px;background:#FAF8F3;'
+function svgStage6(state) {
+  const holds = esc(clip(state.holdsWhen, 16, '成立区（核心贡献）'))
+  const fails = esc(clip(state.failsWhen, 16, '失效区（负向边界）'))
+  const over = esc(clip(state.overEngWhen, 16, '边际递减区'))
+  const base = esc(clip(state.baselineWhen, 16, '平庸基线区'))
+  return `
+    <svg viewBox="0 0 460 165" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
+      <rect x="24" y="16" width="200" height="62" rx="6" fill="#EFECE4" stroke="#C9C2B6" />
+      <text x="124" y="42" text-anchor="middle" font-size="9.5" fill="#5D5952">边际溢出 / 过度设计</text>
+      <text x="124" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${over}</text>
 
-  if (!audit) {
-    box.innerHTML = `
-      <div style="font-size:12px;color:#5D5952;line-height:1.5;">
-        <strong>独立审稿未运行：</strong>点击上方「独立检验当前论文」按钮，系统将读取当前 MoonBook 实际正文（不含结构摘要），独立检验该阶段是否真正达标。
-      </div>
-    `
-    return box
-  }
+      <rect x="236" y="16" width="200" height="62" rx="6" fill="#E7F0EC" stroke="#365A50" stroke-width="1.8" />
+      <text x="336" y="42" text-anchor="middle" font-size="9.5" fill="#365A50">✓ 核心成立区 (Sweet Spot)</text>
+      <text x="336" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${holds}</text>
 
-  const s = (audit.stages || []).find(item => item.stage === stageId)
-  if (!s) return box
+      <rect x="24" y="88" width="200" height="62" rx="6" fill="#F5F2EB" stroke="#C9C2B6" />
+      <text x="124" y="114" text-anchor="middle" font-size="9.5" fill="#5D5952">平庸基线区</text>
+      <text x="124" y="132" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${base}</text>
 
-  const badgeStyle =
-    s.status === 'PASS'
-      ? 'background:#E6F2EC;color:#275946;'
-      : s.status === 'PARTIAL'
-      ? 'background:#FDF4E3;color:#8E5C13;'
-      : 'background:#FDECE8;color:#B84A39;'
-  const badgeText = s.status === 'PASS' ? 'PASS · 达标' : s.status === 'PARTIAL' ? 'PARTIAL · 待加强' : 'GAP · 存在缺口'
-
-  const evHtml = s.evidence.length
-    ? s.evidence.map(e => `<li style="margin:3px 0;"><code>${escapeHtml(e.file)}:${e.line}</code> — ${escapeHtml(e.excerpt)}</li>`).join('')
-    : '<li style="color:#8C867C;">未在正文中检索到该阶段的直接文本证据。</li>'
-
-  box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-      <strong style="font-size:12px;color:#252925;">当前论文独立体检（Stage ${stageId}）</strong>
-      <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;${badgeStyle}">${badgeText}</span>
-    </div>
-    <div style="font-size:11.5px;color:#4F544E;margin-bottom:6px;"><strong>好研究标准：</strong>${escapeHtml(s.required)}</div>
-    ${s.gapHint ? `<div style="font-size:11.5px;color:#B84A39;background:#FDECE8;padding:6px 8px;border-radius:6px;margin-bottom:6px;"><strong>发现问题：</strong>${escapeHtml(s.gapHint)}</div>` : ''}
-    <div style="font-size:11.5px;color:#3E423D;">
-      <strong>正文证据检索：</strong>
-      <ul style="margin:4px 0 0 16px;padding:0;">${evHtml}</ul>
-    </div>
+      <rect x="236" y="88" width="200" height="62" rx="6" fill="#FDECE8" stroke="#B84A39" stroke-width="1.6" />
+      <text x="336" y="114" text-anchor="middle" font-size="9.5" fill="#B84A39">✗ 明确失效区 (Failure Bound)</text>
+      <text x="336" y="132" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B84A39">${fails}</text>
+    </svg>
   `
-  return box
 }
 
-function buildAuditMarkdownReport(audit) {
-  if (!audit) return ''
-  const rows = (audit.stages || [])
-    .map(s => `| Stage ${s.stage} · ${s.name} | **${s.status}** | ${s.matchedSignals.join('、') || '无'} | ${s.missingSignals.join('、') || '无'} | ${s.gapHint || '已满足基本严谨性要求'} |`)
-    .join('\n')
+const STAGE_SVGS = {
+  1: svgStage1,
+  2: svgStage2,
+  3: svgStage3,
+  4: svgStage4,
+  5: svgStage5,
+  6: svgStage6,
+}
 
-  return `# 独立研究严谨性体检报告（Independent Research Rigor Audit）
+function buildAdversarialCriticPrompt(state, selectedDoc) {
+  return `请作为一位极其严格的博士开题评审委员（不要客气，不要给安慰性好评），独立审查我下面梳理的 6 阶段研究思路${selectedDoc ? `（并对照当前打开的文档 \`${selectedDoc}\`）` : ''}：
 
-> 本报告由 MoonDesk **通用研究严谨性引擎** 独立扫描当前 MoonBook 实际正文（共 ${audit.docCount} 份文档，跳过结构摘要本身）生成，用于检验当前研究是否真正符合好研究的 6 阶段标准。
+1. **Stage 1 · 真实张力**：
+   - 常识预期：${state.expected || '（未填）'}
+   - 反常现实：${state.reality || '（未填）'}
+   - 缺口命名：${state.gapLabel || '（未填）'}
+2. **Stage 2 · 边界与排除项**：
+   - 核心分析单位：${state.coreUnit || '（未填）'}
+   - 情境边界：${state.contextBound || '（未填）'}
+   - 显式排除项：${state.outOfScope || '（未填）'}
+   - 核心研究问题：${state.coreRq || '（未填）'}
+3. **Stage 3 · 因果机制与竞争性解释**：
+   - 主路径：${state.driverX || '?'} → ${state.mechanismM || '?'} → ${state.outcomeY || '?'}
+   - 竞争性解释：${[state.rival1, state.rival2].filter(Boolean).join('；') || '（未填）'}
+4. **Stage 4 · 非同源独立测量**：
+   - X 来源：${state.xSource || '（未填）'}
+   - 隔离屏障：${state.separation || '（未填）'}
+   - Y 来源：${state.ySource || '（未填）'}
+5. **Stage 5 · 可证伪性与数据可行性**：
+   - 核心主张：${state.claim || '（未填）'}
+   - 证伪条件：${state.falsifier || '（未填）'}
+   - 数据可行性：${state.feasibility || '（未填）'}
+6. **Stage 6 · 适用与失效边界**：
+   - 成立区：${state.holdsWhen || '（未填）'}
+   - 失效区：${state.failsWhen || '（未填）'}
 
-- **扫描文档**：${audit.docPaths.map(p => `\`${p}\``).join(', ')}
-- **综合得分**：**${audit.passCount} / 6 达标**（${audit.partialCount} 待加强，${audit.gapCount} 缺失）
+请直接回答这 5 个致命问题，并给出具体删减/修改建议：
+1. 这是真学术张力，还是披着新名词的趋势描述？
+2. 范围是不是太贪心（像把 2–3 篇论文硬塞成 1 篇）？最该砍掉哪一块？
+3. X 和 Y 之间是否存在隐蔽的循环定义（Tautology）或同源偏差？
+4. 哪个竞争性解释最可能一击打穿这个设计？
+5. 数据获取在现实中是否真的可行？`
+}
 
-| 阶段 | 独立判定 | 已检出要素 | 缺失要素 | 诊断意见 |
-| :--- | :--- | :--- | :--- | :--- |
-${rows}
+function buildCleanMarkdown(state) {
+  return `# 研究思路梳理（6-Stage Mind Clarifier）
+
+## 1. 真实张力（Expected vs. Reality）
+- **常识预期**：${state.expected || '（待补充）'}
+- **反常现实**：${state.reality || '（待补充）'}
+- **核心缺口**：${state.gapLabel || '（待补充）'}
+
+## 2. 边界与排除项（Scope & Exclusions）
+- **核心分析单位**：${state.coreUnit || '（待补充）'}
+- **情境边界**：${state.contextBound || '（待补充）'}
+- **明确不研究（排除项）**：${state.outOfScope || '（待补充）'}
+- **核心问题（RQ）**：${state.coreRq || '（待补充）'}
+
+## 3. 因果机制与竞争性解释（Mechanism & Rivals）
+- **驱动 X**：${state.driverX || '（待补充）'}
+- **核心机制 M**：${state.mechanismM || '（待补充）'}
+- **结果 Y**：${state.outcomeY || '（待补充）'}
+- **竞争性解释**：${[state.rival1, state.rival2].filter(Boolean).join('；') || '（待补充）'}
+
+## 4. 非同源独立测量（Non-Tautology）
+- **X 数据源 (t₀)**：${state.xSource || '（待补充）'}
+- **隔离屏障**：${state.separation || '（待补充）'}
+- **Y 数据源 (t₁)**：${state.ySource || '（待补充）'}
+
+## 5. 可证伪性与数据可行性（Falsifier & Feasibility）
+- **核心主张**：${state.claim || '（待补充）'}
+- **证伪条件（什么结果会推翻它）**：${state.falsifier || '（待补充）'}
+- **数据获取可行性**：${state.feasibility || '（待补充）'}
+
+## 6. 适用与失效边界（Where It Holds vs. Fails）
+- **核心成立区**：${state.holdsWhen || '（待补充）'}
+- **明确失效区**：${state.failsWhen || '（待补充）'}
+- **边际递减区**：${state.overEngWhen || '（待补充）'}
+- **平庸基线区**：${state.baselineWhen || '（待补充）'}
 `
 }
 
-export function renderResearchTab(serverState) {
+function makeField(label, key, value, placeholder, onChange, multiline = false) {
+  const row = el('label', '')
+  row.style.cssText = 'display:block;margin-bottom:8px;'
+  const cap = el('div', '', label)
+  cap.style.cssText = 'font-size:11.5px;font-weight:600;color:#3E423D;margin-bottom:3px;'
+  const input = document.createElement(multiline ? 'textarea' : 'input')
+  if (!multiline) input.type = 'text'
+  else input.rows = 2
+  input.name = `research_${key}`
+  input.value = value || ''
+  input.placeholder = placeholder
+  input.style.cssText =
+    'width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #D6D0C4;border-radius:6px;background:#FFFDF9;color:#252925;font-size:12px;font-family:inherit;'
+  input.addEventListener('input', e => onChange(key, e.target.value))
+  row.append(cap, input)
+  return row
+}
+
+function renderStageFields(stageId, state, onChange) {
+  const box = el('div', '')
+  box.style.cssText = 'margin-top:10px;'
+  if (stageId === 1) {
+    box.append(
+      makeField('常识/基线预期（大家以为会怎样？）', 'expected', state.expected, '例如：投入越多工具，团队产出应线性上升', onChange),
+      makeField('反常现实（实际发生了什么冲突？）', 'reality', state.reality, '例如：超过某规模后返工暴增，净产出反而下滑', onChange),
+      makeField('张力命名（一句话概括这个缺口）', 'gapLabel', state.gapLabel, '例如：非线性协调摩擦 Δ', onChange),
+    )
+  } else if (stageId === 2) {
+    box.append(
+      makeField('核心分析单位（你到底在研究谁/什么？）', 'coreUnit', state.coreUnit, '例如：单人—任务闭环（按周观测）', onChange),
+      makeField('情境边界（在什么行业/条件下？）', 'contextBound', state.contextBound, '例如：高耦合持续交付的知识工作', onChange),
+      makeField('显式排除项（明确砍掉、不研究什么？）', 'outOfScope', state.outOfScope, '例如：一次性Demo、多人科层政治、宏观融资', onChange),
+      makeField('核心研究问题（一句话 RQ）', 'coreRq', state.coreRq, '例如：什么机制决定了高投入是提效还是坍塌？', onChange),
+    )
+  } else if (stageId === 3) {
+    box.append(
+      makeField('核心驱动 X（自变量）', 'driverX', state.driverX, '例如：并发投入密度', onChange),
+      makeField('核心机制 M（为什么 X 会导致 Y？）', 'mechanismM', state.mechanismM, '例如：结构化规约与闭环验证能力', onChange),
+      makeField('目标结果 Y（因变量）', 'outcomeY', state.outcomeY, '例如：长期净交付质量与留存', onChange),
+      makeField('竞争性解释 1（最可能打穿你的替代解释）', 'rival1', state.rival1, '例如：操盘者既有经验/能力差异（选择偏差）', onChange),
+      makeField('竞争性解释 2（可选）', 'rival2', state.rival2, '例如：底层工具代际升级', onChange),
+    )
+  } else if (stageId === 4) {
+    box.append(
+      makeField('X 的数据源（如何独立测量投入/能力？）', 'xSource', state.xSource, '例如：客观行为日志与事前协议编码 (t₀)', onChange),
+      makeField('物理/时间隔离屏障（如何避免循环论证？）', 'separation', state.separation, '例如：独立数据源 + 滞后 3 个月 + 盲审', onChange),
+      makeField('Y 的数据源（如何独立测量结果？）', 'ySource', state.ySource, '例如：外部商业交付记录、返工率、客户留存 (t₁)', onChange),
+    )
+  } else if (stageId === 5) {
+    box.append(
+      makeField('核心可检验主张（最硬的一句话）', 'claim', state.claim, '例如：仅在高规约组中，高并发才提升净产出', onChange),
+      makeField('显式证伪条件（观测到什么结果就承认自己错了？）', 'falsifier', state.falsifier, '例如：若低规约组提高并发后仍无拐点地单调提效，则证伪', onChange, true),
+      makeField('数据获取可行性（真实样本从哪来、多久能拿到？）', 'feasibility', state.feasibility, '例如：已有 15 个真实项目日志，12 周内可完成独立验收', onChange, true),
+    )
+  } else if (stageId === 6) {
+    box.append(
+      makeField('核心成立区（在什么条件下结论最硬？）', 'holdsWhen', state.holdsWhen, '例如：高耦合复杂任务 × 高规约能力', onChange),
+      makeField('明确失效区（在什么条件下结论一定失效/反转？）', 'failsWhen', state.failsWhen, '例如：高耦合复杂任务 × 低规约能力（失控坍塌）', onChange),
+      makeField('边际递减区（可选）', 'overEngWhen', state.overEngWhen, '例如：简单任务 × 高规约（过度工程化）', onChange),
+      makeField('平庸基线区（可选）', 'baselineWhen', state.baselineWhen, '例如：简单任务 × 低规约（常规脚本即可）', onChange),
+    )
+  }
+  return box
+}
+
+export function renderResearchTab(serverState, actions = {}) {
   const workspaceId = serverState?.workspace_id || 'workspace'
   const container = el('div', 'document-tool-content')
   container.dataset.testid = 'research-workbench'
-  let auditing = false
 
   const draw = () => {
-    const state = readState(workspaceId)
-    const rerender = patch => {
-      writeState(workspaceId, patch)
+    const state = readCanvas(workspaceId)
+    const { map: comp, doneCount } = stageCompleteness(state)
+    const update = patch => {
+      writeCanvas(workspaceId, patch)
       draw()
     }
+
     container.replaceChildren()
 
-    const intro = el('div', 'document-tool-intro with-action')
-    const introText = el('div', '')
-    introText.append(
-      el('p', '', '基于通用好研究标准（而非迁就既有草稿）构建 6 阶段模型，并独立检验当前论文是否真正严谨。'),
-    )
-    const actionRow = el('div', '')
-    actionRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;'
+    // Header + Mode Switch + Real Actions
+    const top = el('div', '')
+    top.style.cssText = 'margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #E2DDD3;'
+    const desc = el('p', '', '用 6 个结构化槽位把混乱想法收束成清晰研究：实时生成结构图，并一键交给 AI 评审委员挑刺。')
+    desc.style.cssText = 'margin:0 0 8px;font-size:12px;color:#4F544E;line-height:1.45;'
 
-    const auditBtn = el('button', 'primary-button', auditing ? '正在独立扫描正文…' : '独立检验当前论文')
-    auditBtn.type = 'button'
-    auditBtn.disabled = auditing
-    auditBtn.dataset.testid = 'research-run-audit'
+    const bar = el('div', '')
+    bar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;'
 
-    const syncBtn = el('button', 'secondary-button', '导出体检报告')
-    syncBtn.type = 'button'
-    syncBtn.disabled = !state.audit
+    const modeBtn = el('button', state.viewMode === 'overview' ? 'primary-button' : 'secondary-button', state.viewMode === 'overview' ? '返回单步编辑' : '6 阶段全景总览')
+    modeBtn.type = 'button'
+    modeBtn.dataset.testid = 'research-toggle-overview'
+    modeBtn.addEventListener('click', () => update({ viewMode: state.viewMode === 'overview' ? 'single' : 'overview' }))
 
-    const status = el('span', 'status-line', '')
-
-    auditBtn.addEventListener('click', async () => {
-      auditing = true
-      draw()
-      try {
-        const audit = await runIndependentPaperAudit(workspaceId)
-        writeState(workspaceId, { audit })
-      } finally {
-        auditing = false
-        draw()
+    const criticBtn = el('button', 'primary-button', '发给 AI 深度挑刺')
+    criticBtn.type = 'button'
+    criticBtn.dataset.testid = 'research-send-critic'
+    const statusLine = el('span', 'status-line', '')
+    criticBtn.addEventListener('click', () => {
+      const prompt = buildAdversarialCriticPrompt(readCanvas(workspaceId), serverState?.selected_document || '')
+      if (typeof actions.sendToChat === 'function') {
+        actions.sendToChat(prompt)
+        statusLine.textContent = '已发送至左侧 AI 对话进行严格审稿'
+      } else {
+        navigator.clipboard?.writeText(prompt)
+        statusLine.textContent = '已复制审稿提示词'
       }
     })
 
-    syncBtn.addEventListener('click', async () => {
-      if (!state.audit) return
-      syncBtn.disabled = true
-      status.textContent = '正在导出体检报告…'
-      try {
-        const md = buildAuditMarkdownReport(state.audit)
-        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' })
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `${workspaceId}-rigor-audit.md`
-        document.body.appendChild(a)
-        a.click()
-        a.remove()
-        URL.revokeObjectURL(url)
-        status.textContent = '已下载独立体检报告'
-      } catch {
-        status.textContent = '导出失败'
-      } finally {
-        syncBtn.disabled = false
-      }
+    const exampleBtn = el('button', 'secondary-button', '填入通用示例')
+    exampleBtn.type = 'button'
+    exampleBtn.dataset.testid = 'research-load-example'
+    exampleBtn.addEventListener('click', () => update({ ...EXAMPLE_CANVAS, activeStage: state.activeStage, viewMode: state.viewMode }))
+
+    const clearBtn = el('button', 'secondary-button', '清空画布')
+    clearBtn.type = 'button'
+    clearBtn.addEventListener('click', () => update({ ...EMPTY_CANVAS, activeStage: state.activeStage, viewMode: state.viewMode }))
+
+    const exportBtn = el('button', 'secondary-button', '导出 Markdown')
+    exportBtn.type = 'button'
+    exportBtn.addEventListener('click', () => {
+      const md = buildCleanMarkdown(readCanvas(workspaceId))
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${workspaceId}-research-mind.md`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+      statusLine.textContent = '已导出结构化 Markdown'
     })
 
-    actionRow.append(auditBtn, syncBtn, status)
-    intro.append(introText, actionRow)
-    container.append(intro)
+    bar.append(modeBtn, criticBtn, exampleBtn, clearBtn, exportBtn)
+    top.append(desc, bar)
+    if (statusLine.textContent) top.append(statusLine)
+    container.append(top)
 
-    if (state.audit) {
-      const score = el('div', '')
-      score.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;background:#EFECE4;margin-bottom:10px;font-size:12px;'
-      score.innerHTML = `
-        <span>已独立扫描 <strong>${state.audit.docCount}</strong> 份正文文档（不含摘要自证）</span>
-        <span><strong>${state.audit.passCount}/6</strong> 达标 · <span style="color:#8E5C13;">${state.audit.partialCount} 待加强</span> · <span style="color:#B84A39;">${state.audit.gapCount} 缺口</span></span>
-      `
-      container.append(score)
+    // Honest Completeness Strip (no fake PASS!)
+    const strip = el('div', '')
+    strip.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:6px;background:#EFECE4;margin-bottom:10px;font-size:11.5px;color:#3E423D;'
+    strip.innerHTML = `
+      <span>思路梳理进度：<strong>${doneCount} / 6</strong> 个阶段已写清核心要素</span>
+      <span style="color:#7A766E;">（仅检查是否写清，好坏请点「发给 AI 深度挑刺」）</span>
+    `
+    container.append(strip)
+
+    // Overview Mode: All 6 SVGs visible together!
+    if (state.viewMode === 'overview') {
+      const grid = el('div', '')
+      grid.dataset.testid = 'research-overview-grid'
+      grid.style.cssText = 'display:grid;grid-template-columns:1fr;gap:12px;'
+      for (const s of STAGES) {
+        const card = el('div', '')
+        card.style.cssText = 'border:1px solid #DFD9CE;border-radius:8px;padding:10px;background:#FFFDF9;'
+        const head = el('div', '')
+        head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;'
+        const t = el('strong', '', s.title)
+        t.style.cssText = 'font-size:12.5px;color:#252925;'
+        const editBtn = el('button', 'secondary-button', comp[s.id].done ? '已梳理 · 编辑' : `缺：${comp[s.id].missing.join('/')}`)
+        editBtn.type = 'button'
+        editBtn.style.cssText = 'padding:2px 8px;font-size:11px;'
+        editBtn.addEventListener('click', () => update({ viewMode: 'single', activeStage: s.id }))
+        head.append(t, editBtn)
+
+        const viz = el('div', '')
+        viz.innerHTML = STAGE_SVGS[s.id](state)
+        card.append(head, viz)
+        grid.append(card)
+      }
+      container.append(grid)
+      return
     }
 
+    // Single-Stage Interactive Mode
     const nav = el('div', '')
-    nav.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;'
-    for (const s of UNIVERSAL_STAGES) {
-      const auditStage = state.audit?.stages?.find(item => item.stage === s.id)
-      const marker = auditStage ? (auditStage.status === 'PASS' ? ' ✓' : auditStage.status === 'PARTIAL' ? ' !' : ' ✗') : ''
-      const btn = el('button', state.activeStage === s.id ? 'primary-button' : 'secondary-button', `${s.short}${marker}`)
+    nav.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;'
+    for (const s of STAGES) {
+      const mark = comp[s.id].done ? ' ●' : ' ○'
+      const btn = el('button', state.activeStage === s.id ? 'primary-button' : 'secondary-button', `${s.short}${mark}`)
       btn.type = 'button'
-      btn.style.cssText = 'padding:4px 9px;font-size:11.5px;'
-      btn.addEventListener('click', () => rerender({ activeStage: s.id }))
+      btn.style.cssText = 'padding:4px 8px;font-size:11.5px;'
+      btn.addEventListener('click', () => update({ activeStage: s.id }))
       nav.append(btn)
     }
     container.append(nav)
 
-    const current = UNIVERSAL_STAGES.find(s => s.id === state.activeStage) || UNIVERSAL_STAGES[0]
-    const header = el('div', '')
-    header.style.cssText = 'margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #E2DDD3;'
+    const current = STAGES.find(s => s.id === state.activeStage) || STAGES[0]
+    const head = el('div', '')
+    head.style.cssText = 'margin-bottom:8px;'
     const title = el('h3', '', current.title)
-    title.style.cssText = 'margin:0 0 4px;font-size:14px;color:#252925;'
-    const pillar = el('span', '', current.pillar)
-    pillar.style.cssText = 'font-size:11.5px;color:#365A50;font-weight:600;'
-    header.append(title, pillar)
-    container.append(header)
+    title.style.cssText = 'margin:0 0 3px;font-size:13.5px;color:#252925;'
+    const hint = el('p', '', current.prompt)
+    hint.style.cssText = 'margin:0;font-size:11.5px;color:#5D5952;'
+    head.append(title, hint)
+    container.append(head)
 
-    const renderers = {
-      1: renderStage1Tension,
-      2: renderStage2Scope,
-      3: renderStage3Mechanism,
-      4: renderStage4Measurement,
-      5: renderStage5Falsification,
-      6: renderStage6Contribution,
+    // Live SVG container (updated in-place on keystroke without losing input focus!)
+    const svgHost = el('div', '')
+    svgHost.dataset.testid = `research-stage-${current.id}-svg`
+    svgHost.innerHTML = STAGE_SVGS[current.id](state)
+    container.append(svgHost)
+
+    const onFieldChange = (key, val) => {
+      const next = writeCanvas(workspaceId, { [key]: val })
+      svgHost.innerHTML = STAGE_SVGS[current.id](next)
+      const nextComp = stageCompleteness(next)
+      strip.innerHTML = `
+        <span>思路梳理进度：<strong>${nextComp.doneCount} / 6</strong> 个阶段已写清核心要素</span>
+        <span style="color:#7A766E;">（仅检查是否写清，好坏请点「发给 AI 深度挑刺」）</span>
+      `
     }
-    container.append(renderers[current.id](state, rerender))
-    container.append(renderStageAuditBox(state.audit, current.id))
+
+    container.append(renderStageFields(current.id, state, onFieldChange))
   }
 
   draw()

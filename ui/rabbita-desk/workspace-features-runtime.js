@@ -3770,7 +3770,13 @@ function renderToolbox(state) {
     learning: renderLearningTab,
     preferences: renderPreferencesTab,
     inbox: () => renderInboxTab(state),
-    research: () => renderLocalTool(state, 'research', () => renderResearchTab(state)),
+    research: () => renderLocalTool(state, 'research', () => renderResearchTab(state, {
+      sendToChat: prompt => {
+        featureState.toolbox_open = false
+        render()
+        forward('submit-chat-prompt', prompt)
+      },
+    })),
   })[featureState.toolbox_tab]?.() || renderReviewTab(state)
   panel.append(header)
   if (items.length > 1) panel.append(tabs)
