@@ -250,10 +250,7 @@ import { readFile } from 'node:fs/promises'
 
 const sourcePath = new URL('./workspace-features-runtime.js', import.meta.url)
 const source = (await readFile(sourcePath, 'utf8'))
-  .replace("'./work-journey-runtime.js'", JSON.stringify(new URL('./work-journey-runtime.js', import.meta.url).href))
-  .replace("'./wiki-research-runtime.js'", JSON.stringify(new URL('./wiki-research-runtime.js', import.meta.url).href))
-  .replace("'./ui-locale.js'", JSON.stringify(new URL('./ui-locale.js', import.meta.url).href))
-  .replace("'./ui-icons.js'", JSON.stringify(new URL('./ui-icons.js', import.meta.url).href))
+  .replace(/from '([.][^']+)'/g, (_, path) => 'from ' + JSON.stringify(new URL(path, import.meta.url).href))
 
 test('continuation inspection anchors explicitly bypass client route interception', async () => {
   const view = await readFile(new URL('./main/work_continuation_outputs.mbt', import.meta.url), 'utf8')

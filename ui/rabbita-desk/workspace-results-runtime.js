@@ -25,7 +25,7 @@ function libraryHistory() {
     if (!section.open || host.childElementCount) return
     host.textContent = uiText('Loading results…')
     try {
-      const res = await fetch('/api/moonclaw/runs')
+      const res = await fetch('/api/moonclaw/runs?history=all')
       if (!res.ok) throw Error()
       const runs = await res.json()
       host.textContent = runs.length ? '' : uiText('No results match this view.')

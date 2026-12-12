@@ -142,10 +142,10 @@ fn sorted_discovered_workspaces(
   // Compare normalized keys once per book. Previously each pair re-scanned
   // every selected ID and allocated both names as character arrays.
   let keyed = workspaces.map(book => {
-    (book.name.to_lower(), book.root_path, book)
+    (book.name.to_lower().iter().collect(), book.root_path, book)
   })
   keyed.sort_by((a, b) => {
-    let order = a.0.compare(b.0)
+    let order = workspace_alphabetical_order(a.0, b.0)
     if order == 0 {
       a.1.compare(b.1)
     } else {
@@ -161,6 +161,20 @@ fn sorted_discovered_workspaces(
     }
   }
   sorted
+}
+
+///|
+fn workspace_alphabetical_order(
+  left : Array[Char],
+  right : Array[Char],
+) -> Int32 {
+  for i in 0..<left.length().min(right.length()) {
+    let difference = left[i].to_int() - right[i].to_int()
+    if difference != 0 {
+      return difference
+    }
+  }
+  left.length() - right.length()
 }
 
 ///|

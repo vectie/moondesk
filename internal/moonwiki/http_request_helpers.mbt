@@ -5,6 +5,10 @@ async fn resolve_workspace_existing_path(
 ) -> (String, String)? {
   match resolve_workspace_path(workspace_root, relative) {
     Some((_, clean)) => {
+      if clean == moonclaw_jobs_relative_root() &&
+        !book_job_path_visible(workspace_root, clean) {
+        return None
+      }
       let authority_root = workspace_authority_root(workspace_root, clean)
       let authority_relative = workspace_authority_relative(clean)
       match @fsx.resolve_confined_existing(authority_root, authority_relative) {
@@ -116,7 +120,9 @@ async fn resolve_workspace_path(
     !canonical_path_is_within(canonical_suite_root, canonical_root) {
     return None
   }
-  if special_jobs && @fs.exists(absolute) && !book_job_path_visible(root, clean) {
+  if clean.has_prefix(moonclaw_jobs_relative_prefix()) &&
+    @fs.exists(absolute) &&
+    !book_job_path_visible(root, clean) {
     return None
   }
   let canonical_target = canonical_existing_ancestor(absolute)

@@ -19,7 +19,13 @@ async fn handle_moonclaw_runs(
 ) -> Unit {
   let requested_workspace = query_value(request_path, "workspace")
   let runs : Array[@desk.DeskRunProjection] = []
-  for run in suite_runs(workspace_root, requested_workspace, limit=80) {
+  let limit = if requested_workspace is None &&
+    query_value(request_path, "history") == Some("all") {
+    0
+  } else {
+    80
+  }
+  for run in suite_runs(workspace_root, requested_workspace, limit~) {
     runs.push(project_run(run))
   }
   send_json(conn, method_, ToJson::to_json(runs))

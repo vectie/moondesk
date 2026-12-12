@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
-import { contextKey, normalizeCodeContext, composeCodeContext, addContextToList, navigateTabList, initialWorkbenchLayout, resizePrompt } from './code-workbench-runtime.js'
+import { fileEntryLayout, contextKey, normalizeCodeContext, composeCodeContext, addContextToList, navigateTabList, initialWorkbenchLayout, resizePrompt } from './code-workbench-runtime.js'
 
 test('prompt grows, shrinks after clearing, and reflows only when its draft or width changes', () => {
   const dom = new JSDOM('<textarea></textarea>')
@@ -92,4 +92,10 @@ test('keyboard tabs wrap, skip unavailable tabs, and keep browser/editor shortcu
   }
   assert.equal(press('ArrowRight', 1), false)
   assert.equal(prevented, 5)
+})
+
+test('file entry uses an empty chat column for the file, retaining conversations and manual splits', () => {
+  assert.equal(fileEntryLayout('main.tex').focus, 'file')
+  for (const state of [{session:'a'}, {draft:'unsent'}, {stored:{focus:'split'}}]) assert.equal(fileEntryLayout('main.tex', state).focus, 'split')
+  assert.equal(fileEntryLayout('').focus, 'chat')
 })

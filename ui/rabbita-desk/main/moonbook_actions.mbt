@@ -48,3 +48,61 @@ fn matching_moonbooks(model : Model) -> Array[@desk.DeskWorkspace] {
     .contains(query)
   })
 }
+
+///|
+fn recent_book_selection(model : Model) -> Array[String] {
+  if !model.recent_book_ids.is_empty() || model.workspace_library_path == "" {
+    return model.recent_book_ids
+  }
+  let raw = work_continuation_draft_read(
+    "moondesk.recent-books:" + specialist_library_scope(model),
+  )
+  let saved : Array[String] = @json.from_json(@json.parse(raw)) catch {
+    _ => []
+  }
+  saved[:saved.length().min(5)].to_owned()
+}
+
+///|
+fn remember_recent_book(model : Model) -> Array[String] {
+  let ids = [model.selected_workspace_id] +
+    recent_book_selection(model).filter(id => id != model.selected_workspace_id)
+  let recent = ids[:ids.length().min(5)].to_owned()
+  if model.workspace_library_path != "" {
+    ignore(
+      work_continuation_draft_write(
+        "moondesk.recent-books:" + specialist_library_scope(model),
+        ToJson::to_json(recent).stringify(),
+      ),
+    )
+  }
+  recent
+}
+
+///|
+fn desk_visible_books(model : Model) -> Array[@desk.DeskWorkspace] {
+  if model.moonbook_query != "" {
+    return matching_moonbooks(model)
+  }
+  let visible : Array[@desk.DeskWorkspace] = []
+  for id in [model.selected_workspace_id] + model.recent_book_ids {
+    if id != "" && !visible.any(book => book.id == id) {
+      for book in model.workspaces {
+        if book.id == id {
+          visible.push(book)
+          break
+        }
+      }
+    }
+  }
+  if model.show_all_books || model.workspaces.length() <= 5 {
+    let rest = model.workspaces.filter(book => {
+      !visible.any(other => other.id == book.id)
+    })
+    return visible + rest
+  }
+  if visible.is_empty() {
+    return model.workspaces[:5].to_owned()
+  }
+  visible[:visible.length().min(5)].to_owned()
+}

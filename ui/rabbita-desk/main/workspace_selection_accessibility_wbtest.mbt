@@ -164,3 +164,34 @@ test "MoonBook search filters the single library without changing selection" {
   )
   assert_eq(matching_moonbooks(base).length(), 2)
 }
+
+///|
+test "a large library keeps the selected and recent books near the top with full search" {
+  let books : Array[@desk.DeskWorkspace] = []
+  for i in 0..<396 {
+    let id = "book-" + i.to_string()
+    books.push(
+      @desk.workspace(
+        id~,
+        name=id,
+        root_path="/library/books/" + id,
+        kind=MoonBook,
+      ),
+    )
+  }
+  let model = {
+    ..init_model(),
+    workspaces: books,
+    selected_workspace_id: "book-391",
+    recent_book_ids: ["book-390", "book-391", "deleted"],
+  }
+  assert_eq(desk_visible_books(model).map(b => b.id), ["book-391", "book-390"])
+  assert_eq(
+    desk_visible_books({ ..model, show_all_books: true, }).length(),
+    396,
+  )
+  assert_eq(
+    desk_visible_books({ ..model, moonbook_query: "book-125", })[0].id,
+    "book-125",
+  )
+}

@@ -59,6 +59,7 @@ test "Open file routes to its working view and returns to the file position" {
   assert_eq(returned.desk_filter_query, "brief")
   assert_eq(returned.selected_path, "")
   assert_true(work_file_mode("src/main.mbt") == MoonCode)
+  assert_true(work_file_mode("main.tex") == MoonCode)
   assert_true(work_file_mode("outputs/report.html") == MoonWiki)
   assert_true(work_file_mode("raw/brief.pdf") == MoonWiki)
 }

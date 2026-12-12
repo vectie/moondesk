@@ -208,8 +208,12 @@ fn render_desk_file_rows(
       } else if visible_entries.is_empty() {
         rows.push(
           div(class="desk-empty", [
-            strong("No matching files"),
-            p("Clear the filter to show all items in this folder."),
+            strong(interface_label("desk.empty.filter", "No matching files")),
+            p(
+              interface_label(
+                "desk.empty.clear", "Clear the filter to show all items in this folder.",
+              ),
+            ),
           ]),
         )
       } else {
@@ -235,8 +239,12 @@ fn render_desk_entries_state_panel(
           desk_entries_state_title(state, model),
           desk_entries_state_detail(state, model),
         ),
-        strong("This folder is empty"),
-        p("Create a note or import files to get started."),
+        strong(interface_label("desk.empty.title", "This folder is empty")),
+        p(
+          interface_label(
+            "desk.empty.action", "Create a note or import files to get started.",
+          ),
+        ),
       ]),
     ]
   } else {

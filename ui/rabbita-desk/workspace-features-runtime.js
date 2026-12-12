@@ -1,4 +1,5 @@
 import { workPanelItems, renderTaskDraft, installPackWorkspace, mergeTaskThreads, taskPosition, taskResultPackage, taskArtifacts, taskSources, downloadTaskFile } from './work-journey-runtime.js'
+import { currentWork, renderCurrentWork, workVisit } from './current-work.js'
 import { renderResearchTab } from './wiki-research-runtime.js'
 import { uiText, uiLocale, userContent } from './ui-locale.js'
 import { iconMarkup } from './ui-icons.js'
@@ -3027,24 +3028,59 @@ function renderReviewTab(state) {
   return content
 }
 
+function openCurrentWork(row) {
+  if (!row) return
+  featureState.toolbox_open = false
+  if (row.kind === 'thread') return emit('restore-thread', row.item.id)
+  if (row.kind === 'code') forward('resume-code-task', row.item.id)
+  if (row.kind === 'file') forward('open-work-file', row.item)
+  if (row.kind === 'result') {
+    const files = row.item.artifacts.filter(file => !file.path.endsWith('/result.json'))
+    if (!row.pending && files.length === 1) return openTaskResult(files[0].path, row.item)
+    featureState.result_run = row.item
+    featureState.toolbox_open = true
+    featureState.toolbox_tab = 'results'
+  }
+  if (row.kind === 'all') forward('open-toolbox', 'threads')
+  render()
+}
+
+let visitScope = ''
+let visits = []
+function rememberVisit(state) {
+  if (!state.workspace_id) return
+  const scope = 'moondesk.visits.v1:' + JSON.stringify([state.library_scope, state.workspace_id, state.workspace_path])
+  if (visitScope !== scope) {
+    visitScope = scope
+    const stored = readStored(scope, [])
+    visits = Array.isArray(stored) ? stored.filter(v => v?.key) : []
+  }
+  const next = workVisit(state, visits)
+  if (next !== visits) writeStored(scope, visits = next)
+}
+
+function currentWorkRows() {
+  return currentWork({...serverState, visits}, currentThreads())
+}
+
 function renderThreadsTab() {
   const content = element('div', 'document-tool-content')
   const header = element('div', 'document-tool-intro with-action')
   header.append(button('secondary-button', 'New task', 'new-thread'))
   content.append(header)
   const threads = currentThreads()
-  if (!threads.length && !(serverState.code_tasks || []).length) {
+  const work = element('section', 'current-work')
+  const rows = currentWorkRows()
+  renderCurrentWork(work, rows, openCurrentWork)
+  content.append(work)
+  if (!rows.length && !threads.length) {
     content.append(element('div', 'document-tool-empty', 'Your first conversation will be saved with this workspace.'))
     return content
   }
+  if (!threads.length) return content
+  const management = element('details', 'thread-management')
+  management.append(element('summary', '', 'Manage conversations'))
   const list = element('div', 'document-thread-list')
-  for (const task of serverState.code_tasks || []) {
-    const row = element('article', 'document-thread-row')
-    row.append(element('strong', '', task.title || 'Coding task'), element('small', '', 'Code'))
-    const resume = element('button', 'primary-button', 'Resume')
-    resume.addEventListener('click', () => { featureState.toolbox_open = false; forward('resume-code-task', task.id); render() })
-    row.append(resume); list.append(row)
-  }
   for (const thread of threads) {
     const row = element('article', `document-thread-row${thread.archived ? ' archived' : ''}`)
     const title = element('input', 'document-thread-title')
@@ -3063,7 +3099,8 @@ function renderThreadsTab() {
     row.append(title, meta, actions)
     list.append(row)
   }
-  content.append(list, element('p', 'status-line', featureState.thread_status))
+  management.append(list)
+  content.append(management, element('p', 'status-line', featureState.thread_status))
   return content
 }
 
@@ -4418,6 +4455,9 @@ function render() {
     }
   }
   persistOfficeHistory()
+  rememberVisit(serverState)
+  const deskWork = document.querySelector('[data-testid="desk-current-work"]')
+  if (deskWork) renderCurrentWork(deskWork, currentWorkRows(), openCurrentWork, { compact: true })
   const state = { ...serverState, ...featureState }
   if (isLivingArtifactPath(state.selected_document)) {
     ensureLivingArtifactRuntime().catch(() => {})
@@ -4655,6 +4695,7 @@ const observer = typeof MutationObserver === 'function' ? new MutationObserver(r
     return Array.from(record.addedNodes).some(node =>
       node instanceof Element &&
       (node.matches(rootSelector) || node.querySelector(rootSelector) ||
+        node.matches('[data-testid="desk-current-work"]') || node.querySelector('[data-testid="desk-current-work"]') ||
         node.matches('[data-testid="office-change-review-host"]') ||
         node.querySelector('[data-testid="office-change-review-host"]') ||
         node.matches('[data-testid="automation-card-host"]') ||

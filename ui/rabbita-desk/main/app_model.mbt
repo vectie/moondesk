@@ -48,6 +48,8 @@ struct Model {
   pack_apps_status : String
   agent_passports : Array[AgentPassportRecord]
   moonbook_query : String
+  show_all_books : Bool
+  recent_book_ids : Array[String]
   pack_inspection : PackInspection?
   collaboration_surface : CollaborationSurfaceProjection
   collaboration_status : String
@@ -712,6 +714,7 @@ enum Msg {
   StageSelectedLink
   SetSearchQuery(String)
   SetMoonBookQuery(String)
+  ToggleAllBooks
   SetPackInspection(PackInspection?)
   SearchNow
   SetDeskSort(DeskSortKey)

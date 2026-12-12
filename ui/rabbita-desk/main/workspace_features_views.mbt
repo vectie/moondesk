@@ -78,6 +78,14 @@ fn workspace_features_state_payload(model : Model) -> Json {
     .unwrap_or("idle"),
     "hits": Json::array(hits),
     "work": Json::array(work),
+    "recent_directories": model.desk_quick_access_directories,
+    "saved_work": if model.work_resume.scope == work_resume_scope(model) {
+      model.work_resume.entries.filter(item => {
+        work_resume_entry_valid(item, model.work_resume.scope)
+      })
+    } else {
+      []
+    },
     "recent_paths": Json::array(
       model.recent_paths.map(path => Json::string(path)),
     ),
@@ -102,6 +110,20 @@ fn workspace_features_state_payload(model : Model) -> Json {
     "schedule_model": model.mooncode_model,
     "schedule_models": model.mooncode_models,
     "code_session_id": model.selected_mooncode_session_id,
+    "opened_source": if model.source_pane.open &&
+      model.source_pane.content is Ready(_) {
+      model.source_pane.requested_path
+    } else {
+      ""
+    },
+    "opened_document": if model.preview is Some(_) {
+      model.selected_path
+    } else {
+      ""
+    },
+    "code_listed": mooncode_sessions_listing_succeeded(
+      model.mooncode_sessions_state,
+    ),
     "code_tasks": model.mooncode_sessions
     .filter(session => session.workspace_id == model.selected_workspace_id)
     .map(session => {

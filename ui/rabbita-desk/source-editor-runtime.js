@@ -202,6 +202,12 @@ function syncEditor(element) {
   const parts = editorParts(element)
   if (!parts) return
   restorePosition(parts)
+  const preview = parts.surface.querySelector?.('[data-testid="moonstem-preview"]')
+  const identity = JSON.stringify([parts.surface.dataset.workspaceId, parts.surface.dataset.sourcePath])
+  if (preview && !parts.editor.disabled && preview.dataset.restored !== identity) {
+    preview.dataset.restored = identity
+    void import('./moonstem-preview-runtime.js').then(module => module.restoreMoonStemPreview(parts.surface))
+  }
   if (isTypeScriptBuffer(parts)) openBuffers.set(JSON.stringify([semanticContext(parts).workspaceId, semanticContext(parts).path]), parts.editor.value)
   if (!parts.surface.classList.contains?.('is-semantic-loading')) setSemanticBusy(parts, false)
   const large = parts.editor.value.length > MAX_HIGHLIGHT_CHARACTERS

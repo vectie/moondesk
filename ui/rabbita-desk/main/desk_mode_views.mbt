@@ -68,6 +68,15 @@ fn render_desk_workspace_sidebar(
         attrs=@html.Attrs::build().data_set("testid", "desk-workspace-list"),
         render_desk_workspace_rows(dispatch, model, cold_start),
       ),
+      if model.selected_workspace_id != "" && model.moonbook_query == "" {
+        div(
+          class="desk-current-work",
+          attrs=@html.Attrs::build().data_set("testid", "desk-current-work"),
+          ([] : Array[@rabbita.Html]),
+        )
+      } else {
+        @html.nothing
+      },
       match cold_start {
         EmptyLibrary => render_new_moonbook_panel_open(dispatch, model)
         OneBook | ManyBooks => render_new_moonbook_panel(dispatch, model)
@@ -94,10 +103,15 @@ fn render_desk_workspace_sidebar(
             summary([ui_icon("folder"), span("Directory")]),
             render_desk_folder_outline(dispatch, model),
           ]),
-          details(class="workspace-disclosure", [
-            summary([ui_icon("history"), span("Resume work")]),
-            render_work_resume(dispatch, model),
-          ]),
+          if !model.work_resume.entries.is_empty() ||
+            model.work_resume.status == "invalid" {
+            details(class="workspace-disclosure", [
+              summary([ui_icon("history"), span("Saved shortcuts")]),
+              render_work_resume(dispatch, model),
+            ])
+          } else {
+            @html.nothing
+          },
         ])
       },
     ],
@@ -158,7 +172,7 @@ fn render_desk_workspace_rows(
       rows.push(render_workspace_catalog_state_panel(dispatch, model, Stale))
     _ => ()
   }
-  let workspaces = matching_moonbooks(model)
+  let workspaces = desk_visible_books(model)
   if workspaces.is_empty() {
     rows.push(
       p(
@@ -170,6 +184,32 @@ fn render_desk_workspace_rows(
   }
   for workspace in workspaces {
     rows.push(render_desk_workspace_row(dispatch, model, workspace))
+  }
+  if model.workspaces.length() > 5 && model.moonbook_query == "" {
+    let label = if model.show_all_books {
+      "Show recent books"
+    } else {
+      "All MoonBooks"
+    }
+    rows.push(
+      button(
+        class="desk-all-books",
+        attrs=@html.Attrs::build()
+          .aria_expanded(model.show_all_books.to_string())
+          .data_set("testid", "desk-all-books"),
+        on_click=dispatch(ToggleAllBooks),
+        [
+          ui_icon(
+            if model.show_all_books {
+              "chevron-up"
+            } else {
+              "chevron-down"
+            },
+          ),
+          span(label),
+        ],
+      ),
+    )
   }
   rows
 }

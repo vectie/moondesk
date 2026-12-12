@@ -42,6 +42,8 @@ fn init_model() -> Model {
     pack_apps_status: "loading installed packs",
     agent_passports: [],
     moonbook_query: "",
+    show_all_books: false,
+    recent_book_ids: [],
     pack_inspection: None,
     collaboration_surface: empty_collaboration_surface(),
     collaboration_status: "not_selected",

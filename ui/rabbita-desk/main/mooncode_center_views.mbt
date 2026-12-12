@@ -41,7 +41,16 @@ fn render_mooncode_center(
     attrs=@html.Attrs::build()
       .data_set("testid", "mooncode-center")
       .data_set("workspace-id", model.selected_workspace_id)
-      .data_set("session-id", model.selected_mooncode_session_id),
+      .data_set("session-id", model.selected_mooncode_session_id)
+      .data_set(
+        "opened-file",
+        if model.source_pane.open &&
+          model.source_pane.requested_path == model.selected_path {
+          model.selected_path
+        } else {
+          ""
+        },
+      ),
     [
       div(class="code-workbench-heading", [
         div(class="mooncode-context-bar", [
@@ -61,15 +70,19 @@ fn render_mooncode_center(
             strong(
               attrs=@html.Attrs::build().data_set(
                 "i18n-scope",
-                if session is Some(_) {
+                if session is Some(_) || model.source_pane.requested_path != "" {
                   "content"
                 } else {
                   "interface"
                 },
               ),
-              mooncode_context_title(model, session),
+              if session is None && model.source_pane.requested_path != "" {
+                @desk.display_name(model.source_pane.requested_path)
+              } else {
+                mooncode_context_title(model, session)
+              },
             ),
-            if (session is None && model.selected_path == "") ||
+            if session is None ||
               mooncode_context_path_label(model, session) ==
               workspace_name(model) {
               @html.nothing

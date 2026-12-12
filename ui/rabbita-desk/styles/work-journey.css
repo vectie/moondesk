@@ -100,3 +100,25 @@
   .pack-app-workspace > header strong { flex: 1; }
   .pack-app-workspace > header button { min-height: 44px; }
 }
+
+.desk-sidebar .desk-workspace-list { max-height: min(34dvh, 290px); overflow-y: auto; }
+.desk-current-work:not(:empty) { padding: 0 var(--space-2) var(--space-3); }
+:is(.desk-current-work, .current-work) > h3 {
+  margin: var(--space-3) var(--space-2) var(--space-1);
+  color: var(--muted); font: var(--weight-label) var(--text-meta)/1.5 var(--font-ui);
+}
+:is(.desk-sidebar, .current-work) :is(.desk-all-books, .current-work-row, .current-work-more) {
+  display: flex; width: 100%; gap: var(--space-2); min-width: 0; align-items: center; justify-content: flex-start;
+  padding: var(--space-1) var(--space-2); min-height: var(--control-height); text-align: start;
+  border: 0; border-radius: var(--radius-control); background: transparent;
+  color: var(--ink); font: var(--weight-regular) var(--text-control)/1.45 var(--font-ui); text-decoration: none;
+}
+:is(.desk-sidebar, .current-work) :is(.desk-all-books, .current-work-row, .current-work-more):hover { background: var(--bg-hover, #8881); }
+:is(.desk-sidebar, .current-work) :is(.desk-all-books, .current-work-more) { color: var(--muted); }
+.current-work-row > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.current-work-row.needs-attention .moon-icon { color: var(--warning, #925505); }
+.thread-management { margin-top: var(--space-3); color: var(--muted); }
+.thread-management > summary { cursor: pointer; }
+@media (pointer:coarse) {
+  :is(.desk-sidebar, .current-work) :is(.desk-all-books, .current-work-row, .current-work-more) { min-height: 44px; }
+}

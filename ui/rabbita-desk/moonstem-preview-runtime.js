@@ -160,22 +160,40 @@ async function turnPage(view, direction) {
   }
 }
 
-export async function buildMoonStemPreview(surface) {
+export async function restoreMoonStemPreview(surface) {
+  const panel = surface.querySelector('[data-testid="moonstem-preview"]')
+  const {workspaceId: workspace, sourcePath: path} = surface.dataset
+  if (!panel?.hidden || !workspace || !path) return
+  try {
+    const response = await fetch(`/api/workspaces/${encodeURIComponent(workspace)}/latex/preview?path=${encodeURIComponent(path)}`)
+    if (response.status !== 200 || !response.headers.get('content-type')?.startsWith('application/pdf') ||
+        !panel.isConnected || !panel.hidden || surface.dataset.workspaceId !== workspace || surface.dataset.sourcePath !== path) return
+    await buildMoonStemPreview(surface, response)
+  } catch { /* A missing cached preview must never start a build. */ }
+}
+
+export async function buildMoonStemPreview(surface, restored) {
   const panel = surface.querySelector('[data-testid="moonstem-preview"]')
   const { workspaceId: workspace, sourcePath: path, sourceDirty, sourceRuntimeDirty } = surface.dataset
   if (!panel || !workspace || !path || sourceDirty === 'true' || sourceRuntimeDirty === 'true') return
   if (current && (!isCurrent(current) || current.panel !== panel)) dispose(current)
   const view = current ??= initPreview(surface, panel, workspace, path)
-  if (view.request || view.turning) return
+  if (view.turning) return
+  if (view.request && !view.restoring) return
+  if (view.restoring) {
+    dispose(view)
+    return buildMoonStemPreview(surface)
+  }
+  view.restoring = Boolean(restored)
   const request = new AbortController()
   view.request = request
   view.page.setAttribute('aria-busy', 'true')
   view.diagnostics.hidden = true
-  setStatus(view, label('building'))
+  setStatus(view, label(restored ? 'retained' : 'building'))
   let loadingTask
   try {
     const url = `/api/workspaces/${encodeURIComponent(workspace)}/latex/build?path=${encodeURIComponent(path)}`
-    const response = await fetch(url, { method: 'POST', signal: request.signal })
+    const response = restored || await fetch(url, { method: 'POST', signal: request.signal })
     if (!isCurrent(view)) return
     if (!response.ok || !response.headers.get('content-type')?.startsWith('application/pdf')) {
       showFailure(view, await response.json().catch(() => null))
@@ -202,13 +220,14 @@ export async function buildMoonStemPreview(surface) {
     showPage(view, canvas, number)
     view.toolbar.hidden = false
     view.page.hidden = false
-    setStatus(view, '')
+    setStatus(view, restored ? label('retained') : response.headers.get('x-moondesk-retained') === 'false' ? label('transient') : '')
   } catch {
     if (isCurrent(view)) setStatus(view, label(loadingTask ? 'preview_failed' : 'build_unavailable'), true)
   } finally {
     void loadingTask?.destroy().catch(() => {})
     if (isCurrent(view)) {
       view.request = null
+      view.restoring = false
       view.page.removeAttribute('aria-busy')
     }
   }

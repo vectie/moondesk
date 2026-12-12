@@ -5,9 +5,7 @@ import { readFile } from 'node:fs/promises'
 // Exercise the production restoration coordinator, including a delayed real
 // loadServerThreads callback. Accessors are appended only to this test module.
 const source = (await readFile(new URL('./workspace-features-runtime.js', import.meta.url), 'utf8'))
-  .replace("'./work-journey-runtime.js'", JSON.stringify(new URL('./work-journey-runtime.js', import.meta.url).href))
-  .replace("'./ui-locale.js'", JSON.stringify(new URL('./ui-locale.js', import.meta.url).href))
-  .replace("'./ui-icons.js'", JSON.stringify(new URL('./ui-icons.js', import.meta.url).href))
+  .replace(/from '([.][^']+)'/g, (_, path) => 'from ' + JSON.stringify(new URL(path, import.meta.url).href))
 const runtime = await import(`data:text/javascript;base64,${Buffer.from(source + `
 export function setPreparedHistoryFixture(prompt = 'Exact specialist brief', hasContext = true) {
   serverState = { workspace_id: 'specialist-book', workspace_mode: 'Wiki', selected_document: '', task_id: '', chat: [],

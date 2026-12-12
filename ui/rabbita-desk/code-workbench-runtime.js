@@ -23,6 +23,11 @@ export function initialWorkbenchLayout(stored = {}) {
   }
 }
 
+export function fileEntryLayout(path, { session = '', draft = '', stored = {} } = {}) {
+  if (!path) return initialWorkbenchLayout(stored)
+  return { view: 'source', focus: session || draft.trim() || stored.focus === 'split' ? 'split' : 'file' }
+}
+
 function syncNavigation(surface) {
   const shell = surface.closest('.code-main')
   if (!shell) return
@@ -57,7 +62,8 @@ export function navigateTabList(event, tabs, activate) {
 
 function syncPanelTabs(surface) {
   const view = surface.dataset.workbenchView || 'source'
-  const panelOpen = surface.dataset.workbenchFocus === 'split'
+  const panelOpen = surface.dataset.workbenchFocus !== 'chat'
+  surface.querySelector('[data-workbench-action="chat"]')?.setAttribute('aria-pressed', String(surface.dataset.workbenchFocus !== 'file'))
   for (const tab of surface.querySelectorAll('button[data-workbench-view]')) {
     // Opening a local panel is available even without a file, chat or PTY.
     tab.disabled = false
@@ -149,6 +155,7 @@ function key(surface = root()) {
   return contextKey(current.workspace, current.session)
 }
 function layoutKey(surface) { return `moondesk.workbench.${key(surface)}` }
+function fileLayoutKey(surface) { return layoutKey(surface) + '.files' }
 function readLayout(surface) { return readStored(layoutKey(surface), readStored(`moondesk.workbench.${identity(surface).workspace}`, {})) }
 function readStored(name, fallback) {
   try { return JSON.parse(localStorage.getItem(name)) ?? fallback } catch { return fallback }
@@ -318,7 +325,7 @@ function showSelectionActions(selection) {
 function setView(surface, view, remember = true) {
   if (!VIEWS.includes(view)) return
   surface.dataset.workbenchView = view
-  surface.dataset.workbenchFocus = 'split'
+  if (surface.dataset.workbenchFocus !== 'file') surface.dataset.workbenchFocus = 'split'
   surface.dataset.workbenchMobile = 'work'
   surface.querySelector('[data-workbench-action="focus"]')?.setAttribute('aria-pressed', 'false')
   syncPanelTabs(surface)
@@ -341,6 +348,7 @@ function enhance() {
   const scope = key(surface)
   if (surface.dataset.workbenchScope !== scope) {
     surface.dataset.workbenchScope = scope
+    delete surface.dataset.linkedSourceOpened
     const stored = initialWorkbenchLayout(readLayout(surface))
     setView(surface, stored.view, false)
     surface.dataset.workbenchFocus = stored.focus
@@ -351,11 +359,16 @@ function enhance() {
     lastSelection = null
   }
   const route = new URLSearchParams(window.location.search)
-  const linkedPath = route.get('activity') === 'code' ? route.get('path') : ''
-  if (linkedPath && surface.dataset.linkedSourceOpened !== linkedPath &&
-      surface.querySelector('[data-testid="source-path"]')?.value === linkedPath) {
+  const linkedPath = surface.dataset.openedFile || (route.get('activity') === 'code' ? route.get('path') : '')
+  const sourcePath = surface.querySelector('[data-testid="source-editor"]')?.dataset.sourcePath
+  if (!sourcePath) delete surface.dataset.linkedSourceOpened
+  if (linkedPath && surface.dataset.linkedSourceOpened !== linkedPath && sourcePath === linkedPath) {
     surface.dataset.linkedSourceOpened = linkedPath
-    setView(surface, 'source', false)
+    const draft = promptInput()?.value || promptDrafts.get(scope) || readStored('moondesk.draft.' + scope, '') || ''
+    const stored = readStored(fileLayoutKey(surface), {})
+    const layout = fileEntryLayout(linkedPath, { session: identity(surface).session, draft, stored })
+    setView(surface, layout.view, false)
+    surface.dataset.workbenchFocus = layout.focus
   }
   if (!surface.dataset.workbenchInstalled) {
     surface.dataset.workbenchInstalled = 'true'
@@ -389,6 +402,23 @@ function enhance() {
         return
       }
       if (action === 'selection') { addContext(lastSelection); return }
+      if (event.target.closest('[data-testid="source-open"]')) {
+        const chooser = event.target.closest('.source-path-chooser')
+        if (chooser) chooser.open = false
+      }
+      if (action === 'chat') {
+        const focus = surface.dataset.workbenchFocus === 'file' ? 'split' : 'file'
+        if (surface.dataset.columnLayout === 'single') {
+          surface.dataset.workbenchFocus = 'chat'
+          surface.dataset.workbenchMobile = 'chat'
+        } else {
+          surface.dataset.workbenchFocus = focus
+          saveStored(fileLayoutKey(surface), { focus })
+        }
+        syncPanelTabs(surface)
+        if (surface.dataset.workbenchFocus !== 'file') promptInput()?.focus()
+        return
+      }
       if (action === 'focus' || action === 'restore') {
         surface.dataset.workbenchFocus = action === 'focus' ? 'chat' : 'split'
         surface.dataset.workbenchMobile = action === 'focus' ? 'chat' : 'work'
@@ -402,13 +432,7 @@ function enhance() {
   }
   renderContexts()
   syncNavigation(surface)
-  // The typed view may replace attributes or buttons while applying new task
-  // state. Restore the user's chosen presentation on every enhancement pass.
-  const layout = readLayout(surface)
-  if (layout.focus === 'chat') {
-    surface.dataset.workbenchFocus = 'chat'
-    surface.dataset.workbenchMobile = 'chat'
-  }
+  // A stored chat-only preference must not undo a deliberate file opening.
   surface.querySelector('[data-workbench-action="focus"]')?.setAttribute('aria-pressed', String(surface.dataset.workbenchFocus === 'chat'))
   syncPanelTabs(surface)
   if (pendingContext) { const context = pendingContext; pendingContext = null; addContext(context) }
@@ -563,6 +587,6 @@ if (typeof document !== 'undefined') {
       input.setSelectionRange(0, 0)
     }
   }, true)
-  new MutationObserver(scheduleEnhance).observe(document.getElementById('app') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-session-id', 'data-workspace-id'] })
+  new MutationObserver(scheduleEnhance).observe(document.getElementById('app') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-session-id', 'data-workspace-id', 'data-opened-file', 'data-source-path'] })
   scheduleEnhance()
 }

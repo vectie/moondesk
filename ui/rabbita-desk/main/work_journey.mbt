@@ -150,6 +150,9 @@ fn remembered_work_location(
 ///|
 fn work_file_mode(path : String) -> WorkspaceMode {
   let lower = path.to_lower()
+  if lower.has_suffix(".tex") {
+    return MoonCode
+  }
   if is_generated_site_path(path) || lower.has_prefix("outputs/") {
     return MoonWiki
   }

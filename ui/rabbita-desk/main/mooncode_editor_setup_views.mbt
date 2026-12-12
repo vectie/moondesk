@@ -93,29 +93,42 @@ fn render_source_editor(
       },
       div(class="source-editor-toolbar", [
         render_source_json_table_action(source),
-        @html.label(class="editor-path-field", [
-          span("Source path"),
-          input(
+        details(class="source-path-chooser", [
+          summary(
+            class="moon-icon-button",
             attrs=@html.Attrs::build()
-              .data_set("testid", "source-path")
-              .aria_label("Workspace source path"),
-            value=source.path_input,
-            placeholder="src/main.mbt",
-            on_input=fn(value) { dispatch(SourcePane(SetPathInput(value))) },
+              .aria_label("Open by path")
+              .title("Open by path"),
+            [ui_icon("folder")],
           ),
+          div(class="source-path-controls", [
+            @html.label(class="editor-path-field", [
+              span("Source path"),
+              input(
+                attrs=@html.Attrs::build()
+                  .data_set("testid", "source-path")
+                  .aria_label("Workspace source path"),
+                value=source.path_input,
+                placeholder="src/main.mbt",
+                on_input=fn(value) { dispatch(SourcePane(SetPathInput(value))) },
+              ),
+            ]),
+            button(
+              class="secondary-button",
+              attrs=@html.Attrs::build()
+                .data_set("testid", "source-open")
+                .on_click(_ => {
+                  dispatch(
+                    SourcePane(RequestSource(browser_source_path_value())),
+                  )
+                }),
+              disabled=source.path_input.trim() == "" ||
+                source.content is Loading ||
+                source.saving,
+              "Open",
+            ),
+          ]),
         ]),
-        button(
-          class="secondary-button",
-          attrs=@html.Attrs::build()
-            .data_set("testid", "source-open")
-            .on_click(_ => {
-              dispatch(SourcePane(RequestSource(browser_source_path_value())))
-            }),
-          disabled=source.path_input.trim() == "" ||
-            source.content is Loading ||
-            source.saving,
-          "Open",
-        ),
         button(
           class="primary-button source-save-button",
           attrs=@html.Attrs::build().data_set("testid", "source-save"),

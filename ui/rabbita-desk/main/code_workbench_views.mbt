@@ -54,6 +54,16 @@ fn render_code_workbench_toolbar() -> @rabbita.Html {
         button(
           class="moon-icon-button",
           attrs=@html.Attrs::build()
+            .data_set("workbench-action", "chat")
+            .aria_label("Toggle conversation")
+            .title("Toggle conversation")
+            .aria_controls("code-chat-pane")
+            .aria_pressed("true"),
+          [ui_icon("chat")],
+        ),
+        button(
+          class="moon-icon-button",
+          attrs=@html.Attrs::build()
             .data_set("workbench-action", "selection")
             .data_set("i18n-title", "code.add_selection")
             .data_set("i18n-aria-label", "code.add_selection")

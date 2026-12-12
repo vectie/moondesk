@@ -321,7 +321,12 @@ fn select_workspace_action(
   if next.selected_workspace_id != workspace_id {
     return (cmd, next)
   }
-  let restored = restore_book_work(next)
+  let restored = restore_book_work({
+    ..next,
+    moonbook_query: "",
+    show_all_books: false,
+    recent_book_ids: remember_recent_book(next),
+  })
   let (viewer_cmd, office_editor) = if restored.workspace_mode == MoonWiki {
     open_office_path_transition(
       dispatch,

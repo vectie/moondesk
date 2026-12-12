@@ -406,6 +406,8 @@ fn update(
     SaveMarkdownEdit => update_workspace_surface_actions(dispatch, msg, model)
     StageSelectedLink => update_inbox_actions(dispatch, msg, model)
     SetSearchQuery(_) => update_workspace_surface_actions(dispatch, msg, model)
+    ToggleAllBooks =>
+      (@rabbita.none, { ..model, show_all_books: !model.show_all_books, })
     SetMoonBookQuery(query) =>
       (@rabbita.none, { ..model, moonbook_query: query, })
     SetPackInspection(inspection) =>

@@ -119,28 +119,30 @@ fn update_workspace_results(
             )
         }
       }
-    LoadedWorkspaceMetadata(Ok(metadata)) =>
+    LoadedWorkspaceMetadata(Ok(metadata)) => {
+      let updated = {
+        ..model,
+        workspace_root_path: metadata.root_path,
+        workspace_suite_root_path: if metadata.active_suite_root != "" {
+          metadata.active_suite_root
+        } else if metadata.suite_root != "" {
+          metadata.suite_root
+        } else {
+          metadata.root_path
+        },
+        workspace_library_path: metadata.library_path,
+        workspace_books_root_path: if metadata.books_root != "" {
+          metadata.books_root
+        } else {
+          metadata.library_path
+        },
+        moonsuite_products: metadata.products,
+      }
       (
         @rabbita.none,
-        {
-          ..model,
-          workspace_root_path: metadata.root_path,
-          workspace_suite_root_path: if metadata.active_suite_root != "" {
-            metadata.active_suite_root
-          } else if metadata.suite_root != "" {
-            metadata.suite_root
-          } else {
-            metadata.root_path
-          },
-          workspace_library_path: metadata.library_path,
-          workspace_books_root_path: if metadata.books_root != "" {
-            metadata.books_root
-          } else {
-            metadata.library_path
-          },
-          moonsuite_products: metadata.products,
-        },
+        { ..updated, recent_book_ids: recent_book_selection(updated), },
       )
+    }
     LoadedWorkspaceMetadata(Err(error)) =>
       (
         if model.workspace_root_path == "" {
@@ -215,6 +217,7 @@ fn update_workspace_results(
           loading: false,
           host_status: "local host ready",
           workspaces,
+          recent_book_ids: recent_book_selection(model),
           workspace_catalog_state: if retained_workspace {
             Some(Stale)
           } else if workspaces.is_empty() {
