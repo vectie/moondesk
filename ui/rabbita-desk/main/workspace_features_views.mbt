@@ -116,6 +116,7 @@ fn workspace_features_state_payload(model : Model) -> Json {
     } else {
       ""
     },
+    "editing_document": markdown_editor_active(model),
     "opened_document": if model.preview is Some(_) {
       model.selected_path
     } else {

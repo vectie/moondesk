@@ -22,6 +22,11 @@ fn agent_preferences_path(workspace_root : String) -> String {
 
 ///|
 async fn write_preference_records(path : String, records : Array[Json]) -> Unit {
+  write_private_records(path, records)
+}
+
+///|
+async fn write_private_records(path : String, records : Array[Json]) -> Unit {
   let content = Json::array(records).stringify(indent=2) + "\n"
   if @fsx.exists(path) {
     if @fsx.read_file(path) == content {
@@ -32,7 +37,8 @@ async fn write_preference_records(path : String, records : Array[Json]) -> Unit 
   @fsx.make_directory(parent, recursive=true, exists_ok=true)
   let temp = @pathx.join(
     parent,
-    ".preference-records." +
+    mooncode_continuation_hash(path) +
+    "." +
     @desk.stable_id("preference-write", @async.now().to_string()) +
     ".tmp",
   )

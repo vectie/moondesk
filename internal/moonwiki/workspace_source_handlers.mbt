@@ -28,7 +28,14 @@ async fn handle_workspace_source(
     )
     return
   }
-  match save_workspace_source(workspace, path, content, expected) {
+  let result = if work_version_path(path) &&
+    @encoding/utf8.encode(content).length() <= 524288 &&
+    @encoding/utf8.encode(expected).length() <= 524288 {
+    work_version_save(workspace, path, expected, content, payload)
+  } else {
+    save_workspace_source(workspace, path, content, expected)
+  }
+  match result {
     Ok(saved) => send_json(conn, method_, saved)
     Err(error) =>
       send_api_json_error(
@@ -48,7 +55,7 @@ async fn save_workspace_source(
   content : String,
   expected_content : String,
 ) -> Result[Json, Json] {
-  let relative = decode_query_value(path)
+  let relative = path
   match
     @fsx.compare_and_write_confined_text(
       workspace.root_path,

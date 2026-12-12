@@ -139,6 +139,12 @@ fn render_source_editor(
             span(if source.saving { "Saving..." } else { "Save" }),
           ],
         ),
+        if versioned_work_file(source.requested_path) &&
+          source.content is Ready(_) {
+          work_version_action(dispatch)
+        } else {
+          @html.nothing
+        },
         if latex {
           render_moonstem_build_action(source)
         } else {

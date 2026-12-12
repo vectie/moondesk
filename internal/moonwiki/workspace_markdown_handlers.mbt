@@ -22,6 +22,27 @@ async fn handle_workspace_markdown(
   }
   let path = json_string(payload, "path", default="")
   let content = json_string(payload, "content", default="")
+  if payload is { "expected_content": String(expected), .. } &&
+    is_editable_markdown_path(path) {
+    let result = if @encoding/utf8.encode(content).length() <= 524288 &&
+      @encoding/utf8.encode(expected).length() <= 524288 {
+      work_version_save(workspace, path, expected, content, payload)
+    } else {
+      save_workspace_source(workspace, path, content, expected)
+    }
+    match result {
+      Ok(saved) => send_json(conn, method_, saved)
+      Err(error) =>
+        send_api_json_error(
+          conn,
+          method_,
+          json_int(error, "code", default=400),
+          json_string(error, "reason", default="Bad Request"),
+          error,
+        )
+    }
+    return
+  }
   match write_workspace_markdown(workspace, path, content) {
     Ok(clean_relative) =>
       send_json(conn, method_, {

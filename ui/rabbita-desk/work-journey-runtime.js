@@ -1,7 +1,7 @@
 const panelGroups = [
   [['review', 'Review'], ['sources', 'Sources'], ['history', 'History'], ['packs', 'Checks']],
   [['results', 'Results'], ['artifacts', 'Artifacts'], ['schedules', 'Schedules']],
-  [['threads', 'Recent tasks']],
+  [['threads', 'Recent tasks']], [['versions', 'Versions and sources']],
   [['room', 'Book room']], [['calendar', 'Calendar']], [['inbox', 'Inbox']],
   [['learning', 'Learning']], [['preferences', 'Preferences']], [['tasks', 'Start a task']],
   [['research', 'Research Structure']],

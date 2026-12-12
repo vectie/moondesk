@@ -122,3 +122,26 @@
 @media (pointer:coarse) {
   :is(.desk-sidebar, .current-work) :is(.desk-all-books, .current-work-row, .current-work-more) { min-height: 44px; }
 }
+
+.work-versions, .work-versions :is(.version-body, .version-source, .version-changes, .version-rule) {
+  display: flex; flex-direction: column; gap: var(--space-3, 12px); min-width: 0; overflow-wrap: anywhere;
+}
+.work-versions > * { flex-shrink: 0; }
+.work-versions .version-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); }
+.work-versions :is(input,select,textarea) {
+  min-width: 0; max-width: 100%; width: 100%; padding: 6px 8px; font: inherit; color: inherit;
+  border-radius: var(--radius-sm, 6px); border: 1px solid var(--mooncode-line); background: var(--mooncode-bg);
+}
+.work-versions .version-bar :is(input,select) { width: auto; flex: 1 1 100px; }
+.work-versions textarea { min-height: 5lh; resize: vertical; }
+.work-versions .status-line:empty { display: none; }
+.work-versions .version-rows { max-height: min(28dvh, 240px); overflow: auto; }
+.work-versions table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.work-versions :is(th,td) { padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--mooncode-line); white-space: pre; }
+.work-versions th { position: sticky; top: 0; background: var(--mooncode-bg,#fff); }
+.work-versions :is(.is-source,ins) { background: #23a46620; text-decoration: none; }
+.work-versions del { background: #e153531a; }
+.work-versions :is(pre,del,ins) { display: block; padding: 8px; margin: 0; white-space: pre-wrap; font: inherit; line-height: 1.55; overflow-wrap: anywhere; }
+.work-versions summary { cursor: pointer; padding-block: 6px; }
+.work-versions .version-evidence p { padding: 6px 8px; border-inline-start: 2px solid var(--mooncode-accent); }
+.work-versions .primary-button { align-self: flex-end; }

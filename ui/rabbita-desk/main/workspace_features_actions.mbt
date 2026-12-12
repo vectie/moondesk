@@ -101,6 +101,8 @@ fn update_workspace_features(
       )
     }
     "open-book-work" => select_workspace_mode_action(dispatch, MoonWiki, model)
+    "refresh-work-version" =>
+      update_app_results(dispatch, RequestPreview(first, second), model)
     "open-work-file" =>
       update_navigation_actions(dispatch, OpenWorkFile(first), model)
     "open-task-output" => {

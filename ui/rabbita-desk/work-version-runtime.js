@@ -1,0 +1,281 @@
+import { uiText as t, uiLocale, userContent } from './ui-locale.js'
+import { parseTaskCsv } from './specialist-task-csv.js'
+import { setIconButton } from './ui-icons.js'
+
+const el = (tag, label = '', cls = '') => {
+  const node = document.createElement(tag)
+  if (cls) node.className = cls
+  node.textContent = t(label)
+  return node
+}
+const literal = (tag, value) => {
+  const node = userContent(el(tag))
+  node.textContent = value
+  return node
+}
+const action = (label, click, icon) => {
+  const button = el('button', label, 'secondary-button')
+  button.type = 'button'
+  if (icon) setIconButton(button, icon, t(label))
+  button.onclick = click
+  return button
+}
+const select = (label, entries) => {
+  const input = el('select')
+  input.setAttribute('aria-label', t(label))
+  for (const [key, text] of entries) {
+    const option = literal('option', text)
+    option.value = key
+    input.append(option)
+  }
+  return input
+}
+const stamp = version => new Date(Number(version.created_at)).toLocaleString(uiLocale())
+const tablePath = path => /\.(csv|tsv)$/i.test(path)
+const parse = (data,path) => parseTaskCsv(data, path.endsWith('.tsv') ? '\t' : ',')
+
+export function occurrences(text, focus = {}) {
+  const found = []
+  let lineNumber = 1, cursor = 0
+  for (const match of text.matchAll(/\d+(?:\.\d+)?/g)) {
+    while (cursor < match.index) if (text[cursor++] === '\n') lineNumber++
+    const at = match.index
+    const start = text.lastIndexOf('\n',at) + 1
+    const end = text.indexOf('\n',at)
+    const line = text.slice(start,end < 0 ? undefined : end)
+    const before = line.slice(0,at-start), after = line.slice(at-start+match[0].length)
+    const exact = focus.context && line.includes(focus.context) && line.indexOf(focus.context) + focus.offset === at-start
+    found.push({at, value:match[0], before, after, line, exact,
+      label: `${lineNumber} · ${before.slice(-20)}【${match[0]}】${after.slice(0,20)}`})
+  }
+  return found
+}
+
+export function columnEvidence(table, column, row) {
+  const rows = table.rows.filter(item => !row || item.number === row)
+  const cells = rows.map(item => String(item.cells[column] ?? '').trim())
+  if (!cells.length || cells.some(value => !/^[+-]?\d+(\.\d+)?$/.test(value))) return null
+  const scale = Math.max(...cells.map(value => value.split('.')[1]?.length || 0))
+  const total = cells.reduce((sum, value) => {
+    const [integer, decimal = ''] = value.split('.')
+    return sum + BigInt(integer + decimal.padEnd(scale,'0'))
+  }, 0n)
+  const digits = String(total < 0n ? -total : total).padStart(scale + 1,'0')
+  const value = (total < 0n ? '-' : '') + (scale ? digits.slice(0,-scale)+'.'+digits.slice(-scale) : digits)
+  return {value, column, header:table.headers[column], row, cells}
+}
+
+export function compareProof(proof, source) {
+  if (!source || typeof source.content !== 'string') return 'missing'
+  try {
+    const table = parse(source.content,proof.path)
+    const current = columnEvidence(table,proof.column,proof.row)
+    if (!current || current.header !== proof.header) return 'changed'
+    return JSON.stringify(current.cells) === JSON.stringify(proof.cells) ? 'same' : 'changed'
+  } catch { return 'missing' }
+}
+
+function compareLines(left, right) {
+  const panel = el('div','','version-diff')
+  const a = left.split('\n'), b = right.split('\n')
+  let start = 0, end = 0
+  while (start < a.length && a[start] === b[start]) start++
+  while (end < Math.min(a.length,b.length)-start && a.at(-1-end) === b.at(-1-end)) end++
+  if (start === a.length && start === b.length) return el('p','Same content')
+  panel.append(literal('del',a.slice(start,a.length-end).join('\n')), literal('ins',b.slice(start,b.length-end).join('\n')))
+  return panel
+}
+
+function exportCopy(path,content) {
+  const link = el('a')
+  link.download = path.split('/').pop()
+  link.href = URL.createObjectURL(new Blob([content], {type:'text/plain;charset=utf-8'}))
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href),30000)
+}
+
+function sourceRows(csv, evidence) {
+  const wrapper = el('div','','version-rows')
+  const table = el('table')
+  const heading = el('tr')
+  heading.append(el('th','#'),...csv.headers.map(label => literal('th',label)))
+  table.append(heading)
+  for (const item of csv.rows) {
+    if (evidence.row && item.number !== evidence.row) continue
+    const tr = el('tr')
+    tr.append(literal('td',item.number))
+    for (const [index, cell] of item.cells.entries()) {
+      const td = literal('td',cell)
+      if (index === evidence.column) td.className = 'is-source'
+      tr.append(td)
+    }
+    table.append(tr)
+  }
+  wrapper.append(table)
+  return wrapper
+}
+
+async function request(workspace,path,id = '',update) {
+  const url = `/api/workspaces/${encodeURIComponent(workspace)}/versions?` + new URLSearchParams({path,version:id})
+  const response = await fetch(url,update ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(update)} : {})
+  if (!response.ok) throw Error(response.status === 409 ? 'Document or source changed. Reload before saving.' : 'Text unavailable. Choose a saved UTF-8 file up to 512 KiB.')
+  return response.json()
+}
+
+export async function renderVersions(host, options) {
+  const {workspace,path,run,task} = options
+  const status = el('p','Loading…','status-line')
+  status.setAttribute('role','status')
+  const bar = el('div','','version-bar')
+  const body = el('section','','version-body')
+  const reload = () => renderVersions(host,options)
+  host.replaceChildren(literal('strong',path),bar,status,body)
+  const error = failure => {
+    status.replaceChildren(el('span',failure.message),action('Reload',reload,'refresh'))
+  }
+  let data
+  try { data = await request(workspace,path) } catch (failure) { error(failure); return }
+  const records = data.versions
+  const hasCopy = typeof data.content === 'string'
+  const choices = records.map(v => [v.id,stamp(v) + ' · ' + v.digest.slice(0,6)])
+  if (hasCopy) choices.unshift(['',t('Working copy')])
+  const picker = select('Saved version',choices)
+  const matched = run && records.find(v => v.run_id === run)
+  if (matched) picker.value = matched.id
+  let generation = 0
+  const draw = async () => {
+    const seq = ++generation
+    const id = picker.value
+    body.replaceChildren()
+    bar.replaceChildren(picker)
+    status.textContent = t('Loading…')
+    let selected
+    try { selected = id ? await request(workspace,path,id) : data }
+    catch (failure) { if (seq === generation) error(failure); return }
+    if (seq !== generation) return
+    const text = selected.content
+    status.textContent = !hasCopy ? t('Working copy unavailable') : run && !matched && !id ? t('No retained copy for this run. Showing the current file.') : !records.length ? t('Only the current file is available.') : ''
+    bar.append(action('Export selected version',() => exportCopy(path,text),'download'))
+    if (!id) bar.append(action('Keep this version',() => save(text), 'save'))
+    if (id && hasCopy) {
+      const compare = el('details')
+      compare.append(el('summary','Compare with working copy'),compareLines(text,data.content))
+      body.append(compare)
+    }
+    const record = selected.version || records.find(v => v.digest === data.digest)
+    const proof = record?.proof
+    if (proof) {
+      const saved = id ? selected : await request(workspace,path,record.id).catch(()=>null)
+      const source = await request(workspace,proof.path).catch(()=>null)
+      if (seq !== generation) return
+      const state = compareProof(proof,source)
+      const evidence = el('details','','version-evidence')
+      evidence.open = state !== 'same' || !!options.number
+      evidence.append(el('summary',state === 'same' ? 'Source rows unchanged' : state === 'changed' ? 'Source changed · review this passage' : 'Source unavailable · not checked'))
+      evidence.append(literal('p',proof.passage),literal('small',`${proof.path} · ${proof.header} · ${stamp(record)}`))
+      if (saved?.source_content) {
+        const csv = parse(saved.source_content, proof.path)
+        evidence.append(sourceRows(csv,proof))
+        if (state === 'changed') {
+          const next = parse(source.content,proof.path)
+          const updated = columnEvidence(next,proof.column,proof.row)
+          if (updated) evidence.append(literal('strong',`${proof.value} → ${updated.value}`))
+        }
+      } else evidence.append(el('p','Source unavailable · not checked'))
+      body.append(evidence)
+    }
+    if (id || !options.editable || !/^(wiki|inbox)\/.*\.(md|markdown)$/i.test(path)) {
+      body.append(literal('pre',text))
+      return
+    }
+    const numbers = occurrences(text,options)
+    const focus = numbers.find(n => n.at === options.at && n.value === options.number) || numbers.find(n => n.exact && n.value === options.number) || numbers.find(n => n.value === options.number) || numbers.find(n => n.line === proof?.passage && n.value === proof.value)
+    if (!numbers.length) { body.append(literal('pre',text)); return }
+    const target = select('Number to check',numbers.map(n => [n.at,n.label]))
+    if (focus) target.value = focus.at
+    const sourceInput = el('input')
+    sourceInput.setAttribute('aria-label',t('Source table'))
+    sourceInput.placeholder = t('CSV or TSV path in this MoonBook')
+    const recent = [...new Set([proof?.path,...options.sources || []].filter(p => p && tablePath(p)))]
+    const list = el('datalist')
+    list.id = 'work-source-files'
+    for (const value of recent) { const option = el('option'); option.value=value; list.append(option) }
+    sourceInput.setAttribute('list',list.id)
+    sourceInput.value = recent[0] || ''
+    const sourceBar = el('div','','version-bar')
+    const result = el('div','','version-source')
+    let lookup = 0
+    const inspect = async () => {
+      const requestId = ++lookup
+      result.replaceChildren(el('p','Loading…'))
+      const sourcePath = sourceInput.value.trim()
+      try {
+        if (!tablePath(sourcePath)) throw Error('Choose a CSV or TSV source.')
+        const source = await request(workspace,sourcePath)
+        if (requestId !== lookup) return
+        const csv = parse(source.content,sourcePath)
+        const column = select('Column',csv.headers.map((label,i)=>[i,label]))
+        const row = select('Row or sum',[[0,t('Sum of rows')], ...csv.rows.map(item=>[item.number,`#${item.number} · ${item.cells[0]}`])])
+        column.value = String(proof?.path === sourcePath ? proof.column : Math.max(0,csv.headers.findIndex((_,i) => columnEvidence(csv,i,0))))
+        if (proof?.path === sourcePath && proof.row && csv.rows.some(item => item.number === proof.row)) row.value = String(proof.row)
+        const columns = el('div','','version-bar')
+        columns.append(column,row)
+        const changes = el('div','','version-changes')
+        result.replaceChildren(columns,changes)
+        const preview = () => {
+          const number = numbers.find(n => n.at === Number(target.value))
+          const evidence = columnEvidence(csv,Number(column.value),Number(row.value))
+          changes.replaceChildren(sourceRows(csv,{column:Number(column.value),row:Number(row.value)}))
+          if (!evidence) { changes.append(el('p','Choose a numeric cell or a complete numeric column.')); return }
+          const proposal = el('textarea')
+          proposal.setAttribute('aria-label',t('Revised passage'))
+          const replace = value => { proposal.value = number.before + value + number.after }
+          replace(evidence.value)
+          const buttons = el('div','','version-bar')
+          const replaceNumber = action('Use source value',()=>replace(evidence.value))
+          const keepBoth = action('Keep both values',()=>replace(number.value + ' (' + evidence.header + ' ' + evidence.value + ')'))
+          buttons.append(replaceNumber,keepBoth)
+          const confirm = action('Save revision',() => {
+            if (!proposal.value.trim()) return
+            const start = number.at - number.before.length
+            const next = text.slice(0,start) + proposal.value + text.slice(start + number.line.length)
+            save(next,{...evidence,path:sourcePath,digest:source.digest,passage:proposal.value,original:number.line})
+          })
+          confirm.className = 'primary-button'
+          changes.append(literal('strong',`${number.value} → ${evidence.value}`),buttons,proposal,confirm)
+        }
+        target.onchange = column.onchange = row.onchange = preview
+        preview()
+      } catch (failure) {
+        if (requestId === lookup) result.replaceChildren(el('p',failure.message))
+      }
+    }
+    sourceInput.oninput = () => { lookup++; target.onchange = null; result.replaceChildren() }
+    sourceInput.onkeydown = event => { if (event.key === 'Enter') inspect() }
+    sourceBar.append(sourceInput,list,action('Check source',inspect,'search'))
+    body.append(target,sourceBar,result)
+    if (sourceInput.value) inspect()
+    else result.append(el('p','No source linked. Choose a table to check this number.'))
+  }
+  let busy = false
+  async function save(content, proof) {
+    if (busy) return
+    busy = true
+    status.textContent = t('Saving…')
+    try {
+      const saved = await request(workspace,path,'',{expected_content:data.content,content,proof,task_id:task || ''})
+      if (!host.isConnected || !status.isConnected) return
+      options.refresh?.()
+      if (!saved.retained) { status.textContent = t('File saved. Version not retained.'); return }
+      generation++
+      picker.disabled = true
+      bar.replaceChildren(action('View versions',reload),action('Export selected version',()=> exportCopy(path,content),'download'))
+      status.textContent = t('Saved version') + ' · ' + stamp(saved.version)
+      body.replaceChildren(data.content === content ? literal('pre',content) : compareLines(data.content,content))
+      if (proof && proof.original !== proof.passage) options.onRevision?.(body,saved.version)
+    } catch (failure) { error(failure) }
+    finally { busy = false }
+  }
+  picker.onchange = draw
+  await draw()
+}

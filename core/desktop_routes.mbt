@@ -92,6 +92,7 @@ fn desktop_api_route_authority_scope(
     p if p == workspace_action_route("markdown") => "selected-book"
     p if p == workspace_action_route("source") => "selected-book"
     p if p == workspace_action_route("source/semantics") => "selected-book"
+    p if p == workspace_action_route("versions") => "selected-book"
     p if p == workspace_action_route("latex/preview") => "selected-book"
     p if p == workspace_action_route("latex/build") => "selected-book"
     p if p == workspace_action_route("office") => "selected-book"
@@ -615,6 +616,9 @@ pub fn desktop_api_route_contracts() -> Array[DesktopApiRouteContract] {
     desktop_api_route_contract(workspace_action_route("source"), ["POST"]),
     desktop_api_route_contract(workspace_action_route("source/semantics"), [
       "POST",
+    ]),
+    desktop_api_route_contract(workspace_action_route("versions"), [
+      "GET", "HEAD", "POST",
     ]),
     desktop_api_route_contract(workspace_action_route("latex/preview"), [
       "GET", "HEAD",

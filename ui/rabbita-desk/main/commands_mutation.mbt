@@ -56,6 +56,8 @@ fn save_markdown_cmd(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Cmd {
   let body : Json = {
     "path": model.markdown_editor_path,
     "content": model.markdown_editor_content,
+    "expected_content": model.markdown_editor_original,
+    "task_id": model.wiki_agent_task_id,
   }
   @http.post(
     @desk.workspace_endpoint_url(model.selected_workspace_id, "markdown"),

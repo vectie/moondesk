@@ -85,14 +85,11 @@ fn render_wiki_chat(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
             "files",
             workspace_feature_msg("open-toolbox", first="results"),
           ),
-          button(
-            class="wiki-header-action secondary-button",
-            attrs=@html.Attrs::build().aria_label("Research Structure"),
-            title="Open 6-stage Research Structure & Stage Visualizers",
-            on_click=dispatch(
-              workspace_feature_msg("open-toolbox", first="research"),
-            ),
-            [span("Research")],
+          work_icon_action(
+            dispatch,
+            interface_label("research.structure", "Research Structure"),
+            "branch",
+            workspace_feature_msg("open-toolbox", first="research"),
           ),
           if model.selected_path != "" ||
             model.wiki_chat_entries.any(entry => entry.content.trim() != "") ||
@@ -509,6 +506,12 @@ fn render_wiki_document_viewer(
           },
         ]),
         div(class="wiki-viewer-actions", [
+          if versioned_work_file(model.selected_path) &&
+            !markdown_editor_active(model) {
+            work_version_action(dispatch)
+          } else {
+            @html.nothing
+          },
           if model.selected_path.to_lower().has_suffix(".docx") &&
             model.office_editor.document_editing &&
             model.office_editor.path == model.selected_path {
@@ -574,8 +577,7 @@ fn render_wiki_document_viewer(
                 CancelMarkdownEdit,
               ),
             ])
-          } else if model.selected_path.to_lower().has_suffix(".md") &&
-            model.preview is Some(_) {
+          } else if can_edit_markdown_selection(model) {
             work_icon_action(
               dispatch,
               "Edit document",

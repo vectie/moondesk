@@ -21,6 +21,37 @@ let workspaceRoomPromise = null
 let bookCalendarRuntime = null
 let bookCalendarPromise = null
 let localToolView = null
+let versionTarget = null
+let versionFocus = null
+
+function openVersions(target = {}) {
+  versionTarget = target
+  versionFocus = document.activeElement
+  localToolView = null
+  featureState.selection_toolbar = null
+  emit('toolbox-tab', 'versions')
+}
+
+function renderVersions(state) {
+  const target = versionTarget || {}
+  const path = target.path || (state.workspace_mode === 'Code' ? state.opened_source : state.selected_document)
+  return renderLocalTool({...state, selected_document:path}, 'versions', () => {
+    const host = element('div', 'document-tool-content work-versions')
+    host.textContent = uiText('Loading…')
+    const thread = currentThreads().find(t => t.id === state.task_id)
+    import('./work-version-runtime.js').then(runtime => {
+      if (!host.isConnected) return
+      runtime.renderVersions(host, {
+        ...target, path, workspace: state.workspace_id, task: state.task_id,
+        editable: state.workspace_mode === 'Wiki' && !state.editing_document && !target.run && path === state.selected_document,
+        sources: [...taskSources(thread).map(s => s.path), ...(state.task_files || []), ...(state.recent_paths || [])],
+        refresh: () => forward('refresh-work-version',state.workspace_id,path),
+        preferencesChanged: () => { featureState.preferences_loaded_for = '' },
+      })
+    }).catch(() => { host.textContent = uiText('Could not load versions. Reopen to retry.') })
+    return host
+  })
+}
 
 function renderLocalTool(state, tab, create) {
   const key = JSON.stringify([state.workspace_id, tab, state.selected_document || ''])
@@ -1629,6 +1660,12 @@ function emit(action, first = '', second = '', third = '', fourth = '') {
   }
   switch (action) {
     case 'close-toolbox':
+      if (featureState.toolbox_tab === 'versions') {
+        localToolView = null
+        versionTarget = null
+        versionFocus?.focus?.({preventScroll:true})
+        versionFocus = null
+      }
       featureState.toolbox_open = false
       render()
       return
@@ -3802,7 +3839,8 @@ function renderToolbox(state) {
     artifacts: renderLivingArtifactsTab,
     threads: renderThreadsTab,
     sources: () => renderSourcesTab(state),
-    history: renderHistoryTab,
+    versions: () => renderVersions(state),
+    history: () => /\.(md|markdown|csv|tsv|tex)$/i.test(state.selected_document) ? renderVersions(state) : renderHistoryTab(),
     packs: renderPacksTab,
     learning: renderLearningTab,
     preferences: renderPreferencesTab,
@@ -3857,6 +3895,7 @@ function renderResultsTab(state) {
   return resultInboxRuntime.renderResultInbox(state, {
       threads: currentThreads(),
       openFile: openTaskResult,
+      openVersions: (file,bundle) => openVersions({path:file.path, run:bundle.run_id || '', task:bundle.conversation_id}),
       openConversation: id => emit('restore-thread', id),
       openCodeSession: id => { featureState.toolbox_open = false; forward('resume-code-task', id) },
       openWork: bundle => { featureState.result_run = bundle; render() },
@@ -4380,6 +4419,12 @@ function render() {
   } catch {
     return
   }
+  if (serverState.workspace_id !== nextServerState.workspace_id || serverState.selected_document !== nextServerState.selected_document ||
+      serverState.opened_source !== nextServerState.opened_source || nextServerState.editing_document !== serverState.editing_document) {
+    versionTarget = null
+    if (localToolView?.key.includes('"versions"')) localToolView = null
+    if (featureState.toolbox_tab === 'versions') featureState.toolbox_open = false
+  }
   const sameTask = serverState.workspace_id === nextServerState.workspace_id && serverState.task_id === nextServerState.task_id
   const previousChat = sameTask && Array.isArray(serverState.chat) ? serverState.chat : []
   const previousChatFingerprint = sameTask ? serverState.chat_projection_fingerprint || '' : ''
@@ -4643,6 +4688,7 @@ globalThis.__moondeskWorkspaceFeatureSignal = (action, value = '') => {
     featureState.search_open = false
     featureState.synthesis_open = true
   } else if (action === 'open-toolbox') {
+    if (value === 'versions') return openVersions()
     featureState.search_open = false
     featureState.synthesis_open = false
     featureState.toolbox_open = true
@@ -4777,6 +4823,9 @@ function install() {
     event.stopImmediatePropagation()
     queueFollowup(prompt)
   }, true)
+  document.addEventListener('moondesk:check-number', event => {
+    if (event.target?.closest?.('.work-document-preview')) openVersions(event.detail)
+  })
   document.addEventListener('pointerup', event => {
     if (event.target instanceof Element && event.target.closest('.office-supported-preview')) {
       captureDocumentSelection(event)

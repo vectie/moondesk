@@ -24,6 +24,8 @@ blockquote { padding-left: 12px; border-left: 3px solid #a7b1c2; }
 a { color: #2563eb; overflow-wrap: anywhere; }
 a:focus-visible, button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 img { max-width: 100%; height: auto; }
+.work-number { color: inherit; cursor: pointer; font: inherit; padding: 0; border: 0; background: transparent; text-decoration: underline dotted var(--accent, #5777ad); text-underline-offset: 3px; }
+.work-number:hover { color: var(--accent, #2563eb); }
 .mooncode-inline-code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: .9em; }
 .mooncode-code-block { max-width: 100%; overflow: auto; border-radius: 8px; background: #101827; color: #f8fafc; }
 .mooncode-code-toolbar { display: flex; justify-content: space-between; padding: 6px 10px; }
@@ -412,6 +414,41 @@ function syncActiveSection(source) {
   state.select.value = state.headings[Math.max(0, low - 1)].id
 }
 
+function linkReportNumbers(root, content) {
+  const walker = document.createTreeWalker(root, 4)
+  const candidates = []
+  // Keep large technical documents lightweight. Their toolbar still offers the full picker.
+  while (walker.nextNode() && candidates.length < 128) {
+    const node = walker.currentNode
+    if (node.parentElement?.closest('p,li,td') && !node.parentElement.closest('code,pre,a,button') && /\d/.test(node.data)) candidates.push(node)
+  }
+  let cursor = 0
+  for (const node of candidates) {
+    const text = node.data
+    const start = content.indexOf(text,cursor)
+    if (start >= 0) cursor = start + text.length
+    const parts = document.createDocumentFragment()
+    let last = 0
+    for (const match of text.matchAll(/\d+(?:\.\d+)?/g)) {
+      const value = match[0]
+      parts.append(text.slice(last,match.index))
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = value
+      button.title = uiText('Check source')
+      button.className = 'work-number'
+      button.addEventListener('click', () => {
+        button.dispatchEvent(new CustomEvent('moondesk:check-number', {bubbles:true,composed:true,
+          detail:{number:value,context:text,offset:match.index,at:start < 0 ? -1 : start+match.index}}))
+      })
+      parts.append(button)
+      last = match.index + value.length
+    }
+    parts.append(text.slice(last))
+    node.replaceWith(parts)
+  }
+}
+
 function renderSource(source, immediate = false) {
   if (!(source instanceof HTMLElement)) return
   // A long dissertation must not rebuild its full preview on every keystroke.
@@ -433,6 +470,7 @@ function renderSource(source, immediate = false) {
   const style = document.createElement('style')
   style.textContent = markdownStyle
   root.replaceChildren(style, renderBlocks(content, context))
+  if (source.closest('.work-document-preview') && /^(wiki|inbox)\/.*\.(md|markdown)$/i.test(context.path) && content.length <= 524288) linkReportNumbers(root,content)
   installDocumentOutline(source, root)
   renderedSources.set(source, identity)
 }

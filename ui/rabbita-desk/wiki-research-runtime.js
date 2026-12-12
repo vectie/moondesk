@@ -1,19 +1,39 @@
-// General-Purpose 6-Stage Research Mind-Clarifier & Adversarial Critic Workbench.
-// Designed to clean up a researcher's thinking from raw ideas to bounded conclusions:
-// - Every stage has concise, editable fields that drive a live SVG diagram in real time.
-// - No fake regex "6/6 PASS" scorecards: shows honest structural completeness (what you've
-//   actually articulated vs. what is still blank/untested) and dispatches your structured
-//   thinking directly to MoonDesk's AI chat for brutal, adversarial peer-review critique.
-
+import { uiText, uiLocale } from './ui-locale.js'
+const fieldLabels = {
+  "expected": "Expected outcome",
+  "reality": "Observed outcome",
+  "gapLabel": "Gap",
+  "coreUnit": "Unit of analysis",
+  "contextBound": "Context",
+  "outOfScope": "Exclusions",
+  "coreRq": "Research question",
+  "driverX": "Driver X",
+  "mechanismM": "Mechanism M",
+  "outcomeY": "Outcome Y",
+  "rival1": "Alternative explanation",
+  "rival2": "Second alternative",
+  "xSource": "Source for X",
+  "separation": "Separation of measures",
+  "ySource": "Source for Y",
+  "claim": "Testable claim",
+  "falsifier": "What would refute it?",
+  "feasibility": "Data availability",
+  "holdsWhen": "When it holds",
+  "failsWhen": "When it fails",
+  "overEngWhen": "Diminishing returns",
+  "baselineWhen": "Baseline"
+}
+const zh = () => uiLocale()?.startsWith('zh') ?? false
+const wording = (cn,en) => zh() ? cn : en
 const STORAGE_KEY = 'moondesk.research_mind_canvas.v3'
 
 const STAGES = [
-  { id: 1, short: '1. 张力', title: 'Stage 1 · 真实张力 (Expected vs. Reality)', prompt: '不要写背景趋势，只写“常识预期”和“反常现实”的尖锐冲突。' },
-  { id: 2, short: '2. 边界', title: 'Stage 2 · 边界与排除项 (Scope & Exclusions)', prompt: '好研究靠“砍掉什么”来变锋利：写清核心分析单位和明确不研究什么。' },
-  { id: 3, short: '3. 机制', title: 'Stage 3 · 因果机制与对手 (Mechanism & Rivals)', prompt: '画出 X → M → Y 的主路径，并逼自己写下最可能推翻你的竞争性解释。' },
-  { id: 4, short: '4. 测量', title: 'Stage 4 · 非同源独立测量 (Non-Tautology)', prompt: '如果 X 和 Y 来自同一张问卷或同一种主观判断，整个研究就是循环论证。' },
-  { id: 5, short: '5. 证伪', title: 'Stage 5 · 可证伪性与可行性 (Falsifier & Data)', prompt: '写不出“什么结果会推翻它”的假设，不是科学假设；拿不到数据的设计只是空想。' },
-  { id: 6, short: '6. 失效区', title: 'Stage 6 · 有界贡献与失效区 (Where It Fails)', prompt: '诚实标出你的结论在什么条件下成立、在什么条件下一定会失效。' },
+  { id: 1, short: '1. ' + uiText('Gap'), title: uiText('Expectation and observation'), prompt: uiText('What did you expect and what did you observe?') },
+  { id: 2, short: '2. ' + uiText('Scope'), title: uiText('Scope and exclusions'), prompt: uiText('What are you studying and what is out of scope?') },
+  { id: 3, short: '3. ' + uiText('Mechanism'), title: uiText('Mechanism and alternatives'), prompt: uiText('What else could explain the outcome?') },
+  { id: 4, short: '4. ' + uiText('Measures'), title: uiText('Independent measures'), prompt: uiText('How independent are the measures?') },
+  { id: 5, short: '5. ' + uiText('Tests'), title: uiText('Falsifiability and feasibility'), prompt: uiText('What observation would disprove the claim?') },
+  { id: 6, short: '6. ' + uiText('Limits'), title: uiText('Conditions and limits'), prompt: uiText('Where does this conclusion stop applying?') },
 ]
 
 const EMPTY_CANVAS = {
@@ -134,9 +154,9 @@ function stageCompleteness(state) {
 // --- Live SVG Renderers (100% driven by user's own text) ---
 
 function svgStage1(state) {
-  const exp = esc(clip(state.expected, 22, '未填：常识/基线预期'))
-  const real = esc(clip(state.reality, 22, '未填：反常现实'))
-  const gap = esc(clip(state.gapLabel, 14, '核心张力 Δ'))
+  const exp = esc(clip(state.expected, 22, wording('未填：常识/基线预期','Baseline')))
+  const real = esc(clip(state.reality, 22, wording('未填：反常现实','Observed')))
+  const gap = esc(clip(state.gapLabel, 14, wording('核心张力 Δ','Gap Δ')))
   const hasBoth = Boolean(state.expected.trim() && state.reality.trim())
   return `
     <svg viewBox="0 0 460 175" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
@@ -147,26 +167,26 @@ function svgStage1(state) {
       <line x1="355" y1="48" x2="355" y2="122" stroke="#B84A39" stroke-width="2" />
       <circle cx="355" cy="48" r="4" fill="#8C9991" />
       <circle cx="355" cy="122" r="4.5" fill="#365A50" />
-      <text x="54" y="34" font-size="10.5" fill="#5D5952">-- 预期：${exp}</text>
-      <text x="54" y="50" font-size="10.5" font-weight="600" fill="${hasBoth ? '#365A50' : '#8C867C'}">― 现实：${real}</text>
+      <text x="54" y="34" font-size="10.5" fill="#5D5952">-- ${wording('预期：','Expected · ')}${exp}</text>
+      <text x="54" y="50" font-size="10.5" font-weight="600" fill="${hasBoth ? '#365A50' : '#8C867C'}">― ${wording('现实：','Observed · ')}${real}</text>
       <rect x="275" y="74" width="146" height="22" rx="4" fill="#FDECE8" stroke="#B84A39" stroke-width="1" />
       <text x="348" y="89" text-anchor="middle" font-size="10" font-weight="600" fill="#B84A39">${gap}</text>
-      <text x="240" y="164" text-anchor="middle" font-size="10" fill="#7A766E">投入 / 规模 / 进程 →</text>
+      <text x="240" y="164" text-anchor="middle" font-size="10" fill="#7A766E">${wording('投入 / 规模 / 进程 →','Input / scale →')}</text>
     </svg>
   `
 }
 
 function svgStage2(state) {
-  const core = esc(clip(state.coreUnit, 18, '核心分析单位？'))
-  const ctx = esc(clip(state.contextBound, 24, '情境样本边界？'))
-  const out = esc(clip(state.outOfScope, 26, '明确不研究什么（排除项）？'))
+  const core = esc(clip(state.coreUnit, 18, wording('核心分析单位？','Unit')))
+  const ctx = esc(clip(state.contextBound, 24, wording('情境样本边界？','Context')))
+  const out = esc(clip(state.outOfScope, 26, wording('明确不研究什么（排除项）？','Excluded cases')))
   const outOk = Boolean(state.outOfScope.trim())
   return `
     <svg viewBox="0 0 460 180" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
       <ellipse cx="230" cy="92" rx="205" ry="78" fill="${outOk ? '#FDECE8' : '#F5F2EB'}" stroke="${outOk ? '#B84A39' : '#C9C2B6'}" stroke-width="1.6" stroke-dasharray="5 4" />
-      <text x="230" y="31" text-anchor="middle" font-size="10" font-weight="600" fill="${outOk ? '#B84A39' : '#8C867C'}">排除：${out}</text>
+      <text x="230" y="31" text-anchor="middle" font-size="10" font-weight="600" fill="${outOk ? '#B84A39' : '#8C867C'}">${wording('排除：','Excluded · ')}${out}</text>
       <ellipse cx="230" cy="100" rx="146" ry="54" fill="#F4F0E7" stroke="#8C9991" stroke-width="1.6" />
-      <text x="230" y="64" text-anchor="middle" font-size="10" fill="#42544D">情境：${ctx}</text>
+      <text x="230" y="64" text-anchor="middle" font-size="10" fill="#42544D">${wording('情境：','Context · ')}${ctx}</text>
       <ellipse cx="230" cy="110" rx="90" ry="32" fill="#E7F0EC" stroke="#365A50" stroke-width="2" />
       <text x="230" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#252925">${core}</text>
     </svg>
@@ -174,10 +194,10 @@ function svgStage2(state) {
 }
 
 function svgStage3(state) {
-  const x = esc(clip(state.driverX, 12, '驱动 X？'))
-  const m = esc(clip(state.mechanismM, 12, '机制 M？'))
-  const y = esc(clip(state.outcomeY, 12, '结果 Y？'))
-  const r1 = esc(clip(state.rival1, 18, '未写竞争性解释！'))
+  const x = esc(clip(state.driverX, 12, wording('驱动 X？','Driver X')))
+  const m = esc(clip(state.mechanismM, 12, wording('机制 M？','Mechanism M')))
+  const y = esc(clip(state.outcomeY, 12, wording('结果 Y？','Outcome Y')))
+  const r1 = esc(clip(state.rival1, 18, wording('未写竞争性解释！','Alternative?')))
   const r2 = state.rival2.trim() ? esc(clip(state.rival2, 18)) : ''
   const hasRival = Boolean(state.rival1.trim())
   return `
@@ -195,28 +215,28 @@ function svgStage3(state) {
       <line x1="230" y1="122" x2="352" y2="80" stroke="#B84A39" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#mc-arr-r)" />
 
       <rect x="16" y="30" width="110" height="48" rx="8" fill="#EFECE4" stroke="#365A50" stroke-width="1.5" />
-      <text x="71" y="50" text-anchor="middle" font-size="9.5" fill="#5D5952">驱动 X</text>
+      <text x="71" y="50" text-anchor="middle" font-size="9.5" fill="#5D5952">${wording('驱动 X','Driver X')}</text>
       <text x="71" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${x}</text>
 
       <rect x="176" y="30" width="110" height="48" rx="8" fill="#E7F0EC" stroke="#365A50" stroke-width="1.8" />
-      <text x="231" y="50" text-anchor="middle" font-size="9.5" fill="#365A50">核心机制 M</text>
+      <text x="231" y="50" text-anchor="middle" font-size="9.5" fill="#365A50">${wording('核心机制 M','Mechanism M')}</text>
       <text x="231" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${m}</text>
 
       <rect x="336" y="30" width="110" height="48" rx="8" fill="#EFECE4" stroke="#365A50" stroke-width="1.8" />
-      <text x="391" y="50" text-anchor="middle" font-size="9.5" fill="#5D5952">结果 Y</text>
+      <text x="391" y="50" text-anchor="middle" font-size="9.5" fill="#5D5952">${wording('结果 Y','Outcome Y')}</text>
       <text x="391" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${y}</text>
 
       <rect x="92" y="116" width="210" height="${r2 ? '50' : '38'}" rx="8" fill="${hasRival ? '#FDECE8' : '#FAF7F0'}" stroke="#B84A39" stroke-width="1.5" stroke-dasharray="4 3" />
-      <text x="197" y="135" text-anchor="middle" font-size="10" font-weight="600" fill="#B84A39">竞争性解释：${r1}</text>
+      <text x="197" y="135" text-anchor="middle" font-size="10" font-weight="600" fill="#B84A39">${wording('竞争性解释：','Alternative · ')}${r1}</text>
       ${r2 ? `<text x="197" y="153" text-anchor="middle" font-size="9.5" fill="#7F1D1D">+ ${r2}</text>` : ''}
     </svg>
   `
 }
 
 function svgStage4(state) {
-  const xs = esc(clip(state.xSource, 16, '未填 X 来源'))
-  const sep = esc(clip(state.separation, 16, '未填隔离方式！'))
-  const ys = esc(clip(state.ySource, 16, '未填 Y 来源'))
+  const xs = esc(clip(state.xSource, 16, wording('未填 X 来源','Source X')))
+  const sep = esc(clip(state.separation, 16, wording('未填隔离方式！','Separation')))
+  const ys = esc(clip(state.ySource, 16, wording('未填 Y 来源','Source Y')))
   const sameSourceRisk =
     state.xSource.trim() &&
     state.ySource.trim() &&
@@ -225,60 +245,60 @@ function svgStage4(state) {
   return `
     <svg viewBox="0 0 460 150" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
       <rect x="14" y="24" width="132" height="100" rx="8" fill="#E7F0EC" stroke="#365A50" stroke-width="1.5" />
-      <text x="80" y="50" text-anchor="middle" font-size="10" font-weight="600" fill="#252925">X 测量来源 (t₀)</text>
+      <text x="80" y="50" text-anchor="middle" font-size="10" font-weight="600" fill="#252925">${wording('X 测量来源 (t₀)','Source X (t₀)')}</text>
       <text x="80" y="80" text-anchor="middle" font-size="10" fill="#365A50">${xs}</text>
 
       <rect x="164" y="30" width="132" height="88" rx="8" fill="${ok ? '#FAF7F0' : '#FDECE8'}" stroke="${ok ? '#365A50' : '#B84A39'}" stroke-width="1.6" stroke-dasharray="4 3" />
-      <text x="230" y="58" text-anchor="middle" font-size="10" font-weight="600" fill="${ok ? '#365A50' : '#B84A39'}">${sameSourceRisk ? '⚠ 同源循环风险!' : '物理/时间隔离'}</text>
+      <text x="230" y="58" text-anchor="middle" font-size="10" font-weight="600" fill="${ok ? '#365A50' : '#B84A39'}">${sameSourceRisk ? wording('同源风险','Shared source') : wording('测量隔离','Separation')}</text>
       <text x="230" y="84" text-anchor="middle" font-size="10" fill="#5D5952">${sep}</text>
 
       <rect x="314" y="24" width="132" height="100" rx="8" fill="#E7F0EC" stroke="#365A50" stroke-width="1.5" />
-      <text x="380" y="50" text-anchor="middle" font-size="10" font-weight="600" fill="#252925">Y 测量来源 (t₁)</text>
+      <text x="380" y="50" text-anchor="middle" font-size="10" font-weight="600" fill="#252925">${wording('Y 测量来源 (t₁)','Source Y (t₁)')}</text>
       <text x="380" y="80" text-anchor="middle" font-size="10" fill="#365A50">${ys}</text>
     </svg>
   `
 }
 
 function svgStage5(state) {
-  const claim = esc(clip(state.claim, 28, '核心可检验主张？'))
-  const fals = esc(clip(state.falsifier, 28, '什么结果会直接推翻它？'))
-  const feas = esc(clip(state.feasibility, 28, '真实数据从哪来、周期多久？'))
+  const claim = esc(clip(state.claim, 28, wording('核心可检验主张？','Claim')))
+  const fals = esc(clip(state.falsifier, 28, wording('什么结果会直接推翻它？','Refutation')))
+  const feas = esc(clip(state.feasibility, 28, wording('真实数据从哪来、周期多久？','Available data')))
   const hasFals = Boolean(state.falsifier.trim())
   return `
     <svg viewBox="0 0 460 156" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
       <rect x="16" y="14" width="428" height="36" rx="6" fill="#EFECE4" stroke="#C9C2B6" />
-      <text x="28" y="36" font-size="10.5" fill="#252925"><tspan font-weight="600">主张：</tspan>${claim}</text>
+      <text x="28" y="36" font-size="10.5" fill="#252925"><tspan font-weight="600">${wording('主张：','Claim · ')}</tspan>${claim}</text>
 
       <rect x="16" y="60" width="428" height="36" rx="6" fill="${hasFals ? '#FDECE8' : '#FAF7F0'}" stroke="#B84A39" stroke-dasharray="${hasFals ? '' : '4 3'}" />
-      <text x="28" y="82" font-size="10.5" fill="#B84A39"><tspan font-weight="600">证伪条件：</tspan>${fals}</text>
+      <text x="28" y="82" font-size="10.5" fill="#B84A39"><tspan font-weight="600">${wording('证伪条件：','Refuted if · ')}</tspan>${fals}</text>
 
       <rect x="16" y="106" width="428" height="36" rx="6" fill="#E7F0EC" stroke="#365A50" />
-      <text x="28" y="128" font-size="10.5" fill="#365A50"><tspan font-weight="600">数据可行性：</tspan>${feas}</text>
+      <text x="28" y="128" font-size="10.5" fill="#365A50"><tspan font-weight="600">${wording('数据可行性：','Data · ')}</tspan>${feas}</text>
     </svg>
   `
 }
 
 function svgStage6(state) {
-  const holds = esc(clip(state.holdsWhen, 16, '成立区（核心贡献）'))
-  const fails = esc(clip(state.failsWhen, 16, '失效区（负向边界）'))
-  const over = esc(clip(state.overEngWhen, 16, '边际递减区'))
-  const base = esc(clip(state.baselineWhen, 16, '平庸基线区'))
+  const holds = esc(clip(state.holdsWhen, 16, wording('成立区（核心贡献）','Applies')))
+  const fails = esc(clip(state.failsWhen, 16, wording('失效区（负向边界）','Fails')))
+  const over = esc(clip(state.overEngWhen, 16, wording('边际递减区','Diminishing')))
+  const base = esc(clip(state.baselineWhen, 16, wording('平庸基线区','Baseline')))
   return `
     <svg viewBox="0 0 460 165" style="width:100%;height:auto;background:#FCFBF8;border:1px solid #E2DDD3;border-radius:8px;display:block;">
       <rect x="24" y="16" width="200" height="62" rx="6" fill="#EFECE4" stroke="#C9C2B6" />
-      <text x="124" y="42" text-anchor="middle" font-size="9.5" fill="#5D5952">边际溢出 / 过度设计</text>
+      <text x="124" y="42" text-anchor="middle" font-size="9.5" fill="#5D5952">${wording('边际溢出 / 过度设计','Diminishing returns')}</text>
       <text x="124" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${over}</text>
 
       <rect x="236" y="16" width="200" height="62" rx="6" fill="#E7F0EC" stroke="#365A50" stroke-width="1.8" />
-      <text x="336" y="42" text-anchor="middle" font-size="9.5" fill="#365A50">✓ 核心成立区 (Sweet Spot)</text>
+      <text x="336" y="42" text-anchor="middle" font-size="9.5" fill="#365A50">${wording('✓ 核心成立区','Applies')}</text>
       <text x="336" y="60" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${holds}</text>
 
       <rect x="24" y="88" width="200" height="62" rx="6" fill="#F5F2EB" stroke="#C9C2B6" />
-      <text x="124" y="114" text-anchor="middle" font-size="9.5" fill="#5D5952">平庸基线区</text>
+      <text x="124" y="114" text-anchor="middle" font-size="9.5" fill="#5D5952">${wording('平庸基线区','Baseline')}</text>
       <text x="124" y="132" text-anchor="middle" font-size="10.5" font-weight="600" fill="#252925">${base}</text>
 
       <rect x="236" y="88" width="200" height="62" rx="6" fill="#FDECE8" stroke="#B84A39" stroke-width="1.6" />
-      <text x="336" y="114" text-anchor="middle" font-size="9.5" fill="#B84A39">✗ 明确失效区 (Failure Bound)</text>
+      <text x="336" y="114" text-anchor="middle" font-size="9.5" fill="#B84A39">${wording('✗ 明确失效区','Fails')}</text>
       <text x="336" y="132" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B84A39">${fails}</text>
     </svg>
   `
@@ -294,89 +314,32 @@ const STAGE_SVGS = {
 }
 
 function buildAdversarialCriticPrompt(state, selectedDoc) {
-  return `请作为一位极其严格的博士开题评审委员（不要客气，不要给安慰性好评），独立审查我下面梳理的 6 阶段研究思路${selectedDoc ? `（并对照当前打开的文档 \`${selectedDoc}\`）` : ''}：
-
-1. **Stage 1 · 真实张力**：
-   - 常识预期：${state.expected || '（未填）'}
-   - 反常现实：${state.reality || '（未填）'}
-   - 缺口命名：${state.gapLabel || '（未填）'}
-2. **Stage 2 · 边界与排除项**：
-   - 核心分析单位：${state.coreUnit || '（未填）'}
-   - 情境边界：${state.contextBound || '（未填）'}
-   - 显式排除项：${state.outOfScope || '（未填）'}
-   - 核心研究问题：${state.coreRq || '（未填）'}
-3. **Stage 3 · 因果机制与竞争性解释**：
-   - 主路径：${state.driverX || '?'} → ${state.mechanismM || '?'} → ${state.outcomeY || '?'}
-   - 竞争性解释：${[state.rival1, state.rival2].filter(Boolean).join('；') || '（未填）'}
-4. **Stage 4 · 非同源独立测量**：
-   - X 来源：${state.xSource || '（未填）'}
-   - 隔离屏障：${state.separation || '（未填）'}
-   - Y 来源：${state.ySource || '（未填）'}
-5. **Stage 5 · 可证伪性与数据可行性**：
-   - 核心主张：${state.claim || '（未填）'}
-   - 证伪条件：${state.falsifier || '（未填）'}
-   - 数据可行性：${state.feasibility || '（未填）'}
-6. **Stage 6 · 适用与失效边界**：
-   - 成立区：${state.holdsWhen || '（未填）'}
-   - 失效区：${state.failsWhen || '（未填）'}
-
-请直接回答这 5 个致命问题，并给出具体删减/修改建议：
-1. 这是真学术张力，还是披着新名词的趋势描述？
-2. 范围是不是太贪心（像把 2–3 篇论文硬塞成 1 篇）？最该砍掉哪一块？
-3. X 和 Y 之间是否存在隐蔽的循环定义（Tautology）或同源偏差？
-4. 哪个竞争性解释最可能一击打穿这个设计？
-5. 数据获取在现实中是否真的可行？`
+  const reference = selectedDoc ? wording('先读取文档，再引用原文。无法读取时请明确说明。','Read the file before citing it. State if its contents are unavailable.') + ' ' + selectedDoc : ''
+  return [uiText('Review the reasoning below. Identify testable objections, missing evidence and ways to verify each claim.'),reference,buildCleanMarkdown(state)].filter(Boolean).join('\n\n')
 }
 
 function buildCleanMarkdown(state) {
-  return `# 研究思路梳理（6-Stage Mind Clarifier）
-
-## 1. 真实张力（Expected vs. Reality）
-- **常识预期**：${state.expected || '（待补充）'}
-- **反常现实**：${state.reality || '（待补充）'}
-- **核心缺口**：${state.gapLabel || '（待补充）'}
-
-## 2. 边界与排除项（Scope & Exclusions）
-- **核心分析单位**：${state.coreUnit || '（待补充）'}
-- **情境边界**：${state.contextBound || '（待补充）'}
-- **明确不研究（排除项）**：${state.outOfScope || '（待补充）'}
-- **核心问题（RQ）**：${state.coreRq || '（待补充）'}
-
-## 3. 因果机制与竞争性解释（Mechanism & Rivals）
-- **驱动 X**：${state.driverX || '（待补充）'}
-- **核心机制 M**：${state.mechanismM || '（待补充）'}
-- **结果 Y**：${state.outcomeY || '（待补充）'}
-- **竞争性解释**：${[state.rival1, state.rival2].filter(Boolean).join('；') || '（待补充）'}
-
-## 4. 非同源独立测量（Non-Tautology）
-- **X 数据源 (t₀)**：${state.xSource || '（待补充）'}
-- **隔离屏障**：${state.separation || '（待补充）'}
-- **Y 数据源 (t₁)**：${state.ySource || '（待补充）'}
-
-## 5. 可证伪性与数据可行性（Falsifier & Feasibility）
-- **核心主张**：${state.claim || '（待补充）'}
-- **证伪条件（什么结果会推翻它）**：${state.falsifier || '（待补充）'}
-- **数据获取可行性**：${state.feasibility || '（待补充）'}
-
-## 6. 适用与失效边界（Where It Holds vs. Fails）
-- **核心成立区**：${state.holdsWhen || '（待补充）'}
-- **明确失效区**：${state.failsWhen || '（待补充）'}
-- **边际递减区**：${state.overEngWhen || '（待补充）'}
-- **平庸基线区**：${state.baselineWhen || '（待补充）'}
-`
+  const lines = ['# ' + uiText('Research Structure')]
+  const starts = ['expected','coreUnit','driverX','xSource','claim','holdsWhen']
+  for (const [key,label] of Object.entries(fieldLabels)) {
+    const stage = starts.indexOf(key)
+    if (stage !== -1) lines.push('## ' + STAGES[stage].title)
+    if (state[key]?.trim()) lines.push('**' + uiText(label) + '**  ' + state[key])
+  }
+  return lines.join('\n\n') + '\n'
 }
 
 function makeField(label, key, value, placeholder, onChange, multiline = false) {
   const row = el('label', '')
   row.style.cssText = 'display:block;margin-bottom:8px;'
-  const cap = el('div', '', label)
-  cap.style.cssText = 'font-size:11.5px;font-weight:600;color:#3E423D;margin-bottom:3px;'
+  const cap = el('div', '', uiText(fieldLabels[key] || label))
+  cap.style.cssText = 'font-size:12px;font-weight:600;color:#3E423D;margin-bottom:3px;'
   const input = document.createElement(multiline ? 'textarea' : 'input')
   if (!multiline) input.type = 'text'
   else input.rows = 2
   input.name = `research_${key}`
   input.value = value || ''
-  input.placeholder = placeholder
+  input.placeholder = zh() ? placeholder : ""
   input.style.cssText =
     'width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #D6D0C4;border-radius:6px;background:#FFFDF9;color:#252925;font-size:12px;font-family:inherit;'
   input.addEventListener('input', e => onChange(key, e.target.value))
@@ -449,18 +412,16 @@ export function renderResearchTab(serverState, actions = {}) {
     // Header + Mode Switch + Real Actions
     const top = el('div', '')
     top.style.cssText = 'margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #E2DDD3;'
-    const desc = el('p', '', '用 6 个结构化槽位把混乱想法收束成清晰研究：实时生成结构图，并一键交给 AI 评审委员挑刺。')
-    desc.style.cssText = 'margin:0 0 8px;font-size:12px;color:#4F544E;line-height:1.45;'
 
     const bar = el('div', '')
     bar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;'
 
-    const modeBtn = el('button', state.viewMode === 'overview' ? 'primary-button' : 'secondary-button', state.viewMode === 'overview' ? '返回单步编辑' : '6 阶段全景总览')
+    const modeBtn = el('button', state.viewMode === 'overview' ? 'primary-button' : 'secondary-button', state.viewMode === 'overview' ? uiText('Edit stage') : uiText('Overview'))
     modeBtn.type = 'button'
     modeBtn.dataset.testid = 'research-toggle-overview'
     modeBtn.addEventListener('click', () => update({ viewMode: state.viewMode === 'overview' ? 'single' : 'overview' }))
 
-    const criticBtn = el('button', 'primary-button', '发给 AI 深度挑刺')
+    const criticBtn = el('button', 'primary-button', uiText('Request critique'))
     criticBtn.type = 'button'
     criticBtn.dataset.testid = 'research-send-critic'
     const statusLine = el('span', 'status-line', '')
@@ -468,23 +429,26 @@ export function renderResearchTab(serverState, actions = {}) {
       const prompt = buildAdversarialCriticPrompt(readCanvas(workspaceId), serverState?.selected_document || '')
       if (typeof actions.sendToChat === 'function') {
         actions.sendToChat(prompt)
-        statusLine.textContent = '已发送至左侧 AI 对话进行严格审稿'
       } else {
         navigator.clipboard?.writeText(prompt)
-        statusLine.textContent = '已复制审稿提示词'
+        statusLine.textContent = uiText('Review prompt copied')
       }
     })
 
-    const exampleBtn = el('button', 'secondary-button', '填入通用示例')
+    const replace = values => {
+      if (Object.keys(fieldLabels).some(key => state[key]?.trim()) && !globalThis.confirm(uiText('Replace the current notes?'))) return
+      update({...values, activeStage:state.activeStage, viewMode:state.viewMode})
+    }
+    const exampleBtn = el('button', 'secondary-button', uiText('Load example'))
     exampleBtn.type = 'button'
     exampleBtn.dataset.testid = 'research-load-example'
-    exampleBtn.addEventListener('click', () => update({ ...EXAMPLE_CANVAS, activeStage: state.activeStage, viewMode: state.viewMode }))
+    exampleBtn.addEventListener('click', () => replace(zh() ? EXAMPLE_CANVAS : Object.fromEntries(Object.keys(fieldLabels).map((key,i) => [key,["More automation improves delivery.","Rework increases as more tools are added.","Coordination costs","Team per week","Ongoing product development","One-off projects","When does automation slow delivery?","Number of tools","Coordination time","Changes accepted","Task complexity","Team size","Tool inventory","Different time windows","Release logs","Coordination time mediates the slowdown.","Rework stays flat after tool adoption.","Compare four weeks of logs.","Coupled tasks","Independent tasks","Tool duplication","Manual reviews"][i]]))))
 
-    const clearBtn = el('button', 'secondary-button', '清空画布')
+    const clearBtn = el('button', 'secondary-button', uiText('Clear canvas'))
     clearBtn.type = 'button'
-    clearBtn.addEventListener('click', () => update({ ...EMPTY_CANVAS, activeStage: state.activeStage, viewMode: state.viewMode }))
+    clearBtn.addEventListener('click', () => replace(EMPTY_CANVAS))
 
-    const exportBtn = el('button', 'secondary-button', '导出 Markdown')
+    const exportBtn = el('button', 'secondary-button', uiText('Export Markdown'))
     exportBtn.type = 'button'
     exportBtn.addEventListener('click', () => {
       const md = buildCleanMarkdown(readCanvas(workspaceId))
@@ -497,21 +461,19 @@ export function renderResearchTab(serverState, actions = {}) {
       a.click()
       a.remove()
       URL.revokeObjectURL(url)
-      statusLine.textContent = '已导出结构化 Markdown'
+      statusLine.textContent = uiText('Markdown exported')
     })
 
     bar.append(modeBtn, criticBtn, exampleBtn, clearBtn, exportBtn)
-    top.append(desc, bar)
-    if (statusLine.textContent) top.append(statusLine)
+    top.append(bar)
+    statusLine.setAttribute('role','status'); top.append(statusLine)
     container.append(top)
 
     // Honest Completeness Strip (no fake PASS!)
     const strip = el('div', '')
-    strip.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:6px;background:#EFECE4;margin-bottom:10px;font-size:11.5px;color:#3E423D;'
-    strip.innerHTML = `
-      <span>思路梳理进度：<strong>${doneCount} / 6</strong> 个阶段已写清核心要素</span>
-      <span style="color:#7A766E;">（仅检查是否写清，好坏请点「发给 AI 深度挑刺」）</span>
-    `
+    strip.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:6px;background:#EFECE4;margin-bottom:10px;font-size:12px;color:#3E423D;'
+    const progress = count => { strip.textContent = `${uiText('Stages filled')} ${count} / 6 · ${uiText('Document text has not been reviewed.')}` }
+    progress(doneCount)
     container.append(strip)
 
     // Overview Mode: All 6 SVGs visible together!
@@ -525,8 +487,8 @@ export function renderResearchTab(serverState, actions = {}) {
         const head = el('div', '')
         head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;'
         const t = el('strong', '', s.title)
-        t.style.cssText = 'font-size:12.5px;color:#252925;'
-        const editBtn = el('button', 'secondary-button', comp[s.id].done ? '已梳理 · 编辑' : `缺：${comp[s.id].missing.join('/')}`)
+        t.style.cssText = 'font-size:13px;color:#252925;'
+        const editBtn = el('button', 'secondary-button', comp[s.id].done ? uiText('Edit') : uiText('Incomplete'))
         editBtn.type = 'button'
         editBtn.style.cssText = 'padding:2px 8px;font-size:11px;'
         editBtn.addEventListener('click', () => update({ viewMode: 'single', activeStage: s.id }))
@@ -548,7 +510,7 @@ export function renderResearchTab(serverState, actions = {}) {
       const mark = comp[s.id].done ? ' ●' : ' ○'
       const btn = el('button', state.activeStage === s.id ? 'primary-button' : 'secondary-button', `${s.short}${mark}`)
       btn.type = 'button'
-      btn.style.cssText = 'padding:4px 8px;font-size:11.5px;'
+      btn.style.cssText = 'padding:4px 8px;font-size:12px;'
       btn.addEventListener('click', () => update({ activeStage: s.id }))
       nav.append(btn)
     }
@@ -558,9 +520,9 @@ export function renderResearchTab(serverState, actions = {}) {
     const head = el('div', '')
     head.style.cssText = 'margin-bottom:8px;'
     const title = el('h3', '', current.title)
-    title.style.cssText = 'margin:0 0 3px;font-size:13.5px;color:#252925;'
+    title.style.cssText = 'margin:0 0 3px;font-size:14px;color:#252925;'
     const hint = el('p', '', current.prompt)
-    hint.style.cssText = 'margin:0;font-size:11.5px;color:#5D5952;'
+    hint.style.cssText = 'margin:0;font-size:12px;color:#5D5952;'
     head.append(title, hint)
     container.append(head)
 
@@ -574,10 +536,7 @@ export function renderResearchTab(serverState, actions = {}) {
       const next = writeCanvas(workspaceId, { [key]: val })
       svgHost.innerHTML = STAGE_SVGS[current.id](next)
       const nextComp = stageCompleteness(next)
-      strip.innerHTML = `
-        <span>思路梳理进度：<strong>${nextComp.doneCount} / 6</strong> 个阶段已写清核心要素</span>
-        <span style="color:#7A766E;">（仅检查是否写清，好坏请点「发给 AI 深度挑刺」）</span>
-      `
+      progress(nextComp.doneCount)
     }
 
     container.append(renderStageFields(current.id, state, onFieldChange))

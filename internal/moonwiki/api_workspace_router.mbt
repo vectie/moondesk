@@ -311,6 +311,17 @@ async fn route_workspace_api(
       }
       true
     }
+    ["api", "workspaces", workspace_id, "versions"] => {
+      let endpoint = @desk.workspace_action_route("versions")
+      if desktop_api_route_allows_method(endpoint, method_) {
+        handle_work_versions(
+          workspace_root, workspace_id, request_path, body, method_, conn,
+        )
+      } else {
+        send_desktop_api_method_not_allowed(conn, method_, endpoint)
+      }
+      true
+    }
     ["api", "workspaces", workspace_id, "source"] => {
       let endpoint = @desk.workspace_action_route("source")
       if desktop_api_route_accepts_post(endpoint, method_) {

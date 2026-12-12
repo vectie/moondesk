@@ -11,6 +11,7 @@ function runFileAction(row, file, bundle, options, mark) {
   const open = userContent(action(file.title || file.path, () => { mark(bundle); options.openFile(file.path, bundle) }))
   open.title = file.path
   line.append(open)
+  if (options.openVersions && /\.(md|markdown|csv|tsv|tex)$/i.test(file.path)) line.append(setIconButton(action('Versions and sources', () => options.openVersions(file,bundle)), 'history', uiText('Versions and sources')))
   if (options.revise && !runtimeFile(file)) line.append(setIconButton(action('Revise', () => options.revise(bundle, file)), 'edit', uiText('Revise')))
   if (options.downloadFile) line.append(setIconButton(action('Download output', () => options.downloadFile(file)), 'download', uiText('Download output')))
   row.append(line)

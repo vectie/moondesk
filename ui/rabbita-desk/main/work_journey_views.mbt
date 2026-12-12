@@ -188,3 +188,21 @@ fn render_work_shortcuts(
     ],
   )
 }
+
+///|
+fn versioned_work_file(path : String) -> Bool {
+  let file = path.to_lower()
+  [".md", ".markdown", ".tex", ".csv", ".tsv"].any(suffix => {
+    file.has_suffix(suffix)
+  })
+}
+
+///|
+fn work_version_action(dispatch : Dispatch[Msg]) -> @rabbita.Html {
+  work_icon_action(
+    dispatch,
+    interface_label("versions.title", "Versions and sources"),
+    "history",
+    workspace_feature_msg("open-toolbox", first="versions"),
+  )
+}
