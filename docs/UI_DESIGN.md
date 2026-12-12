@@ -31,7 +31,7 @@ must converge before an empty state is committed.
 Desk is the read-only virtual filesystem view. It supports book-first browsing,
 directory navigation, file selection, preview, search, inbox, generated output,
 and artifact inspection. MoonWiki and MoonCode inherit the selected MoonBook
-and real file context; synthetic paths are never sent as code context.
+and real file context, synthetic paths are never sent as code context.
 
 ## MoonWiki
 
@@ -52,12 +52,12 @@ The surface has three stable regions:
 
 ### Session Rail
 
-- Group sessions by MoonBook; use General for unbound sessions.
+- Group sessions by MoonBook, use General for unbound sessions.
 - Preserve the durable listing order inside each group.
 - Show the active group and session without moving them during hydration.
 - Keep session rows compact: title plus one factual status or relative time.
 - A listing transport/decode failure preserves the last good rail and exposes a
-  retry state; it must not look like a real zero-session catalog.
+  retry state, it must not look like a real zero-session catalog.
 - New Chat creates a draft surface. Typing into that draft cannot switch back
   to an existing session.
 - Search belongs in the compact rail toolbar. Rename, archive, restore, and
@@ -80,13 +80,13 @@ The surface has three stable regions:
   protocol messages, process logs, and debugging detail stay out of ordinary
   chat.
 - Render assistant Markdown safely. Code blocks and answers have familiar copy
-  actions; diffs and test evidence identify their file or command source.
+  actions, diffs and test evidence identify their file or command source.
 - Empty, loading, reconnecting, failed, cancelled, and completed states are
   distinct and factual.
 
 ### Composer
 
-- Enter submits; Shift+Enter inserts a newline.
+- Enter submits, Shift+Enter inserts a newline.
 - Submit clears the input only after the optimistic user row has been appended.
 - The control remains associated with the visible selected session or draft.
 - Stop is available only when MoonClaw reports cancellable work.
@@ -103,7 +103,7 @@ The surface has three stable regions:
 - Factual asynchronous status changes use a polite live region without moving
   focus.
 - Selected state is conveyed semantically and not by color alone.
-- Touch targets remain usable at narrow widths; text wraps without overlap.
+- Touch targets remain usable at narrow widths, text wraps without overlap.
 - Reduced motion removes nonessential transitions while preserving state
   changes.
 

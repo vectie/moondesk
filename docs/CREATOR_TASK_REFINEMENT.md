@@ -11,7 +11,7 @@ task form, and save an operator observation as described in
 2. Write the concrete correction in **Purpose / concrete correction**. Adjust
    the ordinary name, example, reusable form, knowledge selections or composition
    fields as needed. **Create specialist** requires a changed purpose and makes
-   a separate variant; it does not modify the source creator or save anything.
+   a separate variant, it does not modify the source creator or save anything.
 3. Review the full corrected brief. **Prepare same captured task in chat** uses
    that variant with the exact captured filled task and task-only file contents.
    Changes to the reusable template affect future tasks, not this fixed retry.
@@ -30,7 +30,7 @@ task form, and save an operator observation as described in
 Close/Escape preserve the current session. Reload does not persist refinement
 context, observations or task-file bytes. New/import/switch controls are disabled
 until the operator explicitly returns to the original batch. A completed
-observation stores a session-local copy of its already-validated task files;
+observation stores a session-local copy of its already-validated task files.
 existing observation, task-checkpoint and creator export schemas are unchanged.
 An older observation with missing file snapshots cannot be silently retried:
 the complete original brief must reconstruct exactly or refinement is refused.

@@ -68,7 +68,7 @@ Rate each journey after execution:
 - **Achieved with friction:** completion is possible, but discovery, language,
   focus, feedback, or recovery creates avoidable uncertainty.
 - **Blocked:** the user cannot complete it or the result is unsafe/incorrect.
-- **Not exercised:** required environment or automation is unavailable; state
+- **Not exercised:** required environment or automation is unavailable, state
   the missing evidence explicitly.
 
 Any blocked P0/P1 journey fails the Desk release gate. “Achieved with friction”
@@ -87,8 +87,8 @@ For each state, inspect:
   and provide a next step.
 - **Recovery:** invalid input, service loss, conflicts, and cancellation preserve
   context and allow retry.
-- **Accessibility:** visual order matches keyboard order; focus is visible; the
-  file list works without a pointer; errors are not communicated by color alone.
+- **Accessibility:** visual order matches keyboard order, focus is visible, the
+  file list works without a pointer, errors are not communicated by color alone.
 - **Responsive quality:** no overlap, clipping, hidden final content, document
   overflow, or unusably small controls at target widths.
 - **Trust:** no action writes outside the active MoonBook or exposes unrelated
@@ -119,7 +119,7 @@ Required viewports: `1440x900`, `1280x720`, `1024x768`, and `390x844`.
 - **User can do:** switch MoonBooks, navigate, search, select, create, import,
   refresh, or open secondary controls.
 - **Likely action:** select the relevant MoonBook and scan/open a folder.
-- **Expected outcome:** selected workspace and directory are unambiguous; ready
+- **Expected outcome:** selected workspace and directory are unambiguous, ready
   rows do not show redundant status or storage paths.
 - **Pass evidence:** first-viewport DOM assertions and desktop screenshot contain
   no absolute root, `books/`, source layer, daemon/service, product registry, or
@@ -128,12 +128,12 @@ Required viewports: `1440x900`, `1280x720`, `1024x768`, and `390x844`.
 ### J02: Empty Library To First MoonBook - P0
 
 - **User sees:** zero MoonBooks, an understandable empty state, and `Add
-  MoonBook`; diagnostics remain closed.
+  MoonBook`, diagnostics remain closed.
 - **Why:** a first-time user needs one clear setup path, not service internals.
 - **User can do:** create a named MoonBook or import an existing one.
 - **Likely action:** create a MoonBook, optionally choosing a folder name.
 - **Expected outcome:** the new MoonBook appears, is selected, opens its starter
-  content, and is stored under the dedicated library rather than the source root.
+  content, and is stored under the dedicated library instead of the source root.
 - **Pass evidence:** browser DOM, API listing, filesystem assertions, and empty
   and post-create screenshots.
 
@@ -146,14 +146,14 @@ Required viewports: `1440x900`, `1280x720`, `1024x768`, and `390x844`.
   history, typed `Go to folder`, search, sort, density, mouse, or keyboard.
 - **Likely action:** open folders, filter a long list, then select a file.
 - **Expected outcome:** directory, breadcrumb, outline, row set, and history stay
-  synchronized; no action silently changes MoonBooks.
+  synchronized, no action silently changes MoonBooks.
 - **Pass evidence:** browser actions and DOM assertions plus state-transition
   tests for keyboard and history behavior.
 
 ### J04: Inspect A File And Continue Work - P0
 
 - **User sees:** filename, type, modified time, size, access, preview, Rename,
-  Reveal, and Open in Wiki; raw path and source area are closed by default.
+  Reveal, and Open in Wiki, raw path and source area are closed by default.
 - **Why:** content and common actions matter more than implementation metadata.
 - **User can do:** preview supported content, reveal it, rename it, open it in
   Wiki, or expand technical details and more actions.
@@ -165,8 +165,8 @@ Required viewports: `1440x900`, `1280x720`, `1024x768`, and `390x844`.
 
 ### J05: Create And Import Content - P0
 
-- **User sees:** grouped `New` and `Import` choices; server-local path import is
-  advanced rather than primary.
+- **User sees:** grouped `New` and `Import` choices, server-local path import is
+  advanced instead of primary.
 - **Why:** users think in files/folders, not host route or storage mechanics.
 - **User can do:** create a folder/note, pick files/folders/archives, or use an
   advanced path when appropriate.
@@ -174,32 +174,32 @@ Required viewports: `1440x900`, `1280x720`, `1024x768`, and `390x844`.
 - **Expected outcome:** new content appears in the current scoped directory,
   becomes selected, preserves bytes, and resolves conflicts predictably.
 - **Pass evidence:** browser-originated import, DOM refresh, API result, and exact
-  filesystem bytes; cancellation and invalid input preserve context.
+  filesystem bytes, cancellation and invalid input preserve context.
 
 ### J06: Rename, Duplicate, Move, Copy, And Paste - P0
 
 - **User sees:** immediate Rename plus lower-frequency organization commands
-  under `More actions`; status appears near the operation.
+  under `More actions`, status appears near the operation.
 - **Why:** common work remains accessible without making the inspector a command
   wall.
 - **User can do:** F2 rename, duplicate, move, copy, cut, and paste one or many
   scoped items.
 - **Likely action:** rename an item, duplicate a template, or move/copy it into a
   destination folder.
-- **Expected outcome:** list and selection refresh coherently; extensions and
-  bytes are preserved; conflicts use safe names or actionable errors.
+- **Expected outcome:** list and selection refresh coherently, extensions and
+  bytes are preserved, conflicts use safe names or actionable errors.
 - **Pass evidence:** browser workflow, filesystem source/destination checks, and
   API rejection tests for invalid/overlapping targets.
 
 ### J07: Multi-Select And Batch Work - P1
 
 - **User sees:** a stable multi-selection summary with count and total known
-  size; focused and selected rows remain distinguishable.
+  size, focused and selected rows remain distinguishable.
 - **Why:** batch work needs confidence about scope before mutation.
 - **User can do:** Shift range selection, Command/Ctrl toggle/select-all, then
   copy, move, duplicate, trash, or copy paths.
 - **Likely action:** select related files and apply one operation.
-- **Expected outcome:** every intended item and no unintended item changes; the
+- **Expected outcome:** every intended item and no unintended item changes, the
   summary and final selection match the result.
 - **Pass evidence:** pointer and keyboard state tests plus multi-path API and
   filesystem assertions.
@@ -212,7 +212,7 @@ Required viewports: `1440x900`, `1280x720`, `1024x768`, and `390x844`.
   leaking another MoonBook's context.
 - **User can do:** favorite a path, reopen it, switch MoonBooks, and return.
 - **Likely action:** pin a frequently used file/folder and revisit it later.
-- **Expected outcome:** Quick Access opens the right containing folder; switching
+- **Expected outcome:** Quick Access opens the right containing folder, switching
   MoonBooks never displays or mutates another MoonBook's entries.
 - **Pass evidence:** state tests, browser switch assertions, and cross-workspace
   API isolation checks.
@@ -220,7 +220,7 @@ Required viewports: `1440x900`, `1280x720`, `1024x768`, and `390x844`.
 ### J09: Trash And Restore - P0
 
 - **User sees:** `Move to Trash`, operation feedback, and a restorable Trash
-  list under secondary actions rather than permanent-delete language.
+  list under secondary actions instead of permanent-delete language.
 - **Why:** destructive work must be reversible and clearly scoped.
 - **User can do:** trash selected items and restore the correct receipt.
 - **Likely action:** remove an obsolete file, then recover it after reconsidering.
@@ -232,7 +232,7 @@ Required viewports: `1440x900`, `1280x720`, `1024x768`, and `390x844`.
 ### J10: Error, Conflict, And Security Recovery - P0
 
 - **User sees:** plain-language, local feedback with a retry or corrective next
-  step; current MoonBook, directory, and selection remain stable.
+  step, current MoonBook, directory, and selection remain stable.
 - **Why:** a file manager must protect trust when paths, names, services, or
   permissions fail.
 - **User can do:** correct invalid input, choose another name/destination, refresh,
@@ -253,7 +253,7 @@ Required viewports: `1440x900`, `1280x720`, `1024x768`, and `390x844`.
   trash, disclosures, and recovery without a pointer.
 - **Likely action:** use Arrow keys, Enter, Backspace, shortcuts, Tab, and narrow
   split-window layouts.
-- **Expected outcome:** focus order follows visual order; no keyboard trap; native
+- **Expected outcome:** focus order follows visual order, no keyboard trap, native
   disclosures and every critical command are reachable.
 - **Pass evidence:** keyboard automation, focus inspection, target-viewport
   screenshots, overflow/overlap assertions, and semantic HTML checks.
@@ -280,7 +280,7 @@ Required viewports: `1440x900`, `1280x720`, `1024x768`, and `390x844`.
 2. Run syntax/build and focused contract tests.
 3. Run the API smoke, including source-root isolation and security negatives.
 4. Run populated and empty browser journeys through the real built UI.
-5. Inspect every captured viewport screenshot; automation alone does not pass
+5. Inspect every captured viewport screenshot, automation alone does not pass
    visual hierarchy or legibility.
 6. Run explicit keyboard/focus and error-recovery checks not covered by the
    canonical browser path.
@@ -295,4 +295,4 @@ Required viewports: `1440x900`, `1280x720`, `1024x768`, and `390x844`.
 Desk passes this charter when all P0 journeys are Achieved, no P1 journey is
 Blocked, API/security non-effects are proven, every target viewport is visually
 inspected, browser console errors are absent, and any unexercised native or
-assistive-technology evidence is explicitly documented rather than inferred.
+assistive-technology evidence is explicitly documented instead of inferred.

@@ -28,10 +28,10 @@ MoonDesk owns the local desktop experience:
 
 MoonDesk does not own durable book truth, discovery intent, agent execution,
 workflow scheduling/recovery, exact authority policy, civic synthesis, or
-domain-specific workflow logic. MoonBook owns MoonWiki and Bookkeeper;
-MoonFind owns discovery and desired graph intent; MoonFlow owns workflow
-execution and recovery; MoonGate owns exact capability/authority resolution;
-MoonClaw is the sole agent runtime; MoonTown owns civic coordination and
+domain-specific workflow logic. MoonBook owns MoonWiki and Bookkeeper.
+MoonFind owns discovery and desired graph intent, MoonFlow owns workflow
+execution and recovery, MoonGate owns exact capability/authority resolution.
+MoonClaw is the sole agent runtime, MoonTown owns civic coordination and
 reviewable cross-book synthesis. Shared filesystem contracts come from MoonLib.
 
 ## Reading Order
@@ -59,7 +59,7 @@ reviewable cross-book synthesis. Shared filesystem contracts come from MoonLib.
 11. [MOONCODE.md](MOONCODE.md): code-mode contract and MoonClaw handoff.
 12. [MoonCode agent machine and dynamic graph design](MOONCODE_AGENT_MACHINE_AND_DYNAMIC_GRAPH.md):
     consolidated execution primitives, data model, framework comparison and
-    task-driven runtime graph; separates current implementation from design,
+    task-driven runtime graph, separates current implementation from design,
     records the completed cleanup and the remaining module-by-module deletion
     plan from the OS/compiler/data-system perspective.
     The [November 4 plan](mooncode-discussion-2026-11-04/CURRENT_PLAN.md)
@@ -75,7 +75,7 @@ reviewable cross-book synthesis. Shared filesystem contracts come from MoonLib.
     attempts' costs.
     [Three-run token audit](MOONCODE_TOKEN_AUDIT_2026-11-06.md) traces tool
     failures, repeated exploration and context growth, with fixed-history
-    projection replay and a real peer-task rerun; records all failed costs.
+    projection replay and a real peer-task rerun, records all failed costs.
     [Follow-up audit](MOONCODE_TOKEN_AUDIT_FOLLOWUP_2026-11-06.md) records the
     remaining duplicate input, SDK/snapshot fixes and the 213,432-input rerun,
     including unsuccessful and inconclusive measurements.
@@ -93,11 +93,11 @@ reviewable cross-book synthesis. Shared filesystem contracts come from MoonLib.
     duplicate index entries, with zero new provider calls.
     [Per-request input budget](MOONCODE_INPUT_BUDGET_AUDIT_2026-11-07.md)
     decomposes all 35 requests, identifies the repeated oversized grep result,
-    and replays the existing cap with the actual receipt and carried history;
+    and replays the existing cap with the actual receipt and carried history.
     distinguishes local estimates from billing and unresolved model decisions.
     [Resource fix and framework comparison](MOONCODE_RESOURCE_AND_FRAMEWORK_COMPARISON_2026-11-07.md)
     removes whole-workspace retention behind tiny manifests and compares actual
-    output-retention kernels; its then-pending live comparison is completed in
+    output-retention kernels, its then-pending live comparison is completed in
     [Full delivery comparison](MOONCODE_FULL_DELIVERY_COMPARISON_2026-11-07.md):
     the existing Codex route, identical full repositories, four autonomous
     deliveries and independent acceptance, all observed tokens, setup failures,
@@ -115,10 +115,10 @@ reviewable cross-book synthesis. Shared filesystem contracts come from MoonLib.
     with full loading/recall costs and a rejected SDK-deferral candidate.
     Fixing the derived-prefix boundary and reusing text completion then yields
     49,552 at that same window, with 18 ablations and fully charged recovery cases.
-    SDK target flags and one checkpoint marker reduce this to 49,166; ten further
+    SDK target flags and one checkpoint marker reduce this to 49,166, ten further
     ablations and fourteen conditional cases retain rejected header reductions
     and charge all proof recovery. Same-counter Pi is 47,355 (ratio 1.0382).
-    Unwrapping recursively summarized checkpoints saves a further9 (49,157);
+    Unwrapping recursively summarized checkpoints saves a further9 (49,157).
     thirteen ablations and nineteen full-cost branches reject all larger schema
     and metadata removals. The cutoff root-cause fix then retains fitting recent
     exchanges: main53,513 (higher), with same-input proof and every recovery
@@ -138,7 +138,7 @@ reviewable cross-book synthesis. Shared filesystem contracts come from MoonLib.
 19. [BASELINE_2026-07-27.md](BASELINE_2026-07-27.md): dated Phase 0 baseline,
     repository metrics, and explicitly unmeasured gaps.
 20. [DOCUMENT_TRUTH_AUDIT_2026-07-27.md](DOCUMENT_TRUTH_AUDIT_2026-07-27.md):
-    historical document audit; its phase status is not current readiness.
+    historical document audit, its phase status is not current readiness.
 21. [FULL_VALIDATION_PROOF_2026-07-27.md](FULL_VALIDATION_PROOF_2026-07-27.md):
     retained clean-checkout validation transcript and its evidence boundary.
 22. [RELEASE_PROCESS.md](RELEASE_PROCESS.md): preview and credentialed release
@@ -182,9 +182,9 @@ production build. `full` additionally runs localization, release-verifier
 positive/negative fixtures, the production build, generated-interface
 verification, opt-in boundary validation, and `git diff --check`. Set
 `MOONCLAW_ROOT`, `MOONBOOK_ROOT`, and `MOONTOWN_ROOT` together to explicit
-checkout roots to enable the core boundary validator; if none are set it is
+checkout roots to enable the core boundary validator, if none are set it is
 skipped, and a partial set is an error. The full production build can update
-tracked generated `dist` artifacts; review those changes and do not run full
+tracked generated `dist` artifacts, review those changes and do not run full
 mode merely as an authoring check in a dirty worktree.
 
 ## Testing Guidance
@@ -224,7 +224,7 @@ journeys, methodology, and release acceptance evidence.
 
 - Follow the current MoonCode simplification plan: one primary agent, one
   completion decision, reused journal/recovery, and a thin MoonDesk renderer.
-  Delete superseded mechanisms rather than layering new frameworks.
+  Delete superseded mechanisms instead of layering new frameworks.
 - Add longer fresh-root and reload UI smokes for Desk, Wiki, and Code.
 - Keep extracting path/layout helpers to MoonLib instead of growing local string
   utilities.

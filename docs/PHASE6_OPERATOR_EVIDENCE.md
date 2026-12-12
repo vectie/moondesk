@@ -1,7 +1,7 @@
 # Phase 6 operator-evidence closure
 
 Phase 6 is complete locally at commit `568ec7c3`. This record summarizes the
-bounded exit-gate audit; it does not introduce another evidence store or a new
+bounded exit-gate audit, it does not introduce another evidence store or a new
 runtime abstraction.
 
 ## Exact audit result
@@ -22,7 +22,7 @@ focused regression test. No duplicate test or generic helper was added.
   `code mode canonical work exposes typed edit and test evidence in its turn`.
 - **Approvals and mutations have durable receipts:**
   mutation evidence remains owned by
-  `code mode canonical work exposes typed edit and test evidence in its turn`;
+  `code mode canonical work exposes typed edit and test evidence in its turn`.
   completed approval ownership and receipt copy is closed by
   `code mode approval copy identifies ownership and durable decisions`.
 - **Reload and reconnect preserve canonical ordering:**
@@ -42,7 +42,7 @@ focused regression test. No duplicate test or generic helper was added.
 Pending approvals say that the operation cannot run before approval. Completed
 allow and deny decisions say `Approval recorded` or `Denial recorded`. Their
 collapsed `Technical details` disclose the owning command, tool call, durable
-receipt, and runtime arguments; pending controls remain attached to the
+receipt, and runtime arguments, pending controls remain attached to the
 canonical work turn.
 
 ## Validation retained at `568ec7c3`

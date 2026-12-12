@@ -21,7 +21,7 @@ ordinary in-page and saved-creator lifecycle described below stays the same.
    Choose a file of at most 512 KiB, 32 columns and 100 task rows. Imported data
    stays in this page session. No file is uploaded and no task is submitted.
 3. Explicitly map each named template input to a CSV column. Columns are shown
-   with their ordinal and original header; fields are never guessed. A column
+   with their ordinal and original header, fields are never guessed. A column
    can supply more than one template input when that is intentional.
 4. Choose **Inspect CSV tasks**. Expand each row to inspect its exact filled task
    or correction errors. Empty required values, wrong-width rows, overlong inputs
@@ -55,7 +55,7 @@ ordinary in-page and saved-creator lifecycle described below stays the same.
    selected CSV task in chat**. Ordinary Send remains separate. Repeated Apply
    or Prepare controls cannot prepare the task twice while a request is pending.
 4. **Cancel row edit** discards only pending changes. **Reset CSV row N
-   corrections** restores that row's imported values; **Reset all row
+   corrections** restores that row's imported values, **Reset all row
    corrections** restores every row. Reset requires **Inspect CSV tasks** again
    and may bring back the original errors. Editing, cancellation and reset clear
    selection, so an earlier brief cannot be prepared silently.
@@ -63,7 +63,7 @@ ordinary in-page and saved-creator lifecycle described below stays the same.
 Corrections are task-input overrides, not edits to the source CSV, saved creator,
 selected knowledge or other rows. If two inputs use the same column, each may be
 corrected independently. Formula-looking text, markup, dollar signs and braces
-stay literal. Applied corrections keep their explicit column mapping locked;
+stay literal. Applied corrections keep their explicit column mapping locked.
 cancel any pending edit and reset corrections before remapping. This avoids
 quietly carrying a correction over to a different source column.
 
@@ -77,7 +77,7 @@ session. Returning can finish the same edit. Switching or revising the creator,
 creating a new draft/variant/composition, clearing CSV tasks, a successful new
 CSV import, or reload removes them. A failed replacement import keeps the old
 batch and edits. Save/export of a creator never includes row corrections.
-Task-only files still participate in full-brief validation; changing them
+Task-only files still participate in full-brief validation, changing them
 invalidates row previews while retaining corrections. Successful preparation
 clears those files under the existing R626 rule, so inspect again before another
 task. Manual task-form values remain independent.
@@ -86,15 +86,15 @@ task. Manual task-form values remain independent.
 
 - Headers must be distinct after surrounding-whitespace comparison, nonblank,
   and no longer than 200 characters. Header spelling and whitespace are retained
-  for display; mappings use explicit column indexes rather than object keys.
+  for display, mappings use explicit column indexes instead of object keys.
 - UTF-8 is decoded strictly, with an optional initial BOM. Invalid UTF-8, NUL,
   malformed quoting, missing data rows and file/row/column-limit violations fail
   the import. An existing batch remains intact on failure.
 - Commas, LF/CRLF/CR record delimiters, quoted commas/newlines, and doubled quotes
-  are supported. Spaces after a closing quote are rejected rather than silently
+  are supported. Spaces after a closing quote are rejected instead of silently
   repaired. A terminal record delimiter does not invent an extra row. A real
   blank row is retained for validation. Row numbers identify logical CSV records,
-  including the header as row 1; quoted multiline cells can span physical lines.
+  including the header as row 1, quoted multiline cells can span physical lines.
 - Cell contents stay strings, including leading zeroes, decimal spelling,
   dates, booleans, spaces, markup, formula-looking text, `$` and `{{braces}}`.
   There is no type coercion, formula evaluation, interpolation of cell contents,
@@ -103,23 +103,23 @@ task. Manual task-form values remain independent.
   Whitespace-only values are invalid but accepted values are never trimmed.
   The filled task fits 8,000 characters and its full brief fits 48,000 characters.
   Unknown/unmapped extra columns are not added to the brief. Formula text is
-  literal input to the selected task; it is not executed as a spreadsheet formula.
+  literal input to the selected task, it is not executed as a spreadsheet formula.
 
 ## Ownership and interruption
 
 - Import deep-copies the selected saved definition. Each task uses that exact
   creator ID/revision and its existing composed stage snapshots. Later saved
-  creator changes do not refresh the imported batch; a visible warning identifies
+  creator changes do not refresh the imported batch, a visible warning identifies
   the difference after reopening. Stage reference paths remain live references,
   not snapshots of knowledge file contents. Composed source examples stay
-  illustrative; only the overall task template is filled from the selected row.
+  illustrative, only the overall task template is filled from the selected row.
 - Mapping changes clear inspection and selection. Preparation rechecks the
   selected filled task against the displayed exact brief. Invalid rows cannot
-  prepare. A newer file read owns the import; late results or failures from an
+  prepare. A newer file read owns the import, late results or failures from an
   older read, dismissed panel or switched/revised creator cannot replace it.
 - Pending row edits block row selection/preparation. Applying uses a candidate
   correction map and fresh complete-brief validation before changing the batch.
-  Original cells are retained unchanged; reset is reversible to those originals.
+  Original cells are retained unchanged, reset is reversible to those originals.
   Corrected tasks use the same Book/version/capability and unsent-work checks.
 - Preparation is single-flight and locks row/mapping/import actions. It retains
   the existing guards for active chat, unsent Wiki/Code text or images/pending
@@ -152,7 +152,7 @@ The new tests cover strict UTF-8 and CSV boundaries, lexical preservation,
 explicit/reordered mapping, row errors, literal markup, saved composed snapshots,
 exact one-row preparation, repeated return, stale reads/controls, catalog drift,
 unsent-work rejection responses and recovery without saved-definition changes.
-The native guard-presence check is static; it does not execute MoonBit reducers.
+The native guard-presence check is static, it does not execute MoonBit reducers.
 
 No MoonBit source changes, compilation/info/fmt, dependency installation,
 production bundle build, real-browser layout/accessibility run, native lifecycle,
@@ -166,6 +166,6 @@ preparation, stale-preview rejection, cancel/reset, mapping protection,
 Close/Escape recovery, row/creator switching, malformed-width refusal, literal
 inputs, task-file isolation, late catalog cancellation, and task/brief limits.
 The authored PRD and native inventory have no row-correction acceptance item.
-MOONDESK-B04 and MOONDESK-R03 are contextual source-scope links only; their
+MOONDESK-B04 and MOONDESK-R03 are contextual source-scope links only, their
 authored and native statuses, complete acceptance criteria and broader gates
 remain unchanged. See the R644 `FEATURE.json` for exact executed counts.

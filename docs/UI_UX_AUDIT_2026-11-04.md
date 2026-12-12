@@ -23,14 +23,14 @@ MoonDesk frontend/backend and a Vite preview of the changes.
 
 - Inspected Desk, Book, Code, Flow and Packs, including file selection, results,
   task schedules, code schedule create/cancel, setup knowledge and collaboration.
-- Checked Chinese labels and relevant English catalog parity; documents,
+- Checked Chinese labels and relevant English catalog parity, documents,
   filenames, conversation titles and provider/model identifiers remain content.
 - Focused JavaScript checks cover localization boundaries, result projection,
   schedules, knowledge action prerequisites and local file pickers. The owner
   integration test is opt-in and is not counted as passing when skipped.
 - MoonBit checks cover Desk aliases, Book context, Flow states and code
   schedules. `moon info`, `moon fmt` and `moon check --target js` completed.
-- Existing generated native bridge interface changes predate this pass; this
+- Existing generated native bridge interface changes predate this pass, this
   UI pass introduces no public interface change.
 
 This pass does not submit a model request, save a knowledge source, enable an

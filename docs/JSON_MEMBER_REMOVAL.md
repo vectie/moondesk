@@ -3,7 +3,7 @@
 MoonDesk is a place to create creators and inspect their working files. Existing
 JSON exploration, replacement and insertion did not let operators remove an
 obsolete task or property without manually repairing commas. This extends the
-same source editor (MOONDESK-UC01/UC02); it does not write files automatically.
+same source editor (MOONDESK-UC01/UC02), it does not write files automatically.
 
 Open docs/samples/json-removal/draft.json in the source editor. Expand Explore
 JSON values, inspect /tasks/1, and choose Preview removal of displayed member or
@@ -14,7 +14,7 @@ existing editor Undo/Redo or Save controls when ready.
 
 Only the selected member/item and its necessary separator are removed. Surviving
 number and string tokens retain their original spelling, including large integer
-values. The document root is not removable; replace it with an explicit value
+values. The document root is not removable, replace it with an explicit value
 instead. Missing/ambiguous duplicate-key pointers cannot be removed. Changing the
 draft, source, pointer or editor availability invalidates the preview.
 

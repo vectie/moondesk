@@ -22,11 +22,11 @@ No local/demo browser was used.
   runtime template use the final hosted image
   `sha256:b12179ba49e488ea8bc7882dcbcc2d2c002cc91cb1012f8d7c4a0ee644fa2db0`.
   A supplemental egress policy permits only the approved GLM destination and
-  TCP port for those workspaces; controller-owned isolation remains in place.
-- The private settings textarea is cleared after review; cancellation stops
+  TCP port for those workspaces, controller-owned isolation remains in place.
+- The private settings textarea is cleared after review, cancellation stops
   camera tracks and clears the candidate. Generation guards discard late
   camera/image reads. The camera capture implementation was not exercised
-  with a physical camera; QR-image scanning was exercised in the live UI.
+  with a physical camera, QR-image scanning was exercised in the live UI.
 - The hosted package includes dynamic OpenSSL and trusted CA files while
   retaining certificate verification. Existing gateway/runtime binaries,
   workspace volumes and credential references stay in the reviewed OCI base.

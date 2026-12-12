@@ -12,7 +12,7 @@ A qualifying journey has all of these properties:
 
 1. It starts from a documented product URL or packaged application.
 2. The user performs the meaningful action through visible controls.
-3. The application crosses its real host boundary rather than replacing it
+3. The application crosses its real host boundary instead of replacing it
    with an in-memory model or browser-side response injection.
 4. The final state is visible and can be related to durable evidence.
 5. Denied authority and unavailable capability states are tested where they
@@ -22,12 +22,12 @@ A qualifying journey has all of these properties:
 
 The following do not count as UI-to-UI by themselves:
 
-- `moon check`, `moon test`, or an `npm` build;
-- Rabbita `render_to_string` assertions;
-- direct calls to an update function;
-- direct API calls that bypass the visible initiating control;
-- pre-seeding the application model after the page has loaded;
-- counting source records without confirming rendered UI state;
+- `moon check`, `moon test`, or an `npm` build.
+- Rabbita `render_to_string` assertions.
+- direct calls to an update function.
+- direct API calls that bypass the visible initiating control.
+- pre-seeding the application model after the page has loaded.
+- counting source records without confirming rendered UI state.
 - a screenshot without a reproducible action and acceptance assertion.
 
 An isolated fixture may prepare the input state. The user must still choose,
@@ -55,7 +55,7 @@ application.
 - The 63-stage MoonDesk canvas visibly imported and rendered all nodes,
   exercised Fit/zoom/drag/pan/save, created run sequence 64, and recovered the
   run after restart. End-to-end execution remains `BLOCKED` because MoonFlow
-  published no authority-bound operator action; moved-node layout also failed
+  published no authority-bound operator action, moved-node layout also failed
   to persist.
 - MoonWiki → MoonCast intake is a proven subjourney: the named-approved packet,
   exact creative source bindings, and 1-episode/3-scene/15-shot project
@@ -74,16 +74,16 @@ assertions:
 - MoonDesk retained the moved 63-stage node position across service restart,
   restored the Flow projection directly, and displayed one generic v2 operator
   action.
-- MoonClaw retained a same-origin Cowork conversation; MoonMold retained an
+- MoonClaw retained a same-origin Cowork conversation, MoonMold retained an
   exact operation, reconcile result, and named review.
 - MoonFish created a named `monitor_only` fixture paper watch with entry,
-  target, upside, horizon, sale window, and invalidation; MoonCast reached G0
+  target, upside, horizon, sale window, and invalidation, MoonCast reached G0
   only after exact needs and brief approval.
 - MoonRobo truthfully showed `2/6` readiness and a durable dry-run-required
-  denial; MoonFind published a durable terminal projection and typed MoonTown
+  denial, MoonFind published a durable terminal projection and typed MoonTown
   handoff.
 - MoonTown exposed View, Editor, and Final Output modes and labelled the
-  three-book intake **pending, not executed**; MoonProj exposed a safe formal
+  three-book intake **pending, not executed**, MoonProj exposed a safe formal
   denial and a separately labelled session-local accepted lifecycle.
 
 These follow-up results do not recalculate the baseline totals. Full
@@ -101,9 +101,9 @@ steps. It also provides one proportional operator runbook for the research,
 creative, financial, physical-product, and lunar-evidence journeys.
 
 Do not infer an end-to-end pass from a passed product slice. In particular,
-MoonFind's receiver receipt is not MoonChat execution or MoonBook acceptance;
-MoonChat intentionally has no standalone UI; MoonProj lacks exact
-plan-artifact review; and MoonMold/MoonRobo do not yet share one portable
+MoonFind's receiver receipt is not MoonChat execution or MoonBook acceptance.
+MoonChat intentionally has no standalone UI, MoonProj lacks exact
+plan-artifact review, and MoonMold/MoonRobo do not yet share one portable
 engineering envelope.
 
 ## Product test lanes
@@ -154,15 +154,15 @@ Store transient evidence outside tracked source:
 
 `run.json` should record:
 
-- product and commit;
-- test-case ID;
-- start and finish timestamps;
-- launch command and isolated data root;
-- browser URL and viewport;
-- visible actions;
-- visible and durable assertions;
-- result and blocker, if any;
-- paths or digests for evidence;
+- product and commit.
+- test-case ID.
+- start and finish timestamps.
+- launch command and isolated data root.
+- browser URL and viewport.
+- visible actions.
+- visible and durable assertions.
+- result and blocker, if any.
+- paths or digests for evidence.
 - whether external credentials, publication, trading, or physical authority
   were intentionally withheld.
 

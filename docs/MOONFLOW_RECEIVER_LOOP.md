@@ -7,13 +7,13 @@ an agent runtime.
 For a `moonflow.operator-actions.v2` action, MoonDesk:
 
 1. validates the opaque token, digest, run, Work-item, operation, evidence,
-   authority, review, and handoff-file correlation;
+   authority, review, and handoff-file correlation.
 2. resolves the published `pack_id` through the installed pack manifest and
-   safe local app-runtime record;
-3. enables the app link only when that entrypoint resolves exactly;
-4. serves same-origin intake, status, and receipt endpoints;
-5. invokes MoonFlow’s existing CLI to reconcile a returned receipt;
-6. projects `pending`, `accepted`, or `denied` in the Flow action queue;
+   safe local app-runtime record.
+3. enables the app link only when that entrypoint resolves exactly.
+4. serves same-origin intake, status, and receipt endpoints.
+5. invokes MoonFlow’s existing CLI to reconcile a returned receipt.
+6. projects `pending`, `accepted`, or `denied` in the Flow action queue.
 7. restores the projection from durable handoff and receipt records after
    reload or restart.
 

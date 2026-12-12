@@ -5,9 +5,9 @@ Date: 2026-10-22
 ## Cross-workspace interaction and clutter scan
 
 The follow-up covered Book's document picker, attachment chips, Review / Sources /
-History / Checks; Code's Files / Changes / Preview / Compare panels, all seven
-settings categories, scheduled tasks and task history; Flow's empty/loading state,
-file picker and task handoff; and Pack details, Studio and Collaboration.
+History / Checks, Code's Files / Changes / Preview / Compare panels, all seven
+settings categories, scheduled tasks and task history, Flow's empty/loading state,
+file picker and task handoff, and Pack details, Studio and Collaboration.
 
 Corrections:
 
@@ -15,7 +15,7 @@ Corrections:
   Flow's loading copy now follow the selected language. Authored headings,
   filenames, search results, snippets and attached context keep their content.
 - Document and workflow pickers concentrate on files. Secondary import,
-  organization and synthesis actions are under a labelled More icon; the action
+  organization and synthesis actions are under a labelled More icon, the action
   that opens Desk explicitly names its destination.
 - Pack inspector controls sharing the same drawer no longer trigger outside
   dismissal when switching between them. Transient focus changes during rendering
@@ -28,7 +28,7 @@ Corrections:
   single-column steps and concise copy without a duplicate heading.
 - Code reply utilities use Copy / Compare icons with accessible names, hover
   labels and copied-state feedback. Successful task-history diagnostics are
-  under Technical details; status, turn counts and failures remain visible.
+  under Technical details, status, turn counts and failures remain visible.
   Schedule utilities already used icons and were verified without running tasks.
 - Context handoff into Code and the narrow-screen Start task control now use
   stable identifiers instead of English title/label selectors. Model reasoning
@@ -51,7 +51,7 @@ Final packaged verification: installed the rebuilt UI in
 `/Applications/MoonDesk.app`, verified its code signature and exact match to the
 production assets, then reopened the app. Native Book displays localized default
 headings and hover help. Pack Studio → Collaboration → app details → local setup
-was exercised against the packaged backend; toolbar controls stay visible and
+was exercised against the packaged backend, toolbar controls stay visible and
 the inspector switches correctly. Escape and outside-click dismissal both work.
 The focused Book picker shows a Chinese placeholder, compact drop area and
 collapsed secondary actions. The original browser tab was restored to Code.
@@ -72,12 +72,12 @@ labels were incorrectly grouped with authored filenames and excluded from
 localization. They now have explicit catalog keys, matched by directory kind,
 canonical path, source layer and original adapter label. This includes Inbox,
 Skills, Tools, Review Queue, Journal, Raw Evidence, generated sites and run
-history. The directory outline and selected-item heading use the same mapping;
+history. The directory outline and selected-item heading use the same mapping.
 the root breadcrumb marker is also localized.
 
 The same scan corrected Quick Access's empty state, the selected-path status,
 and Desk's selection-detail action labels. Type and access values are rendered
-as interface text; actual paths and source identifiers remain technical text.
+as interface text, actual paths and source identifiers remain technical text.
 
 Actual file/folder names, paths, hover paths, breadcrumbs below the root and
 rename values/placeholders are preserved. A user-created `Skills` or `Inbox`
@@ -92,7 +92,7 @@ without tracked public interface changes.
 
 Packaged verification: rebuilt the production UI, installed it in
 `/Applications/MoonDesk.app`, and verified its signature and exact asset match.
-The reopened native app displays the localized section names; `book.json` and
+The reopened native app displays the localized section names. `book.json` and
 all section paths/hover paths remain unchanged. Searching for `收件箱` returns
 the Inbox section. The selection drawer shows `收件箱`, `文件夹`, `可写` and
 localized actions while its rename value and preview paths retain `inbox`.
@@ -121,14 +121,14 @@ inspected without submitting tasks, messages, imports, or schedule changes.
 - Preferences and Learning now use 14px section headings, 13px form text,
   12px metadata, 32px controls, 6px field corners and 8px cards. Learning's
   former 9px/800 status badges use readable 12px/400 text. Drawer forms share
-  8/12/16px spacing and full-width textareas; narrow layouts stack fields.
+  8/12/16px spacing and full-width textareas, narrow layouts stack fields.
 - Calendar, room, connection, search and synthesis surfaces share those same
-  roles. Dialogs use 12px corners; attached drawers retain square outer edges.
+  roles. Dialogs use 12px corners, attached drawers retain square outer edges.
   Desk's New popover now contains its filename field without horizontal spill.
   Package-import sections use the shared heading and control scale.
-- The default empty MoonBook switcher label can translate; actual book names
+- The default empty MoonBook switcher label can translate, actual book names
   are explicitly marked as content. Source kinds, artifact kinds and the
-  discussion filter have context-appropriate labels rather than raw IDs or an
+  discussion filter have context-appropriate labels instead of raw IDs or an
   ambiguous action-style “Open.”
 - Calendar and room display their initial loading state and wait for a
   successful response before showing an empty result. Preferences shows load
@@ -150,8 +150,8 @@ inspected without submitting tasks, messages, imports, or schedule changes.
   covered Chinese Preferences / Calendar / Learning / package import / folder
   loading, English Preferences / Book room, and the connection dialog.
   Restored the original language preferences and refreshed the existing preview.
-- Live computed styles confirmed 14px/500 section headings; 13px/400 controls;
-  32px input/select/button heights; 6px field corners; an 80px textarea with
+- Live computed styles confirmed 14px/500 section headings, 13px/400 controls.
+  32px input/select/button heights, 6px field corners, an 80px textarea with
   8×12px padding. The New menu's 212px input fits its 230px popover, which has
   8px padding and 10px corners. The connection dialog uses 24px padding and
   12px corners with the same 13px/32px controls.
@@ -165,7 +165,7 @@ inspected without submitting tasks, messages, imports, or schedule changes.
 Inspected the running Desk, Book, Code, Flow and Packs destinations, plus the
 specialist builder, coding settings, task picker, command palette and Results
 drawer. Screenshots are in `docs/design/ui-consistency-20261022/`. The audit used
-rendered styles as well as source inspection; document headings and code fonts
+rendered styles as well as source inspection, document headings and code fonts
 are content, and are deliberately separate from interface typography.
 
 The local preview initially contained a build with the `/moondesk/` deployment
@@ -192,11 +192,11 @@ prefix. Rebuilding with `MOONDESK_BASE_PATH=/` restored its root-served assets.
 `ui/rabbita-desk/styles/type-hierarchy.css` is the final shared visual layer,
 including tokens for typography, spacing, radii and control heights. It is
 imported after feature styles in `bootstrap.js`. New surfaces should use these
-tokens rather than adding another local scale. The specialist builder's own
+tokens instead of adding another local scale. The specialist builder's own
 layout uses the same tokens.
 
-Desktop controls default to 32px; dense row utilities may use 28px inside a
-30px row. Touch controls retain a minimum 44px target. The main shell is 44px;
+Desktop controls default to 32px, dense row utilities may use 28px inside a
+30px row. Touch controls retain a minimum 44px target. The main shell is 44px.
 single-line pane headers are 40px. Context headers with two lines can be taller.
 Reading text remains 14px with 1.6 line height. Document heading structure is
 preserved. Status pills retain their semantic rounded shape.
@@ -207,7 +207,7 @@ preserved. Status pills retain their semantic rounded shape.
   tests passed. These exercise the runtime surfaces changed in this pass.
 - Production frontend built with the native root URL prefix.
 - `moon info --target js` and `moon fmt` completed. No tracked public interface
-  changes; formatting adjusted one existing image-call layout. The frontend
+  changes, formatting adjusted one existing image-call layout. The frontend
   MoonBit suite passed all 2,284 tests.
 - Checked all five main destinations and the affected secondary surfaces in
   the browser, including opening an optional specialist disclosure and Escape
@@ -215,7 +215,7 @@ preserved. Status pills retain their semantic rounded shape.
 - This is a visual consistency pass, not a claim to have exercised every
   execution state or every installed Pack's independent embedded UI. The
   long-running preview server on port 4199 reports unavailable Code/setup
-  endpoints; the packaged app provides the native verification surface.
+  endpoints, the packaged app provides the native verification surface.
 - Updated `/Applications/MoonDesk.app` with the final production UI, verified
   its signature and byte-for-byte asset parity, then reopened it. Checked native
   Packs, populated coding settings, Code's model/session list, and schedules.
@@ -223,7 +223,7 @@ preserved. Status pills retain their semantic rounded shape.
   `_build/ui-consistency-20261022/MoonDesk-before.app`.
 - The native check found a nine-day-old MoonClaw daemon that accepted TCP
   connections but did not answer health requests or stop on SIGTERM. Restarted
-  that stalled process through the existing local service configuration; the
+  that stalled process through the existing local service configuration, the
   status API then reported `ready`, and the app showed the configured model and
   both existing session groups. Both verification schedules remain paused.
 
@@ -252,7 +252,7 @@ Results, scheduling, specialist setup, coding settings, files, terminal,
 preview, comparison, shell navigation and command descriptions.
 
 Icon titles, accessible labels, placeholders and tooltips follow the same
-locale. Dynamic messages use whole phrases; generic partial “Open …” matching
+locale. Dynamic messages use whole phrases, generic partial “Open …” matching
 is replaced with an explicit Pack action key. Dropdown labels retain their
 underlying values. Empty legacy keys can use the phrase translation, while a
 missing key preserves its authored fallback instead of exposing the key.
@@ -278,7 +278,7 @@ and comparison options and suggested actions follow the selected language.
 
 ### Verification and scope
 
-- 82 focused JavaScript tests passed; one optional live service integration
+- 82 focused JavaScript tests passed, one optional live service integration
   test was skipped. Coverage includes language changes, newly inserted and
   rerendered labels, icon accessibility, user-content preservation, selector
   remounting, dropdown values, settings, task results and scheduling.
@@ -286,7 +286,7 @@ and comparison options and suggested actions follow the selected language.
   Code panel / Git status key families against both catalogs.
 - All 2,284 frontend MoonBit tests passed. `moon info --target js` and
   `moon fmt` completed without tracked interface changes.
-- The final catalog/editor checks passed all 18 tests; all four suggestion
+- The final catalog/editor checks passed all 18 tests, all four suggestion
   model tests also passed after completing the comparison and suggestion labels.
 - Rebuilt the production frontend and installed it in
   `/Applications/MoonDesk.app`. Signature verification and a recursive asset
@@ -295,9 +295,9 @@ and comparison options and suggested actions follow the selected language.
 - Verified English → system Chinese in the native app and English → Chinese
   in the browser. Code opens, native navigation responds, and the default chat
   heading, comparison controls and suggested actions use the selected language.
-  The native preference remains System; the browser remains Simplified Chinese.
+  The native preference remains System, the browser remains Simplified Chinese.
 - Final native screenshots: `docs/design/ui-locale-20261022/after-packaged-code.png`
   and `docs/design/ui-locale-20261022/after-packaged-packs.png`.
 - Visual scope is MoonDesk's main workspace and the inspected local drawers.
-  Installed apps embedded inside Packs own their own interface strings;
+  Installed apps embedded inside Packs own their own interface strings.
   app names, source documents and user-authored English are not UI defects.

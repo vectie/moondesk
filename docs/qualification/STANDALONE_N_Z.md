@@ -70,7 +70,7 @@ visible assertion failed. `NOT-RUN` is not a pass.
 - MoonRobo used a copied RoboBook fixture under `/tmp` and an intentionally
   absent bridge port.
 - MoonTown used an empty, isolated suite root under `/tmp`.
-- MoonProj's general OPC records are documented as browser-session state; they
+- MoonProj's general OPC records are documented as browser-session state, they
   are not treated as PostgreSQL business truth.
 - Screenshots and runtime records stay under each product's ignored
   `_build/ui-to-ui/` directory.
@@ -124,7 +124,7 @@ npm run build
 
 ### Acceptance assertions
 
-- The context changes to **Inspecting candidate; mission selection unchanged**.
+- The context changes to **Inspecting candidate, mission selection unchanged**.
 - The displayed score, maximum grade, roughness, and illumination evidence
   change to the inspected candidate.
 - The mission-selected route remains authoritative.
@@ -232,7 +232,7 @@ MutationObserver failure must be fixed before this journey can qualify.
 
 Result: `NOT-RUN`
 
-This case intentionally uses the general OPC product surface rather than the
+This case intentionally uses the general OPC product surface instead of the
 failed Moon project projection.
 
 ### Visible actions
@@ -310,7 +310,7 @@ http://127.0.0.1:45290/
 ### Acceptance assertions
 
 - Only the MoonData view is mounted after selection.
-- Refresh produces a visible completed status rather than leaving an
+- Refresh produces a visible completed status instead of leaving an
   indefinite spinner.
 - Robot model, dataset, validation, and catalog facts are visible.
 - No raw fixture payload is interpreted by browser code.
@@ -429,7 +429,7 @@ The earlier case incorrectly targeted `viewport.html` and expected the retired
 View/Editor/Output shell. The shipped service rendered the newer Energy Valley
 canvas, so that obsolete case could not proceed. This historical failure is
 retained as evidence for why all current qualification starts at
-`index.html?seed=20260727`; it is not the current acceptance definition.
+`index.html?seed=20260727`, it is not the current acceptance definition.
 
 Evidence:
 
@@ -458,7 +458,7 @@ http://127.0.0.1:17842/?demo=1
 4. Reopen **指南** from the town surface.
 5. Close it with the labelled close control or press `Escape`.
 
-The pass condition is a recoverable guide flow, not merely the presence of
+The pass condition is a recoverable guide flow, beyond the presence of
 guide text in source.
 
 The guide opened visibly, explained the real-runtime versus demo boundary,
@@ -573,7 +573,7 @@ software baseline, then switch language without losing the selected phase.
 https://vectie.github.io/
 ```
 
-The tested source commit is `1f18f87e2a17`; qualification must record if the
+The tested source commit is `1f18f87e2a17`, qualification must record if the
 deployed content does not match that revision.
 
 ### Visible actions
@@ -680,7 +680,7 @@ out of the run directory.
 ### 3. Use a unique port and isolated state
 
 - Give every local UI its own port.
-- Copy fixtures to `/tmp`; do not test against the canonical product data.
+- Copy fixtures to `/tmp`, do not test against the canonical product data.
 - Point every supported suite/data-root environment variable at that copy.
 - Leave real provider, broker, publication, and robot bridges disconnected
   unless a separate authorized acceptance run explicitly requires them.
@@ -701,10 +701,10 @@ The screenshots supplement the action record. They do not replace it.
 
 Click, type, drag, select, import, approve, or reject in the product. Do not:
 
-- call update functions directly;
-- inject a response into the page;
-- set the application model from developer tools;
-- call the final API instead of clicking its initiating control; or
+- call update functions directly.
+- inject a response into the page.
+- set the application model from developer tools.
+- call the final API instead of clicking its initiating control, or
 - infer success from source strings.
 
 ### 6. Check authority and durability
@@ -720,7 +720,7 @@ Click, type, drag, select, import, approve, or reject in the product. Do not:
 
 Save browser warnings/errors as `browser-console.json` and failed requests as
 `failed-requests.json`. An optional unavailable service may be an expected
-failed request, but it must be explained rather than omitted.
+failed request, but it must be explained instead of omitted.
 
 ### 8. Write `run.json`
 

@@ -1,7 +1,7 @@
 # Move and reorder JSON creator steps
 
 The existing source editor can now move an exact JSON value between containers
-or reorder members/items in one container. It extends Explore JSON values;
+or reorder members/items in one container. It extends Explore JSON values.
 it does not create another source editor or save a file automatically.
 
 1. Open `docs/samples/json-move/creator.json` in the normal source editor.
@@ -18,14 +18,14 @@ it does not create another source editor or save a file automatically.
 Destination is an exact JSON Pointer into the original draft. Position is a
 zero-based insertion index in that container **after the source is removed**.
 For a three-item array, moving the first item to position `2` makes it last.
-An object destination also needs a unique decoded key (an empty key is valid);
+An object destination also needs a unique decoded key (an empty key is valid).
 arrays ignore this field. Use `~0` for a tilde and `~1` for a slash in pointers.
 Moving to a later sibling's container correctly adjusts its path after removal.
 Moving the document root, into oneself/one's descendants, through an ambiguous
 duplicate key, or over an existing object key is rejected without changing text.
 
 The moved value's complete raw JSON text is preserved, including large integers,
-decimal/exponent spelling and string escapes. Other value tokens stay exact;
+decimal/exponent spelling and string escapes. Other value tokens stay exact.
 container separators and the moved object member's key/colon formatting may
 change. No semantic references elsewhere in the document are rewritten.
 

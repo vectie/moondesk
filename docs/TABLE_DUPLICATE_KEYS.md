@@ -9,7 +9,7 @@ The preview shows every duplicate group, all original cells, the chosen
 survivor, and the complete retained and removed record lists. Record numbers
 count the header as record 1, regardless of quoted newlines. The surviving
 records keep their original order. **Apply to unsaved draft** changes only the
-editor; ordinary Save remains a separate operator action. Cancel leaves the
+editor, ordinary Save remains a separate operator action. Cancel leaves the
 draft unchanged. Undo restores the draft immediately preceding this operation
 until another edit or file change invalidates that scoped undo.
 
@@ -18,10 +18,10 @@ are always retained, even if several blank records repeat. Correct these
 explicitly before using the saved file as a lookup. No blank-key record is
 silently discarded. Selecting different keys invalidates the preview, as does
 editing the draft or changing files. First/last survivor choices are made by
-their separate preview buttons; review the resulting policy before Apply.
+their separate preview buttons, review the resulting policy before Apply.
 
 For example, open `samples/table-duplicate-keys/customers.csv`, choose `id`,
-and preview Keep last. Record 2 (`001,Old name`) is removed; record 3 (`002,Other`)
+and preview Keep last. Record 2 (`001,Old name`) is removed, record 3 (`002,Other`)
 and record 4 (`001,Current name`) survive in that order. Both keys are nonblank
 and unique, meeting the documented key precondition for [table lookup](TABLE_LOOKUP.md).
 Save and reopen through the ordinary workflow before using the saved lookup.

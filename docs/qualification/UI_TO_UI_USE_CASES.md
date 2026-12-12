@@ -6,15 +6,15 @@ matrix and procedures remain in
 
 MoonDesk owns four ordinary user journeys:
 
-1. **Open work** — choose a book or workspace, inspect its files and state,
+1. **Open work** - choose a book or workspace, inspect its files and state,
    perform a bounded edit/review action, and recover context after reload.
-2. **Run a pack** — discover a generic installed entrypoint, open the
+2. **Run a pack** - discover a generic installed entrypoint, open the
    product-owned application, and return without MoonDesk interpreting its
    domain records.
-3. **Compose work** — load a `moonsuite.work-model.v1`, understand the outcome
+3. **Compose work** - load a `moonsuite.work-model.v1`, understand the outcome
    and current phase, select a dependency-closed slice, and validate it against
    the exact catalog.
-4. **Operate and recover** — delegate start/pause/resume/cancel to MoonFlow,
+4. **Operate and recover** - delegate start/pause/resume/cancel to MoonFlow,
    inspect correlated evidence, restart the host over the same root, and
    require the same run/action projection.
 

@@ -9,7 +9,7 @@ In **Home → Add MoonBook → Import a Book package**:
 5. Select **Open Book** after every included file has been verified
 
 Folder and `.zip` imports keep their existing behavior. A package selection only
-stages and inspects bytes; it does not create a Book. Importing does not start
+stages and inspects bytes, it does not create a Book. Importing does not start
 agents, run packaged apps, request providers or create a Town binding.
 
 ## Recovery
@@ -23,7 +23,7 @@ destination, then lets the user explicitly select another package. Earlier
 attempts remain available for read-only recovery in the same library. Changing
 libraries or navigating invalidates pending callbacks. Minimal operation handles
 and the reviewed package digest are retained in browser storage for reload
-recovery; package contents and member lists are not stored there.
+recovery, package contents and member lists are not stored there.
 
 Browser storage availability is required to rediscover those handles after a
 reload. Server-side staged files and import reservations are retained even when
@@ -43,12 +43,12 @@ MoonBook executable is selected by the trusted host and must support
 with older export-only executables.
 
 The importer validates one package snapshot against the reviewed PortableSource
-before creating the destination. It preserves included metadata and member bytes;
+before creating the destination. It preserves included metadata and member bytes.
 when a package contains no Book metadata, ordinary Book initialization supplies
-local metadata. The imported workspace ID comes from its destination folder;
+local metadata. The imported workspace ID comes from its destination folder.
 the reviewed source identity is retained separately. No imported Book is renamed.
 
 Only a matching ordinary import receipt, canonical member paths and a successful
 current `verify-import` result produce an `imported` response and enable opening.
-Technical receipt identifiers and digests are collapsed in the UI; contents,
+Technical receipt identifiers and digests are collapsed in the UI, contents,
 privacy information, errors and the next action remain visible.

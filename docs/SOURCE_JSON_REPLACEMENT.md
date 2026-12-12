@@ -17,7 +17,7 @@ Open `docs/samples/json-values/orders.json` in the source editor:
 3. Change the replacement to `true`, then choose **Preview replacement**.
 4. Review the displayed pointer, before/after types, lengths and JSON text.
    The draft has not changed yet.
-5. Choose **Apply replacement to draft**. Only the selected value changes;
+5. Choose **Apply replacement to draft**. Only the selected value changes.
    the inserted value remains selected. The result matches
    `docs/samples/json-values/orders-paid-draft.json`.
 6. Use the existing source editor **Undo** or **Redo** controls to change your
@@ -32,7 +32,7 @@ whitespace before and after that root, including a final newline.
 
 **Cancel replacement** closes the form and discards its input without editing
 the draft. An identical replacement is a no-op: Apply stays disabled. Invalid
-replacement JSON displays an error and leaves the draft unchanged; correct the
+replacement JSON displays an error and leaves the draft unchanged, correct the
 replacement and preview again.
 
 ## Exactness and review scope
@@ -46,22 +46,22 @@ normalization may already have changed those before this feature runs.
 
 The whole draft and replacement must each be one strict JSON value. Comments,
 trailing commas, JSONL, BOMs and incomplete values are not accepted. A JSON
-string needs quotes: `"ready"`; a boolean uses `true` or `false`; an empty
+string needs quotes: `"ready"`, a boolean uses `true` or `false`, an empty
 string is `""`, not an empty input. This does not validate a schema, rename or
 remove keys, insert array elements, or import JSON Patch operations.
 
 Pointer selection follows [the explorer's exact JSON Pointer rules](SOURCE_JSON_VALUES.md).
 An ambiguous duplicate-key descendant cannot be replaced. Its unambiguous
 parent can be replaced as a whole. A replacement object may itself contain
-duplicate members; their tokens are preserved, and later ambiguous descendants
-remain unavailable rather than silently picking one member.
+duplicate members, their tokens are preserved, and later ambiguous descendants
+remain unavailable instead of silently picking one member.
 
 Before/after previews display at most 4,000 UTF-16 units per value and clearly
 report shortening. Apply uses the complete replacement, not that shortened
 preview. Use **Select value in editor** and the full replacement field to
 inspect longer values. The source, replacement input and combined output must
 fit the explorer's 120,000 UTF-16-unit, 10,000-value and 64-container-depth
-limits. A replacement that fits alone may exceed the limits in its destination;
+limits. A replacement that fits alone may exceed the limits in its destination.
 that case is rejected before changing the draft.
 
 ## Interruptions and recovery
@@ -99,15 +99,15 @@ selected result, value download, no-op/cancel, stale review recovery, disabled
 controls, context switches, long previews and insertion failure recovery.
 
 These are Node tests with DOM doubles, not a graphical browser. Emitting one
-input event is verified; the compiled MoonBit reducer, actual host Undo/Redo,
+input event is verified, the compiled MoonBit reducer, actual host Undo/Redo,
 Save/conflict/reload, browser textarea behavior, layout, accessibility, native
 host and full product were not executed for this change. The inspected existing
 source wires that input to `SourcePane(EditDraft(value))` and records one history
 entry for a changed draft. That source inspection is not host qualification.
 
 The existing lazy source-runtime import includes this UI. The checked-in
-production bundle has not been regenerated; rebuild through the normal UI
+production bundle has not been regenerated, rebuild through the normal UI
 workflow in a suitably provisioned environment before using it in a packaged
 app. No dependency installation, network access, browser launch or Moon command
-was needed. R50 remains the last fully verified cumulative baseline; R51–55
+was needed. R50 remains the last fully verified cumulative baseline, R51–55
 remain separate, and this is a separately focused-tested source change.

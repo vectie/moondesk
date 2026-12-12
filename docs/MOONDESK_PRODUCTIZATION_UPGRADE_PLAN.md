@@ -41,7 +41,7 @@ The review identified real strengths that should be preserved:
 - broad integration across editing, coding, requests, runs, review, publishing,
   and native packaging
 - a substantial test base and documented architecture
-- a native desktop direction rather than a browser-only product boundary
+- a native desktop direction instead of a browser-only product boundary
 
 It also identified the gaps that most affect trust and usability:
 
@@ -99,8 +99,8 @@ An operator should be able to distinguish:
    MoonTown, shared paths with MoonLib, and health reporting with MoonGate.
 2. Keep public concrete types in the package users name.
 3. Prefer typed records and enums over strings and unstructured JSON.
-4. Keep facade APIs narrow; do not export implementation vocabulary.
-5. Split compilation units by ownership, not merely by file name.
+4. Keep facade APIs narrow, do not export implementation vocabulary.
+5. Split compilation units by ownership, instead of only by file name.
 6. Preserve one canonical conversation and runtime evidence stream.
 
 ### Delivery principles
@@ -110,7 +110,7 @@ An operator should be able to distinguish:
 3. Every public API change is reviewed through generated `.mbti` diffs.
 4. Every cross-package change includes a focused test and a product smoke.
 5. Release claims require reproducible evidence from a clean environment.
-6. Historical plans record history; one current document records current truth.
+6. Historical plans record history, one current document records current truth.
 
 ## Current Program Action
 
@@ -133,7 +133,7 @@ fixture prove that the rendered Home card keeps ordinary copy free of service,
 daemon, platform, installer, and authority vocabulary while preserving exact
 diagnostics in one closed `Technical details` disclosure. The matching
 1440×900 screenshot was inspected at original resolution. This closes only
-that bounded first-use copy slice; the complete rendered-literal and
+that bounded first-use copy slice, the complete rendered-literal and
 localization audit remains open. A second bounded copy slice now aligns the
 authoritative English and Simplified Chinese catalogs with the ordinary
 six-state Code-assistance UI: eyebrow, heading, six titles, six details, six
@@ -155,7 +155,7 @@ presentation are also implemented with focused tests, including deterministic
 one/many-book selection and a catalog-unavailable state that cannot masquerade
 as an empty library. The primary-navigation slice is now implemented:
 Desk, Wiki, Code, Flow, and Packs are the five primary destinations. Wiki owns
-second-level Pages, Requests, Runs, Review, and Publish tabs with exact routes;
+second-level Pages, Requests, Runs, Review, and Publish tabs with exact routes.
 its Pages activity retains Pages, Search, Inbox, and Settings. A compact
 disclosure replaces the primary strip at narrow widths. Legacy aliases remain
 accepted. Focused
@@ -163,12 +163,12 @@ navigation/destination tests and desktop, compact, populated, empty-library,
 and quickstart browser journeys pass. The shared eight-state surface contract
 now has eleven typed consumers. Workspace catalog loading is owned separately
 from broad shell loading and host status. Only successful empty catalog
-evidence enables the empty-library creation path; failure without rows offers
+evidence enables the empty-library creation path, failure without rows offers
 refresh, while failed refresh retains prior rows as stale. Switching libraries
 clears rows proven by the previous library before the new catalog request.
 Saved-view catalog loading is independent from
 save-operation feedback. Only an explicit successful empty catalog becomes
-legitimate zero; failed refresh retains earlier rows as stale, failure without
+legitimate zero, failed refresh retains earlier rows as stale, failure without
 rows becomes recoverable, and raw request detail stays inside Technical
 details. Home file listing binds responses to the
 requesting workspace, directory, and monotonically increasing request
@@ -179,7 +179,7 @@ explicit empty success, ready rows, stale retained rows, and recoverable
 failure without showing raw host errors outside Technical details. Pages search
 now opts into a backward-compatible versioned response while the legacy array
 route remains unchanged. Only a successful empty envelope selects legitimate
-zero; an unreadable selected root selects capability-limited, and an explicit
+zero, an unreadable selected root selects capability-limited, and an explicit
 unknown workspace has terminal evidence instead of becoming empty. Same-query
 refresh preserves prior hits through loading and stale failure, while query
 editing clears cross-query evidence. Raw host/decode details remain inside
@@ -208,12 +208,12 @@ diagnostics from ordinary copy, and renders transport state without parsing
 `preview_status`. None of these surfaces parses display strings for transport
 state. Flow run listing now separately owns first use, loading, selected-book
 zero, ready, stale retained runs, and recoverable failure. The global response
-remains intact while presentation filters the selected book; listing errors
-stay inside Technical details; retry re-enters Loading; and ingest busy state is
+remains intact while presentation filters the selected book, listing errors
+stay inside Technical details, retry re-enters Loading, and ingest busy state is
 an explicit boolean instead of parsed progress copy. The
 native coding runtime now rejects `finish` as completion evidence for
 verification-sensitive prompts unless an accepted mutation is followed by
-successful typed verification; requested tests require typed test proof.
+successful typed verification, requested tests require typed test proof.
 Comment-only implementation changes are rejected before disk. Native mutation
 results carry content fingerprints, so a fully reverted edit sequence and an
 accepted no-op patch cannot satisfy completion. The same ordered verdict
@@ -224,9 +224,9 @@ productization command, but it does not prove semantic completeness across
 every requested owning layer. The
 real choose-library host/UI
 contract is now implemented as a bounded Phase 1 slice: desktop manifests grant
-the native directory picker; the UI distinguishes selection, cancellation, and
-error; the local host validates, prepares, activates, and persists the chosen
-library; and subsequent API requests use the active root. Focused server,
+the native directory picker, the UI distinguishes selection, cancellation, and
+error, the local host validates, prepares, activates, and persists the chosen
+library, and subsequent API requests use the active root. Focused server,
 persistence, picker-parser, and UI-transition tests pass. The current action is
 to extend the shared state contract beyond Home file listing, selected
 file/page preview, Pages search, Review, Requests, Runs, Publish, Code session
@@ -245,7 +245,7 @@ creates/selects a book, saves and reloads Pages content, completes a canonical
 Code turn, verifies honest Review/Publish zero states, restarts the host, and
 proves book, transcript, and file-byte persistence. Code
 assistance now has explicit host platform/architecture support evidence and
-selects the unsupported-platform state only from an explicit false value; older
+selects the unsupported-platform state only from an explicit false value, older
 responses retain the prior behavior. Its installation/configuration evidence is
 also explicit: managed ownership is no longer mistaken for installation, an
 external configured service can be installed/stopped, and observed service
@@ -256,7 +256,7 @@ evidence at 1440×900. It separately proves Flow ready versus
 capability-limited, exact visible title/detail/action mappings, closed
 technical disclosures, and separation of private substituted diagnostics from
 ordinary copy. Screenshot review found that Flow state title/detail existed
-only in the visually hidden announcement; the renderer now presents the same
+only in the visually hidden announcement, the renderer now presents the same
 typed copy visibly and the executable proof geometry-checks it. This does not
 close responsive, screen-reader, localization, or unsupported-host acceptance
 for those states. A separate bounded 1440×900 keyboard matrix now starts each
@@ -264,7 +264,7 @@ hard navigation from natural document focus and uses real Tab, Space, Escape,
 and Shift+Tab events to exercise 16 state-owned Technical details disclosures:
 six Code, five Requests with structured lifecycle evidence, and five
 capability-limited Flow cases. Every traversed target must be connected,
-visible, enabled, inside the viewport, and visibly focused; Escape must close
+visible, enabled, inside the viewport, and visibly focused, Escape must close
 the disclosure and restore the exact triggering summary before a reverse and
 forward traversal round-trip. The proof found that the focusable Flow canvas
 suppressed its visible outline because its active class did not match an older
@@ -292,7 +292,7 @@ horizontal overflow or pane overlap, the correct primary-navigation form, and
 unclipped headings, selected book, current path, history controls, and primary
 folder actions. Rendered PNG review additionally drove repairs for implicit
 shell grid expansion, non-wrapping toolbars and inspector actions, and the
-fixed language selector; the selector now occupies a real second-row header
+fixed language selector, the selector now occupies a real second-row header
 host. This remains one populated state, not the complete responsive state
 matrix. The clean-workspace quickstart now proves the
 configured-empty-library first useful task using only natural document focus
@@ -308,7 +308,7 @@ and `aria-pressed`, expose a visible focus ring, retain focus after activation,
 round-trip reverse traversal, and prove selection agreement across semantics,
 URL, identity, and Home content. Each case also proves row DOM/visual order,
 the expected desktop/compact navigation, no document overflow, and no pane
-overlap; all eight PNGs were visually inspected. This closes the bounded
+overlap, all eight PNGs were visually inspected. This closes the bounded
 one/many-book selection matrix, but not every responsive-state page-level
 focus order, screen-reader announcement, or packaged native keyboard case. A
 fresh packaged macOS build now proves an
@@ -350,9 +350,9 @@ reviewed screenshots. The work repaired landmark names, route headings,
 preview-tab fallback naming, decorative glyph exposure, compact navigation
 closure/focus, and Flow/Packs header rows. Its four real-VoiceOver transcript
 rows remain explicitly pending because the user asked to skip the blocked
-system-caption capture; automated DOM/accessibility-tree evidence is not
+system-caption capture, automated DOM/accessibility-tree evidence is not
 reclassified as spoken output. These bounded slices contribute to the completed
-Phase 1 user-facing gate; they do not claim or advance the broader Phase 8 and
+Phase 1 user-facing gate, they do not claim or advance the broader Phase 8 and
 Phase 9 gates.
 
 ## Current Baseline
@@ -585,10 +585,10 @@ Implementation is complete for five bounded foundations:
 
 The native library-selection path is also implemented, focused-tested, and
 exercised in a fresh packaged macOS build. A stable bootstrap location owns the
-saved preference; a validated selected folder becomes the active root;
-cancellation and rejection preserve the current library; unsafe source
+saved preference, a validated selected folder becomes the active root.
+cancellation and rejection preserve the current library, unsafe source
 checkouts, filesystem roots, missing folders, and individual MoonBooks are
-rejected; selecting a `books` folder resolves to its owning suite. Picker
+rejected, selecting a `books` folder resolves to its owning suite. Picker
 progress and failures are visible beside the library control. The macOS panel
 is owned by MoonDesk and accessible as a native open panel. Its bridge route is
 a synchronous main-thread modal command, host rejection details remain visible,
@@ -757,7 +757,7 @@ Phase 1 is complete when a new user can:
 - no new runtime ownership
 - no new domain packs
 - no broad visual rebrand
-- no diagnostics removal; diagnostics move behind progressive disclosure
+- no diagnostics removal, diagnostics move behind progressive disclosure
 
 ## Phase 2: Make CI And Release Evidence Mandatory
 
@@ -795,7 +795,7 @@ The verifier:
 
 One fresh macOS arm64 `0.1.0-preview.4` candidate built locally with app, zip,
 DMG, runtime manifest, portable metadata, release notes, and six checksum
-entries. It verified twice without mutation; both the wrapper and direct
+entries. It verified twice without mutation, both the wrapper and direct
 release path refuse the populated output without changing its file snapshot.
 Exact commands, counts, sizes, hashes, and the evidence boundary are retained
 in
@@ -806,11 +806,11 @@ GitHub now retains two clean CI runs for the same reviewed change:
 
 - pull request run [`30314186808`](https://github.com/vectie/moondesk/actions/runs/30314186808),
   commit `faebef38bf9d0e732089d7d9e0f8ccf1023a71f3`, completed successfully as
-  job `Required repository validation`; the run was created at 2026-07-27
+  job `Required repository validation`, the run was created at 2026-07-27
   23:27:13 UTC, and the job ran from 23:27:15 through 23:28:13 UTC
 - default-branch push run [`30316790583`](https://github.com/vectie/moondesk/actions/runs/30316790583),
   merge commit `083e1729e5602146071c06fc5992c74acf608547`, completed successfully as
-  job `Required repository validation`; the run was created at 2026-07-28
+  job `Required repository validation`, the run was created at 2026-07-28
   00:15:54 UTC, and the job ran from 00:16:03 through 00:17:12 UTC
 
 The immutable `v0.1.0-preview.11` source
@@ -828,7 +828,7 @@ contract, and recorded exact matching fields plus host/toolchain/timestamp-
 sensitive digest and size differences. See
 [`PREVIEW_RELEASE_PROOF_2026-07-27.md`](PREVIEW_RELEASE_PROOF_2026-07-27.md).
 
-**Gate result:** passed. Phase 2 is complete; byte identity, signing,
+**Gate result:** passed. Phase 2 is complete, byte identity, signing,
 notarization, clean-machine installation, update/rollback, and soak proof are
 not claimed here and remain later Phase 9 qualification.
 
@@ -891,7 +891,7 @@ Automate:
 - explicit unsigned preview behavior when credentials are absent
 
 Release assets must be immutable. Re-running an existing release should verify
-or skip it rather than replacing artifacts silently.
+or skip it instead of replacing artifacts silently.
 
 #### 2.5 Changelog discipline
 
@@ -1064,8 +1064,8 @@ deprecated API a removal phase.
 - make the generated `.mbti` readable in one review session
 - eliminate duplicated endpoint and action vocabularies
 
-The precise symbol-count target is set after the Phase 3 inventory; it must be
-ambitious enough that the resulting interface expresses the domain rather than
+The precise symbol-count target is set after the Phase 3 inventory, it must be
+ambitious enough that the resulting interface expresses the domain instead of
 the implementation.
 
 ### Validation
@@ -1084,12 +1084,12 @@ the implementation.
 Phase 3 is complete. All nine slices are closed. Accepted evidence:
 
 - **17** public types, **30** public functions/methods, **0** public impl/raw
-  helpers, and **47** public declarations;
-- generated interface: **245 lines / 7,053 bytes**;
-- **11** ownership validators green;
-- `mooncode/core`: **61/61** on wasm, wasm-gc, js, and native;
-- `internal/mooncode`: **15/15** on all four targets;
-- MoonWiki: **155/155**; UI: **379/379**.
+  helpers, and **47** public declarations.
+- generated interface: **245 lines / 7,053 bytes**.
+- **11** ownership validators green.
+- `mooncode/core`: **61/61** on wasm, wasm-gc, js, and native.
+- `internal/mooncode`: **15/15** on all four targets.
+- MoonWiki: **155/155**, UI: **379/379**.
 
 Downstream consumer migration commit `716870857725abd5fb0853675cf5ee494a87bd2f`
 was validated but deliberately is not part of this integration. The immediate
@@ -1100,7 +1100,7 @@ The closure gate required:
 - the UI no longer parses MoonCode runtime JSON throughout view/update files
 - closed state vocabularies are enums
 - one adapter owns serialization
-- public helpers describe user/domain operations rather than protocol strings
+- public helpers describe user/domain operations instead of protocol strings
 - old APIs are removed or have dated deprecation paths
 - the visible MoonCode behavior remains regression-clean
 
@@ -1169,7 +1169,7 @@ Names are provisional. Extraction occurs only when the ownership and dependency
 direction are clear.
 
 Keep route assembly in a thin host facade. Route handlers should call typed
-services rather than share one package-wide namespace of unrelated helpers.
+services instead of share one package-wide namespace of unrelated helpers.
 
 #### 4.3 UI state decomposition
 
@@ -1232,7 +1232,7 @@ private state transitions that cannot be expressed through public APIs.
 - no new production file grows beyond the agreed review threshold
 - large existing files have owners and decomposition plans
 - public type ownership follows the package users name
-- test files are organized by behavior rather than historical accumulation
+- test files are organized by behavior instead of historical accumulation
 - package-level tests can run without unrelated UI or service fixtures
 
 ### Validation
@@ -1412,7 +1412,7 @@ Phase 5 is complete when:
 is deliberately unsupported: the real import boundary rejects archive entries
 before any write and returns the typed staging receipt. The focused security
 suite, all-target check, 326 native tests, 487 UI tests, interface generation,
-formatting, and the full product validator passed; the validator's final
+formatting, and the full product validator passed, the validator's final
 clean-tree assertion is completed after the Phase 5 commit.
 
 ### Non-goals
@@ -1591,7 +1591,7 @@ Phase 6 is complete when:
 Phase 6 is complete locally at commit `568ec7c3`. The bounded audit found one
 remaining user-visible gap: completed approval decisions did not identify their
 owning command/tool call or durable receipt. That copy and its focused regression
-test close the gap. Existing owning tests prove the other exit criteria; the
+test close the gap. Existing owning tests prove the other exit criteria, the
 exact mapping and validation record are in `docs/PHASE6_OPERATOR_EVIDENCE.md`.
 
 ### Non-goals
@@ -1613,7 +1613,7 @@ path.
 This is product capability, not visual polish. It follows the typed contract,
 package-boundary, filesystem-authority, and runtime-evidence phases because
 binary document writes and concurrent user/agent source edits need those
-boundaries. It precedes UX quality so Phase 8 validates real editors rather than
+boundaries. It precedes UX quality so Phase 8 validates real editors instead of
 mockups or read-only placeholders.
 
 ### Current gate state — complete locally, 2026-07-30
@@ -1637,10 +1637,10 @@ only to paused planner transport and uses canonical session listing, the bound
 and has no retry count or time/step ceiling.
 
 Closure evidence is retained in `docs/PHASE7_EDITING_EVIDENCE.md`: focused UI
-Office tests passed 7/7; `internal/moonwiki` passed 165/165; the Phase 7 browser
+Office tests passed 7/7. `internal/moonwiki` passed 165/165, the Phase 7 browser
 smoke passed and emitted `moondesk-phase7-editing-proof.v1` for DOCX, XLSX, and
 PPTX with `conflictDraftPreserved: true` and MoonCode-edit-then-direct-edit
-proof; full fast validation passed 338/338 native and 500/500 UI. The compiler
+proof, full fast validation passed 338/338 native and 500/500 UI. The compiler
 still reports pre-existing warnings, so Phase 7 does not claim warning-clean
 release readiness.
 
@@ -1773,7 +1773,7 @@ at 1440×900 and 320×700. The proof covers exact viewport/document widths,
 navigation form, pane separation, selected-book/path visibility, and unclipped
 folder/history actions. The localization selector participates in the desktop
 header layout instead of floating over content, and the compact header remains
-single-control at narrow width. This is evidence for one populated Home state;
+single-control at narrow width. This is evidence for one populated Home state.
 it does not satisfy the complete accessibility, localization, surface, state,
 or assistive-technology matrices below.
 
@@ -1792,7 +1792,7 @@ are named. One predicate drives visual selection, `aria-pressed`, and
 `aria-current`. Destination changes
 publish a factual polite/atomic status. Home/Desk file listing, selected
 preview, Pages search, Review, Requests, Runs, Publish, and Code session
-listing use the same isolated polite/atomic announcement helper; technical
+listing use the same isolated polite/atomic announcement helper, technical
 diagnostics and actions remain outside the live node.
 
 The retained `moondesk-shared-shell-accessibility-proof.v1` evidence covers:
@@ -1823,7 +1823,7 @@ implementation and evidence now cover the primary Desk, Wiki, Code, Flow, and
 Packs shell plus the routed operational surfaces:
 
 - source-authored localization keys replace rendered-English matching for the
-  corrected Code/session states; English and Simplified Chinese catalogs have
+  corrected Code/session states, English and Simplified Chinese catalogs have
   parity tests and no known mixed-language collision remains
 - semantic primary-navigation labels, keyboard transient handling, skip/main
   behavior, named landmarks, focus restoration, selected-state semantics, and
@@ -1843,11 +1843,11 @@ The retained browser evidence is repository-local under `_build`. DOM,
 geometry, keyboard, and accessibility-tree assertions are authoritative for
 the automated gate. Chromium’s headless raster capture intermittently omits
 already-painted top-navigation text even when the same nodes are present,
-visible, correctly sized, and exposed in the accessibility tree; this renderer
+visible, correctly sized, and exposed in the accessibility tree, this renderer
 artifact is not treated as a product overlap failure. Spoken VoiceOver timing
 and clean-machine packaged-native interaction remain manual/external evidence
 boundaries and are not reclassified as automated proof. The former belongs to
-the manual accessibility checklist; packaging, signing, installation, update,
+the manual accessibility checklist, packaging, signing, installation, update,
 rollback, and soak evidence belong to Phase 9.
 
 ### Workstreams
@@ -2353,18 +2353,18 @@ Continue with:
 
 1. Retain the completed Phase 2 pull-request, push, immutable preview-run,
    downloaded-artifact, and clean-checkout rebuild evidence.
-2. Continue Phase 3 with the command-submission vertical slice; capabilities,
+2. Continue Phase 3 with the command-submission vertical slice, capabilities,
    session listing, selected-session fetch, and canonical conversation now use
    the typed boundary.
 3. Continue Phase 4 only through ownership directions already recorded in the
-   package map; review calculation and preview response policy are the first
+   package map, review calculation and preview response policy are the first
    accepted production extractions, and workspace preview is the first large
    test contract split into a behavior-named file.
 
 The first-class Office and Code editors are owned by Phase 7. The broader UX
 matrix remains owned by Phase 8. Cross-platform packaged-app and picker
 evidence remains owned by Phase 9. Security design remains owned by
-Phase 5; do not pull those workstreams into the next phase by inference.
+Phase 5, do not pull those workstreams into the next phase by inference.
 
 Do not begin broad UI restructuring or package movement before the required
 Phase 0–3 gates establish the truth, CI evidence, and target contract.

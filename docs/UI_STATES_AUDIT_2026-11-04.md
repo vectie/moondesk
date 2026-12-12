@@ -28,7 +28,7 @@ typography, control, corner and icon rules as the prior passes.
   file restores its content.
 - 115 focused JavaScript tests passed, including setup failure/retry, room
   failure/recovery, creation prerequisites, comparison drafts and localization.
-- 65 focused MoonBit tests passed; `moon info --target js`, `moon fmt` and
+- 65 focused MoonBit tests passed. `moon info --target js`, `moon fmt` and
   `moon check --target js` completed. No new public interface change.
 - Setup and collaboration network failures were exercised through deterministic
   runtime tests. The live backend was not stopped to manufacture an outage.
@@ -45,5 +45,5 @@ typography, control, corner and icon rules as the prior passes.
   localized collapsed navigation, disabled empty submission and reachable
   calendar footer actions after scrolling.
 - With the final view-retention fix installed, the native calendar stayed at
-  its footer across subsequent inspection/background updates; Cancel returned
+  its footer across subsequent inspection/background updates, Cancel returned
   to its empty list. Closed the test form and restored the original window size.

@@ -23,7 +23,7 @@ for implementation commit `4b1521b9`: its native/UI warning budgets were 0/0,
 and both [push](https://github.com/vectie/moondesk/actions/runs/36306032740)
 and [PR](https://github.com/vectie/moondesk/actions/runs/36306036322)
 validation passed. The [unsigned preview](https://github.com/vectie/moondesk/actions/runs/36306036498)
-also built and passed immutable-artifact verification; its downloaded copy
+also built and passed immutable-artifact verification, its downloaded copy
 passed five-file verification and identifies that exact source commit.
 This evidence clears neither Apple signing and notarization nor Gatekeeper,
 hosted update, clean-machine lifecycle, or soak requirements. The **Not ready**
@@ -86,4 +86,4 @@ notes and candidate artifacts, and replace this decision with a dated Ready
 record.
 
 There is no post-release roadmap in this no-go record: every remaining item
-listed above is release-blocking rather than deferred product scope.
+listed above is release-blocking instead of deferred product scope.

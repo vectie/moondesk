@@ -35,15 +35,15 @@ Current milestone slice:
 - MoonFind-authored Work-graph inspection and composition: MoonDesk shows exact
   operation, schema, authority, claim, review, catalog, and validation evidence
   and sends only dependency-closed selections to MoonFlow
-- MoonBit-only `desktop`, `bundle`, `release`, and `launch-agent` commands; the
+- MoonBit-only `desktop`, `bundle`, `release`, and `launch-agent` commands. The
   default app bundle uses Lepusa as the native WebView host and supervises the
   MoonDesk MoonBit server as a localhost sidecar, with no Tauri/Rust app shell
 
 MoonDesk is the human control and hosting surface, not another orchestration or
-agent layer. MoonFind owns discovery and desired graph intent; MoonFlow owns
-validation, scheduling, execution, reconciliation, and recovery; MoonGate owns
-exact capability and authority resolution; MoonClaw is the sole agent runtime;
-MoonBook owns MoonWiki and Bookkeeper; MoonTown owns civic coordination and
+agent layer. MoonFind owns discovery and desired graph intent. MoonFlow owns
+validation, scheduling, execution, reconciliation, and recovery. MoonGate owns
+exact capability and authority resolution, and MoonClaw is the sole agent runtime.
+MoonBook owns MoonWiki and Bookkeeper, while MoonTown owns civic coordination and
 reviewable cross-book synthesis.
 
 Domain-specific examples are intentionally not MoonDesk core. They are
@@ -56,7 +56,7 @@ separate authority.
 
 See [`docs/STATUS.md`](docs/STATUS.md) for the current completeness assessment.
 Short version: it is a usable local single-user alpha with a Lepusa-hosted
-native macOS app bundle; production distribution still needs a credentialed
+native macOS app bundle. Production distribution still needs a credentialed
 release channel.
 
 Run locally:

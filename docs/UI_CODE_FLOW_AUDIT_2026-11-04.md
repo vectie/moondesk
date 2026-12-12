@@ -21,19 +21,19 @@ Scope: the installed `/Applications/MoonDesk.app`, its served frontend on port
 ## Verification
 
 - Focused JavaScript tests: **50 passed**. Includes preview navigation/action
-  prerequisites; terminal 503 failure → refresh → successful empty recovery;
-  workbench direct activation; unavailable editor diagnostics; Markdown link
-  editing; locale parity and authored-content protection.
+  prerequisites, terminal 503 failure → refresh → successful empty recovery.
+  workbench direct activation, unavailable editor diagnostics, Markdown link
+  editing, locale parity and authored-content protection.
 - Focused MoonBit tests: **45 passed**. Source editor, repository states, Flow
   loading/retry, single-step states and retained-result refresh/identity changes.
 - JS `moon info`, `moon fmt`, `moon check`, release frontend build and focused
   whitespace checks completed. Existing unrelated unused declarations remain.
-- The optional compiled-UI retained-response fixture is unconfigured; it does
+- The optional compiled-UI retained-response fixture is unconfigured, it does
   not replace the actual application checks below.
 
 ## Actual application checks
 
-- Opened `wiki/index.md` in native Code without changing it; verified empty
+- Opened `wiki/index.md` in native Code without changing it, verified empty
   file action prerequisites and local panel switching.
 - On final first entry, all five panel controls were enabled. Clicked Files,
   Changes and Preview directly and used the right-arrow key to switch from
@@ -61,6 +61,6 @@ the build, and the ad-hoc application signature passed deep strict verification.
 This pass reopens an existing reference-operation execution. It does not claim
 a new external-provider execution, production qualification, physical execution,
 or approval of its retained result. Error/retry fault injection is covered by
-the focused state and runtime tests; the user library is not deliberately broken.
+the focused state and runtime tests, the user library is not deliberately broken.
 
 Evidence: `docs/design/ui-code-flow-20261104/`.

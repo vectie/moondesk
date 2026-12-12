@@ -21,7 +21,7 @@ Exact primary and nested routes and legacy aliases are covered. Desk renders a
 library location, refresh control, capability setup, new-book panel, file
 browser, details, quick access, and folder outline. Code has session,
 transcript, activity, service, package/test/review, loading, retry, and error
-projections; Requests and Review have operator projections. Existing tests
+projections, Requests and Review have operator projections. Existing tests
 cover bootstrap/navigation, Home keyboard behavior, Pages UX, Code sessions
 and source-pane synchronization, command palette, app-tool navigation, and
 flow views, but they do not prove the complete target matrix or all required
@@ -29,14 +29,14 @@ viewports.
 
 Current evidence is uneven: individual surfaces contain empty/loading/error copy
 and runtime status, but there is not yet one exhaustive state contract covering
-every surface. Command 011 adds the first bounded UI slice; the current private
+every surface. Command 011 adds the first bounded UI slice, the current private
 enum has seven cases, including an installed-and-running state that still needs
 model-provider setup. `CapabilityState` has a deterministic pure classifier
 with explicit precedence,
 exact plain-language title/detail and primary-action mappings, and focused
 tests for every state, precedence edge, action, label, and current daemon
 mapping. Code setup and workspace service summaries now consume that mapping
-and use the ordinary labels **Code assistance** and **Requests**; the exact
+and use the ordinary labels **Code assistance** and **Requests**, the exact
 service name is confined to Code's optional technical disclosure.
 
 Current Code runtime integration prioritizes explicit host-owned platform,
@@ -46,7 +46,7 @@ can be installed and stopped, while observed installation evidence without
 required configuration is misconfigured. The host reports normalized platform
 and architecture evidence in every daemon-status response.
 `UnsupportedPlatform` is selected only when that record explicitly reports
-false; older responses without the optional evidence records retain their
+false, older responses without the optional evidence records retain their
 structured-field compatibility behavior. Platform, architecture, evidence
 sources, and stable reasons stay inside the Code technical disclosure.
 
@@ -54,8 +54,8 @@ Requests uses the same enum over its separate Town lifecycle DTO, but does not
 currently produce the Code-only `InstalledNeedsConfiguration` case. The host
 reports platform support plus installation evidence from a
 configured service or a matching-root LaunchAgent. Explicit false evidence can
-therefore select NotInstalled or UnsupportedPlatform; a configured stopped
-service selects InstalledStopped; an installed but invalid setup selects
+therefore select NotInstalled or UnsupportedPlatform, a configured stopped
+service selects InstalledStopped, an installed but invalid setup selects
 Misconfigured. Missing optional evidence preserves older-response behavior.
 Platform, architecture, installation source, and configuration paths remain
 inside Technical details, and request staging remains enabled in every state.
@@ -63,7 +63,7 @@ inside Technical details, and request staging remains enabled in every state.
 Flow preparation now has a separate read-only readiness probe. Its host
 evidence distinguishes platform support, MoonBit command availability,
 configured runtime root, and root validity without executing Flow. Durable run
-history remains visible when preparation is explicitly unavailable; only
+history remains visible when preparation is explicitly unavailable, only
 **Prepare** and **Ingest latest revision** are removed, and the update layer
 also refuses a dispatched preparation action. Missing readiness evidence from
 an older host preserves the earlier structured behavior.
@@ -76,11 +76,11 @@ assistive-technology matrices remain owned by Phase 8.
 ## Implemented bounded cold-start evidence
 
 Command 012 implements a private five-state classifier over actual `Model`
-evidence with strict precedence: loading; no known workspace metadata paths and
-zero books; zero books with a known library; exactly one book; many books. Desk
+evidence with strict precedence: loading, no known workspace metadata paths and
+zero books, zero books with a known library, exactly one book, many books. Desk
 uses exact plain-language title/detail and primary-action mappings with stable
-state/action hooks. Loading offers **Refresh** without claiming failure; missing
-metadata offers **Choose library folder**; a known empty library opens the existing
+state/action hooks. Loading offers **Refresh** without claiming failure, missing
+metadata offers **Choose library folder**, a known empty library opens the existing
 **Add MoonBook** disclosure by default so Create and Import are directly
 reachable without automatic creation. Once books exist that disclosure remains
 closed, and existing selection preservation plus deterministic first-book
@@ -90,7 +90,7 @@ Commands 015–016 and the independent repair implement the bounded
 **Choose library folder** contract. The packaged and generated live desktop
 manifests grant only the file-dialog permission required by the native
 directory picker. The UI reports selection, cancellation, unavailable bridge,
-and picker errors explicitly beside the library control rather than keeping the
+and picker errors explicitly beside the library control instead of keeping the
 result only in hidden model state. The host validates the selected absolute folder,
 rejects filesystem roots, missing folders, source checkouts, and individual
 MoonBooks, normalizes a selected `books` folder to its owning suite, prepares
@@ -126,7 +126,7 @@ preserved instead of being replaced by a generic UI error.
 The same work retained the earlier package-pipeline fix: async runtime,
 sidecar, UI, and launcher steps could race, and the outer command ignored their
 result. Those steps are now ordered and failure is propagated. A fresh positive
-build completed cleanly; a missing-UI negative build emitted no success claim
+build completed cleanly, a missing-UI negative build emitted no success claim
 and exited 1.
 
 The macOS interaction, saved preference, and no-Refresh relaunch restoration
@@ -143,7 +143,7 @@ is in
 | Exactly one book | Launch → restore/auto-select that book → Desk summary → **Open Wiki** (last valid surface may be restored only when evidence exists) | Book identity remains visible and the chosen surface has a useful primary action |
 | Many books | Launch → Desk book chooser with recent/selected context → **Open selected book**; search/filter is secondary → restore that book’s last valid surface | Exactly one selected book scopes Wiki, Code, Runs, Review, and Publish |
 
-Failure at any step must retain the entered choice, explain the problem in user vocabulary, and offer one retry or corrective primary action. The checked-in browser quickstart proves the configured-empty-library path through host restart. The packaged macOS no-library path now has cancellation, rejection, valid-selection, persistence, and no-Refresh relaunch evidence. The one/many-book selection matrix now passes in the browser at all four specified viewports; other supported desktop platforms and the broader responsive, screen-reader, and packaged-native keyboard matrices remain open.
+Failure at any step must retain the entered choice, explain the problem in user vocabulary, and offer one retry or corrective primary action. The checked-in browser quickstart proves the configured-empty-library path through host restart. The packaged macOS no-library path now has cancellation, rejection, valid-selection, persistence, and no-Refresh relaunch evidence. The one/many-book selection matrix now passes in the browser at all four specified viewports, other supported desktop platforms and the broader responsive, screen-reader, and packaged-native keyboard matrices remain open.
 
 The first row has focused host/UI proof and real packaged macOS launch,
 app-owned visual picker interaction, cancellation, unsafe-folder rejection,
@@ -168,7 +168,7 @@ not yet have cross-platform native evidence.
 
 Command 042 adds the first browser-backed rendered-copy slice for Home’s Code
 assistance card. The broader audit must still enumerate every rendered literal
-and localization key across every route and state; this inventory is not a
+and localization key across every route and state, this inventory is not a
 claim of exhaustive extraction.
 
 ### Implemented bounded first-use copy evidence
@@ -191,7 +191,7 @@ Focused capability tests cover all seven Home state keys, their rendered
 action allowlists, independently rendered ordinary and technical markup, closed
 disclosure, generic install progress, and the shared Code summary. They also
 render the actual Code setup for all seven typed states. Running alone hides
-setup; every non-ready state owns the setup layout row and stable state key.
+setup, every non-ready state owns the setup layout row and stable state key.
 In particular, a missing daemon-status response now renders
 `temporarily-unavailable`, **Check again**, and a closed diagnostic disclosure
 instead of making setup disappear. The first
@@ -206,7 +206,7 @@ proof record `desk-first-use-copy-proof.json` reports
 `MoonClaw`, `MoonGate`, `daemon`, or `AI boundary` term in the ordinary visible
 card, the exact diagnostics inside a closed disclosure, and the corrected
 conversation copy. The 1440×900 screenshot was inspected at original
-resolution. This closes only the Home Code-assistance copy slice; every other
+resolution. This closes only the Home Code-assistance copy slice, every other
 route/state and the localization-key audit remain open.
 
 Command 057 expands rendered browser evidence without expanding that claim to
@@ -243,7 +243,7 @@ The versioned record
 `moondesk-capability-keyboard-focus-proof.v1` contains 16 cases: six Code, five
 Requests, and five Flow. It explicitly records natural document focus and no
 programmatic focus. The proof exposed a focusable Flow composition canvas whose
-active selector suppressed its visible outline; the canvas now receives a
+active selector suppressed its visible outline, the canvas now receives a
 three-pixel `:focus-visible` accent outline, and the unrelaxed traversal passes.
 Original-resolution Code, Requests, and Flow screenshots show the exact closed
 summary with a strong focus ring. This remains a disclosure-restoration subset,
@@ -260,11 +260,11 @@ visible title/detail, the correct closed-or-absent disclosure, a fully visible
 applicable action, correct desktop/compact navigation, no pane overlap, and
 usable primary work.
 
-The proof changed product structure rather than accepting below-fold actions.
-Flow state and `Start governed run` now precede its large composition canvas;
+The proof changed product structure instead of accepting below-fold actions.
+Flow state and `Start governed run` now precede its large composition canvas.
 secondary handoffs no longer inflate the primary state panel. Compact Code
 setup wraps within the viewport, including its action and Technical details.
-Screenshot review additionally found overlapping compact Flow canvas controls;
+Screenshot review additionally found overlapping compact Flow canvas controls.
 the title and tool row now stack without clipping, and the proof measures every
 control plus title/tool overlap. Sixteen original-resolution screenshots cover
 Code not installed, Requests misconfigured, and both Flow boundaries at every
@@ -315,7 +315,7 @@ The palette now owns source-rendered modal-dialog semantics, a named search
 input, stable panel/input/close hooks, input autofocus, a forward/reverse Tab
 trap, topmost Escape behavior, and exact trigger restoration. Application
 shortcuts no longer fire from editable controls. On compact layouts the
-shortcut returns to the visible pre-open summary rather than the hidden
+shortcut returns to the visible pre-open summary instead of the hidden
 Commands button. Session-menu traversal reaches Rename first, and compact
 navigation reaches Requests before Escape restores its summary.
 
@@ -341,13 +341,13 @@ acceptance.
 | Settings | Settings | Library, appearance, keyboard, and capabilities |
 
 Implemented primary order: **Desk, Wiki, Code, Flow, Packs**. Wiki contains
-**Pages, Requests, Runs, Review, Publish**; Settings is a Pages utility.
+**Pages, Requests, Runs, Review, Publish**, Settings is a Pages utility.
 
 ### Implemented bounded navigation evidence
 
 Command 013 introduced the shared vocabulary source. The corrected bounded
 navigation structure restores **Desk**, **Wiki**, **Code**, **Flow**, and
-**Packs** as the desktop order; Meta/Control+1 through +5 select those
+**Packs** as the desktop order, Meta/Control+1 through +5 select those
 destinations. **Requests**, **Runs**, **Review**, and **Publish** remain
 available as Wiki tabs and through Commands.
 
@@ -373,9 +373,9 @@ stable keys. Pages search is its first typed consumer. Its surface-owned
 titles/details, primary-action mappings, and separately disclosed technical
 details remain search-specific. Its
 model state is optional so a successful nonempty result is represented as
-ready content rather than left falsely “loading.” Explicit transitions now
+ready content instead of left falsely “loading.” Explicit transitions now
 cover first use, query editing, active search, legitimate zero results,
-successful results, and recoverable failure; the view does not infer state by
+successful results, and recoverable failure, the view does not infer state by
 parsing `search_status`.
 
 The Search/Retry control remains the single primary action, is disabled while
@@ -384,7 +384,7 @@ search route still returns its original array. The current UI opts into the
 private `pages-search.v1` envelope, whose exact contract, success flag, stable
 status, query, optional workspace scope, message, and hits provide host-owned
 evidence. A successful empty response is now the only route to
-`LegitimateZero`; an unknown explicit workspace cannot become “No results,” and
+`LegitimateZero`, an unknown explicit workspace cannot become “No results,” and
 a missing or unreadable selected root becomes `CapabilityLimited`.
 
 The query that produced current hits is stored separately from the editable
@@ -396,12 +396,12 @@ not send a workspace filter. `Disconnected` remains contract-only because the
 browser adapter does not retain transport error identity. Raw host/decode
 details remain inside a closed Technical details disclosure. Five Pages-focused
 tests, one scope test, the owning HTTP integration, and an isolated live host
-probe cover the bounded contract; unreadable recursive descendants and
+probe cover the bounded contract, unreadable recursive descendants and
 individual files remain outside it.
 Review is now the second typed consumer. Opening or refreshing Review records
-Loading without discarding prior items; an explicit empty success becomes
-LegitimateZero; nonempty success renders ready content; a failed refresh with
-prior items becomes Stale; and failure without prior items becomes
+Loading without discarding prior items, an explicit empty success becomes
+LegitimateZero, nonempty success renders ready content, a failed refresh with
+prior items becomes Stale, and failure without prior items becomes
 RecoverableError. Review owns its own copy, exposes `review-state-panel` and a
 stable state key, retains stale items, offers retry, and hides the raw error
 under Technical details. Two focused tests cover those transitions and the
@@ -414,9 +414,9 @@ request staging remains available when automation is degraded. Three focused
 tests and the empty-library browser smoke cover its transitions and rendered
 contract.
 
-Runs is the fourth typed consumer. Its state starts at first use; explicit and
-automatic book selection enter Loading; explicit empty success becomes
-LegitimateZero; nonempty success becomes ready content; refresh failure keeps
+Runs is the fourth typed consumer. Its state starts at first use, explicit and
+automatic book selection enter Loading, explicit empty success becomes
+LegitimateZero, nonempty success becomes ready content, refresh failure keeps
 prior records as Stale or becomes RecoverableError without prior records.
 Changing the automatically selected book clears the previous book’s cached
 runs. One stable `runs-state-panel` owns the visible state, while raw errors and
@@ -428,25 +428,25 @@ contract-level cases until host evidence can select them. Additional
 surface-state ownership and evidence slices remain open.
 
 Publish is the fifth typed consumer and owns readiness state separately from
-Review. It enters Loading when selected with a book; explicit empty review
-evidence becomes LegitimateZero; nonempty evidence becomes ready content; a
+Review. It enters Loading when selected with a book, explicit empty review
+evidence becomes LegitimateZero, nonempty evidence becomes ready content, a
 failed refresh retains prior items as Stale or becomes RecoverableError without
 items. Explicit/automatic book changes and library replacement clear prior
 book evidence, and a recorded review decision invalidates Publish until its
 existing queue refresh completes. `publish-state-panel` owns the exact state
-key. Loading and stale states retain only labeled earlier evidence; failure
+key. Loading and stale states retain only labeled earlier evidence, failure
 without evidence cannot render the output-check action. Legitimate zero proves
 only zero review blockers, so the UI still asks the user to inspect the known
 output location and never claims output exists. Four focused tests plus empty
 and quickstart browser journeys cover this contract. Disconnected,
 capability-limited, and terminal states remain contract-level cases. This is
-bounded Phase 1 evidence rather than completion.
+bounded Phase 1 evidence instead of completion.
 
 Code session listing is the sixth typed consumer, bounded to catalog transport
-rather than conversation execution. Entering Code with explicit running-daemon
+instead of conversation execution. Entering Code with explicit running-daemon
 evidence starts Loading without discarding prior rows. A successful empty
-listing becomes LegitimateZero; a nonempty listing renders ready rows; a failed
-refresh retains prior rows as Stale; and failure without rows becomes
+listing becomes LegitimateZero, a nonempty listing renders ready rows, a failed
+refresh retains prior rows as Stale, and failure without rows becomes
 RecoverableError. The stable `mooncode-sessions-state-panel` owns the state key
 and raw listing errors stay under Technical details. Group-level “No chats”
 copy and search-level “No matching chats” copy require a successful listing, so
@@ -459,7 +459,7 @@ contract-level cases.
 
 Home file listing is the seventh typed consumer. Each listing result carries
 the workspace, directory, and monotonically increasing generation that issued
-it; a response for an abandoned location or superseded same-folder request is
+it, a response for an abandoned location or superseded same-folder request is
 ignored instead of replacing current evidence. Moving to another workspace or
 directory clears the old rows, while refreshing the same folder retains its
 rows and labels them Loading. Explicit empty success becomes LegitimateZero,
@@ -475,14 +475,14 @@ Selected file/page preview is the eighth typed consumer. Each response carries
 the workspace, path, and monotonically increasing request generation that
 issued it. Late responses for another location and superseded same-location
 responses are ignored. Same-location refresh retains its preview through
-Loading and Stale; a different selection clears the old preview. Host
+Loading and Stale, a different selection clears the old preview. Host
 diagnostics remain separate from ordinary copy, and presentation does not parse
 `preview_status` to infer transport truth.
 
 Flow run listing is the ninth typed consumer. Its global host response remains
 intact while the selected-book presentation filters rows. Explicit successful
-empty evidence becomes LegitimateZero; nonempty evidence becomes ready;
-failure with retained rows becomes Stale; and failure without rows becomes
+empty evidence becomes LegitimateZero, nonempty evidence becomes ready.
+failure with retained rows becomes Stale, and failure without rows becomes
 RecoverableError. Retry enters Loading, raw listing failure stays inside
 Technical details, and preparation progress uses a separate boolean instead of
 parsing visible status copy.
@@ -512,7 +512,7 @@ not distinguish them.
 
 ## Per-surface state matrix (target contract)
 
-Every cell gives **primary action; optional technical disclosure**. None of this complete matrix is claimed as implemented.
+Every cell gives **primary action, optional technical disclosure**. None of this complete matrix is claimed as implemented.
 
 | Surface | First-use empty | Legitimate zero | Loading | Stale | Disconnected | Permission/capability limitation | Recoverable error | Terminal error |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -547,8 +547,8 @@ automation map their states from explicit host evidence. Code distinguishes a
 reachable daemon with no usable default model from a stopped or broken
 installation. Requests
 installation evidence distinguishes a configured service, a matching-root
-supervisor, and absence; its platform evidence is normalized independently of
-runtime reachability; and its configuration evidence distinguishes absence
+supervisor, and absence, its platform evidence is normalized independently of
+runtime reachability, and its configuration evidence distinguishes absence
 from an installed but unusable setup. Both configured service hosts also
 validate executable availability and working-directory integrity before
 lifecycle writes or process spawn. Older responses retain structured-field
@@ -565,13 +565,13 @@ absent, misconfigured, unsupported, or temporarily unavailable.
 | UnsupportedPlatform | Capability cannot run on this platform | Continue without capability | Learn more, export diagnostics | Do not offer install/start/retry loops |
 | TemporarilyUnavailable | Previously/configurably available but probe/service failed transiently | Retry | Continue offline where safe, details | Do not convert to “not installed” or erase last evidence |
 
-Dependent controls must be disabled or replaced with the one allowed setup action. Detection is read-only; install, start, configuration, and permission changes require explicit user action.
+Dependent controls must be disabled or replaced with the one allowed setup action. Detection is read-only, install, start, configuration, and permission changes require explicit user action.
 
 ### Clean-Mac MoonClaw bootstrap
 
 On macOS arm64, MoonDesk can now install and start MoonClaw before any model
 credentials exist. A reachable unconfigured daemon reports
-`running_needs_configuration`; MoonDesk then offers Codex OAuth, GitHub
+`running_needs_configuration`, MoonDesk then offers Codex OAuth, GitHub
 Copilot device authorization, or a securely stored OpenRouter key and withholds
 Code sessions until model readiness is confirmed. A copied service descriptor
 that points at a missing managed runtime reports `repair_available` and offers
@@ -584,7 +584,7 @@ unrelated fields, the file is constrained to mode `0600`, redirected paths are
 rejected, updates replace the file atomically, and the key is never returned in
 API responses. OAuth handoff links are accepted only for the expected OpenAI
 and GitHub destinations. Release transport remains on the existing trusted
-manifest origin; HTTPS migration is intentionally outside this change.
+manifest origin, HTTPS migration is intentionally outside this change.
 
 ## Command 019 executable clean-workspace quickstart smoke
 
@@ -612,7 +612,7 @@ book, exactly one user/assistant conversation pair, selected Inbox note,
 rendered note content, and durable file bytes.
 
 The smoke leaves its `mktemp` fixture for failure diagnosis and operating-system
-temporary-file cleanup. It is browser-host evidence; it does not claim native
+temporary-file cleanup. It is browser-host evidence, it does not claim native
 picker, packaged-app launch, signing, or clean-machine acceptance.
 
 ## User quickstart target
@@ -620,8 +620,8 @@ picker, packaged-app launch, signing, or clean-machine acceptance.
 1. Launch MoonDesk. If no library is configured, choose **Choose library folder** and select a writable folder you control.
 2. If the library is empty, choose **Create MoonBook**, enter a name, create it, and confirm that it is selected on Home.
 3. Open **Pages**, choose **Create page**, enter text, save, navigate away and back, and confirm the page persists.
-4. Open **Code**. If capability setup appears, follow exactly one offered action: Start, Install, Fix configuration, Retry, or Continue without it. Do not proceed until the UI says detected and running; unsupported platforms should continue without Code runtime work.
-5. Start one conversation, submit a harmless request, open **Runs**, and verify that progress is labeled with runtime evidence rather than optimistic text.
+4. Open **Code**. If capability setup appears, follow exactly one offered action: Start, Install, Fix configuration, Retry, or Continue without it. Do not proceed until the UI says detected and running, unsupported platforms should continue without Code runtime work.
+5. Start one conversation, submit a harmless request, open **Runs**, and verify that progress is labeled with runtime evidence instead of optimistic text.
 6. Open **Review**, inspect the resulting evidence, then open **Publish** only if the work is eligible. Confirm the output location or actionable limitation.
 7. Quit and relaunch. Confirm the library, selected book, saved page, and only evidence-backed runtime history are restored.
 
@@ -632,12 +632,12 @@ continuation, the remaining responsive page-level keyboard matrix, packaged
 native keyboard behavior, and other supported desktop platforms remain
 acceptance targets. The configured-empty-library browser path for steps 2–3
 passes at 1440×900 using natural document focus, real Tab/Shift+Tab traversal,
-Input insertion, Space, and Enter; it retains the existing hard-reload and host
+Input insertion, Space, and Enter, it retains the existing hard-reload and host
 restart persistence checks.
 
 ## Keyboard and responsive acceptance cases (target)
 
-Common keyboard contract: Tab/Shift+Tab reaches every visible control in visual order; focus is always visible; Enter/Space activates buttons; arrow keys operate declared composite widgets only; Escape closes the topmost transient UI and restores triggering focus; no global shortcut fires while typing; all state messages are announced once. Existing Desk/navigation/palette tests are partial evidence, not full acceptance.
+Common keyboard contract: Tab/Shift+Tab reaches every visible control in visual order, focus is always visible, Enter/Space activates buttons, arrow keys operate declared composite widgets only, Escape closes the topmost transient UI and restores triggering focus, no global shortcut fires while typing, all state messages are announced once. Existing Desk/navigation/palette tests are partial evidence, not full acceptance.
 
 | Viewport | Acceptance cases |
 | --- | --- |
@@ -690,10 +690,10 @@ The shared shell now has a separate bounded accessibility proof. Every primary
 destination renders one `main` landmark named for that destination, and a
 native “Skip to main content” link becomes visible on focus and transfers focus
 to that landmark on Enter. Desktop and compact primary navigation are both
-named; the same selected predicate drives the active class, `aria-pressed`, and
+named, the same selected predicate drives the active class, `aria-pressed`, and
 `aria-current`. Destination changes publish one factual polite/atomic status.
 Each of the eight typed state surfaces also has an isolated polite/atomic
-announcement containing only its user-facing title and detail; actions and raw
+announcement containing only its user-facing title and detail, actions and raw
 diagnostics remain outside that node.
 
 The machine-readable proof covers:
@@ -730,7 +730,7 @@ unclipped headings, selected book, current path, Back/Forward controls, Refresh,
 Up, and Home. The passing run also retains PNGs for both cases. Visual review
 found and repaired a 446px implicit shell grid track, non-wrapping navigation
 and disclosure controls, inspector action truncation, and a fixed language
-selector that collided with enlarged title-bar controls; the selector now
+selector that collided with enlarged title-bar controls, the selector now
 mounts into a real two-row header host.
 
 Responsive-state page-level focus order beyond the Command 061 Home setup,
@@ -740,15 +740,15 @@ data/capability states are still open.
 
 ## Exact implementation slices and owners
 
-1. **Shared vocabulary and navigation:** `ui/rabbita-desk/main/app_shell_model.mbt`, `app_update_navigation_actions.mbt`, `main.mbt`, and owning shell view files; extend `app_desk_navigation_wbtest.mbt`, `app_tool_navigation_wbtest.mbt`, and command-palette tests.
-2. **Cold-start classifier and restoration:** `app_bootstrap.mbt`, `app_initial_model.mbt`, `app_workspace_model.mbt`, `app_update_workspace_results.mbt`, `app_update_library_selection.mbt`, `commands.mbt`, `commands_mutation.mbt`, `desk_mode_views.mbt`, `internal/moonwiki/library_selection.mbt`, and `internal/moonwiki/server.mbt`; extend focused library-selection tests into all four exact E2E paths.
-3. **Shared surface-state model/rendering:** `app_state.mbt`, `http_result.mbt`, per-surface model/view files (`desk_mode_views.mbt`, `moonwiki_*_views.mbt`, `mooncode_*_views.mbt`, `moontown_*_views.mbt`, run/review/publish owning views); add focused state-table tests per surface.
-4. **Capability enum and transition policy:** `app_daemon_model.mbt`, `mooncode_daemon_model.mbt`, `app_update_daemon_actions.mbt`, `app_update_daemon_results.mbt`, capability/setup portions of `desk_mode_views.mbt` and Code/Town/Settings views; add transition tests for all six enum cases and action allowlists.
-5. **Copy migration and disclosure:** owning view files and localization resources/tests; assert user-facing labels and that internal terms appear only inside technical disclosure.
-6. **Quickstart E2E:** browser/app E2E suite owning bootstrap, persistence, Code, Runs, Review, and Publish; fixtures must deterministically simulate every capability state without requiring a real daemon.
-7. **Keyboard/responsive proof:** keyboard handlers including `app_desk_keyboard.mbt`, shell/surface views, and UI styles; add automated viewport cases at exactly 1440×900, 1024×768, 390×844, and 320×700 plus keyboard-only paths and focused manual screen-reader evidence.
+1. **Shared vocabulary and navigation:** `ui/rabbita-desk/main/app_shell_model.mbt`, `app_update_navigation_actions.mbt`, `main.mbt`, and owning shell view files, extend `app_desk_navigation_wbtest.mbt`, `app_tool_navigation_wbtest.mbt`, and command-palette tests.
+2. **Cold-start classifier and restoration:** `app_bootstrap.mbt`, `app_initial_model.mbt`, `app_workspace_model.mbt`, `app_update_workspace_results.mbt`, `app_update_library_selection.mbt`, `commands.mbt`, `commands_mutation.mbt`, `desk_mode_views.mbt`, `internal/moonwiki/library_selection.mbt`, and `internal/moonwiki/server.mbt`, extend focused library-selection tests into all four exact E2E paths.
+3. **Shared surface-state model/rendering:** `app_state.mbt`, `http_result.mbt`, per-surface model/view files (`desk_mode_views.mbt`, `moonwiki_*_views.mbt`, `mooncode_*_views.mbt`, `moontown_*_views.mbt`, run/review/publish owning views), add focused state-table tests per surface.
+4. **Capability enum and transition policy:** `app_daemon_model.mbt`, `mooncode_daemon_model.mbt`, `app_update_daemon_actions.mbt`, `app_update_daemon_results.mbt`, capability/setup portions of `desk_mode_views.mbt` and Code/Town/Settings views, add transition tests for all six enum cases and action allowlists.
+5. **Copy migration and disclosure:** owning view files and localization resources/tests, assert user-facing labels and that internal terms appear only inside technical disclosure.
+6. **Quickstart E2E:** browser/app E2E suite owning bootstrap, persistence, Code, Runs, Review, and Publish, fixtures must deterministically simulate every capability state without requiring a real daemon.
+7. **Keyboard/responsive proof:** keyboard handlers including `app_desk_keyboard.mbt`, shell/surface views, and UI styles, add automated viewport cases at exactly 1440×900, 1024×768, 390×844, and 320×700 plus keyboard-only paths and focused manual screen-reader evidence.
 
-Phase dependencies remain those in the productization plan. These slices implement Phase 1; they do not close later typed-contract, package, security, release, or operational-proof gates.
+Phase dependencies remain those in the productization plan. These slices implement Phase 1, they do not close later typed-contract, package, security, release, or operational-proof gates.
 
 ## Command 045 — Code-assistance localization migration
 
@@ -760,7 +760,7 @@ This bounded migration followed five explicit phases:
    ordinary-copy slice. Keep diagnostic strings outside this slice.
 2. **Reconcile authoritative catalogs.** Add the exact English strings and
    natural Simplified Chinese equivalents. Remove only the three dead
-   setup-topology keys; retain every current diagnostic entry.
+   setup-topology keys, retain every current diagnostic entry.
 3. **Regenerate from the canonical source.** Run the shared catalog generator,
    never hand-maintain the generated browser catalog. Regeneration exposed
    source drift: the generator had lost exact-only accessibility-attribute
@@ -784,7 +784,7 @@ stable ownership in the MoonBit UI source:
 
 1. **Define the source contract.** Keep the Command 045 set of 26 ordinary
    strings fixed. Technical details and raw diagnostics remain outside the
-   contract; this phase does not widen the translated surface by inference.
+   contract, this phase does not widen the translated surface by inference.
 2. **Bind typed state to exact keys.** Exhaustive private mappings now associate
    all six capability states with title, detail, and status keys and every
    primary action with its action key. The mappings use the existing catalog

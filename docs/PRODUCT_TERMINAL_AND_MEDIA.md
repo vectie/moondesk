@@ -11,13 +11,13 @@ Each tab is a real native pseudo-terminal running the user's interactive login s
 - Rename tabs to distinguish a server, build and scratch shell.
 - **Interrupt** sends Ctrl+C to the foreground command.
 - **Close terminal** ends that shell and signals its foreground command.
-- Search output with the search field; Enter finds the next occurrence and Shift+Enter finds the previous one. Ctrl/Cmd+F focuses search.
+- Search output with the search field, Enter finds the next occurrence and Shift+Enter finds the previous one. Ctrl/Cmd+F focuses search.
 - Select output and choose **Ask about selection** to add it to the conversation's context tray. It does not send a message.
 - Arrow keys, Home and End navigate the terminal tab list.
 - Resizing the terminal updates the native PTY dimensions.
 - **Agent command history** remains available separately below the interactive terminal.
 
-Shells continue while switching Books or views. Reloading the browser reconnects to existing shells and replays retained output. Sessions last for the desktop backend's process lifetime; restarting that backend ends them. Each native session retains the latest 2 MiB of output and the terminal display keeps 10,000 scrollback lines. A reconnect explicitly indicates when older output has been discarded.
+Shells continue while switching Books or views. Reloading the browser reconnects to existing shells and replays retained output. Sessions last for the desktop backend's process lifetime, restarting that backend ends them. Each native session retains the latest 2 MiB of output and the terminal display keeps 10,000 scrollback lines. A reconnect explicitly indicates when older output has been discarded.
 
 The native implementation targets macOS/Linux. It uses C `forkpty` and a background reader, with MoonBit session ownership and HTTP handlers. No Rust or shell subprocess emulation is used.
 
@@ -42,15 +42,15 @@ Expand **Voice & screen** beneath the Code composer.
 
 ### Provider realtime voice
 
-Expand **Provider realtime voice**, choose a realtime model (default `gpt-realtime`), and press **Start provider voice**. This uses the selected chat provider's existing configuration. The provider must implement the OpenAI-compatible Realtime client-secret and WebRTC calls endpoints. MoonClaw creates a short-lived session credential; the regular provider API key stays in MoonClaw.
+Expand **Provider realtime voice**, choose a realtime model (default `gpt-realtime`), and press **Start provider voice**. This uses the selected chat provider's existing configuration. The provider must implement the OpenAI-compatible Realtime client-secret and WebRTC calls endpoints. MoonClaw creates a short-lived session credential, the regular provider API key stays in MoonClaw.
 
-The connection carries actual microphone audio and provider audio through WebRTC. **Mute**, **Interrupt voice**, **End provider voice**, and the audio playback control remain available. Provider speech transcripts appear in the panel. **Transcript to draft** lets users review and save the conversation as a normal chat turn; the voice transcript itself is transient.
+The connection carries actual microphone audio and provider audio through WebRTC. **Mute**, **Interrupt voice**, **End provider voice**, and the audio playback control remain available. Provider speech transcripts appear in the panel. **Transcript to draft** lets users review and save the conversation as a normal chat turn, the voice transcript itself is transient.
 
 The provider receives a `send_coding_request` function. Repository changes and investigation requests enter the existing Code composer/send workflow, preserving the ordinary task timeline and results. An existing draft or active voice-initiated task prevents another automatic coding send. Completed task results are supplied back to the spoken conversation. Changing chats, leaving Code, or ending voice closes microphone tracks and the peer connection, including permission requests that resolve after navigation.
 
 Routes: MoonDesk `POST /api/mooncode/workspaces/:book/realtime-session` forwards Book scope and the selected model to MoonClaw `POST /v1/mooncode/realtime-session`. MoonClaw returns an ephemeral credential, expiry, realtime model, and provider calls endpoint. The browser exchanges SDP with that calls endpoint and communicates over the `oai-events` channel. This follows the [official WebRTC flow](https://developers.openai.com/api/docs/guides/voice-webrtc) and [Realtime function-call contract](https://developers.openai.com/api/docs/guides/realtime-conversations).
 
-**Share screen** and **Camera** open the normal browser permission/selection flow and show a live preview. **Attach this frame** captures a still image into the existing durable Code image tray. Only frames the user attaches are included in a message; the live stream itself is not sent to the model. Attach several frames to discuss a sequence or interaction. Existing image model compatibility and per-turn attachment behavior continue to apply.
+**Share screen** and **Camera** open the normal browser permission/selection flow and show a live preview. **Attach this frame** captures a still image into the existing durable Code image tray. Only frames the user attaches are included in a message, the live stream itself is not sent to the model. Attach several frames to discuss a sequence or interaction. Existing image model compatibility and per-turn attachment behavior continue to apply.
 
 **Stop capture** stops all tracks. Switching Books/chats or leaving Code stops active capture and voice. The collapsed disclosure continues to indicate active listening, screen sharing or camera use. The expanded body scrolls within 45% of the viewport height to keep the draft reachable on short displays.
 
@@ -78,7 +78,7 @@ Focused browser-state/model tests:
 node --test ui/rabbita-desk/mooncode-media-tools-runtime.test.mjs ui/rabbita-desk/mooncode-realtime-client.test.mjs ui/rabbita-desk/mooncode-suggestions-model.test.mjs
 ```
 
-Thirteen tests cover draft preservation, explicit voice send/wait/speak/listen sequencing, speech cancellation, capture permission completing after navigation, clearing transient voice transcripts on chat changes, empty-conversation behavior, contextual suggestions, SDP/ephemeral-key negotiation, mute/interruption, transcript events, exactly-once coding-tool forwarding, provider failure cleanup and late microphone permission cleanup. Media and WebRTC tests use mocked browser services; they do not establish hardware or external speech-provider availability. MoonClaw separately exercises client-secret creation against a local provider fixture. No paid provider call was made.
+Thirteen tests cover draft preservation, explicit voice send/wait/speak/listen sequencing, speech cancellation, capture permission completing after navigation, clearing transient voice transcripts on chat changes, empty-conversation behavior, contextual suggestions, SDP/ephemeral-key negotiation, mute/interruption, transcript events, exactly-once coding-tool forwarding, provider failure cleanup and late microphone permission cleanup. Media and WebRTC tests use mocked browser services, they do not establish hardware or external speech-provider availability. MoonClaw separately exercises client-secret creation against a local provider fixture. No paid provider call was made.
 
 The integrated preview was exercised through the browser on October 13:
 
@@ -89,4 +89,4 @@ The integrated preview was exercised through the browser on October 13:
 - Closed the test shell through the terminal UI.
 - Expanded and visually inspected the media controls without granting microphone/camera/screen permissions.
 
-The first 375 × 740 viewport checks found click-routing, composer clipping and focus-restoration issues. The workbench owner corrected these and produced the 59.53-second build. After the user unlocked the Mac, the final browser recheck passed: **Focus chat** reveals the composer, natural scrolling exposes all draft and expanded media controls, and the page has no horizontal overflow (375px document width at a 375px viewport). Exact draft text and chat focus survive reload. **Split view** returns to the work pane; returning to chat retains the draft. Keyboard Tab reaches the next enabled composer control. The viewport override was reset after verification. Terminal/media controls use wrapping layouts and 44px minimum mobile tap targets. Actual camera/microphone capture, external speech recognition and live provider realtime audio were not exercised. Continuous model video is not implemented; screen/camera context uses selected still frames.
+The first 375 × 740 viewport checks found click-routing, composer clipping and focus-restoration issues. The workbench owner corrected these and produced the 59.53-second build. After the user unlocked the Mac, the final browser recheck passed: **Focus chat** reveals the composer, natural scrolling exposes all draft and expanded media controls, and the page has no horizontal overflow (375px document width at a 375px viewport). Exact draft text and chat focus survive reload. **Split view** returns to the work pane, returning to chat retains the draft. Keyboard Tab reaches the next enabled composer control. The viewport override was reset after verification. Terminal/media controls use wrapping layouts and 44px minimum mobile tap targets. Actual camera/microphone capture, external speech recognition and live provider realtime audio were not exercised. Continuous model video is not implemented, screen/camera context uses selected still frames.

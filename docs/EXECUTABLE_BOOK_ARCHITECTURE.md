@@ -77,7 +77,7 @@ methods, reviews, history, and generated reader-facing pages.
 
 MoonCode owns the executable/formal book surface: tools, miniapps, schemas,
 tests, package manifests, diffs, command logs, and coding session projections.
-The UI surface is in MoonDesk; execution belongs in MoonClaw.
+The UI surface is in MoonDesk, execution belongs in MoonClaw.
 
 MoonClaw owns execution: agent loops, tool calls, file edits, tests, package
 creation, streams, cancellation, and bounded background work.
@@ -94,7 +94,7 @@ MoonGate owns observation, reporting, metrics, snapshots, analytics, and
 contract-drift detection. It consumes MoonLib contracts and must not become the
 source of truth for layout decisions.
 
-Bookkeeper owns acceptance decisions. A run can produce proposals; accepted
+Bookkeeper owns acceptance decisions. A run can produce proposals, accepted
 knowledge/code/results must be reviewed before they become durable book truth.
 
 ## Call Chains
@@ -180,8 +180,8 @@ Executable-code runtime sidecars are outside the book tree:
 ```
 
 The exact subdirectories can vary by book type, but the ownership rule should
-not: accepted durable book state belongs in MoonBook; execution sidecars belong
-to MoonClaw or MoonCode runtime folders; MoonDesk only projects them.
+not: accepted durable book state belongs in MoonBook, execution sidecars belong
+to MoonClaw or MoonCode runtime folders, MoonDesk only projects them.
 
 ## API Shape
 
@@ -222,7 +222,7 @@ are still valid for standing-watch work, research execution, and automation.
 
 This validation is based on static inspection of explicitly configured local
 checkouts on 2026-06-20. The validator requires `MOONCLAW_ROOT`,
-`MOONBOOK_ROOT`, and `MOONTOWN_ROOT`; it does not infer sibling source
+`MOONBOOK_ROOT`, and `MOONTOWN_ROOT`, it does not infer sibling source
 directories. It proves architectural alignment only where the current code/docs
 actually expose matching concepts.
 
@@ -238,7 +238,7 @@ actually expose matching concepts.
 1. Keep MoonDesk thin. Do not let MoonDesk own runtime conversations or job execution state.
 2. Keep `/api/mooncode` as a desktop HTTP surface, but make its native target
    `/v1/code`.
-3. Keep MoonClaw's Code runtime on `/v1/code`; automation run routes belong to
+3. Keep MoonClaw's Code runtime on `/v1/code`, automation run routes belong to
    MoonClaw and MoonTown, not the MoonDesk desktop API.
 4. Implement `mooncode-executable-book-lifecycle.v1` in MoonClaw and MoonBook,
    with MoonDesk or any future desktop shell only rendering the evidence.

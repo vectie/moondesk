@@ -17,7 +17,7 @@ the displayed current file as a new baseline and save a new revision.
 
 The host retains the exact draft, output lineage and base observation under
 `.moonsuite/products/moonproj/human-revisions/<revision_id>/`. Only the final
-`revision.json` publishes a return-ready revision; `content.txt` contains its
+`revision.json` publishes a return-ready revision. `content.txt` contains its
 retained edited bytes. The manifest has contract `moonproj.human-revision.v1`
 and `capture_scope: immutable_human_revision`. It binds task, original run,
 session, original command, workspace, producing output command/path/evidence,
@@ -42,13 +42,13 @@ before sending capture. A missing response is retried with the same ID/input.
 Once the base-observation marker is durable, retry finishes that same retained
 revision even if the live file later changes or disappears. A definite
 conflict remains a conflict for that identity. Failed storage/capture never
-becomes a displayed success; drafts are preserved. Oversized edits are kept
-intact with explicit feedback rather than truncated.
+becomes a displayed success, drafts are preserved. Oversized edits are kept
+intact with explicit feedback instead of truncated.
 
 Current native session/Book identity verification remains required on recovery,
 including archive and output-reference checks. If the native daemon is
 unavailable after a response is lost, Desk displays the retained operation ID
-and exact draft as confirmation pending; it does not infer a saved result from
+and exact draft as confirmation pending, it does not infer a saved result from
 local intent. Refresh/retry resumes that same operation when identity readback
 returns. There is no daemon/provider workaround or automatic task import.
 

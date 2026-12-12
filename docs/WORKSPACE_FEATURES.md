@@ -7,12 +7,12 @@ Last verified: 2026-09-26
 ## User experience
 
 MoonDesk remains a chat-and-document workspace. The five-stage system and the
-general MoonClaw agent operate behind that surface; internal prompts, reasoning,
+general MoonClaw agent operate behind that surface, internal prompts, reasoning,
 queues and tool mechanics are not presented as user workflow.
 
 Use **Find** or **Choose document** to open **Find & Add**. Exact, Meaning,
 Structure, Code and Issues providers search names, bounded contents, document
-headings, declarations and review language; every result explains why it
+headings, declarations and review language, every result explains why it
 matched. Work mode covers completed and active work. Results refer to existing
 workspace paths. **Import copies** and **Import folder** remain separate,
 explicit actions, so opening or attaching material never silently duplicates
@@ -72,11 +72,11 @@ MoonCode keeps the canonical MoonClaw conversation central. Running work has
 separate **Guide current** and **Queue next turn** actions. For Git MoonBooks,
 Code shows the current branch and changed files, opens the existing source
 editor, and provides per-file and per-hunk diff navigation. Untracked text
-has a reviewable new-file diff; binary changes support a file-level decision.
+has a reviewable new-file diff, binary changes support a file-level decision.
 Untracked MoonBit build output stays out of the review queue while tracked
 files in those directories remain visible. Local review decisions and hunk
 notes are saved under MoonDesk product state against the
-exact patch digest; an edited patch makes earlier records stale and returns the
+exact patch digest, an edited patch makes earlier records stale and returns the
 file to pending in review progress. Unsent notes remain in the review pane and
 block ordinary file, session, and MoonBook switches until saved or discarded.
 When all current Git changes have local review decisions, Code offers a link to
@@ -96,14 +96,14 @@ implementation.
 - Modal, synthesis-board and review presentation state lives in the lazy
   `workspace-features-runtime.js` controller. This keeps transient UI state out
   of the large MoonBit model and preserves the production parse budget.
-- Conversation archives are server-owned workspace records with atomic writes;
+- Conversation archives are server-owned workspace records with atomic writes.
   local storage is an offline recovery copy. Follow-up drafts, review
   acknowledgements, enabled check packs, and Office history remain bounded
-  presentation state. Only visible user/assistant/reference text is retained;
+  presentation state. Only visible user/assistant/reference text is retained.
   hidden reasoning is never recorded.
 - Search accepts a typed `mode` and an optional current-book scope. Host reads
   are confined and bounded to 512 KiB per candidate.
-- Office apply/reject delegates to the established Office editor messages; the
+- Office apply/reject delegates to the established Office editor messages, the
   lazy controller does not write documents directly.
 - Automation execution delegates to the existing request submission path.
 - Production builds use Terser and keep workspace features and MoonCode

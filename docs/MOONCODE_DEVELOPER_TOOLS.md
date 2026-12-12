@@ -3,7 +3,7 @@
 MoonCode has an optional developer-tools disclosure containing a terminal-like
 command evidence view, an isolated browser preview, and a fork-and-compare
 trial composer. These tools belong only
-to MoonCode; they are not part of MoonDesk's ordinary chat-and-document
+to MoonCode, they are not part of MoonDesk's ordinary chat-and-document
 experience.
 
 The same lazy runtime renders the MoonCode model/reasoning selectors and
@@ -61,6 +61,6 @@ preferably before the chat surface. Load `styles/mooncode-controls.css`,
 `styles/mooncode-tool-transcript.css`, and
 `styles/mooncode-developer-tools.css`, then lazily import
 `mooncode-developer-tools-runtime.js`. MoonBit owns the stable terminal,
-browser and comparison shells; lazy runtimes attach behavior and evidence so a
+browser and comparison shells, lazy runtimes attach behavior and evidence so a
 Rabbita reconciliation cannot delete an active control tree. Controls that
 depend on a lazy runtime stay disabled until attachment completes.

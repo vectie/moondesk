@@ -17,17 +17,17 @@ Try `docs/samples/table-records/orders.csv`: filter status containing `open`,
 sort amount numerically descending, and group by region with sum amount.
 Filtered downloads contain River, Northwind 東京 and Acme, Inc. in that order.
 The summary contains West: one row totaling 2500, then East: two rows totaling
-1550.5. CSV source values remain strings in individual records; summary counts
+1550.5. CSV source values remain strings in individual records, summary counts
 and sums are JSON numbers. This is useful when identifiers such as `001` must
 stay text.
 
 ## What is exported
 
-- Each header becomes an exact object key. Key order follows table columns;
+- Each header becomes an exact object key. Key order follows table columns.
   record order follows the filtered/sorted table. Escaped quotes, newlines,
   Unicode, and keys such as `__proto__` are ordinary JSON strings.
 - Text stays a JSON string, even if it looks like a number, boolean, formula,
-  JSON object, or `null`. Nonempty CSV/TSV fields stay text; blank CSV/TSV
+  JSON object, or `null`. Nonempty CSV/TSV fields stay text, blank CSV/TSV
   fields are empty cells and become null. No type inference is performed
   during export.
 - Typed numeric cells become JSON numbers. Their current numeric token is
@@ -38,7 +38,7 @@ stay text.
   Empty text remains `""`. Spreadsheet error values are literal strings.
 - The existing JSON table reader flattens nested arrays/objects and explicit
   JSON null into text. These exports preserve that displayed projection,
-  including `"null"`, rather than reconstructing original nested JSON or
+  including `"null"`, instead of reconstructing original nested JSON or
   distinguishing every original input type. Missing fields become JSON null.
 - XLSX formulas use their stored cached text, or null when no cache exists,
   without recalculating. Formatting, formulas and other workbook features are
@@ -49,7 +49,7 @@ stay text.
   with duplicate headers is rejected. Headers are never silently renamed.
   A grouped summary has its own distinct output headers and remains exportable.
 - An empty result is `[]` plus a newline for JSON and an empty file for JSONL.
-  Nonempty JSONL has exactly one complete object per line and a final newline;
+  Nonempty JSONL has exactly one complete object per line and a final newline.
   embedded cell newlines are JSON-escaped. Empty results have no schema record.
 - Summary keys are the displayed summary headers. A missing sum is null, a real
   zero is numeric zero, and overflow is the string `"Overflow"`.
@@ -59,12 +59,12 @@ stay text.
 Download URLs retain the saved file, selected worksheet, filters, sorting and
 summary settings. Reload and Back keep that exploration. Each download rereads
 the current saved source: it is not a snapshot of an earlier preview. Changing
-worksheet order keeps an explicit name selection; removing or renaming that
+worksheet order keeps an explicit name selection, removing or renaming that
 worksheet fails clearly. Source bytes are never rewritten by this workflow.
 
 Existing table/parser/archive limits apply, including the rectangular
 CSV/TSV/XLSX one-million-cell bound. Output is buffered, not streamed. These
-formats are available for ordinary explorer rows and its grouped summary;
+formats are available for ordinary explorer rows and its grouped summary.
 separate pivot/compare/lookup/append/reshape reports keep their existing
 CSV/XLSX downloads.
 
@@ -72,8 +72,8 @@ CSV/XLSX downloads.
 
 GET `/api/workspaces/<id>/json-table?path=<encoded-path>&format=json|jsonl`
 accepts the existing optional `sheet`, text/numeric filters, sort and group
-settings. Set `projection=summary` for grouped records; omit it or use `rows`
-for individual records. JSON uses `application/json; charset=utf-8`; JSONL uses
+settings. Set `projection=summary` for grouped records, omit it or use `rows`
+for individual records. JSON uses `application/json; charset=utf-8`, JSONL uses
 `application/x-ndjson; charset=utf-8`. Attachment names are `json-table.json`,
 `json-table.jsonl`, `table-summary.json`, and `table-summary.jsonl`.
 

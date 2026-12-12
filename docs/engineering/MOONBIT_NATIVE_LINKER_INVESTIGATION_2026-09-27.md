@@ -26,13 +26,13 @@ link/code generation, not Apple's `ld`.
 On a fresh replay of the 85-core command without `-g`, `moonc` completed in
 **33.64 seconds**, with **1,767 MiB** peak RSS and a 13.2 MiB object. An
 otherwise identical `-g` replay was still at **99% of one CPU**, **1,241 MiB**
-RSS, and had produced no object after **55 seconds**; it was deliberately
-terminated then rather than repeat the eight-minute diagnostic stall. A
+RSS, and had produced no object after **55 seconds**, it was deliberately
+terminated then instead of repeat the eight-minute diagnostic stall. A
 five-second `sample` during that run placed 3,767 of 3,867 main-thread samples
 in `caml_interprete`. That confirms compiler CPU work, but the stripped
 compiler binary does not expose which internal debug-information operation is
 expensive. The controlled completed/noncompleted comparison and the earlier
-eight-minute observation support `-g` as the dominant *avoidable* cost; they
+eight-minute observation support `-g` as the dominant *avoidable* cost, they
 do not prove a particular internal complexity class.
 
 `moon --dry-run test --target native` describes **52** MoonDesk `moonc
@@ -50,11 +50,11 @@ and Unicode width (3.14 MiB) cores. The width core originates from a
 targets amplify the cost even after debug symbols are disabled.
 
 The measurements point to two separate causes: MoonBit emits a whole-program
-native object for each test target, even some with no tests; and `-g` makes
+native object for each test target, even some with no tests, and `-g` makes
 that operation extremely expensive on large graphs in this toolchain version.
 `--strip` removes the expensive flag while retaining every test. Skipping
 empty blackbox links in MoonBit's test graph and improving debug metadata
-generation are upstream opportunities; moving whitebox tests merely to avoid
+generation are upstream opportunities, moving whitebox tests merely to avoid
 the link would weaken coverage and is not part of this mitigation.
 
 To reproduce the command inventory without building, run `moon --dry-run test
@@ -62,19 +62,19 @@ To reproduce the command inventory without building, run `moon --dry-run test
 the exact inputs for the worst MoonDesk target after a native test build, read
 `_build/native/debug/test/cmd/main/__moonbit_link_core__/main.blackbox_test.o.rsp`.
 For a controlled replay, copy that response file, replace the argument after
-`-o` with a temporary output path, and add or remove the single `-g` line;
+`-o` with a temporary output path, and add or remove the single `-g` line.
 then invoke `moonc -rsp-file <copied-file>`. Do not run the debug variant as a
 routine gate: it can consume minutes and several GiB for a zero-test target.
 
 ## Mitigation
 
-Native validation now supplies `--strip` to MoonDesk and pinned cross-repository test suites. This keeps the same tests and warning settings while omitting native debug symbols from the test binaries. It does not change production package or release builds. A future MoonBit toolchain may avoid linking empty blackbox suites or improve debug-symbol link performance; this gate can be revisited then.
+Native validation now supplies `--strip` to MoonDesk and pinned cross-repository test suites. This keeps the same tests and warning settings while omitting native debug symbols from the test binaries. It does not change production package or release builds. A future MoonBit toolchain may avoid linking empty blackbox suites or improve debug-symbol link performance, this gate can be revisited then.
 
 The Mac and Ubuntu durations are from different machines and are not a controlled cross-host speed comparison. The controlled comparison is the identical local linker input with and without `-g`.
 
 ## Why the current release workflow still takes time
 
-The successful unsigned preview run [36310732346](https://github.com/vectie/moondesk/actions/runs/36310732346) provides a separate, post-mitigation timing breakdown. These are GitHub log timestamps, so they include compilation, test execution, and runner overhead rather than isolated linker measurements.
+The successful unsigned preview run [36310732346](https://github.com/vectie/moondesk/actions/runs/36310732346) provides a separate, post-mitigation timing breakdown. These are GitHub log timestamps, so they include compilation, test execution, and runner overhead instead of isolated linker measurements.
 
 | Step | UTC interval | Elapsed |
 | --- | --- | ---: |
@@ -86,8 +86,8 @@ The successful unsigned preview run [36310732346](https://github.com/vectie/moon
 | macOS unsigned preview build and packaging | 10:04:08–10:10:03 | 355 s |
 | Of that, the macOS Vite production build | 10:04:37–10:06:38 | 121 s |
 
-Within MoonClaw's 273 seconds, the first `Started` test line appears at 09:59:19: about 164 seconds after `moon test` began. About 110 seconds then elapsed before its 1,959-test summary. The first interval is build/setup time, which includes the many native link targets; the log does not identify how much of it was link-core specifically. MoonBook's 369-test suite took another 49 seconds.
+Within MoonClaw's 273 seconds, the first `Started` test line appears at 09:59:19: about 164 seconds after `moon test` began. About 110 seconds then elapsed before its 1,959-test summary. The first interval is build/setup time, which includes the many native link targets, the log does not identify how much of it was link-core specifically. MoonBook's 369-test suite took another 49 seconds.
 
-The macOS preview build invokes `moon build cmd/runtime --target native --release`, runs the UI build, then runs `moon run cmd/main` to package and verify the app. The current log does not timestamp the individual native link and packaging substeps; the roughly 205 seconds after Vite cannot accurately be assigned to the linker alone. The Linux UI build and the macOS UI build are separate full Vite builds. The Linux cross-repository gate runs the full pinned MoonClaw and MoonBook suites even for a MoonDesk UI-only change. The ordinary `CI` workflow also runs on both `push` and `pull_request`, producing two concurrent full validations for the same commit. These repeated jobs explain much of the elapsed release wait after the native debug-symbol issue was fixed.
+The macOS preview build invokes `moon build cmd/runtime --target native --release`, runs the UI build, then runs `moon run cmd/main` to package and verify the app. The current log does not timestamp the individual native link and packaging substeps, the roughly 205 seconds after Vite cannot accurately be assigned to the linker alone. The Linux UI build and the macOS UI build are separate full Vite builds. The Linux cross-repository gate runs the full pinned MoonClaw and MoonBook suites even for a MoonDesk UI-only change. The ordinary `CI` workflow also runs on both `push` and `pull_request`, producing two concurrent full validations for the same commit. These repeated jobs explain much of the elapsed release wait after the native debug-symbol issue was fixed.
 
-The `--strip` mitigation should stay. Further speed work should measure the macOS preview's native build and packaging substeps independently, then assess caching or passing a verified UI bundle between jobs. The full cross-repository tests remain valuable release evidence; a targeted change gate can run earlier to give faster feedback without redefining the full release gate.
+The `--strip` mitigation should stay. Further speed work should measure the macOS preview's native build and packaging substeps independently, then assess caching or passing a verified UI bundle between jobs. The full cross-repository tests remain valuable release evidence, a targeted change gate can run earlier to give faster feedback without redefining the full release gate.

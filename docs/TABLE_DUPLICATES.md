@@ -25,7 +25,7 @@ For the shipped `docs/samples/table-duplicates/orders.csv`, Match key `id` gives
 | Only keys seen once | 7, 2 |
 | All rows with repeated keys | 10, 30, 20 |
 
-Filtering status to Open before choosing Last retains 7, 30, 2; sorting amount
+Filtering status to Open before choosing Last retains 7, 30, 2, sorting amount
 numerically descending then displays 30, 7, 2. A region summary gives West 37
 and East 2. Choosing id plus region instead keeps four distinct keys.
 
@@ -34,7 +34,7 @@ and East 2. Choosing id plus region instead keeps four distinct keys.
 - The operation order is filters, duplicate selection, sort, then summary.
   First/last uses saved row order among rows surviving filters, never sort order.
 - Matching uses exact displayed text, with case and whitespace significant.
-  Number 1 and text `1` match; `01` differs. Empty cells and empty text match.
+  Number 1 and text `1` match. `01` differs. Empty cells and empty text match.
   Formulas use cached displayed values without recalculation. Key matching does
   not change the type or value of the selected record in typed downloads.
 - Composite keys encode field boundaries, quotes, newlines and Unicode safely.
@@ -45,7 +45,7 @@ and East 2. Choosing id plus region instead keeps four distinct keys.
   choosing a representative.
 - Selection and filters survive links and reload through URL parameters. Reset
   all clears them while retaining the current worksheet. Each request rereads
-  the saved source; later edits can change the result. Column selections refer
+  the saved source, later edits can change the result. Column selections refer
   to positions, so reselect keys after changing source column order.
 - Invalid active keys or unknown views produce a clear error. Switch to All rows
   or Reset all to recover. All rows does not apply stale key selections.

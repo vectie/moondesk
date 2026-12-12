@@ -133,7 +133,7 @@ Local fixtures can qualify selection, dossier review, and paper-portfolio UI.
 They cannot qualify licensed production data, an investment edge, or real
 trading. The expected visible recommendation includes security, observation
 price, target price/range, invalidation, expected return, horizon, and planned
-exit conditions; it is not a guaranteed sale time or return.
+exit conditions, it is not a guaranteed sale time or return.
 
 The installed v2 fixture currently uses a separately named 40–65-session
 strategy. It must not be represented as the earlier 2–20-session proposal
@@ -240,14 +240,14 @@ evidence.
 
 Every interproduct transition should expose:
 
-1. the exact operation identifier;
-2. input and output schema versions;
-3. source, retrieval, and effective timestamps where relevant;
-4. authority and claim ceiling;
-5. adapter identity and health evidence;
-6. attempt/run identity;
-7. durable artifact or evidence reference;
-8. named review requirement and receipt;
+1. the exact operation identifier.
+2. input and output schema versions.
+3. source, retrieval, and effective timestamps where relevant.
+4. authority and claim ceiling.
+5. adapter identity and health evidence.
+6. attempt/run identity.
+7. durable artifact or evidence reference.
+8. named review requirement and receipt.
 9. product owning the next state.
 
 If a UI cannot show which product owns the next state, the interaction is not

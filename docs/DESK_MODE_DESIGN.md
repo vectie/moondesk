@@ -31,7 +31,7 @@ The missing neutral layer is a filesystem-style browser:
 - choose a file or directory as context
 - then open Wiki or Code activity for that same selected context
 
-This makes MoonDesk the shell, not merely a Wiki/Code toggle.
+This makes MoonDesk the shell, more than a Wiki/Code toggle.
 
 ## Product Boundary
 
@@ -110,7 +110,7 @@ Recommended first screen for `Desk`:
 ```
 
 The first implementation can reuse the existing workspace list and
-`DeskFileEntry` entries. A deeper tree can come later; the first version only
+`DeskFileEntry` entries. A deeper tree can come later, the first version only
 needs to make directory navigation and metadata inspection obvious.
 
 ## Navigation Semantics
@@ -149,7 +149,7 @@ Use the existing MoonDesk API first:
 - `GET /api/workspaces/:id/preview?path=...`
 
 If the current entry records do not expose enough metadata, extend the
-host-side DTOs deliberately rather than reaching around the virtual filesystem
+host-side DTOs deliberately instead of reaching around the virtual filesystem
 from the UI.
 
 The initial Desk mode should be implemented in `ui/rabbita-desk/main` as a

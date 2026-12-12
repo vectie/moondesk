@@ -25,7 +25,7 @@ in its original order, with the matching lookup fields appended.
 3. Set **Source key** to `customer` and **Lookup key** to `id`, then choose
    **Enrich table**. The key names need not be the same.
 4. Inspect 4 matched and 2 unmatched source records, plus 1 unused lookup
-   record. The two orders for `001` both receive Acme's name; neither source
+   record. The two orders for `001` both receive Acme's name, neither source
    row is removed or multiplied. A missing customer and a blank key stay
    present and marked `Unmatched`.
 5. Choose **Export enriched CSV** or **Export enriched XLSX**. Both contain the
@@ -37,7 +37,7 @@ exact named worksheet. **Open worksheets** clears the key choices so you can
 select keys in the new schemas. Opening another lookup file also clears its
 worksheet and both key choices. The source worksheet remains selected.
 The selected paths, worksheet names and exact key names travel in forms and
-download links; reload repeats that selection. **Return to the source table**
+download links, reload repeats that selection. **Return to the source table**
 returns to its original path and selected worksheet. Prior filters, sorting
 and grouping do not apply: enrichment reads all saved source records.
 
@@ -49,11 +49,11 @@ and grouping do not apply: enrichment reads all saved source records.
 - Source keys may repeat. Blank or whitespace-only source keys stay unmatched,
   as do keys absent from the lookup. No source record is dropped.
 - Keys match exact displayed text, including case and whitespace. `001` differs
-  from `1`; numeric `1` and text `1` match. No fuzzy matching, trimming or
+  from `1`, numeric `1` and text `1` match. No fuzzy matching, trimming or
   case-folding is performed. JSON null displays as `null`, not a blank key.
 - `Match` distinguishes a missing lookup from a matched record with blank
   fields. `Source record` and `Lookup record` identify one-based data records,
-  excluding the header; JSONL blank lines are not records. Their exported
+  excluding the header, JSONL blank lines are not records. Their exported
   headers include each source path and selected worksheet name.
 - `Source:` and `Lookup:` prefixes distinguish every original field, including
   both selected key columns and fields with the same name on the two sides.
@@ -63,11 +63,11 @@ and grouping do not apply: enrichment reads all saved source records.
   are not appended to the output.
 - All displayed input values export as text in XLSX, including leading zeroes,
   formula-looking strings, dates, amounts and booleans. Only record references
-  are numeric cells. This avoids changing identifiers; convert selected amount
+  are numeric cells. This avoids changing identifiers, convert selected amount
   columns explicitly in your spreadsheet if you need arithmetic afterward.
   CSV carries no types. Import it as text when exact identifiers matter, and
   follow your spreadsheet application's formula-interpretation precautions.
-- Empty sources with headers produce a headers-only download; an empty lookup
+- Empty sources with headers produce a headers-only download, an empty lookup
   with headers leaves every source row unmatched. A table without any columns
   cannot provide a key and must be given a header before enrichment.
 
@@ -82,12 +82,12 @@ editing, type-fidelity merge, network integration or source writeback is
 provided.
 
 Output is bounded to 1,000 columns and one million cells including its header.
-Existing input reader limits still apply. All rows render together; this is
+Existing input reader limits still apply. All rows render together, this is
 for modest local saved files. Files are reread on every request, so a download
 may reflect an edit saved after the page opened. It is not a pinned snapshot.
-A renamed or removed selected key or lookup worksheet produces a clear error;
+A renamed or removed selected key or lookup worksheet produces a clear error.
 reopen the lookup or change the keys to recover. An unavailable source file or
-source worksheet uses the existing table-reader error response; reopen it
+source worksheet uses the existing table-reader error response, reopen it
 from the Desk tab. Paths remain inside the selected workspace.
 
 ## HTTP and focused verification
@@ -96,7 +96,7 @@ The existing `GET /api/workspaces/<id>/json-table` route accepts `lookup=1`,
 source `path`, `lookup_path`, optional `sheet` and `lookup_sheet`, exact header
 names `source_key` and `lookup_key`, and `format=html|csv|xlsx`. URL-encode
 paths, key names and worksheet names. Missing lookup/key selections open an
-HTML chooser; invalid selections produce HTTP 400 with a recoverable form.
+HTML chooser, invalid selections produce HTTP 400 with a recoverable form.
 Incomplete or invalid downloads return HTTP 400.
 
 `internal/moonwiki/workspace_table_lookup_wbtest.mbt` exercises repeated source

@@ -2,7 +2,7 @@
 
 Historical evidence as of 2026-07-27, not current implementation status. Old
 MoonCode plans named below were removed during the 2026-11-04 documentation
-cleanup; their contents remain in Git history. Current MoonCode ownership and
+cleanup, their contents remain in Git history. Current MoonCode ownership and
 next work are described in [MoonCode Workspace](MOONCODE.md).
 
 ## Scope and evidence boundary
@@ -17,7 +17,7 @@ Confirmed local evidence is deliberately bounded:
   tests**, with **zero warnings**.
 - **3/3 localization tests** are recorded.
 - The baseline metrics and source-ownership inventory are complete.
-- The MoonCode public-surface inventory and typed-contract target are complete;
+- The MoonCode public-surface inventory and typed-contract target are complete.
   implementation of that target has **not started**.
 - [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) is active for pull
   requests and pushes and invokes `scripts/validate.sh full`. GitHub retains a

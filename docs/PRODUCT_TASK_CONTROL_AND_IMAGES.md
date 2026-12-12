@@ -28,7 +28,7 @@ MoonDesk integration:
   `POST /api/mooncode/sessions/:id/task-controls` through authenticated native
   control transport, resolving the session's actual book root.
 - `ui/rabbita-desk/mooncode-task-controls-runtime.js` mounts on
-  `[data-mooncode-task-controls][data-session-id]`; bootstrap calls
+  `[data-mooncode-task-controls][data-session-id]`, bootstrap calls
   `installMoonCodeTaskControls()` and loads `styles/mooncode-task-controls.css`.
 - The Code view mounts the panel above the transcript. Disclosure state and
   unsaved field drafts survive periodic refreshes.
@@ -53,9 +53,9 @@ MoonClaw runtime files:
 
 The desktop requires an updated MoonClaw binary containing these routes. Image
 and provider voice features need a configured provider/account supporting the
-respective API. They reuse provider configuration; no additional image/voice
+respective API. They reuse provider configuration, no additional image/voice
 credential store is introduced. Generated PNG files live in the selected book's
-`artifacts/images/`; General chat images use its native session book and can
+`artifacts/images/`, General chat images use its native session book and can
 still be previewed and downloaded through the task-control endpoint.
 
 Conversation forks share book files. They do not rewind file changes or create
@@ -70,7 +70,7 @@ MCP HTTP/session flow and AGENTS reload, Responses image generation/editing
 and saved PNG bytes. The follow-up focused suite also passed **9/9**, covering
 the added Guide now transition, image download, realtime ephemeral credentials
 and hybrid embeddings. Fixtures
-use local HTTP servers and temporary books; no paid provider call is used.
+use local HTTP servers and temporary books, no paid provider call is used.
 
 JavaScript syntax checks pass for the task controls runtime. MoonBit formatting
 and package interface generation are part of final integration validation.

@@ -6,7 +6,7 @@ Evidence date: 2026-07-28, clean `github/main` worktree on branch `codex/moondes
 
 ## Measurement method and caveat
 
-Counts below are repository-owned MoonBit files: `.git`, `.mooncakes`, `ui/rabbita-desk/.mooncakes`, and `vendor` are excluded. A test file ends in `_test.mbt` or `_wbtest.mbt`; all other `.mbt` files are production sources. Lines are physical lines from `wc -l`.
+Counts below are repository-owned MoonBit files: `.git`, `.mooncakes`, `ui/rabbita-desk/.mooncakes`, and `vendor` are excluded. A test file ends in `_test.mbt` or `_wbtest.mbt`, all other `.mbt` files are production sources. Lines are physical lines from `wc -l`.
 
 Reproduce the inventory from the repository root:
 
@@ -69,7 +69,7 @@ No local MoonDesk imports: root package, mooncode/core, packapp, plugin/moongate
 
 ### Edge classification
 
-An edge can carry more than one concern; classifications describe why the dependency is relevant to Phase 4.
+An edge can carry more than one concern, classifications describe why the dependency is relevant to Phase 4.
 
 | Class | Current edges / imports | Present responsibility |
 | --- | --- | --- |
@@ -83,9 +83,9 @@ An edge can carry more than one concern; classifications describe why the depend
 
 ## Ownership findings
 
-- `core` owns public desktop DTOs and is correctly below adapters, host logic, runtime code, and UI. Public concrete desktop types must remain in the package consumers name as `@desk`, rather than migrating into an `internal/*` implementation package.
-- `internal/moonwiki` is currently a host facade **and** the owner of workspace filesystem operations, HTTP handlers, review diff calculation, book creation/patterns, portable packaging, service lifecycle, and runtime adapters. Its 105 production files demonstrate the Phase 4 structural concern even though its generated interface is only 66 lines.
-- `ui/rabbita-desk/main` combines state, effects, transport commands, and rendering in 103 production files. Its generated interface is 245 lines. Phase 4 requires explicit state contracts before package extraction; this map therefore proposes no UI package split.
+- Package `core` owns public desktop DTOs and is correctly below adapters, host logic, runtime code, and UI. Public concrete desktop types must remain in the package consumers name as `@desk`, instead of migrating into an `internal/*` implementation package.
+- Package `internal/moonwiki` is currently a host facade **and** the owner of workspace filesystem operations, HTTP handlers, review diff calculation, book creation/patterns, portable packaging, service lifecycle, and runtime adapters. Its 105 production files demonstrate the Phase 4 structural concern even though its generated interface is only 66 lines.
+- Package `ui/rabbita-desk/main` combines state, effects, transport commands, and rendering in 103 production files. Its generated interface is 245 lines. Phase 4 requires explicit state contracts before package extraction, this map therefore proposes no UI package split.
 - Generated interfaces are tracked one-for-one for all 17 repository-owned packages. They are the review signal for concrete public ownership: a behavior-preserving extraction must add only the intended target API and must not accidentally transfer or expose unrelated desktop/UI types. Current breadth signals include `mooncode/core/pkg.generated.mbti` (1,017 lines), `core/pkg.generated.mbti` (418), UI (245), and `internal/moonwiki` (66).
 
 ## Same-package cycles hidden by compilation-unit sharing
@@ -94,8 +94,8 @@ These are responsibility cycles, not manifest cycles. They become illegal packag
 
 1. **Workspace filesystem ↔ HTTP transport.** `review_diff_handlers.mbt` parses an HTTP query, resolves workspace paths and reads files, computes a line diff, and writes JSON. `api_workspace_router.mbt` directly calls that handler. Extracting the whole file would make a review package depend upward on HTTP/workspace facade services while the facade depends downward on review.
 2. **Workspace domain creation ↔ filesystem ↔ transport.** `workspace_creation_handlers.mbt` and `workspace_create_entry_handlers.mbt` combine body/JSON handling, workspace DTO lookup, path rules, file mutation, and HTTP error responses. A naive “workspace” move would pull transport down or require callbacks back into `internal/moonwiki`.
-3. **UI state/effects ↔ rendering.** View files pattern-match same-package model records and emit messages whose updates issue HTTP effects; update files also encode cross-surface navigation assumptions. Splitting views first would expose broad internal UI concrete types and create pressure for rendering/state mutual imports.
-4. **Service lifecycle ↔ route facade.** MoonClaw/MoonTown lifecycle and process helpers share route, JSON, status, filesystem, and daemon helpers in `internal/moonwiki`. Moving routers and lifecycle together would preserve breadth; moving only lifecycle without a typed service boundary would invite a facade callback cycle.
+3. **UI state/effects ↔ rendering.** View files pattern-match same-package model records and emit messages whose updates issue HTTP effects, update files also encode cross-surface navigation assumptions. Splitting views first would expose broad internal UI concrete types and create pressure for rendering/state mutual imports.
+4. **Service lifecycle ↔ route facade.** MoonClaw/MoonTown lifecycle and process helpers share route, JSON, status, filesystem, and daemon helpers in `internal/moonwiki`. Moving routers and lifecycle together would preserve breadth, moving only lifecycle without a typed service boundary would invite a facade callback cycle.
 
 ## Intended dependency directions and extraction constraints
 
@@ -110,14 +110,14 @@ cmd/main -> host facade; host facade -> services/adapters; never the reverse
 Constraints:
 
 1. Lower packages must not import `internal/moonwiki`, `cmd/main`, or UI rendering.
-2. HTTP request/connection types remain in the route facade; filesystem access remains in workspace/service owners; pure calculations accept values and return typed values.
+2. HTTP request/connection types remain in the route facade, filesystem access remains in workspace/service owners, pure calculations accept values and return typed values.
 3. A package owns every public concrete type its callers construct, inspect, match, or invoke methods on. `core` continues to own public desktop DTOs. An extracted internal package may expose a narrow result type that it semantically owns, but must not become owner of `DeskWorkspace`, route DTOs, or UI model/message types.
-4. Extract host-side pure leaves before filesystem services, then typed services before thinning routes. For UI, first define shell/workspace/Wiki/Code/Town/Flow/setup state and message/effect ownership inside the existing package; only then evaluate package boundaries.
+4. Extract host-side pure leaves before filesystem services, then typed services before thinning routes. For UI, first define shell/workspace/Wiki/Code/Town/Flow/setup state and message/effect ownership inside the existing package, only then evaluate package boundaries.
 5. Each extraction must preserve black-box behavior, add a generated interface for the target package, and avoid unrelated generated-interface changes.
 
 ## First extraction proposal: pure review line-diff calculation
 
-**Proposal only; do not implement before independent review.**
+**Proposal only, do not implement before independent review.**
 
 | Item | Boundary |
 | --- | --- |
@@ -130,7 +130,7 @@ Constraints:
 | Validation commands | With a compatible repository toolchain: `moon check --target native`; targeted `moon test internal/review`; targeted `moon test internal/moonwiki`; full `moon test --target native`; `moon info`; then verify only the intended new `internal/review/pkg.generated.mbti` and deliberate `internal/moonwiki/pkg.generated.mbti` change. UI JS behavior is not touched, but repository gate policy may additionally run its normal UI check/test. |
 | Rollback signal | Roll back if the target imports HTTP/filesystem/runtime/UI packages, the facade must expose unrelated private types, endpoint JSON changes, either focused test boundary fails, any unrelated generated interface changes, or a local package cycle appears. |
 
-This is the smallest useful first extraction because the four calculation helpers are deterministic and already isolated behind one production call; two focused tests exist; no filesystem, async, HTTP connection, workspace DTO, runtime, or UI type must cross the new boundary. It creates a real package seam and black-box test boundary while leaving route assembly and product behavior intact. Extracting all of `review_diff_handlers.mbt` would be larger and would violate the desired transport/filesystem/domain direction.
+This is the smallest useful first extraction because the four calculation helpers are deterministic and already isolated behind one production call, two focused tests exist, no filesystem, async, HTTP connection, workspace DTO, runtime, or UI type must cross the new boundary. It creates a real package seam and black-box test boundary while leaving route assembly and product behavior intact. Extracting all of `review_diff_handlers.mbt` would be larger and would violate the desired transport/filesystem/domain direction.
 
 ## Review gate
 
@@ -148,7 +148,7 @@ internal/moonwiki -> internal/preview  (content type and isolation headers)
 internal/moonwiki -> internal/town     (platform/install/config evidence)
 ```
 
-`internal/review` owns `ReviewDiffSummary`; `internal/preview` and
+`internal/review` owns `ReviewDiffSummary`. `internal/preview` and
 `internal/town` expose value-only policy functions. HTTP request/connection
 types, workspace DTOs, JSON response assembly, filesystem operations, and
 route assembly remain in `internal/moonwiki`. Its generated interface remains
@@ -162,14 +162,14 @@ search now own their state/reducers, and Source Pane owns a private reducer with
 generation, workspace, session, and path identity checks. Delayed results
 cannot mutate a rebound surface. The generated UI interface no longer publishes constructors, fields, variants,
 or reducer functions for Source Pane. MoonBit retains four opaque private type
-names because the package entry-point model references them; they expose no
+names because the package entry-point model references them, they expose no
 helper structure or callable API.
 
 The largest suites are organized by behavior through focused files including
 `moonclaw_setup_auth_wbtest.mbt`, `flow_canvas_state_wbtest.mbt`,
 `workspace_preview_contract_wbtest.mbt`, `source_pane_wbtest.mbt`, and the
 surface-specific state suites. The historical aggregate files remain owning
-integration suites; no test was duplicated merely to reduce a line count.
+integration suites, no test was duplicated merely to reduce a line count.
 
 Measured on 2026-07-30 with `moon 0.1.20260713` after a warm clean check:
 
@@ -186,9 +186,9 @@ Owning validation passed with `internal/moonwiki` 152/152, UI main 381/381,
 repository native 319/319, and validation UI 486/486. The Desk API product
 smoke passed against a temporary suite. The full validator reached its final
 clean-tree assertion after checks, tests, localization, verifier tests, build,
-and interface verification; that assertion correctly reported the five
+and interface verification, that assertion correctly reported the five
 intentional Phase 4 files as dirty before commit.
 
 The prerequisite baseline had no successful timing because its older toolchain
-rejected `pkgtype`; these successful sub-second measurements therefore replace,
+rejected `pkgtype`, these successful sub-second measurements therefore replace,
 claimed or hidden.

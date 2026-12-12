@@ -25,16 +25,16 @@ for different work without repeatedly rewriting or saving the creator.
 ## Recovery and limits
 
 - Changing an input removes the preview and blocks preparation until a fresh
-  preview is created. Literal replacement is single-pass; braces, `$` or markup
+  preview is created. Literal replacement is single-pass, braces, `$` or markup
   within values are data, never additional template evaluation or HTML.
 - Every input is required, maximum 4,000 characters. Templates and filled tasks
-  each have an 8,000-character limit; the complete chat brief remains bounded by
+  each have an 8,000-character limit, the complete chat brief remains bounded by
   the existing 48,000-character limit. Invalid templates cannot be created or
   loaded from saved storage. There are no expressions, defaults or hidden inputs.
-- Input values and previews are page-session-only. Close/Escape retains them;
+- Input values and previews are page-session-only. Close/Escape retains them.
   reload, switching creators, starting a new draft, or revising clears them.
   The task inputs are not saved to browser storage. Preparing the task intentionally
-  stages its values in chat; ordinary chat persistence and submission rules apply.
+  stages its values in chat, ordinary chat persistence and submission rules apply.
 - Preparation is single-flight. While the catalog refresh is pending, input
   editing is blocked. Closing cancels stale completion. Missing Books, changed
   versions/capabilities and existing native unsaved-work errors preserve the
@@ -44,7 +44,7 @@ for different work without repeatedly rewriting or saving the creator.
   remain illustrative context and handoffs remain unchanged. A source specialist's
   own form does not become another invocation inside a composition.
 - Preparation is not execution, successful output, adoption or new authority.
-  MoonClaw remains the runtime; MoonBook/Bookkeeper own accepted knowledge.
+  MoonClaw remains the runtime, MoonBook/Bookkeeper own accepted knowledge.
 
 ## Source grounding and qualification
 

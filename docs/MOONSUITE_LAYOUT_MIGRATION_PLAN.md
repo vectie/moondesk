@@ -1,6 +1,6 @@
 # MoonSuite Layout Migration Plan
 
-**Historical status:** This document records the MoonSuite layout migration history; it is not the active MoonDesk productization program.
+**Historical status:** This document records the MoonSuite layout migration history, it is not the active MoonDesk productization program.
 
 This plan makes MoonSuite v2 the fresh default filesystem contract. There is no
 legacy compatibility target for new writes: MoonDesk should initialize and use a
@@ -113,7 +113,7 @@ being migrated.
 Phase 4.5 started in MoonLib with `vectie/moonlib/moonsuite`, which defines
 artifact classes, suite root paths, book paths, product-home paths, suite temp
 paths, external-tool homes, suite manifest JSON, and product registry JSON. The
-package is available through MoonLib `0.1.3`; that version adds both
+package is available through MoonLib `0.1.3`, that version adds both
 book-root-derived and workspace-root-derived suite/product path constructors so
 products can receive either `books/<book-id>` workspaces or standalone book
 roots and still derive the correct owning suite product home. MoonDesk depends
@@ -130,7 +130,7 @@ pattern instead of carrying independent string contracts.
   runtime paths, old global SDK E1 temp files, and book-local
   `.moonclaw/providers.json` / `.moonclaw/mooncode/sessions` drift under
   `books/<book-id>`. MoonGate remains an observer/reporter over the shared
-  contract rather than the source of path definitions. Validation for the latest
+  contract instead of the source of path definitions. Validation for the latest
   MoonGate slice: `moon fmt`, `moon info`, `moon check`, and `moon test` with
   `774/774` tests passing.
 - MoonGate commit `26531ce` removes the remaining empty-root MoonSuite
@@ -162,7 +162,7 @@ pattern instead of carrying independent string contracts.
   `moontown_product_*` helpers now derive from the active working directory,
   and new explicit `*_for_workspace_root` helpers prove that a
   `books/<book-id>` root resolves to the suite-level
-  `.moonsuite/products/moontown` home rather than a nested book-local
+  `.moonsuite/products/moontown` home instead of a nested book-local
   `.moonsuite`. Default runtime path tests now compare against storage-derived
   product artifacts instead of stale relative `.moonsuite/...` literals.
   Validation for this slice: MoonTown `moon fmt`, `moon info`, `moon check`,
@@ -173,7 +173,7 @@ pattern instead of carrying independent string contracts.
   string logic while preserving both standalone roots such as `/tmp/wiki` and
   suite book roots such as `/tmp/suite/books/research-wiki`. Validation for this
   slice: MoonLib `moon fmt`, `moon info`, `moon check`, `moon test` with
-  `35/35` tests passing and `moon publish`; MoonBook `moon update`,
+  `35/35` tests passing and `moon publish`, MoonBook `moon update`,
   `moon fmt`, `moon info`, `moon check`, and `moon test` with `198/198` tests
   passing.
 - MoonBook commit `ce5224d` removes the remaining active hidden `.moonbook`
@@ -195,17 +195,17 @@ pattern instead of carrying independent string contracts.
   `@moonsuite.product_tmp_dir`, and `@moonsuite.book_artifact` instead of
   product-local string concatenation. Validation for this slice: MoonFish
   `moon update`, `moon fmt`, `moon info`, `moon check`, and `moon test` with
-  `144/144` tests passing; MoonMoon `moon update`, `moon fmt`, `moon info`,
+  `144/144` tests passing, MoonMoon `moon update`, `moon fmt`, `moon info`,
   `moon check`, and `moon test` with `143/143` tests passing.
 - MoonFish commit `31dab53` and MoonMoon commit `b7027a9b` remove the active
   empty-root MoonSuite constructors from their root product-home facades. Both
   products now expose explicit `*_for_workspace_root` helpers for product state,
   service, cache, temp, accepted MoonBook output, and the aggregate product-home
-  payload; suite-hosted book roots under `books/<book-id>` are tested to resolve
+  payload, suite-hosted book roots under `books/<book-id>` are tested to resolve
   to suite-level `.moonsuite/products/...` and `.tmp/products/...` paths while
   preserving standalone relative defaults. Validation for this slice: MoonFish
   `moon fmt`, clean `moon info`, `moon check`, `moon test` with `144/144` tests
-  passing, and `git diff --check`; MoonMoon `moon fmt`, `moon info`,
+  passing, and `git diff --check`, MoonMoon `moon fmt`, `moon info`,
   `moon check`, `moon test` with `143/143` tests passing, and
   `git diff --check` (`moon info`/`moon check` still report the pre-existing
   unused warnings in generated Noetix suite-preview evidence).
@@ -341,7 +341,7 @@ pattern instead of carrying independent string contracts.
   prompt until MoonClaw streams real runtime events or an assistant reply. The
   local-unavailable MoonClaw fallback also stops appending a second prompt-shaped
   command event with `Local agent is not reachable yet...` as its detail when
-  the original prompt command has already been recorded; that text remains
+  the original prompt command has already been recorded, that text remains
   status metadata instead of conversation content.
   Validation for this slice: MoonDesk `moon fmt`, `moon info`, `moon check`,
   `moon test` with `458/458` tests passing, `npm run build`,
@@ -349,7 +349,7 @@ pattern instead of carrying independent string contracts.
   `http://127.0.0.1:4535/?activity=code` showing no `Working on it...` or
   saved-local-agent message.
 - MoonDesk workspace kind naming now treats the root workspace as a MoonSuite
-  root rather than a MoonTown root. The shared `WorkspaceKind` variant is
+  root instead of a MoonTown root. The shared `WorkspaceKind` variant is
   `SuiteRoot`, general MoonCode and empty-library discovery use that variant,
   the Rabbita workspace label renders `suite`, and `docs/STATUS.md` describes
   the active MoonSuite root instead of a `.moontown`-gated root. Validation for
@@ -388,7 +388,7 @@ pattern instead of carrying independent string contracts.
   discovery, gateway config discovery, provider tasks, external proposal
   packets, provider resource listing, and provider resource reading. Fresh
   default readers now derive `providers.json` and `moonclaw.json` through
-  `@moonsuite.product_artifact_for_workspace_root`; legacy
+  `@moonsuite.product_artifact_for_workspace_root`, legacy
   `.moonclaw/providers.json`, `.moonclaw/moonclaw.json`, and bare
   `moonclaw.json` fixtures remain only as negative/legacy-ignore test inputs.
   Validation for this slice: MoonClaw `moon fmt`, `moon info`, `moon check`,
@@ -628,7 +628,7 @@ Phase 7 MoonDesk UI update slice:
 ## Phase 8: Test Gates
 
 Phase 8 turns the migration into enforceable gates. The goal is not to add a
-large pile of shallow tests; it is to prove that every product derives the fresh
+large pile of shallow tests, it is to prove that every product derives the fresh
 layout from the shared MoonLib contract and that MoonDesk, MoonCode, Lepusa, and
 service daemons behave correctly from a brand-new suite root.
 
@@ -710,7 +710,7 @@ Phase 8 operating rules:
   and the packaged sidecar.
 - Add residual-scan rules only for stale behavior that should never return in
   active fresh-path code.
-- Do not keep compatibility tests for old hidden roots as successful behavior;
+- Do not keep compatibility tests for old hidden roots as successful behavior.
   keep them only as negative tests or drift-detection tests.
 - Every new Phase 8 slice must record the exact commands that passed in this
   section before the slice is treated as closed.
@@ -803,7 +803,7 @@ Scope:
   `.moonsuite/products/moonclaw`.
 - Add MoonTown tests proving daemon state, progress state, and service status
   resolve under `.moonsuite/products/moontown`.
-- Assert missing daemon/config cases return explicit status objects rather than
+- Assert missing daemon/config cases return explicit status objects instead of
   vague queueing or "local agent unavailable" copy.
 - Assert both suite root and selected `books/<book-id>` roots resolve service
   config to the owning suite product home.
@@ -864,7 +864,7 @@ Scope:
 - Assert the packaged app points its sidecar at the fresh root, serves the
   production Rabbita bundle, and reaches the same health/readiness endpoints.
 - Run both a populated MoonBook projection scenario and an empty selected-folder
-  scenario; the empty case must prove the packaged sidecar creates the
+  scenario, the empty case must prove the packaged sidecar creates the
   MoonSuite layout itself.
 - Verify Desk and Code modes render from the packaged runtime, not only the
   local `moon run cmd/main -- serve` path.
@@ -959,7 +959,7 @@ MoonDesk gate commands:
   product-home behavior across MoonTown, MoonClaw, MoonBook, MoonRobo,
   MoonFish, MoonMoon, MoonChat, MoonVis, MoonGate, and Lepusa.
 - `bash scripts/lepusa_fresh_books_smoke.sh` can be run alone to validate the
-  Lepusa packaged runtime against both populated and empty fresh-suite roots;
+  Lepusa packaged runtime against both populated and empty fresh-suite roots.
   pass `populated` or `empty` to isolate one scenario.
 
 Acceptance:
@@ -988,7 +988,7 @@ Phase 8 gate-hardening evidence:
 
 - MoonDesk commit `8feb13de` stabilizes MoonCode browser-smoke ordering. New
   chat draft transcripts now stay selected from local pending prompt state
-  rather than incidental composer status text, pending prompts always render a
+  instead of incidental composer status text, pending prompts always render a
   folded `Prompt queued` thinking row before fast backend answers, and browser
   smoke diagnostics report transcript state on ordering failures. Validation
   passed with Rabbita JS tests (`451/451`), production bundle build,
@@ -1000,7 +1000,7 @@ Phase 8 gate-hardening evidence:
   scenarios against separate fresh MoonSuite roots, proving populated-library
   navigation plus empty `books/` bootstrap/create behavior in the production
   bundle. Validation passed with `bash scripts/desk_mode_browser_smoke.sh` and
-  `bash scripts/phase8_migration_gates.sh full`; the full gate also passed
+  `bash scripts/phase8_migration_gates.sh full`, the full gate also passed
   MoonDesk native tests (`465/465`), Rabbita JS tests (`451/451`), API smoke,
   MoonLib consumer pins, residual scans, core-boundary validation,
   cross-product fresh-suite smoke, and Lepusa fresh-books smoke.
@@ -1066,7 +1066,7 @@ Phase 9 completion criteria:
   helpers or warning copy such as the old dedicated-workspace fallback.
 - MoonDesk command surfaces that create or package live app roots use a
   selected/configured MoonSuite root, `MOONDESK_WORKSPACE_ROOT`, or the fresh
-  default `~/moonsuite`; they do not infer the retired home-derived workspace
+  default `~/moonsuite`, they do not infer the retired home-derived workspace
   name.
 - Any remaining legacy strings are explicitly scoped to drift detection or
   negative smoke assertions.
@@ -1095,13 +1095,13 @@ Phase 9 cutover evidence:
   `scripts/validate_moonsuite_contract_rollout.sh` and wires it into the Phase
   8 and Phase 9 gates. The validator checks MoonLib `0.1.8` as the single
   owner of `ProductHome`, workspace-root suite normalization, product artifact
-  constructors, accepted-output paths, and the default product registry;
+  constructors, accepted-output paths, and the default product registry.
   verifies MoonDesk consumes those contracts through the MoonWiki layout facade
-  and `core/paths.mbt`; and scans MoonLib, MoonDesk, MoonRobo, MoonTown,
+  and `core/paths.mbt`, and scans MoonLib, MoonDesk, MoonRobo, MoonTown,
   MoonClaw, MoonGate, MoonBook, MoonFish, MoonMoon, MoonChat, MoonVis, and
   Lepusa active source for unapproved direct `.moonsuite/products` or
   `.tmp/products` product-home formulas. The only active-source mirror allowed
-  is MoonVis's frontend-only layout module; concrete smoke scripts may still
+  is MoonVis's frontend-only layout module, concrete smoke scripts may still
   assert filesystem effects and absence of stale homes.
 - This Phase 9 default-root cleanup removes the retired MoonDesk CLI fallback
   from `$HOME` or `USERPROFILE` to the old workspace folder name. `serve`,
@@ -1162,7 +1162,7 @@ Completed slices:
   `@moonsuite.product_artifact_for_workspace_root` through its MoonWiki adapter
   for scoped Desk trash state. Workspace trash files and receipts now live under
   `.moonsuite/products/moondesk/trash`, even when the selected workspace is a
-  suite-hosted `books/<book-id>` MoonBook; restore/listing resolve only that
+  suite-hosted `books/<book-id>` MoonBook, restore/listing resolve only that
   MoonDesk product-home prefix instead of treating old `.moontown/trash` paths
   as valid workspace paths. MoonCode capability copy and README service
   descriptor copy now name the current product-home paths. Validation for this
@@ -1179,7 +1179,7 @@ Completed slices:
   paths through MoonLib workspace-root constructors. The internal MoonCode
   package now exposes workspace-root APIs for all session sidecar paths, and
   MoonWiki read/write handlers use them so suite-hosted `books/<book-id>` roots
-  write to suite-level `.moonsuite/products/mooncode/sessions` rather than a
+  write to suite-level `.moonsuite/products/mooncode/sessions` instead of a
   nested book-local product home. Validation passed with MoonDesk `moon fmt`,
   `moon info`, `moon check`, `moon test` (451/451), targeted old-join scan
   clean, and `git diff --check`.
@@ -1224,7 +1224,7 @@ Completed slices:
   the owning suite root, while accepted output remains in
   `books/<book-id>/outputs/<product>`. Validation passed with MoonFish
   `moon fmt`, clean `moon info`, `moon check`, `moon test` (144/144), and
-  `git diff --check`; MoonMoon `moon fmt`, `moon info`, `moon check`,
+  `git diff --check`, MoonMoon `moon fmt`, `moon info`, `moon check`,
   `moon test` (143/143), and `git diff --check` with only the pre-existing
   unused warnings from generated Noetix suite-preview evidence.
 - Lepusa exposes a root product-home contract for
@@ -1233,7 +1233,7 @@ Completed slices:
 - Lepusa commit `32b21b7` turns that root contract from local string
   concatenation into a MoonLib adapter. The public API now exposes explicit
   workspace-root variants for state, service, runtime, update metadata, temp,
-  and the aggregate `LepusaMoonSuiteProductHome`; coverage proves a
+  and the aggregate `LepusaMoonSuiteProductHome`, coverage proves a
   suite-hosted book root maps those product-owned paths to the suite root. The
   slice also stabilizes the native auto-launch status test so unsupported host
   platforms assert the explicit unavailable error instead of expecting a native
@@ -1255,7 +1255,7 @@ Completed slices:
 - The Rabbita/MoonTown Vite bridge serves town snapshots, live autonomy,
   standing goals, watcher ledgers, operator-request queues, book-template
   queues/configs, civic status, editor pipeline state, MoonDesk bridge records,
-  and book-result records from `.moonsuite/products/moontown`; generated
+  and book-result records from `.moonsuite/products/moontown`, generated
   MoonBook projection discovery remains on the existing book workspace root
   until the book-layout cutover.
 - MoonTown final-integration installs write the Wenyu integration status file
@@ -1270,16 +1270,16 @@ Completed slices:
   path coverage and operator docs updated to the product-home path.
 - MoonTown PlanBook/editor operator copy now names
   `.moonsuite/products/moontown` for live-autonomy, town-journal, PlanBook
-  autonomy/repair/validation, and editor-pipeline state; focused tests assert
+  autonomy/repair/validation, and editor-pipeline state, focused tests assert
   the generated copy no longer emits the old product-runtime paths.
 - MoonTown README, frontend, usage, doc-structure, and generated cookbook copy
   now point standing-goal/watch ledgers, operator request queues,
   book-template request/config/event files, MoonDesk bridge records, and
-  book-result bridges at `.moonsuite/products/moontown`; cookbook tests assert
+  book-result bridges at `.moonsuite/products/moontown`, cookbook tests assert
   the generated book-template flow no longer emits the legacy inbox path.
 - MoonTown's MoonBook catalog default now writes
   `.moonsuite/products/moontown/moonbooks.json`, matching MoonDesk's bridge
-  path; adapter tests assert the default and book-quality status tests no
+  path, adapter tests assert the default and book-quality status tests no
   longer depend on a repo-local legacy catalog fixture.
 - MoonClaw stores MoonCode durable session sidecars under
   `.moonsuite/products/moonclaw/mooncode/sessions`, advertises that path in its
@@ -1316,7 +1316,7 @@ Completed slices:
   `git diff --check`.
 - MoonClaw commit `b81315ba` moves OAuth credential stores, starter attachment
   materialization, provider-task runtime artifacts, and MoonCode watcher state
-  under `.moonsuite/products/moonclaw`; worktree scratch directories now use
+  under `.moonsuite/products/moonclaw`, worktree scratch directories now use
   the suite temp lane at `.tmp/products/moonclaw/worktrees`. Focused tests
   assert the product-home/temp paths and absence of the old `.moonclaw` or
   `.moonclaw-worktrees` write locations. Validation passed with MoonClaw
@@ -1335,14 +1335,14 @@ Completed slices:
   security/onboarding runtime config loading, and security pairing/approval
   persistence. Root-local `moonclaw.json`, nested `.moonclaw/moonclaw.json`,
   and `home/security/state.json` are no longer active runtime defaults for
-  these surfaces; tests seed the MoonSuite product home and assert legacy root
+  these surfaces, tests seed the MoonSuite product home and assert legacy root
   configs are ignored where retained as fixtures. Validation passed with
   MoonClaw `moon fmt`, clean `moon info`, `moon check`, `moon test` (995/995),
   and `git diff --check`.
 - MoonClaw commit `6a23ea1a` narrows MoonCode commit-proof git status/staging
   exclusions to the fresh internal `.moonsuite` and `.tmp` lanes. Legacy
   `.moonclaw`, `.moontown`, and `moonclaw-jobs` directories are no longer
-  protected as runtime internals by the commit proof path; white-box coverage
+  protected as runtime internals by the commit proof path, white-box coverage
   proves those legacy paths are committed when present while suite internal
   state remains unstaged. The daemon model test fixture also stopped creating
   an unused `.moonclaw` directory. Validation passed with MoonClaw `moon fmt`,
@@ -1418,10 +1418,10 @@ Completed slices:
   `git diff --check`.
 - MoonRobo exposes product-home contracts in its product status projection for
   `.moonsuite/products/moonrobo` task bridge artifacts and
-  `.moonsuite/products/moonclaw/robot-routine-runs`; MoonRobo docs now point
+  `.moonsuite/products/moonclaw/robot-routine-runs`, MoonRobo docs now point
   MoonClaw routine ledgers at the MoonSuite product-home path.
 - MoonRobo SDK E1 runtime IPC defaults now use the suite temp lane under
-  `.tmp/products/moonrobo/sdk-e1` instead of global `/tmp` files; the supervisor
+  `.tmp/products/moonrobo/sdk-e1` instead of global `/tmp` files, the supervisor
   script creates nested parent directories before starting collector/writer
   processes, and bridge/host API tests assert the new contract.
 - MoonRobo gateway-command and Robo-loop artifacts now write, list, read, and
@@ -1430,11 +1430,11 @@ Completed slices:
   `runs/robo-loops` paths stay empty for those product-owned artifacts.
 - MoonRobo proof-session and live-exercise product ledgers now use
   `.moonsuite/products/moonrobo/proof-sessions` and
-  `.moonsuite/products/moonrobo/live-exercises`; host API integration tests
+  `.moonsuite/products/moonrobo/live-exercises`, host API integration tests
   assert proof sessions no longer write to `runs/proof-sessions`, product
   status exposes the product-home paths, and resident/memory context reads the
   new proof-session ledger.
-- MoonRobo now depends on MoonLib `0.1.1`; product status helpers, runtime
+- MoonRobo now depends on MoonLib `0.1.1`, product status helpers, runtime
   product-home helpers, product orchestration directory setup, and SDK E1
   suite-temp defaults are thin adapters over `@moonsuite`. The slice keeps
   RoboBook-owned receipts, telemetry, task executions, reviews, observations,
@@ -1510,7 +1510,7 @@ Completed slices:
   fixtures for product-owned MoonRobo artifact paths. Gateway commands, Robo
   loops, proof sessions, live exercises, runtime health, runtime validation,
   runtime calibration, and prove-loop records now appear in the cockpit
-  fixtures under `.moonsuite/products/moonrobo/...`; book-owned task
+  fixtures under `.moonsuite/products/moonrobo/...`, book-owned task
   executions, telemetry, and RoboBook evidence remain under book `runs/...`.
   Validation passed in MoonRobo with `moon fmt`, clean `moon info`,
   `moon check`, `moon test` (453/453), and `git diff --check`.
@@ -1524,7 +1524,7 @@ Completed slices:
 - MoonRobo commit `0c2297f0` removes stale product-runtime path claims from
   MoonRobo docs. Runtime supervisor, runtime health, runtime validation,
   runtime calibration, bridge dispatch, and bridge contract documentation now
-  point at `.moonsuite/products/moonrobo/...`; SDK E1 bridge examples now use
+  point at `.moonsuite/products/moonrobo/...`, SDK E1 bridge examples now use
   the MoonLib-derived suite temp lane under `.tmp/products/moonrobo/sdk-e1`
   instead of global `/tmp/moonrobo-sdk-e1*` files. Validation passed in
   MoonRobo with `moon fmt`, clean `moon info`, `moon check`, `moon test`
@@ -1532,14 +1532,14 @@ Completed slices:
 - MoonTown daemon runtime policy now defaults health/log summaries to
   `.moonsuite/products/moontown/daemon.log`, and editor-pipeline civic protocol
   evidence points at
-  `.moonsuite/products/moontown/civic/protocols/<building-id>/*.jsonl`; targeted
+  `.moonsuite/products/moontown/civic/protocols/<building-id>/*.jsonl`, targeted
   daemon/editor tests and the full MoonTown test suite assert the product-home
   contract.
 - MoonTown civic service history now derives the product-home book-result path,
   and the default external MoonClaw checkout root is
-  `.moonsuite/products/moontown/external/moonclaw`; civic and MoonClaw adapter
+  `.moonsuite/products/moontown/external/moonclaw`, civic and MoonClaw adapter
   tests assert the old `.moontown` paths are not emitted.
-- MoonTown now depends on MoonLib `0.1.1`; its storage product-home, service,
+- MoonTown now depends on MoonLib `0.1.1`, its storage product-home, service,
   temp, snapshot, standing-goal, watcher, and mayor town-synthesis paths are
   thin adapters over `@moonsuite`, and town synthesis execution records register
   the mayor workspace root as `.moonsuite/products/moontown` instead of
@@ -1607,8 +1607,8 @@ Completed slices:
 - MoonDesk commit `801b23b0` adds the Lepusa-native fresh-books smoke gate. The
   new `scripts/lepusa_fresh_books_smoke.sh` seeds a temporary fresh MoonSuite
   root with `.moonsuite`, `.tmp`, and `books/research-alpha` containing
-  `book/moonbook-ui-state.json` plus `book/site/generated/index.html`; runs
-  `lepusa live-smoke macos --strict` against that root and the Rabbita Desk UI;
+  `book/moonbook-ui-state.json` plus `book/site/generated/index.html`, runs
+  `lepusa live-smoke macos --strict` against that root and the Rabbita Desk UI.
   then parses the generated live project and runtime manifest to assert the
   bundled `moondesk-sidecar serve <fresh-root>` command, readiness URL, and
   absence of legacy `.moontown/books`. Validation passed with
@@ -1633,7 +1633,7 @@ Completed slices:
   old `moonclaw-jobs` section is gone.
 - MoonTown launchd install/uninstall scripts now write plist and stdout/stderr
   logs under `.moonsuite/products/moontown/launchd` and
-  `.moonsuite/products/moontown`, not `.moontown/launchd`; usage docs now point
+  `.moonsuite/products/moontown`, not `.moontown/launchd`, usage docs now point
   operators at the product-home launchd paths.
 - MoonTown MoonBook adapter residuals now route the MoonCode book-result
   processed ledger through
@@ -1749,7 +1749,7 @@ Completed slices:
   `books/<book-id>` now creates gateway commands, dry runs, approvals,
   Robo loops/turns, prove-loop/proof-session records, bridge records, and
   runtime supervisor/validation/calibration/health state in the suite-level
-  `.moonsuite/products/moonrobo` home rather than a nested book-local
+  `.moonsuite/products/moonrobo` home instead of a nested book-local
   `.moonsuite`. Validation passed with MoonRobo `moon update`, `moon fmt`,
   clean `moon info`, `moon check`, `moon test` (453/453), and
   `git diff --check`.
@@ -1767,7 +1767,7 @@ Completed slices:
   `@moonsuite` constructors, matching the Phase 4.5 dependency direction.
   Validation passed with Rabbita `moon update`, `moon fmt`, clean `moon info`,
   `moon check`, root-package `moon test .` (4/4), native
-  `moon test --target native` (24/24), and `git diff --check`; full JS
+  `moon test --target native` (24/24), and `git diff --check`, full JS
   `moon test` still hits the pre-existing DOM README examples that require a
   browser `document`.
 - Rabbita commit `0c45c31` removes the empty-root MoonLib calls left in that
@@ -1777,7 +1777,7 @@ Completed slices:
   `.tmp/products/rabbita` lanes instead of a nested book-local suite. Validation
   passed with Rabbita `moon fmt`, `moon info`, `moon check`, root-package
   `moon test .` (5/5), native `moon test --target native` (25/25), active
-  empty-root constructor scan clean, and `git diff --check`; full JS
+  empty-root constructor scan clean, and `git diff --check`, full JS
   `moon test` remains outside this gate because the documented pre-existing DOM
   README examples require a browser `document`.
 - MoonGate commit `2d9b732` upgrades the observer to MoonLib `0.1.3` and
@@ -1792,7 +1792,7 @@ Completed slices:
   defaults, and suite integration command output. Public workspace-root helpers
   now expose MoonGate product home, suite status, and MoonClaw provider manifest
   paths for suite-hosted book roots, and white-box tests prove those roots map
-  to suite-level `.moonsuite` paths rather than nested `books/<book-id>` state.
+  to suite-level `.moonsuite` paths instead of nested `books/<book-id>` state.
   Validation passed with MoonGate `moon fmt`, clean `moon info`, `moon check`,
   `moon test` (774/774), and `git diff --check`.
 - MoonTown now removes the remaining runtime-test fixtures that explicitly
@@ -1913,7 +1913,7 @@ Completed slices:
   artifacts to `raw/analysis-runs` or the product-home jobs lane at
   `.moonsuite/products/moonclaw/jobs` instead of presenting retired
   `moonclaw-jobs` as an active inspection location. Validation for this slice:
-  focused `docs/WIKI_MODE_TEST_PLAN.md` stale-path scan and `git diff --check`;
+  focused `docs/WIKI_MODE_TEST_PLAN.md` stale-path scan and `git diff --check`.
   broader residual scans still show intentional drift/regression fixtures in
   MoonGate, MoonClaw, MoonBook, MoonTown, and MoonDesk tests.
 - MoonClaw active ACP, onboarding, gateway, proposal, model-selection, channel,
@@ -1922,12 +1922,12 @@ Completed slices:
   `/path/to/MoonSuiteRoot/.moonsuite/products/moonclaw/...` instead of using
   the operator's home directory as the example root. Validation for this slice:
   focused MoonClaw active-doc scan for `--home ~`, `~/.moonsuite`, and
-  `~/Workspace/review-scratch`; MoonClaw `moon fmt`, `moon info`,
-  `moon check`, `moon test` with `1002/1002` tests passing; cleanup of
-  test-created untracked `.moonsuite` runtime output; and `git diff --check`.
+  `~/Workspace/review-scratch`, MoonClaw `moon fmt`, `moon info`,
+  `moon check`, `moon test` with `1002/1002` tests passing, cleanup of
+  test-created untracked `.moonsuite` runtime output, and `git diff --check`.
 - MoonClaw daemon package docs and public doc comments now describe the daemon
   lock as
-  `/path/to/MoonSuiteRoot/.moonsuite/products/moonclaw/daemon.json` rather than
+  `/path/to/MoonSuiteRoot/.moonsuite/products/moonclaw/daemon.json` instead of
   `~/.moonsuite/products/moonclaw/daemon.json`, keeping daemon operator
   instructions aligned with the explicit suite-root examples. Validation for
   this slice: focused MoonClaw daemon/docs scan for `~/.moonsuite`, `--home ~`,
@@ -1939,14 +1939,14 @@ Completed slices:
   `/path/to/MoonSuiteRoot/.moonsuite/products/moonclaw/...` instead of teaching
   `~` or the user's OS home directory as the fresh contract. Validation for
   this slice: focused MoonClaw docs/comment scan for `~/.moonsuite`,
-  `--home ~`, `home directory`, `user's home`, and `system's home`; MoonClaw
-  `moon fmt`, `moon info`, `moon check`, `moon test`; cleanup of test-created
-  untracked `.moonsuite` runtime output; and `git diff --check`.
+  `--home ~`, `home directory`, `user's home`, and `system's home`, MoonClaw
+  `moon fmt`, `moon info`, `moon check`, `moon test`, cleanup of test-created
+  untracked `.moonsuite` runtime output, and `git diff --check`.
 - MoonGate OpenClaw standalone workspace state now belongs to MoonGate's
   product home. The `/workspace/files...` and `/workspace/memory...` helpers
   derive `.moonsuite/products/moongate/openclaw/workspace` through MoonLib's
   workspace-root product-artifact constructor instead of writing directly to
-  `~/.moonsuite/openclaw/workspace`; white-box coverage now asserts the
+  `~/.moonsuite/openclaw/workspace`, white-box coverage now asserts the
   product-owned workspace and memory paths and rejects the old standalone
   location. Validation for this slice: focused MoonGate OpenClaw workspace
   stale-path scan, `moon fmt`, `moon info`, `moon check`, `moon test` with
@@ -1956,7 +1956,7 @@ Completed slices:
   Desktop gateway token derive
   `.moonsuite/products/moongate/auth/...` through MoonLib workspace-root
   product-artifact constructors instead of using top-level `~/.moonsuite`
-  files; the external Codex CLI source credential at `.codex/auth.json`
+  files, the external Codex CLI source credential at `.codex/auth.json`
   remains an external source-of-truth reader. Validation for this slice:
   focused MoonGate auth/token stale-path scan, no generated `.mbti` changes,
   `moon fmt`, `moon info`, `moon check`, `moon test` with `779/779` tests
@@ -1978,10 +1978,10 @@ Completed slices:
   suite-hosted book workspaces and stale-path scans limited to canonical test
   expectations. Validation for this slice: MoonClaw `moon fmt`, `moon info`,
   `moon check`, `moon test` with `1003/1003` tests passing and cleanup of
-  test-created untracked `.moonsuite` runtime output; MoonTown `moon fmt`,
+  test-created untracked `.moonsuite` runtime output, MoonTown `moon fmt`,
   `moon info` with unrelated whitespace-only `.mbti` churn restored,
-  `moon check`, `moon test` with `928/928` tests passing; focused plugin
-  stale-path scans; and `git diff --check` in both repos.
+  `moon check`, `moon test` with `928/928` tests passing, focused plugin
+  stale-path scans, and `git diff --check` in both repos.
 - MoonBook's optional MoonGate plugin now uses the same MoonLib-derived
   suite-status discovery path as MoonDesk, MoonClaw, and MoonTown. The plugin
   reads the active workspace's `.moonsuite/suite-status.json` instead of
@@ -2036,7 +2036,7 @@ Completed slices:
 - MoonClaw OAuth credential storage now has explicit workspace-root APIs for
   Codex and Copilot credentials. The onboarding CLI and daemon auth endpoints
   use the selected MoonSuite root instead of silently storing MoonClaw-owned
-  credentials under the process OS home; the remaining no-argument credential
+  credentials under the process OS home, the remaining no-argument credential
   helpers are only the compatibility/default surface for subprocesses whose
   `HOME` is already set to the suite root. New coverage proves explicit-root
   Codex and Copilot saves land under the suite MoonClaw product home and do not
@@ -2112,14 +2112,14 @@ Completed slices:
   primitive-constructor scan, generated-interface diff review,
   test-output cleanup, and `git diff --check`.
 - The remaining MoonLib `0.1.3` consumers have been cleared. MoonBook now
-  depends on MoonLib `0.1.4`; Lepusa and Rabbita both consume MoonLib `0.1.4`
+  depends on MoonLib `0.1.4`, Lepusa and Rabbita both consume MoonLib `0.1.4`
   and route their product-home facades through shared `ProductHome` fields for
   state, service, cache where applicable, and temp paths. Validation for this
   slice: MoonBook, Lepusa, and Rabbita `moon update`, `moon fmt`, `moon info`,
-  `moon check`; MoonBook full `moon test` (`200/200`), Lepusa full `moon test`
+  `moon check`, MoonBook full `moon test` (`200/200`), Lepusa full `moon test`
   (`374/374`), Rabbita focused native/root and MoonSuite layout tests after the
   full Rabbita suite hit the pre-existing JS DOM-doc `document is not defined`
-  environment failure; focused old-pin and primitive-constructor scans, Lepusa
+  environment failure, focused old-pin and primitive-constructor scans, Lepusa
   generated-interface churn restore, and `git diff --check`.
 - MoonRobo runtime and bridge sidecar residuals now consume MoonLib
   `ProductHome` fields directly. The RoboBook runtime product-home helper and
@@ -2171,7 +2171,7 @@ Completed slices:
   Rabbita-town JS UI package.
 - MoonTown PlanBook/editor template packages and the Rabbita-town JS UI package
   now clear the remaining active MoonTown product-home display literals.
-  PlanBook/editor native template text uses the storage-owned display helper;
+  PlanBook/editor native template text uses the storage-owned display helper.
   `editor_pipeline` and `planbook_policy` declare native targets after the
   storage dependency. The JS UI package keeps a local pure-string display helper
   because the browser target cannot depend on native storage. Validation for
@@ -2248,7 +2248,7 @@ Completed slices:
 Remaining high-priority product slices:
 
 - MoonLib: expand `vectie/moonlib/moonsuite` only when a missing contract is
-  shared by more than one product; keep it deterministic and free of daemon,
+  shared by more than one product, keep it deterministic and free of daemon,
   analytics, and UI dependencies. Current published contract version is
   `vectie/moonlib@0.1.8`. Its generic `ProductHome` contract remains the shared
   source for runtime product paths, product display paths, and accepted-output
@@ -2282,8 +2282,8 @@ Remaining high-priority product slices:
   MoonChat's legacy `.moonchat`, and MoonVis's legacy `.moonvis` suite-root
   homes, plus stale `.moondesk`, `.moonbook`, `.moonwiki`, `.mooncode`,
   `.bookkeeper`, `.lepusa`, and `.rabbita` suite-root homes, are now reported
-  as drift against their matching `.moonsuite/products/<product>` homes;
-  remaining work should focus on new drift coverage rather than local
+  as drift against their matching `.moonsuite/products/<product>` homes.
+  remaining work should focus on new drift coverage instead of local
   product-home formula cleanup. The canonical drift payload now also exposes
   the full first-party product-home set for
   MoonDesk, MoonBook, MoonWiki, MoonCode, MoonGate, MoonClaw, MoonTown,
@@ -2373,10 +2373,10 @@ Remaining high-priority product slices:
   product-home strings in production source while allowing MoonGate's drift
   probes and the current negative regression assertions. The first run passed
   for all 11 scanned repositories, so the remaining residual work should be
-  driven by deeper behavioral smoke coverage rather than broad hidden-home
+  driven by deeper behavioral smoke coverage instead of broad hidden-home
   string cleanup.
   Remaining Phase 4 work should focus on cross-product residuals and any
-  product-home display/API text that belongs in Phase 6 or Phase 7 rather than
+  product-home display/API text that belongs in Phase 6 or Phase 7 instead of
   MoonDesk old-writer cleanup.
   A later active-source scan moved the MoonDesk MoonTown snapshot adapter to
   MoonLib workspace-root product-artifact helpers as well, so selecting a
@@ -2409,7 +2409,7 @@ Remaining high-priority product slices:
   or deliberately use the requested workspace root for file operations scoped
   to the selected workspace.
 - MoonTown: remaining Phase 5 work should focus on any product-owned residual
-  writers discovered by new smoke coverage; the programmatic Rabbita/MoonDesk
+  writers discovered by new smoke coverage, the programmatic Rabbita/MoonDesk
   contract, full Desk browser smoke, Lepusa-native fresh-books smoke, and
   launchd product-home script path are now covered. The MoonCode sidecar
   processed-result ledger and MoonBook fallback checkout path are now
@@ -2417,7 +2417,7 @@ Remaining high-priority product slices:
   run polling, plus PlanBook repair/editor feature-selection MoonClaw home
   flows now use MoonLib-backed MoonClaw product homes instead of `.moonclaw`.
   The storage facade now derives MoonTown product state, service, and temp
-  paths from MoonLib `ProductHome`; the PlanBook runtime adapter and
+  paths from MoonLib `ProductHome`, the PlanBook runtime adapter and
   book-quality MoonClaw homes now also derive through MoonLib `ProductHome`
   fields. PlanBook runtime operator/display strings now use the storage-owned
   product display helper for MoonTown product artifacts. Native cookbook,
@@ -2461,8 +2461,8 @@ Remaining high-priority product slices:
   validation, calibration, bridge dispatches, bridge contracts, gateway
   commands, dry-run evidence, approval records, Robo loops, Robo turns,
   prove-loop records, proof sessions, live exercises, and SDK IPC state are now
-  product-home or suite-temp based; product-status product homes now derive
-  from MoonLib `ProductHome`; the runtime adapter and SDK E1 bridge sidecar now
+  product-home or suite-temp based, product-status product homes now derive
+  from MoonLib `ProductHome`, the runtime adapter and SDK E1 bridge sidecar now
   resolve product state/temp paths through MoonLib `ProductHome` fields from
   either a suite root or a `books/<book-id>` workspace root. Rabbita cockpit
   UI/parser fixtures and active MoonBook/readiness projections now advertise
@@ -2480,7 +2480,7 @@ Remaining high-priority product slices:
   and smoke gate compile on the fresh dependency set instead of relying on stale
   compatibility. The latest MoonRobo executable contract cleanup removes the
   remaining suite-root-only `product_home`/`product_artifact` examples from
-  bridge sidecar, RoboBook runtime, and product-status tests; those assertions
+  bridge sidecar, RoboBook runtime, and product-status tests, those assertions
   now feed the selected `books/<book-id>` root into MoonLib workspace-root
   constructors and prove the same suite-level product homes are derived from
   that book root.
@@ -2517,7 +2517,7 @@ Remaining high-priority product slices:
   resolve to the suite product home instead of recreating book-local
   `.moonsuite/products/moonclaw` paths.
   A follow-up active-runtime scan now leaves only helpers that already receive
-  a normalized suite root before calling suite-root MoonLib APIs; onboarding
+  a normalized suite root before calling suite-root MoonLib APIs, onboarding
   default workspace creation, default MoonClaw/agent log paths, and gateway
   robot-routine ledgers have moved to workspace-root constructors, with
   `books/<book-id>` tests covering onboarding and robot-routine ledger writes.
@@ -2525,9 +2525,9 @@ Remaining high-priority product slices:
   contract and white-box coverage, and its facade consumes MoonLib `ProductHome`
   fields instead of local product state/service/cache/temp formulas. Remaining
   work is broader browser-backed smoke integration for Rabbita and future
-  products rather than local string-contract extraction. MoonFish, MoonMoon,
+  products instead of local string-contract extraction. MoonFish, MoonMoon,
   MoonChat, and MoonVis have root product-home contracts. MoonFish, MoonMoon,
-  and MoonChat consume MoonLib directly; MoonVis is a frontend-only Vite
+  and MoonChat consume MoonLib directly, MoonVis is a frontend-only Vite
   product, so its local contract mirrors the MoonLib `ProductHome` fields and
   is covered by the same cross-product smoke gate. MoonFish, MoonMoon, and
   MoonChat also have native CLI `layout` commands, and MoonVis has a Node

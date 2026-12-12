@@ -21,7 +21,7 @@ Keyboard shortcuts work while the source textarea has focus:
 Tab keeps its normal focus-navigation behavior. Composition events do not run
 these shortcuts. Buttons remain available if a keyboard layout or operating
 system reserves a shortcut. Undo and Redo use the existing source editor
-history; every block action is one step. Save persists through the existing
+history, every block action is one step. Save persists through the existing
 host workflow.
 
 A selection ending at the start of the following line does not include that
@@ -34,7 +34,7 @@ discarding/reloading its draft returns to the default two-space choice.
 Use `docs/samples/line-authoring/main.mbt` as synthetic input:
 
 1. Select its two `println` lines, ending at the start of `}`.
-2. Choose two spaces and click Indent. Outdent reverses it; Undo restores it.
+2. Choose two spaces and click Indent. Outdent reverses it, Undo restores it.
 3. Place the caret in the `Launch` line and click Duplicate lines.
 4. Edit the selected copy to print `Ready`. Use Undo/Redo to check the result.
 5. Save, close the source tab, and reopen it.
@@ -51,7 +51,7 @@ or saving. No language-server connection or provider configuration is needed.
 
 This is explicit text authoring, not language-aware formatting. It does not
 infer project indentation, offer multi-cursor block operations, or add native
-desktop integration. The core preserves LF/CRLF and final-newline behavior;
+desktop integration. The core preserves LF/CRLF and final-newline behavior.
 the browser textarea retains its existing newline-normalization behavior.
 Large-file performance and graphical-browser/desktop interaction are not
 qualified by the compiled tests.

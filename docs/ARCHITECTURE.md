@@ -17,7 +17,7 @@ activities on the selected book/path context.
 
 MoonSuite filesystem contracts are a shared foundation owned by MoonLib.
 MoonGate consumes those contracts to resolve exact capability and authority and
-to report workspace health and legacy-path drift; it does not define
+to report workspace health and legacy-path drift, it does not define
 product-home or book-layout paths.
 
 ## Phase 5 security boundary
@@ -131,7 +131,7 @@ operation from a repository or product name.
 The host persists a source-bound, dependency-closed composition overlay and
 delegates `validate-work-graph-capabilities` followed by
 `import-conformant-graph` to MoonFlow using the same catalog and evaluation
-timestamp. It first pins the catalog by digest; selected and safely rebased
+timestamp. It first pins the catalog by digest, selected and safely rebased
 artifact references receive a deterministic compiled graph identity, revision,
 and digest. The catalog snapshot, validation report, and import receipt are
 durable under
@@ -208,7 +208,7 @@ books/research-<topic>/
 
 MoonDesk writes the operator-facing config, method document, skills, schemas,
 layout metadata, publish receipts, and standing-goal registration. MoonTown
-coordinates the standing-goal request and notifications; MoonFlow owns any
+coordinates the standing-goal request and notifications, MoonFlow owns any
 durable executable schedule and recovery. MoonClaw performs bounded
 fetch/extract/analyze work. MoonBook owns accepted durable knowledge and
 generated outputs.
@@ -217,7 +217,7 @@ generated outputs.
 
 MoonDesk exposes installed domain packs through Pack Home. A pack appears as a
 product card whether its app runtime is ready, missing, invalid, or intentionally
-absent. "Open pack" enters the pack-owned Rabbita application; "Inspect current
+absent. "Open pack" enters the pack-owned Rabbita application, "Inspect current
 composition" is an advanced route to the selected MoonBook's generic MoonFlow
 graph. See [Pack app runtime discovery](PACK_APP_RUNTIME.md).
 
@@ -262,7 +262,7 @@ standalone static host. That keeps generated JavaScript tools usable after
 export without adding domain-specific MoonDesk endpoints.
 Generated app-tools that still call unsupported MoonDesk APIs are exported for
 inspection, but they are not treated as launchable standalone apps. Their
-portable manifest sets `auto_open_allowed: false`; the fix belongs either in
+portable manifest sets `auto_open_allowed: false`, the fix belongs either in
 the generated pack or in the portable runtime, not in domain-specific
 MoonDesk code.
 
@@ -279,7 +279,7 @@ MoonDesk code.
 
 The old direct AppKit/WebKit launcher and browser-shell app bundle paths have
 been removed from the active product path. Browser-based development uses
-`serve` or `desktop`; packaging goes through Lepusa.
+`serve` or `desktop`, packaging goes through Lepusa.
 
 `cmd/main release` creates zip/DMG/update metadata and can invoke Apple
 notarization when a keychain profile is available. Production distribution still

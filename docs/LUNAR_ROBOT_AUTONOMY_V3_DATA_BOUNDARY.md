@@ -5,7 +5,7 @@
 > fresh r24/r25 MoonGate envelopes. Both envelopes kept external and physical
 > effects false. The older r2-only text below is retained as approval history.
 
-**Status:** external GPT approved; public search/fetch still awaiting explicit approval
+**Status:** external GPT approved, public search/fetch still awaiting explicit approval
 **Applies to:** `flow-lunar-robot-autonomy-v3-r2` only
 
 The user explicitly approved `gpt-5.6-sol` on 2026-07-12. That approval covers
@@ -22,9 +22,9 @@ class.
 MoonClaw may send `gpt-5.6-sol` an isolated capsule containing:
 
 - the immutable work request, original acceptance criteria, declared product
-  contract, and public contract guidance;
-- the original lunar-robot goal;
-- only the declared accepted predecessor artifacts needed by that work item;
+  contract, and public contract guidance.
+- the original lunar-robot goal.
+- only the declared accepted predecessor artifacts needed by that work item.
 - on bounded retries, the prior partial draft and structural rejection reasons.
 
 The capsule excludes credentials, tokens, private repository contents,
@@ -47,5 +47,5 @@ communication, purchase, physical command, launch, or deployment is allowed.
 Approval is recorded independently for the bounded model capsules and the
 public-research requests. It does not authorize broader repository export, secrets,
 external publication, physical work, or a future run. MoonGate will issue a
-new expiring digital-only envelope after approval; the expired r1 envelope is
+new expiring digital-only envelope after approval, the expired r1 envelope is
 never extended or reused.

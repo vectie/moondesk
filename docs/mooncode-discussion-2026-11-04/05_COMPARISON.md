@@ -1,6 +1,6 @@
 # MoonCode OpenSeek DSH Pia 十六项比较
 
-此文件保留当时完整比较；后续哲学与方案调整见 [设计演进](06_DESIGN_EVOLUTION.md)，事实归属修正见 [归档说明](README.md)。
+此文件保留当时完整比较，后续哲学与方案调整见 [设计演进](06_DESIGN_EVOLUTION.md)，事实归属修正见 [归档说明](README.md)。
 
 ## 05 四项目比较
 
@@ -21,7 +21,7 @@ Compare mooncode, openseek, dsh and pia across these 16 questions, highlighting 
 - **DSH**：统一工具策略管线、不可放宽的权限检查、任务 revision 和遥测接口。
 - **Pi Durable**：持久任务阶段、显式 replay 策略、嵌套调用去重和断线状态恢复。
 
-下面基于此前核对的本地源码。OpenSeek 为 `dbe35ecc`，DSH 为 `8bd073392e`，Pia 为 `80f7a1149`；MoonCode 按 MoonClaw/MoonDesk 当前工作树。性能和成功率需要同一任务集实测。
+下面基于此前核对的本地源码。OpenSeek 为 `dbe35ecc`，DSH 为 `8bd073392e`，Pia 为 `80f7a1149`，MoonCode 按 MoonClaw/MoonDesk 当前工作树。性能和成功率需要同一任务集实测。
 
 表中 **Pi CLI** 与实验性 **Pi Durable** 分开描述，后者的能力不能算作默认 CLI 能力。
 
@@ -34,7 +34,7 @@ Compare mooncode, openseek, dsh and pia across these 16 questions, highlighting 
 | **3. 参数、权限、执行、回灌** | native schema＋各工具手写校验；进程调用绑定 grant；直接 `/tool-exec` 当前拒绝 | decode 转类型化输入；默认拒绝升级；wasm policy 不约束获准子进程的全部效果 | 支持的 Schema 子集强制验证；pre-policy→审批→monotonic guard→执行→结果归一化 | schema 校验及类型转换；输出截断响应的整批调用拒执行；默认无权限系统 | 优先采纳 **DSH 的统一管线、Pi 的截断调用保护**，保留 MoonCode 精确 grant 绑定 |
 | **4. 死循环与重复动作** | 已硬拦截重复失败验证、重复完整读取、发现饱和；缺通用状态循环检测 | 有计划/目标提醒；无通用动作指纹检测器 | 默认第 3/5/8 次相同调用提醒；**不会阻断**，不识别状态进展 | CLI 无通用检测；Durable `restartLimit=5` 防连续崩溃，VM 指纹用于重放兼容性 | 合并为**动作身份＋资源版本＋结果＋进展**检测；保留精准补读例外，避免把合法重复检查误判为循环 |
 
-工具管线最值得参考 [DSH](/Users/kq/Workspace/dsh/docs/tool-execution-pipeline.md:5)；MoonCode 当前循环与目标边界见[运行契约](/Users/kq/Workspace/moonclaw/cmd/daemon/mooncode_capabilities.mbt:37)，Pi 的截断调用保护见[主循环](/Users/kq/Workspace/pia/packages/agent/src/agent-loop.ts:462)。
+工具管线最值得参考 [DSH](/Users/kq/Workspace/dsh/docs/tool-execution-pipeline.md:5)，MoonCode 当前循环与目标边界见[运行契约](/Users/kq/Workspace/moonclaw/cmd/daemon/mooncode_capabilities.mbt:37)，Pi 的截断调用保护见[主循环](/Users/kq/Workspace/pia/packages/agent/src/agent-loop.ts:462)。
 
 **5–8：上下文、多 Agent、并发与重启恢复**
 
@@ -45,7 +45,7 @@ Compare mooncode, openseek, dsh and pia across these 16 questions, highlighting 
 | **7. 同文件/资源冲突** | 会话 execution lease 不等于文件锁；同批 worker 根隔离；缺全局资源协调 | 路径预留、仓库 mutex、目录重叠检查；部分协调仅进程内 | Team writeScopes **仅告警**；fs 目标锁进程内；读后写版本策略在 base 默认关闭 | 文件 mutation queue 进程内；bash/其他进程可绕过；Durable storage 假定单 owner | 自动准备隔离 worktree；共享写入使用 **版本检查＋短资源锁**；Git/安装/构建目录分别确定锁粒度 |
 | **8. 崩溃与 checkpoint** | journal＋planner continuation，可保留已完成结果；外部副作用仍有未知结果窗口 | 日志有同步、尾部修复、stale snapshot；恢复会话，不恢复执行指针；可发现遗留 worker | 持久 inbox、跨进程 Session 写锁、请求/顶层工具前 flush；仍有根关闭时末尾事件丢失限制 | CLI 主要恢复历史；Durable 保存 task phase、sleep/wait、结果；只重跑 `replay:"safe"` 工具；**storage 无跨进程锁** | 优先采纳 **Durable 的阶段状态和 replay 声明、DSH 的副作用前 flush**；继续保留 MoonCode 的跨进程执行所有权 |
 
-这里没有现成的“任意动作 exactly-once”方案。尤其不能把 Durable 的 replay-safe 声明或嵌套 key 去重直接等同于外部系统幂等。[Durable 恢复](/Users/kq/Workspace/pia/packages/durable/README.md:245)
+这里没有现成的“任意动作 exactly-once”方案。尤其不能将 Durable 的 replay-safe 声明或嵌套 key 去重直接等同于外部系统幂等。[Durable 恢复](/Users/kq/Workspace/pia/packages/durable/README.md:245)
 
 OpenSeek 的 worktree/路径预留机制值得借鉴，但其[registry 明确不是跨进程锁](/Users/kq/Workspace/openseek/agent_subtask/registry.mbt:2)。DSH 的[读后写检查默认关闭](/Users/kq/Workspace/dsh/packages/fs/tool-fs/README.md:30)，也不应直接照搬其默认值。
 
@@ -73,7 +73,7 @@ OpenSeek 的 worktree/路径预留机制值得借鉴，但其[registry 明确不
 
 不能将“源码里有 sandbox”视为已经安全审计，也不能将 `finish/done` 直接作为任务成功。[DSH 沙箱范围](/Users/kq/Workspace/dsh/docs/subsystems/sandbox.md:9)、[Pi 默认权限](/Users/kq/Workspace/pia/README.md:95)
 
-流式恢复最值得参考 [DSH follow 的订阅顺序](/Users/kq/Workspace/dsh/packages/api/session-controller/src/web/controller.ts:27)；Pi Durable 的窗口机制能控制长会话成本，但其[partial 延迟持久化窗口](/Users/kq/Workspace/pia/packages/durable/README.md:523)必须明确展示为恢复限制。
+流式恢复最值得参考 [DSH follow 的订阅顺序](/Users/kq/Workspace/dsh/packages/api/session-controller/src/web/controller.ts:27)，Pi Durable 的窗口机制能控制长会话成本，但其[partial 延迟持久化窗口](/Users/kq/Workspace/pia/packages/durable/README.md:523)必须明确展示为恢复限制。
 
 **MoonCode 的建议采纳顺序**
 
@@ -95,6 +95,6 @@ OpenSeek 的 worktree/路径预留机制值得借鉴，但其[registry 明确不
 - 已有的状态相关重复验证拦截。
 - 已有 hybrid 知识检索与证据引用。
 
-所有运行时改进应落在 **MoonClaw**；MoonDesk 承接状态、审批和结果展示。对 MoonCode 最有价值的是把这些已有保证连成一致链路，再按实测收益增加编排复杂度。
+所有运行时改进应落在 **MoonClaw**，MoonDesk 承接状态、审批和结果展示。对 MoonCode 最有价值的是将这些已有保证连成一致链路，再按实测收益增加编排复杂度。
 
 

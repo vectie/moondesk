@@ -33,7 +33,7 @@ grouped file list and selected diff at desktop size. A connected 390-pixel
 browser check had already shown no page overflow and a single-line Close
 control. The checkout failure localization and exact-head retry path pass a
 focused state test. Against the live native sidecar, requesting obsolete PR
-head `720cf267` after PR #6 advanced returned 409 with a refresh action;
+head `720cf267` after PR #6 advanced returned 409 with a refresh action.
 retrying with current head `5f078004` returned a new isolated MoonBook at
 that exact commit. The earlier worktree remained at `720cf267`, and the
 source branch remained clean.

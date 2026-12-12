@@ -65,11 +65,11 @@ right column.
 
 ### 4. Phone Put The Library Before The User's Task
 
-At `390x844`, the complete library and Quick Access consumed the first viewport;
+At `390x844`, the complete library and Quick Access consumed the first viewport.
 the active folder and files appeared far below it.
 
-Fix: order browser, selection details, then library on phones; include the active
-MoonBook above the folder; reduce the phone table to Name and Type; assert no
+Fix: order browser, selection details, then library on phones, include the active
+MoonBook above the folder, reduce the phone table to Name and Type, assert no
 internal table overflow.
 
 ### 5. Operation Feedback Was Visual Only
@@ -77,7 +77,7 @@ internal table overflow.
 Desk success/error text had no live-region semantics.
 
 Fix: non-idle operation feedback now uses `role="status"` and
-`aria-live="polite"`; the browser E2E asserts both attributes.
+`aria-live="polite"`, the browser E2E asserts both attributes.
 
 ### 6. Offline Refresh Had No Primary Recovery Message
 
@@ -120,8 +120,8 @@ Reliability evidence:
 
 - 300-entry API: HTTP 200, 106,503-byte response, 35 ms.
 - Browser: 300 rendered rows and `item-300.txt` present.
-- Restart: cached rows/location retained during failure; visible polite retry
-  message shown; same-port restart plus Refresh cleared the message and restored
+- Restart: cached rows/location retained during failure, visible polite retry
+  message shown, same-port restart plus Refresh cleared the message and restored
   live content without duplicate rows.
 
 ## Residual Risks
@@ -131,7 +131,7 @@ Reliability evidence:
 - Configure a development/release signing identity before treating strict Lepusa
   release readiness as passed.
 - Run a screen-reader session on VoiceOver for announcement phrasing and rotor
-  order; semantic/live-region automation passed, but assistive-technology audio
+  order, semantic/live-region automation passed, but assistive-technology audio
   output was not exercised.
-- Add reviewed pixel-diff baselines after the responsive hierarchy is accepted;
+- Add reviewed pixel-diff baselines after the responsive hierarchy is accepted.
   this run used screenshot inspection plus geometric/overflow assertions.

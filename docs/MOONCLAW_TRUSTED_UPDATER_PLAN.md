@@ -10,7 +10,7 @@ initialization command, workspace-supplied executable, provider credential, or
 project trust grant participates. Desktop startup creates/reuses a private
 workspace-bound local control pair (0700 directory, 0600 file), with no trusted
 Book roots. It is passed only to the fixed managed daemon launch. A conflicting binary under the same version is
-rejected rather than overwritten. The app packaging boundary owns the runtime
+rejected instead of overwritten. The app packaging boundary owns the runtime
 artifact's provenance, signature and minimum OS qualification.
 
 This is distinct from the network updater described below. When no bundled
@@ -20,9 +20,9 @@ remain. This change does not enable a network updater or generic host fallback.
 Before packaging, build the sibling MoonClaw command for the same target and
 minimum OS as MoonDesk (`moon build cmd/main --target native --release` in
 `../moonclaw`, with `MACOSX_DEPLOYMENT_TARGET=15.0` on macOS). The default source
-is its release build; `MOONDESK_MOONCLAW_BIN` can select another qualified build.
+is its release build. `MOONDESK_MOONCLAW_BIN` can select another qualified build.
 Both live-resource manifests and ordinary sidecar copying include the binary
-and `moon.mod`; missing resources fail packaging instead of shipping a broken
+and `moon.mod`, missing resources fail packaging instead of shipping a broken
 Install button. Provisioning reads/copies the binary only on explicit Install,
 not during dashboard render or ordinary startup.
 
@@ -88,12 +88,12 @@ an end-to-end implementation proves all steps below.
    symlinks and existing mismatched versions. Only then write a minimal
    `{kind: "moondesk-moonclaw-service.v1", version}` descriptor atomically.
    Preserve separate model, MoonGate and authentication settings. Keep the
-   previous installed version for rollback; failed fetch, validation,
+   previous installed version for rollback, failed fetch, validation,
    initialization or promotion must leave the active descriptor unchanged.
 6. **Receipt and API.** `execution-sandbox-updater.v1` should return a bounded
    receipt with version, target, manifest/archive/binary digests,
    initialization result, promotion result, and a reason code. Expose only
-   sanitized status to `/api/moonclaw/daemon/install`; never return private
+   sanitized status to `/api/moonclaw/daemon/install`, never return private
    paths, tokens or subprocess output. On success, use the existing managed
    daemon binding and verify `/api/moonclaw/daemon` and
    `/api/mooncode/status` report a running, ready service.
@@ -103,7 +103,7 @@ Suggested MoonBit boundary: `install_moonclaw_release` submits an opaque
 must resolve release URLs, keys, paths, sandbox policy and process arguments
 from host-owned configuration. The handler should not receive or construct
 those fields from workspace JSON. The updater owns the transaction and returns
-one digest-bound receipt; MoonDesk does not interpret a success flag without
+one digest-bound receipt, MoonDesk does not interpret a success flag without
 re-reading and verifying the managed install.
 
 ## Verification gate
@@ -115,5 +115,5 @@ all path/link/collision types, forged sandbox receipts, promotion races,
 rollback and idempotent retry. Integration tests must exercise a real sandbox
 probe and a signed release fixture on macOS arm64 and Linux targets. Keep the
 current `updater_sandbox_unavailable` refusal until those tests and a
-configured deployment pass; a mock backend must never set `available: true`
+configured deployment pass, a mock backend must never set `available: true`
 in production.

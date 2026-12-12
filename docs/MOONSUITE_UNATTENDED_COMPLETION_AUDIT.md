@@ -3,13 +3,13 @@
 > **Current-state addendum (2026-07-12):** The live and repeat gates described
 > as pending below are now proved by r24 and `r25-auto-recovery-14`. Seven
 > structural procedures are accepted with evidence from both runs. This file's
-> older tables remain a historical pre-live snapshot; use
+> older tables remain a historical pre-live snapshot, use
 > `LUNAR_ROBOT_AUTONOMY_V3_LIVE_EXECUTION.md` and the workspace
 > `qualification/COMPLETION_AUDIT.md` for the authoritative current audit.
 
 **Audit date:** 2026-07-12  
 **Goal lineage:** `flow-lunar-robot-autonomy-v3-r2`  
-**Audit rule:** absence of a known failure is not completion; every completed
+**Audit rule:** absence of a known failure is not completion, every completed
 row below names direct current-state evidence.
 
 ## Status vocabulary
@@ -58,18 +58,18 @@ Runtime manifest SHA-256:
 The runtime binds MoonFlow `3e5f1a9`, MoonBook `aaab16c`, MoonClaw `dc73a989`,
 and MoonGate `8335b0f`. Every cycle must contain exactly these successful checks:
 
-1. `crash-recovery`;
-2. `automatic-revision`;
-3. `native-helper`;
-4. `model-loss`;
-5. `combined-lineage`;
-6. `evidence-mutation`;
-7. `operator-control`;
-8. `budget-exhaustion`; and
+1. `crash-recovery`.
+2. `automatic-revision`.
+3. `native-helper`.
+4. `model-loss`.
+5. `combined-lineage`.
+6. `evidence-mutation`.
+7. `operator-control`.
+8. `budget-exhaustion`, and
 9. `product-restart`.
 
 The current soak began at epoch `1783849556.1028988`. Earlier run directories
-remain evidence but are marked superseded or interrupted; none of their elapsed
+remain evidence but are marked superseded or interrupted, none of their elapsed
 time counts toward this gate.
 
 ## Current source heads under test

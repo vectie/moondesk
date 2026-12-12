@@ -4,9 +4,9 @@ This log records the CI workflow improvement and the validation actually run. Th
 
 ## Observer correction
 
-Commit `d588784f` improved CI and changed status/log prose; it did not implement or close all Phase 2–10 repository-local gates. The valid CI workflow improvement is retained.
+Commit `d588784f` improved CI and changed status/log prose, it did not implement or close all Phase 2–10 repository-local gates. The valid CI workflow improvement is retained.
 
-Phase 2 is current and its required remote CI evidence is still open. The first Phase 3 typed slice must not begin until that evidence closes Phase 2. Phase 3 implementation has not started; Phases 4–7 and 10 have not started; Phase 8 is partial; and Phase 9 has unsigned-local evidence only. Open repository-local requirements remain repository-local rather than being reclassified as external.
+Phase 2 is current and its required remote CI evidence is still open. The first Phase 3 typed slice must not begin until that evidence closes Phase 2. Phase 3 implementation has not started, Phases 4–7 and 10 have not started, Phase 8 is partial, and Phase 9 has unsigned-local evidence only. Open repository-local requirements remain repository-local instead of being reclassified as external.
 
 ### Phase 2 recovery record
 

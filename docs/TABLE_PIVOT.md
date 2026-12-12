@@ -28,9 +28,9 @@ Sum mode accepts finite JSON-style numbers, including negative numbers, decimals
 and exponents. Blank, `null`, currency, thousands separators, nested JSON and
 other non-numeric text are ignored. The page shows how many numeric values were
 included and how many source records were ignored. Missing combinations and
-combinations with no numeric values stay blank; a genuine zero is numeric zero.
+combinations with no numeric values stay blank, a genuine zero is numeric zero.
 Floating-point arithmetic applies. An accumulated non-finite total displays
-`Overflow`; other category and row totals are still independently computed.
+`Overflow`, other category and row totals are still independently computed.
 
 The last column is the row total. The final row contains category totals and
 the grand total. **Row type** distinguishes that final row from real keys named
@@ -41,8 +41,8 @@ empty string and a literal `(empty)` remain distinct. Empty input produces heade
 for count, blank for sum. This is an aggregate report, not individual records.
 
 XLSX output retains group keys as literal text, including `001` and `=1+1`.
-Counts and finite totals are numeric cells; missing sums are empty cells.
-CSV cannot encode cell types; spreadsheet apps may reinterpret literal text.
+Counts and finite totals are numeric cells, missing sums are empty cells.
+CSV cannot encode cell types, spreadsheet apps may reinterpret literal text.
 Imported XLSX uses cached formula values without recalculating them. This
 projection does not preserve formulas, formatting or other workbook features.
 
@@ -50,8 +50,8 @@ projection does not preserve formulas, formatting or other workbook features.
 
 The exact source path, worksheet, group/category headers, aggregation and value
 header stay in form selections and download URLs. Reload and Back can restore
-that context. Renamed/removed selected headers produce a recoverable form;
-reordered headers still work. A missing worksheet returns the reader's error;
+that context. Renamed/removed selected headers produce a recoverable form.
+reordered headers still work. A missing worksheet returns the reader's error.
 reopen the source explorer to choose an available worksheet.
 
 Every saved source record participates. Explorer filters, sorting and grouping
@@ -77,5 +77,5 @@ Focused verification exercises the actual native localhost host route, served
 HTML, six source formats, CSV parsing and Leaf XLSX reopen, totals/types,
 changed sources, named-sheet reordering and recoverable schema errors. It does
 not qualify a graphical browser, accessibility, macOS application lifecycle,
-full product or production readiness. Cumulative qualification remains R50;
+full product or production readiness. Cumulative qualification remains R50.
 R363 is a separately focused-tested change.

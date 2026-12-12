@@ -28,7 +28,7 @@ Flow's native preparation/apply implementation owns input capture, immutable chi
 
 ## Input capture limits
 
-The receipt reports exact captured input bytes and supported spatial reference captures. Runtime/product state is not frozen. Opaque contracts retain their original bindings and are revalidated at apply; unknown nested dependencies are not captured. Desk shows these limitations next to the review actions and does not promise reproducible execution. Raw native evidence is inside a collapsed technical-details disclosure.
+The receipt reports exact captured input bytes and supported spatial reference captures. Runtime/product state is not frozen. Opaque contracts retain their original bindings and are revalidated at apply, unknown nested dependencies are not captured. Desk shows these limitations next to the review actions and does not promise reproducible execution. Raw native evidence is inside a collapsed technical-details disclosure.
 
 ## Recovery and stale state
 
@@ -37,13 +37,13 @@ The receipt reports exact captured input bytes and supported spatial reference c
 - Failed source refresh retains edited fields and blocks prepare/import until the source is confirmed again
 - Book switches, closed views, edits, and request generations fence stale responses
 - Duplicate button clicks cannot launch a second in-flight request
-- Request identity is saved locally before submission; reopening requires **Reload prepared result** before import
+- Request identity is saved locally before submission, reopening requires **Reload prepared result** before import
 - A failed result refresh disables import, preserves the draft/evidence, and offers reload
-- Closing while an import is in flight does not claim to cancel the import; the user is directed to reload its result before retrying
+- Closing while an import is in flight does not claim to cancel the import, the user is directed to reload its result before retrying
 - Failed run-list refresh retains the successful import receipt without pretending the independent observation succeeded
 
 ## Tests
 
 The JS suite exercises the actual form builder, controller, rendered controls, local draft persistence, stale Book/source/save paths, cycles, field errors, duplicate clicks, late responses, close/reopen, timeout, explicit import, and failed refresh. A captured production-controller request is used by `moonflow_plan_native_wbtest.mbt` against the actual configured native Flow executable and the production Desk host implementation.
 
-The native crossing is opt-in through `MOONDESK_FLOW_PLAN_UI_REQUEST`, `MOONDESK_FLOW_PLAN_FIXTURE`, and `MOONDESK_MOONFLOW_BIN`; it prints an explicit not-configured marker when those fixtures are absent. `MOONDESK_FLOW_PLAN_EVALUATED_AT` supplies the synthetic catalog evaluation time. The crossing covers preparation, new import, parent revision, repeated import, result reload, exact parent/source preservation, and zero attempts. It performs only local synthetic operations, with no live browser, provider, credentials, hardware, or user-computer access.
+The native crossing is opt-in through `MOONDESK_FLOW_PLAN_UI_REQUEST`, `MOONDESK_FLOW_PLAN_FIXTURE`, and `MOONDESK_MOONFLOW_BIN`, it prints an explicit not-configured marker when those fixtures are absent. `MOONDESK_FLOW_PLAN_EVALUATED_AT` supplies the synthetic catalog evaluation time. The crossing covers preparation, new import, parent revision, repeated import, result reload, exact parent/source preservation, and zero attempts. It performs only local synthetic operations, with no live browser, provider, credentials, hardware, or user-computer access.

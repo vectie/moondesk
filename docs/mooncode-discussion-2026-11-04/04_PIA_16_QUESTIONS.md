@@ -18,7 +18,7 @@ answer the same question with latest ../pia
 这里要区分两条路径：
 
 - **默认 Pi CLI / `agent-core`**：轻量 Agent loop，能力主要通过扩展增加。
-- **实验性 `pi-durable`**：持久任务、提交事务、崩溃恢复和可重放 code mode；这些不是默认 CLI 的保证。`apps/p2` 是使用它的实验应用。
+- **实验性 `pi-durable`**：持久任务、提交事务、崩溃恢复和可重放 code mode，这些不是默认 CLI 的保证。`apps/p2` 是使用它的实验应用。
 
 **1、从用户输入到最终输出，全链路每一环的输入输出是什么？**
 
@@ -35,7 +35,7 @@ answer the same question with latest ../pia
 | 结果回灌 | `toolResult` | 加入上下文，再次请求模型 |
 | 结束 | 无工具续接、无排队消息，或停止决定 | `agent_end`、最终回答及 Session 记录 |
 
-`pi-durable` 则把输入、generation、tool call 都建模为持久状态：
+`pi-durable` 则将输入、generation、tool call 都建模为持久状态：
 
 `submit → pi.user → generation task → tool tasks → tool-result → answer → submission settlement`
 
@@ -48,13 +48,13 @@ answer the same question with latest ../pia
 - 模型返回 error/aborted。
 - 没有工具续接，也没有排队输入。
 - `finishTurn` hook 返回 `end`。
-- 整批工具结果都带 `terminate: true`，抑制自动工具续接；排队输入仍按规则处理。
+- 整批工具结果都带 `terminate: true`，抑制自动工具续接，排队输入仍按规则处理。
 
 **core 没有默认累计 turn、token、金额或耗时预算。**
 
-Durable 有可选 `maxTurns`，限制一个 run 的工具轮数；达到上限时先完成该批工具，再以 `unanswered/turn_limit` 结束。未设置则无限制。另有模型请求重试、工具局部超时和 `restartLimit`。
+Durable 有可选 `maxTurns`，限制一个 run 的工具轮数，达到上限时先完成该批工具，再以 `unanswered/turn_limit` 结束。未设置则无限制。另有模型请求重试、工具局部超时和 `restartLimit`。
 
-建议增加统一预算账本，将模型、摘要、工具和子 Agent 消耗一起结算；区分“暂停/预算耗尽”和“任务完成”。[Core 退出逻辑](/Users/kq/Workspace/pia/packages/agent/src/agent-loop.ts:263)、[Durable maxTurns](/Users/kq/Workspace/pia/packages/durable/src/harness/types.ts:485)
+建议增加统一预算账本，将模型、摘要、工具和子 Agent 消耗一起结算，区分“暂停/预算耗尽”和“任务完成”。[Core 退出逻辑](/Users/kq/Workspace/pia/packages/agent/src/agent-loop.ts:263)、[Durable maxTurns](/Users/kq/Workspace/pia/packages/durable/src/harness/types.ts:485)
 
 **3、tool call 返回后，怎么参数校验、权限校验、沙箱执行和回灌？**
 
@@ -62,13 +62,13 @@ Durable 有可选 `maxTurns`，限制一个 run 的工具轮数；达到上限�
 
 `查找工具 → prepareArguments → Schema 校验 → beforeToolCall → execute → afterToolCall → 结果事件及消息`
 
-参数通过 `pi-schema` 编译校验器，缓存于 WeakMap；先复制再进行类型转换和验证，例如把 `"42"` 转成数字。失败返回工具错误供模型修正。
+参数通过 `pi-schema` 编译校验器，缓存于 WeakMap，先复制再做类型转换和验证，例如将 `"42"` 转成数字。失败返回工具错误供模型修正。
 
 一个重要保护是：**模型响应因输出 token 上限被截断时，整批工具调用都不执行**，即使补救 JSON parser 已经解析出看似合法的参数。
 
 权限方面，默认 Pi **没有内置权限系统**。`beforeToolCall` 和 CLI 扩展的 `tool_call` 可以阻断，但必须由宿主安装策略。
 
-QuickJS code mode 隔离脚本本身，不提供 Node、文件和网络 API；脚本调用的宿主工具仍具有宿主授予的能力。不能把 VM 隔离解释成 bash、文件工具已经被系统沙箱限制。[参数验证](/Users/kq/Workspace/pia/packages/ai/src/utils/validation.ts:1)、[截断调用保护](/Users/kq/Workspace/pia/packages/agent/src/agent-loop.ts:462)、[权限边界](/Users/kq/Workspace/pia/README.md:95)
+QuickJS code mode 隔离脚本本身，不提供 Node、文件和网络 API，脚本调用的宿主工具仍具有宿主授予的能力。不能将 VM 隔离解释成 bash、文件工具已经被系统沙箱限制。[参数验证](/Users/kq/Workspace/pia/packages/ai/src/utils/validation.ts:1)、[截断调用保护](/Users/kq/Workspace/pia/packages/agent/src/agent-loop.ts:462)、[权限边界](/Users/kq/Workspace/pia/README.md:95)
 
 **4、死循环或重复工具调用怎么检测和处理？**
 
@@ -97,24 +97,24 @@ CLI 默认自动压缩，触发条件是：
 
 默认预留 16,384 tokens，保留约 20,000 recent tokens。摘要追加为 `CompactionEntry`，通过 `firstKeptEntryId` 指向保留尾部，旧记录仍存在。
 
-压缩会避免拆开工具调用与结果；过大的单个用户消息跨度可以拆成历史摘要和跨度前缀摘要。文件读取/修改列表累计保留。
+压缩会避免拆开工具调用与结果，过大的单个用户消息跨度可以拆成历史摘要和跨度前缀摘要。文件读取/修改列表累计保留。
 
 但摘要仍有损：用于摘要的工具结果序列化会截到 2,000 字符，**没有关键事实完整性的语义验收器**。
 
-Durable 还支持提前后台摘要，到阻塞阈值再等待；摘要过时会拒绝放置。关键事实缺失时，应根据 entry ID、工具调用 ID、文件路径和原记录补读。跨块关联主要靠这些身份与摘要内容，不是自动知识图谱。[CLI 压缩](/Users/kq/Workspace/pia/packages/coding-agent/docs/compaction.md:25)、[Durable 压缩](/Users/kq/Workspace/pia/packages/durable/README.md:606)
+Durable 还支持提前后台摘要，到阻塞阈值再等待，摘要过时会拒绝放置。关键事实缺失时，应根据 entry ID、工具调用 ID、文件路径和原记录补读。跨块关联主要靠这些身份与摘要内容，不是自动知识图谱。[CLI 压缩](/Users/kq/Workspace/pia/packages/coding-agent/docs/compaction.md:25)、[Durable 压缩](/Users/kq/Workspace/pia/packages/durable/README.md:606)
 
 **6、多 Agent 怎么拆任务、共享状态、仲裁结果冲突？**
 
-默认 CLI 不提供完整多 Agent 编排，但仓库有可安装的子 Agent 示例扩展：
+默认 CLI 不给出完整多 Agent 编排，但仓库有可安装的子 Agent 示例扩展：
 
 - 每个子 Agent 独立 Pi 进程和上下文。
 - 支持单任务、并行和串行 chain。
 - 示例并行批次最多 8 个任务，4 个并发。
 - 父 Agent 接收各子任务结果和 usage。
 
-**独立上下文不等于独立文件系统。** 示例可以在同一 cwd 工作，没有自动 worktree 隔离。
+**独立上下文不同于独立文件系统。** 示例可以在同一 cwd 工作，没有自动 worktree 隔离。
 
-Durable 提供更完整的结构：conversation/task ownership、持久子任务、`allSettled`/`failFast` 等待、父子取消传播，以及可原子修改的共享 documents。
+Durable 给出更完整的结构：conversation/task ownership、持久子任务、`allSettled`/`failFast` 等待、父子取消传播，以及可原子修改的共享 documents。
 
 任务拆分和语义冲突仲裁仍由父 Agent/业务控制器完成。建议对子任务明确修改范围、验收条件和依赖，用实际 diff、测试和证据裁决。[子 Agent 扩展](/Users/kq/Workspace/pia/packages/coding-agent/examples/extensions/subagent/README.md:1)、[Durable 子任务](/Users/kq/Workspace/pia/packages/durable/README.md:712)
 
@@ -128,9 +128,9 @@ CLI 的 `edit/write` 使用文件级 mutation queue：
 
 **这些队列不能阻止 bash 或其他进程修改文件。** Durable 的存储事务也只保护内部状态，不覆盖外部文件。
 
-core 默认工具并行执行；任何调用目标声明 `executionMode: "sequential"`，整个批次改为串行。并行路径使用 `Promise.all`，生产宿主还应控制批次 fan-out。
+core 默认工具并行执行，任何调用目标声明 `executionMode: "sequential"`，整个批次改为串行。并行路径使用 `Promise.all`，生产宿主还应控制批次 fan-out。
 
-建议共享写入采用版本/hash 条件检查；Git index、合并用仓库级锁；复杂任务优先分 worktree。多个进程共享 Durable storage 也不受框架跨进程锁保护，必须由宿主保证单 owner。[CLI 文件队列](/Users/kq/Workspace/pia/packages/coding-agent/src/core/tools/file-mutation-queue.ts:29)、[Durable 文件队列](/Users/kq/Workspace/pia/packages/durable/src/tools/file-mutation-queue.ts:26)
+建议共享写入采用版本/hash 条件检查，Git index、合并用仓库级锁，复杂任务优先分 worktree。多个进程共享 Durable storage 也不受框架跨进程锁保护，必须由宿主保证单 owner。[CLI 文件队列](/Users/kq/Workspace/pia/packages/coding-agent/src/core/tools/file-mutation-queue.ts:29)、[Durable 文件队列](/Users/kq/Workspace/pia/packages/durable/src/tools/file-mutation-queue.ts:26)
 
 **8、服务重启，checkpoint 存什么、放哪、怎么恢复？**
 
@@ -146,25 +146,25 @@ Durable 则保存：
 
 重开 storage 后调用 `resume()`，任务从 phase 起点重跑，不是恢复指令指针。
 
-工具只有声明 `replay: "safe"` 才自动重跑；否则生成 interrupted 错误。嵌套调用用稳定 key 复用已存结果。外部效果已经发生但结果未提交时，仍需工具自身幂等。
+工具只有声明 `replay: "safe"` 才自动重跑，否则生成 interrupted 错误。嵌套调用用稳定 key 复用已存结果。外部效果已经发生但结果未提交时，仍需工具自身幂等。
 
-存储由宿主选择：SQLite、JSONL、IndexedDB、Cloudflare 等。SQLite 默认 WAL/NORMAL 保证进程崩溃恢复，但最新提交可能受掉电影响；JSONL 可选 `fsync: true`，且整个历史还占内存。**一个 storage 同时只允许一个 owner，框架不提供跨进程锁。**[恢复](/Users/kq/Workspace/pia/packages/durable/README.md:115)、[Storage 限制](/Users/kq/Workspace/pia/packages/durable/README.md:850)
+存储由宿主选择：SQLite、JSONL、IndexedDB、Cloudflare 等。SQLite 默认 WAL/NORMAL 保证进程崩溃恢复，但最新提交可能受掉电影响，JSONL 可选 `fsync: true`，且整个历史还占内存。**一个 storage 同时只允许一个 owner，框架不给出跨进程锁。**[恢复](/Users/kq/Workspace/pia/packages/durable/README.md:115)、[Storage 限制](/Users/kq/Workspace/pia/packages/durable/README.md:850)
 
 **9、human-in-the-loop 下，用户驳回或超时怎么续跑？**
 
-默认 Pi 没有统一审批状态机。扩展可以通过 `tool_call` 阻断，并使用 UI 请求确认；仓库的 permission-gate 示例在没有 UI 时拒绝危险操作。
+默认 Pi 没有统一审批状态机。扩展可以通过 `tool_call` 阻断，并使用 UI 请求确认，仓库的 permission-gate 示例在没有 UI 时拒绝危险操作。
 
 这属于示例策略，不能据此宣称所有危险操作都有审批，也没有统一的超时、持久恢复或跨调用授权规则。
 
-宿主需要明确区分：批准本次动作、拒绝、撤销、超时和无人回答。拒绝后应把原因反馈模型；超时不能视为授权。
+宿主需要明确区分：批准本次动作、拒绝、撤销、超时和无人回答。拒绝后应将原因反馈模型，超时不能视为授权。
 
-Durable 可以承载持久化的人类决策流程，但需要业务自己保存问题、操作身份和决定，并通过提交/任务状态推进恢复。取消 `Submission.wait()` 只取消等待，不取消实际工作；停止工作必须调用 abort。[审批示例](/Users/kq/Workspace/pia/packages/coding-agent/examples/extensions/permission-gate.ts:1)、[等待语义](/Users/kq/Workspace/pia/packages/durable/README.md:76)
+Durable 可以承载持久化的人类决策流程，但需要业务自己保存问题、操作身份和决定，并通过提交/任务状态推进恢复。取消 `Submission.wait()` 只取消等待，不取消实际工作，停止工作必须调用 abort。[审批示例](/Users/kq/Workspace/pia/packages/coding-agent/examples/extensions/permission-gate.ts:1)、[等待语义](/Users/kq/Workspace/pia/packages/durable/README.md:76)
 
 **10、工具结果过大怎么截断？失败怎么重试、熔断和幂等？**
 
-内置文件/命令工具通常按 **2,000 行或 50KB，先到者为准** 截断：读取保留头部，bash 保留尾部，超大命令输出可保存完整临时文件。MCP 的模型文本限制是 20KB，可提供完整输出地址。
+内置文件/命令工具通常按 **2,000 行或 50KB，先到者为准** 截断：读取保留头部，bash 保留尾部，超大命令输出可保存完整临时文件。MCP 的模型文本限制是 20KB，可给出完整输出地址。
 
-但模型文本上限不等于 structured output、落盘和宿主内存都受同一限制。
+但模型文本上限不同于 structured output、落盘和宿主内存都受同一限制。
 
 重试分层：
 
@@ -177,31 +177,31 @@ Durable 可以承载持久化的人类决策流程，但需要业务自己保存
 
 **11、Function Calling 和 MCP 各解决什么？工具多时怎么检索和加载？**
 
-Function Calling 是模型表达调用名和参数的接口；MCP 是外部工具服务的发现、传输、认证和调用协议。
+Function Calling 是模型表达调用名和参数的接口，MCP 是外部工具服务的发现、传输、认证和调用协议。
 
-当前 Pi 有独立 MCP 客户端，以及 CLI 内置集成。MCP 默认 exposure 是 `codemode`：不把所有工具塞进模型声明，脚本通过 `searchTools()`、`describeTool()`、`describeNamespace()` 发现能力。
+当前 Pi 有独立 MCP 客户端，以及 CLI 内置集成。MCP 默认 exposure 是 `codemode`：不将所有工具塞进模型声明，脚本通过 `searchTools()`、`describeTool()`、`describeNamespace()` 发现能力。
 
 其他 exposure：
 
-- `direct`：直接提供给模型。
+- `direct`：直接给出给模型。
 - `deferred`：`tool_search` 命中后，下次请求加载。
 - `hidden`：不可调用。
 
-`tool_search` 使用 BM25 和名称加权，默认返回 8 个。CLI 会注册它，但通常初始不激活；deferred MCP 配置会启用。Durable 加载结果记录在 `modelTools`，压缩后仍保留。
+`tool_search` 使用 BM25 和名称加权，默认返回 8 个。CLI 会注册它，但通常初始不激活，deferred MCP 配置会启用。Durable 加载结果记录在 `modelTools`，压缩后仍保留。
 
 **搜索命中表示发现能力，不表示产生权限。**[CLI MCP 默认策略](/Users/kq/Workspace/pia/packages/coding-agent/src/extensions/mcp/index.ts:1)、[Durable 工具检索](/Users/kq/Workspace/pia/packages/durable/src/tool-search/tool-search.ts:1)
 
 **12、RAG 什么时候触发？query rewrite、rerank 怎么接？**
 
-当前默认没有通用的文档向量 RAG、query rewrite 或 rerank pipeline。工具目录 BM25 也不等于知识库 RAG。
+当前默认没有通用的文档向量 RAG、query rewrite 或 rerank pipeline。工具目录 BM25 也不同于知识库 RAG。
 
-core 的 `transformContext` 可以注入检索材料，扩展/MCP 可以提供检索工具。需要审计或恢复时，宿主必须另外记录来源和检索结果，不能假设请求时注入自动进入持久历史。
+core 的 `transformContext` 可以注入检索材料，扩展/MCP 可以给出检索工具。需要审计或恢复时，宿主必须另外记录来源和检索结果，不能假设请求时注入自动进入持久历史。
 
 建议在任务开始、出现事实缺口、工具失败需查资料，以及压缩后缺关键证据时触发：
 
 `query 改写 → 权限过滤召回 → rerank → 来源片段 → 上下文`
 
-保留代码符号、路径、版本和用户约束；已有有效材料无需每轮重查。Durable 可将选中片段作为 entry 保存，支持后续核实和重放。
+保留代码符号、路径、版本和用户约束，已有有效材料无需每轮重查。Durable 可将选中片段作为 entry 保存，支持后续核实和重放。
 
 **13、Prompt 注入、危险调用、敏感数据怎么处理？**
 
@@ -209,9 +209,9 @@ core 的 `transformContext` 可以注入检索材料，扩展/MCP 可以提供�
 
 Schema 校验能验证参数形状，不能判断用户有没有授权。扩展可以阻断危险工具，但正则匹配示例不足以构成完整策略。
 
-Code mode 的 QuickJS VM 限制脚本直接访问宿主；一旦暴露 `tools.bash` 或文件工具，仍可通过这些能力操作资源。因此应在宿主工具层实施授权，并按需要使用容器、微 VM 或系统沙箱。
+Code mode 的 QuickJS VM 限制脚本直接访问宿主，一旦暴露 `tools.bash` 或文件工具，仍可通过这些能力操作资源。因此应在宿主工具层实施授权，并按需要使用容器、微 VM 或系统沙箱。
 
-敏感信息应在模型输入、工具结果、日志、遥测和产物分别处理。Durable 遥测设计主要记录 ID 和控制信息，但部分诊断消息仍可能含调用者内容；没有可以覆盖全部数据路径的自动脱敏保证。[默认权限](/Users/kq/Workspace/pia/README.md:95)、[Code mode](/Users/kq/Workspace/pia/packages/codemode/README.md:1)
+敏感信息应在模型输入、工具结果、日志、遥测和产物分别处理。Durable 遥测设计主要记录 ID 和控制信息，但部分诊断消息仍可能含调用者内容，没有可以覆盖全部数据路径的自动脱敏保证。[默认权限](/Users/kq/Workspace/pia/README.md:95)、[Code mode](/Users/kq/Workspace/pia/packages/codemode/README.md:1)
 
 **14、线上怎么评测成功率、工具错误、成本和耗时？**
 
@@ -222,7 +222,7 @@ Code mode 的 QuickJS VM 限制脚本直接访问宿主；一旦暴露 `tools.ba
 - Durable 定义 submit/phase、checkpoint、replay、report 等事件。
 - `pi.usage` 汇总模型、工具以及失败/取消尝试的可得 usage。
 
-这些通过显式 telemetry context 传递；默认可为 NOOP，不能理解成自动上线了一套监控系统。
+这些通过显式 telemetry context 传递，默认可为 NOOP，不能理解成自动上线了一套监控系统。
 
 指标口径仍需业务定义：
 
@@ -232,7 +232,7 @@ Code mode 的 QuickJS VM 限制脚本直接访问宿主；一旦暴露 `tools.ba
 - 成本：usage、模型价格、工具和子 Agent 总账。
 - 延迟：模型、工具、重试、摘要和人工等待分开。
 
-尤其 Durable 的 **Submission 已 done 时，`afterRun` 测试可能尚未结束**；done 不能直接当代码验收成功。[模型指标](/Users/kq/Workspace/pia/packages/ai/src/telemetry.ts:1)、[回答与后置验证](/Users/kq/Workspace/pia/packages/durable/README.md:669)
+尤其 Durable 的 **Submission 已 done 时，`afterRun` 测试可能尚未结束**，done 不能直接当代码验收成功。[模型指标](/Users/kq/Workspace/pia/packages/ai/src/telemetry.ts:1)、[回答与后置验证](/Users/kq/Workspace/pia/packages/durable/README.md:669)
 
 **15、badcase 怎么归因到模型、prompt、检索、工具？怎么回流回归集？**
 
@@ -240,13 +240,13 @@ Code mode 的 QuickJS VM 限制脚本直接访问宿主；一旦暴露 `tools.ba
 
 应定位最早偏离的位置：
 
-- 正确证据已提供却决策错误：模型或 prompt。
+- 正确证据已给出却决策错误：模型或 prompt。
 - 原始历史有事实，摘要后缺失：压缩。
 - 必要材料未召回：检索。
 - 参数正确但执行异常：工具或环境。
 - 重复副作用、恢复错位：运行时或幂等设计。
 
-通过固定其他输入，替换某一层做对照；不要只凭最终失败归因。
+通过固定其他输入，替换某一层做对照，不要只凭最终失败归因。
 
 现有 eval 支持隔离工作区、重复试验，以及 `with_docs/without_docs` 对照。回归应同时包含确定性的工具/恢复测试和多次真实模型任务评测，并用实际文件、测试或受保护的 oracle 判定结果。[Eval 框架](/Users/kq/Workspace/pia/packages/evals/README.md:1)
 
@@ -258,10 +258,10 @@ core 已有完整事件序列：
 
 并行工具的 execution-end 按完成顺序出现，但最终 toolResult 消息保持模型原始调用顺序，前端必须按调用 ID 配对。
 
-CLI RPC 通过 JSONL 推送事件，可以读取 `get_state/get_messages` 重建已记录内容；**core 本身没有通用、持久化的事件 cursor 重放保证。**
+CLI RPC 通过 JSONL 推送事件，可以读取 `get_state/get_messages` 重建已记录内容，**core 本身没有通用、持久化的事件 cursor 重放保证。**
 
-Durable 提供状态 watch：初始窗口加后续 commit ops。默认取最新 50 条，超过 100 条后缩回最新 50 条；客户端用 `ConversationTranscript` 合并、续看和补 gap。
+Durable 给出状态 watch：初始窗口加后续 commit ops。默认取最新 50 条，超过 100 条后缩回最新 50 条，客户端用 `ConversationTranscript` 合并、续看和补 gap。
 
-最后一个重要限制：**Durable 的流式 partial/output 使用 deferred commits。** 默认约每 100ms 更新视图，最迟约 1 秒批量持久化；硬崩溃可能丢失这个窗口，甚至没有留下第一次 partial。恢复依赖已存状态，不能承诺每个已显示 token 都已落盘。[Core 事件](/Users/kq/Workspace/pia/packages/agent/src/agent-loop.ts:389)、[Watch 与持久化窗口](/Users/kq/Workspace/pia/packages/durable/README.md:477)
+最后一个重要限制：**Durable 的流式 partial/output 使用 deferred commits。** 默认约每 100ms 更新视图，最迟约 1 秒批量持久化，硬崩溃可能丢失这个窗口，甚至没有留下第一次 partial。恢复依赖已存状态，不能承诺每个已显示 token 都已落盘。[Core 事件](/Users/kq/Workspace/pia/packages/agent/src/agent-loop.ts:389)、[Watch 与持久化窗口](/Users/kq/Workspace/pia/packages/durable/README.md:477)
 
 

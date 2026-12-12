@@ -3,7 +3,7 @@
 `tasks.csv` is a UTF-8, three-column input file usable with a creator task form.
 It includes a missing topic, a quoted comma, leading zeroes and literal template
 syntax. No provider, download or installed native host is required for the
-source/controller test; interactive use requires a configured Desk host and an
+source/controller test, interactive use requires a configured Desk host and an
 installed ready MoonBook.
 
 1. Create and save a specialist against your installed Book. Use the task
@@ -17,8 +17,8 @@ installed ready MoonBook.
    is `Pricing options`, and the task is `Compare Pricing options for Founder.`
 5. If you choose to prepare it, ordinary Send remains a separate action.
 
-Create the checkpoint with your own saved creator rather than importing a
-fixture with a fabricated local creator ID. The sample's CSV is portable;
+Create the checkpoint with your own saved creator instead of importing a
+fixture with a fabricated local creator ID. The sample's CSV is portable.
 checkpoints deliberately require the exact local saved definition. Unmapped
 Notes are excluded from the chat brief but included in the checkpoint's original
 CSV. Review all columns before sharing the checkpoint file.

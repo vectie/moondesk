@@ -9,7 +9,7 @@ local export, use the existing **Choose package** path instead.
 The binding comes from the existing Town package handoff/download. Desk does not
 generate a listing, fabricate a publisher identity, upload a package, or obtain
 the binding from a service. Obtaining a Town download and binding remains a
-separate existing workflow; this feature removes the recipient's manual
+separate existing workflow, this feature removes the recipient's manual
 `moonbook agent import-exact` and `verify-import` commands only.
 
 Before import, inspect all included members and exclusions, private-content
@@ -30,12 +30,12 @@ Desk verifies current imported member bytes, the completed installation receipt,
 and the exact portable-source receipt before enabling **Open Book**. Open checks
 them again. Opening never starts packaged apps or agent work. In Town, refresh
 **Imported outputs** using the same Books folder or a catalog containing the
-imported Book; no upload or publication occurs automatically.
+imported Book, no upload or publication occurs automatically.
 
 ## Recovery
 
 - Cancelling either selection starts no import. Before inspection, selected file
-  bytes live only in this tab; navigation/reload asks for a fresh selection
+  bytes live only in this tab, navigation/reload asks for a fresh selection
 - A destination collision leaves the inspected package available so another
   folder can be chosen
 - After the explicit import starts, its durable reservation prevents repeated

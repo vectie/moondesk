@@ -48,7 +48,7 @@ running together.
 Desk layout tests must use MoonLib `@moonsuite` contracts, or MoonDesk's thin
 adapter over those contracts, for suite roots, `books`, `.tmp`, product homes,
 and product-registry paths. Desk should not grow another source of truth for
-MoonSuite filesystem layout; MoonGate validates drift against MoonLib instead
+MoonSuite filesystem layout, MoonGate validates drift against MoonLib instead
 of defining alternate Desk paths.
 
 Contract boundary rule for Desk tests: when a Desk scenario needs a reusable
@@ -122,7 +122,7 @@ quality requires:
   current folder path as text without copying absolute user-data root paths or
   modifying the internal Desk copy/cut clipboard.
 - Desk can favorite selected paths and show favorites/recent paths in a
-  sidebar Quick Access area; opening a quick path selects it and opens its
+  sidebar Quick Access area, opening a quick path selects it and opens its
   containing directory in Desk.
 - Desk can create folders and Markdown notes in the current scoped MoonBook
   directory, refresh the listing, select the created item, and reject traversal,
@@ -162,7 +162,7 @@ quality requires:
 - Unsupported write operations are not implied. Desk remains explicit about the
   currently supported create/import/rename/move/trash/restore/edit surfaces.
 - Desk can reveal the selected item, focused item in a multi-selection, or the
-  current directory in the system file manager through the scoped reveal route;
+  current directory in the system file manager through the scoped reveal route.
   path escapes remain rejected by the API.
 - Large color fields use neutral operating-system-style chrome. Brown,
   espresso, cream, and other warm brand colors are restricted to small accents
@@ -171,7 +171,7 @@ quality requires:
 - Long paths, long filenames, empty libraries, empty folders, and narrow
   windows remain legible without overlapping text.
 - Empty folders use normal file-manager language such as `This folder is empty`
-  and still keep the file-list surface focusable for paste/keyboard commands;
+  and still keep the file-list surface focusable for paste/keyboard commands.
   Desk must not show developer loading text for a successfully loaded empty
   directory.
 - The first viewport does not expose absolute storage paths, `books/` layout,
@@ -277,12 +277,12 @@ Coverage:
   target IDs, and returns a workspace ID that appears in the next discovery
   response.
 - Importing a picked folder sends browser-captured file bytes and
-  `webkitRelativePath` values to `/api/workspaces/import`; the server stages
+  `webkitRelativePath` values to `/api/workspaces/import`, the server stages
   those files in temporary storage, validates a single MoonBook root with
   `book.json`, rejects traversal/duplicate upload paths, and then copies the
   MoonBook into `books/<book-id>`.
 - Importing a picked `.zip` archive sends browser-captured archive bytes to
-  `/api/workspaces/import`; the server stages those bytes in temporary storage,
+  `/api/workspaces/import`, the server stages those bytes in temporary storage,
   validates and extracts the archive, copies only the MoonBook into
   `books/<book-id>`, and never writes the archive into the source
   checkout.
@@ -332,7 +332,7 @@ Coverage:
   validates the receipt, restores the item to its original path, and rejects
   restore when the original path now exists.
 - Hidden/system entries are excluded or included according to the virtual
-  filesystem contract; `.moonsuite`, `.tmp`, `.git`, and `.DS_Store` must not
+  filesystem contract. `.moonsuite`, `.tmp`, `.git`, and `.DS_Store` must not
   pollute normal browsing.
 - Directory entries include expected `workspace_id`, `path`, `display_name`,
   `kind`, `source_layer`, `readable`, `writable`, `size_bytes`, and
@@ -400,7 +400,7 @@ runtime entrypoints and CSS files for accidental MoonSuite warm-theme imports or
 contained inside the closed storage disclosure, while the primary library card
 does not expose it, then writes validated PNG screenshots under the smoke
 fixture root for review. Browser adapter parsing and drop-queue projection stay
-covered by focused MoonBit tests; the browser smoke owns the scoped HTTP import,
+covered by focused MoonBit tests, the browser smoke owns the scoped HTTP import,
 filesystem effect, Refresh interaction, and rendered-row assertions.
 
 The empty-library browser smoke starts a real server with an empty dedicated
@@ -524,7 +524,7 @@ Assert:
 - `/api/workspaces` lists the new MoonBook after creation.
 - Desk selects the new workspace and opens `wiki/index.md`.
 - The create form clears after success so repeating the click does not
-  immediately attempt the same duplicate book id; unavailable create/import
+  immediately attempt the same duplicate book id, unavailable create/import
   actions are disabled until their required inputs are present.
 - Path-based MoonBook import enables only when a source path is present, clears
   after success, preserves the source folder, skips VCS/build metadata, and
@@ -552,7 +552,7 @@ Assert:
 - Current directory updates after each click.
 - Back and Forward traverse previous directories without changing MoonBooks.
 - Up and Home are disabled at root and enabled in child directories.
-- Up opens the parent directory; Home opens the MoonBook root.
+- Up opens the parent directory, Home opens the MoonBook root.
 - Breadcrumb active segment matches the selected directory.
 - File list contents match the selected directory.
 - Folder outline keeps ancestor chain.
@@ -640,7 +640,7 @@ Assert:
   inline rename state, move target, and stale preview/details instead of
   showing metadata for an invisible row.
 - When no row is selected, the details panel exposes a reveal action for the
-  current directory rather than a stale hidden row.
+  current directory instead of a stale hidden row.
 - If a multi-selection is filtered, Desk keeps only selected rows that still
   match and moves focus to a visible retained row.
 - Clearing the filter restores all rows in the current directory.
@@ -767,7 +767,7 @@ Assert:
   in the current Desk listing.
 - The current listing refreshes and shows the imported rows.
 - The first imported file is selected and previewed when supported.
-- Repeated filenames use ` copy` names rather than overwriting.
+- Repeated filenames use ` copy` names instead of overwriting.
 - Generated/system target directories, invalid filenames, hidden/reserved path
   segments, and traversal are rejected before any files are written.
 
@@ -922,7 +922,7 @@ Steps:
 Assert:
 
 - Workspace loads.
-- Empty state is visible, non-error, and uses file-manager copy rather than
+- Empty state is visible, non-error, and uses file-manager copy instead of
   `No virtual files loaded`.
 - The empty file-list surface remains focusable so paste can target the current
   directory.
@@ -1005,7 +1005,7 @@ Assert:
 - Entries, selected path, preview, details, and breadcrumbs belong to the
   active workspace.
 - No entry from workspace A appears while workspace B is active.
-- If per-workspace context is preserved, it restores correctly; otherwise the
+- If per-workspace context is preserved, it restores correctly, otherwise the
   reset behavior is consistent and documented.
 
 ### E2E 16: Server Restart

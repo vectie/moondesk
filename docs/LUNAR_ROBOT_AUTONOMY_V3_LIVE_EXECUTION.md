@@ -15,7 +15,7 @@ interventions, zero hidden orchestration, zero normal-path manual actions, and
 `unattended_qualified=true`.
 
 r25 independently repeated the same goal. Its parent MoonTown adapter failed
-without a result receipt. Bookkeeper produced a bounded recovery revision;
+without a result receipt. Bookkeeper produced a bounded recovery revision.
 MoonFlow reused accepted research, invalidated incomplete descendants, and the
 child completed all seven stages. The accepted child is also unattended
 qualified.
@@ -55,10 +55,10 @@ lineages.
 
 ## UX lessons
 
-- Show accepted continuation outcome beside the blocked parent; a blocked
+- Show accepted continuation outcome beside the blocked parent, a blocked
   parent is not the final lineage outcome.
 - Distinguish normal-stage budget from the explicit recovery reservation.
-- Display native inputs, outputs, scripts and traces together; otherwise direct
+- Display native inputs, outputs, scripts and traces together, otherwise direct
   evidence resembles an agent summary.
 - Schema diagnostics must name exact allowed types and enum values.
 - Show a procedure's structural key, success count, evidence identities and
@@ -78,19 +78,19 @@ The suite workspace now contains one fail-closed gate at
 
 - all nine source repositories are clean, self-contained clones under
   `~/moonsuite/development/sources` at their audited heads and have only
-  non-local publication remotes;
-- installed binary digests and source commits match the live-runtime manifest;
+  non-local publication remotes.
+- installed binary digests and source commits match the live-runtime manifest.
 - r24 and the r25 recovery child each have seven accepted stages and zero
-  required, hidden, or normal-path manual interventions;
+  required, hidden, or normal-path manual interventions.
 - r25 reused research, invalidated six incomplete descendants, and retained
-  the unchanged source digest;
+  the unchanged source digest.
 - all seven structural procedures are accepted and contain r24 and r25
-  reflection evidence;
+  reflection evidence.
 - all 11 constitutional product boundaries accept while both forbidden
-  physical-authority probes reject;
-- the frozen runtime and both soak harnesses retain their recorded digests;
+  physical-authority probes reject.
+- the frozen runtime and both soak harnesses retain their recorded digests.
 - every soak cycle contains exactly the required nine status-zero checks and
-  the combined recovery assertion; and
+  the combined recovery assertion, and
 - active binaries, runtime metadata, source repositories, and symlink targets
   remain within `~/moonsuite`.
 
@@ -130,19 +130,19 @@ native positive assertion and independently requires the typed
 
 The stronger MoonMoon gait gate then exposed two integration defects hidden by
 the ordinary production build. Its E1 visualization depended on an ignored
-mesh extraction in `~/Workspace/moonrobo` and an archive in `~/Downloads`; the
+mesh extraction in `~/Workspace/moonrobo` and an archive in `~/Downloads`, the
 audited archive is now under `~/moonsuite/inputs/noetix-e1`, generated caches
 remain ignored, and evidence uses logical `moonsuite-input://` identities.
 The heavy evidence exporter also attempted diagnostics before loading the
-adapter runtime; it now initializes that runtime explicitly. The repaired gate
+adapter runtime, it now initializes that runtime explicitly. The repaired gate
 passes 24 gait/Moonphys frames, 38 loaded contacts, 24 driven motor frames, 25
 STL references, compiled suite review, bridge freshness, and production build.
 
 The final active-source scan removed two more historical leaks. MoonClaw had
 17 MiB of tracked runtime conversations, jobs, checkpoints, artifacts, and logs
-containing old absolute paths; runtime state is now ignored and its 1,096 tests
+containing old absolute paths, runtime state is now ignored and its 1,096 tests
 remain green. MoonTown reference metadata and its fresh-suite writer smoke used
-`~/Workspace`, `~/Downloads`, and `/tmp`; they now use logical asset identities,
+`~/Workspace`, `~/Downloads`, and `/tmp`, they now use logical asset identities,
 the sibling MoonBook clone, and suite-local `.tmp`. MoonTown remains green at
 986 native and 367 UI tests, six server tests, fresh-suite smoke, and production
 artifact verification.

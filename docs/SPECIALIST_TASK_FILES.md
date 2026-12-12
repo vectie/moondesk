@@ -4,7 +4,7 @@ Open **Packs → Agents → Build your specialist** and create or reopen a creat
 Under **Files for this task only**, choose a local UTF-8 text file. Inspect its
 text and the updated **Review the exact brief**. You can add up to four files,
 remove an individual file or clear the set. Supported inputs include plain text,
-Markdown, CSV and JSON; binary Office/PDF files need a plain-text export first.
+Markdown, CSV and JSON, binary Office/PDF files need a plain-text export first.
 
 For a filled task form, select **Preview filled task** again after changing files.
 For CSV tasks, select **Inspect CSV tasks**, then a row, after changing files.
@@ -18,8 +18,8 @@ that submits the prepared chat to its configured runtime.
 - These are UTF-8 snapshots, not live paths. Filenames are labels, not Book
   `wiki/` or `raw/` references. Snapshot bytes are not truncated, normalized,
   interpreted as formulas, rendered as HTML, or installed as capabilities.
-- At most four distinct plain filenames, 200 characters each; 32 KiB per file;
-  64 KiB total; the complete prepared brief must fit the existing 48,000-character
+- At most four distinct plain filenames, 200 characters each, 32 KiB per file.
+  64 KiB total, the complete prepared brief must fit the existing 48,000-character
   chat limit. Invalid UTF-8, blank/binary text, unsafe filenames, duplicate names
   and oversize content fail with existing files intact. Remove an old snapshot
   explicitly before replacing the same filename.
@@ -27,13 +27,13 @@ that submits the prepared chat to its configured runtime.
   portable creator exports and accepted MoonBook knowledge. Closing retains
   completed reads but cancels pending reads. Reload, switching/revising creators,
   or successful chat preparation clears the file set. Add files again explicitly
-  for the next task or CSV row; there is no implicit batch-wide reuse.
+  for the next task or CSV row, there is no implicit batch-wide reuse.
 - Newer file selection, Clear, removal and creator navigation invalidate pending
   reads and stale previews. Only the latest file selection can finish. Preparation
   is blocked while a read is pending. Book drift, failed reads and rejected chat
   preparation retain current files for explicit repair/retry.
 - No file upload or provider run happens in this panel. The exact text becomes
-  part of the normal prepared composer; inspect private data before ordinary
+  part of the normal prepared composer, inspect private data before ordinary
   Send. Existing Book context and runtime permissions still apply.
 
 This fills a creator's task-input gap and supports MOONDESK-B04's selected-material

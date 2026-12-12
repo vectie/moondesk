@@ -62,7 +62,7 @@ sha256:225794c9f2420bc3ebead2b31247db7a7dcacc124935f2d72ceb1f285d7e1d1d
 
 The MoonDesk `run.json` records the scoped remediation as `PASS` and preserves
 `overall_ip_01_status: BLOCKED`. `root-browser-run.png` is the failure evidence
-that exposed the restored-session hydration defect; the corrected final-state
+that exposed the restored-session hydration defect, the corrected final-state
 evidence is `root-browser-final.png` plus
 `root-browser-action-queue.png`.
 

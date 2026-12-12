@@ -1,8 +1,8 @@
 # Fourth Update GUI Qualification
 
-**Track:** A — pure-user UI-to-UI qualification  
-**Started:** 2026-07-13  
-**Baseline:** `334a361d47d67f372b9adc50f7aa3c4874c1c2ab`  
+**Track:** A - pure-user UI-to-UI qualification
+**Started:** 2026-07-13
+**Baseline:** `334a361d47d67f372b9adc50f7aa3c4874c1c2ab`
 **Evidence root:** `~/moonsuite/qualification/embodied-workspace/gui`
 
 ## Question
@@ -34,14 +34,14 @@ visual regression check while macOS was locked.
 
 The observed user successfully:
 
-1. opened MoonDesk in a fresh qualification workspace;
+1. opened MoonDesk in a fresh qualification workspace.
 2. retried an initially stalled workspace connection with the visible Refresh
-   action;
-3. created `GUI Journey Robot` through the Add MoonBook disclosure;
-4. opened its starter page in Wiki;
-5. edited and saved mission intent and constitutional success criteria;
+   action.
+3. created `GUI Journey Robot` through the Add MoonBook disclosure.
+4. opened its starter page in Wiki.
+5. edited and saved mission intent and constitutional success criteria.
 6. opened Code, entered a concrete helper request, and created a durable
-   MoonCode session;
+   MoonCode session.
 7. opened Flow and inspected its empty state.
 
 The visible journey then stopped honestly:
@@ -64,7 +64,7 @@ qualification.
 ### Native startup recovery
 
 In the native observed run, the shell remained at `No workspace` even while
-the local host and workspace APIs were healthy; clicking Refresh recovered
+the local host and workspace APIs were healthy, clicking Refresh recovered
 immediately. The root cause was ordering: bootstrap code awaited the mounted
 MoonBit application, whose event loop intentionally does not return, so the
 native recovery installer below that import was unreachable. MoonDesk now
@@ -81,12 +81,12 @@ an installed MoonClaw service is configured but stopped, the user can enable it
 without editing a path or `service.json`. Code shows the same state beside the
 saved request and offers Start and retry. The localhost API exposes only
 bounded start/retry actions and reuses the existing daemon lifecycle logic.
-The final pointer replay exposed a layout defect rather than an event defect:
+The final pointer replay exposed a layout defect instead of an event defect:
 MoonCode still declared two grid rows after the setup banner became a third
 child, so the chat surface overlaid the visible recovery button. Keyboard/AX
 focus could reach it while pointer hit-testing landed on chat. The runtime setup
 state now declares an explicit third grid row. Coordinate-based CDP verified
-that `elementFromPoint` resolves to the button; the in-app browser pointer gate
+that `elementFromPoint` resolves to the button, the in-app browser pointer gate
 then passed Code → Open MoonGate setup → Desk with MoonGate visible.
 
 ### First executable work and suite handoffs
@@ -94,9 +94,9 @@ then passed Code → Open MoonGate setup → Desk with MoonGate visible.
 Flow's empty state now acts on the selected MoonBook. Prepare selected MoonBook
 locates its ordinary `flow/draft-work-graph.json` or `flow/work-graph.json` and
 hands it to the explicitly enabled MoonFlow service. Missing declaration and
-missing service remain visible, typed outcomes rather than fabricated runs.
+missing service remain visible, typed outcomes instead of fabricated runs.
 Every Flow state also carries stable selected-book/run cards for MoonTown,
-MoonRobo, MoonMoon, and MoonMold. MoonTown can open with context now; adapters
+MoonRobo, MoonMoon, and MoonMold. MoonTown can open with context now, adapters
 that have not landed say `Adapter pending` or `Installed · handoff pending` and
 do not imply authority.
 
@@ -116,7 +116,7 @@ user to “start” a prompt that was already saved.
 
 Flow keeps outcome, next actions, blockers, readiness, and high-level metrics
 in the default user scan path. Authority/budget/intervention controls are under
-`Operator controls`; protocol identifiers, source identity, runtime receipts,
+`Operator controls`, protocol identifiers, source identity, runtime receipts,
 and item-level evidence are under `Technical evidence`. The evidence remains
 present and keyboard reachable but no longer competes with the next action.
 
@@ -164,17 +164,17 @@ model prose.
 
 Track A cannot pass its complete journey until shared product work supplies:
 
-1. visible MoonGate model/data-boundary setup and current-authority summary;
+1. visible MoonGate model/data-boundary setup and current-authority summary.
 2. a user-facing installed-product/service setup path that can connect or start
-   MoonClaw without editing `service.json`;
+   MoonClaw without editing `service.json`.
 3. a visible declaration compile/import path that creates the first MoonFlow
-   run;
+   run.
 4. MoonTown proposal/deliberation and promotion navigation attached to the
-   selected MoonBook and run;
+   selected MoonBook and run.
 5. MoonRobo build/validation and MoonMoon simulation entry points with shared
-   identity and evidence;
-6. Track C's durable browser evidence, takeover, recovery, and replay layer;
-   its visible isolated Preview/Run and scoped MoonCode handoff now pass;
+   identity and evidence.
+6. Track C's durable browser evidence, takeover, recovery, and replay layer.
+   its visible isolated Preview/Run and scoped MoonCode handoff now pass.
 7. MoonMold surfaces once Track B's contracts and first building path land.
 
 The pure-user qualification must be rerun after those integrations. Unit tests,

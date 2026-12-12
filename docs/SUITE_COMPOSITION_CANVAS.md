@@ -17,17 +17,17 @@ MoonFlow Work model.
 Every executable node must resolve exactly against a
 `moonflow.capability-catalog.v1`. MoonDesk resolves the explicit
 `MOONFLOW_CAPABILITY_CATALOG` override first and otherwise uses the selected
-book's `flow/capability-catalog.json`; repository inventory and friendly
+book's `flow/capability-catalog.json`, repository inventory and friendly
 product names are insufficient.
 
-The canvas presents, rather than guesses:
+The canvas presents, instead of guesses:
 
-- graph-local declaration ID and canonical operation reference;
-- exact input and output schema references;
+- graph-local declaration ID and canonical operation reference.
+- exact input and output schema references.
 - requested authority, required claim, acceptance criteria, primary artifacts,
-  and timeout;
-- adapter claim ceiling, catalog/adapter identity, and validation status;
-- review requirement and health evidence timestamps, reference, and digest;
+  and timeout.
+- adapter claim ceiling, catalog/adapter identity, and validation status.
+- review requirement and health evidence timestamps, reference, and digest.
 - dependencies and typed primary request evidence.
 
 Missing, expired, incompatible, or unpublished evidence is visibly
@@ -44,7 +44,7 @@ rebases permitted graph-relative artifacts safely to suite-root references, and
 delegates catalog-backed validation and conformant import to MoonFlow using one
 server-UTC evaluation timestamp. The selected/rebased graph receives a
 deterministic compiled graph ID, declaration revision, and digest. Validation
-and import consume one digest-pinned catalog snapshot rather than re-reading a
+and import consume one digest-pinned catalog snapshot instead of re-reading a
 possibly changing catalog between commands.
 
 ```text
@@ -60,7 +60,7 @@ MoonFind desired graph + typed requests
 ```
 
 The source graph and earlier MoonFlow runs remain immutable. MoonDesk presents
-run controls and receipts; pause, resume, cancel, and authority changes delegate
+run controls and receipts, pause, resume, cancel, and authority changes delegate
 to MoonFlow's `control` command. MoonDesk does not write or rank MoonFlow
 control state. Import evidence is retained at:
 
@@ -93,7 +93,7 @@ visible as unavailable instead of being replaced by product-inventory guesses.
 - MoonDesk visualizes, selects, invokes published actions, and inspects state.
 - MoonFind owns discovery and desired graph/canvas intent.
 - MoonFlow validates, schedules, executes, reconciles, and recovers the graph.
-- MoonGate resolves exact capability and authority; it is not a workflow node.
+- MoonGate resolves exact capability and authority, it is not a workflow node.
 - MoonClaw is the sole agent runtime. MoonCode is a role/profile.
 - MoonBook owns MoonWiki functionality, durable truth, and Bookkeeper closure.
 - MoonTown owns civic coordination and reviewable cross-book synthesis.
@@ -108,16 +108,16 @@ domain semantics out of desktop and orchestration cores.
 
 MoonFind's locally validated humanoid-robotics reference contains:
 
-- 63 desired stages and 63 executable Work items;
-- 43 unique exact operations;
-- 63 typed primary request artifacts;
+- 63 desired stages and 63 executable Work items.
+- 43 unique exact operations.
+- 63 typed primary request artifacts.
 - 11 domain-product owners: MoonBook, MoonCast, MoonChat, MoonClaw, MoonFind,
   MoonMold, MoonMoon, MoonProj, MoonRobo, MoonTown, and MoonVis.
 
 MoonFlow, MoonGate, and MoonLib are visible support-plane dependencies.
 MoonEdit and MoonLeaf are reusable libraries where applicable. MoonFish is a
 separate financial domain and is not inserted into robotics. MoonMini and
-MoonStat are not active graph products; MoonStat is a retired identity whose
+MoonStat are not active graph products, MoonStat is a retired identity whose
 authority role belongs to MoonGate.
 
 The local reference was accepted against a complete fixture catalog with 63

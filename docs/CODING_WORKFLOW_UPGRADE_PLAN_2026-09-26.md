@@ -9,10 +9,10 @@ Downloaded artifact `10928757034` independently passed five-file verification
 and names that exact source commit. The native app served its own sidecar and
 refused a second launch on the occupied readiness endpoint, avoiding the
 earlier cross-instance UI collision. A failed launch still returned process
-exit code 0; Lepusa `55aa50e` now maps failed and unsupported runtime status
+exit code 0, Lepusa `55aa50e` now maps failed and unsupported runtime status
 to a nonzero exit code. Its focused runtime CLI suite passed 20/20, and a
 temporary copy of the hosted app with the rebuilt runtime returned code 1
-for that collision. MoonDesk `865da2e7` pins `55aa50e`; both hosted CI runs
+for that collision. MoonDesk `865da2e7` pins `55aa50e`, both hosted CI runs
 and its unsigned `.21` preview passed. Downloaded artifact `10929043534`
 passed five-file verification, identified that exact source, and returned
 code 1 for a second launch while its first instance remained healthy.
@@ -22,7 +22,7 @@ MoonClaw, MoonTown, and the Lepusa macOS host. The Code surface now joins
 conversations, Git changes, exact-patch local and PR review, source editing,
 MoonFort-routed navigation, durable image turns, work evidence, skills, job
 history, export, and MoonTown-owned schedules. The detailed record below is
-chronological; earlier pending notes describe the state at those checkpoints.
+chronological, earlier pending notes describe the state at those checkpoints.
 The schedule owner is isolated in draft MoonTown
 [#1](https://github.com/vectie/moontown/pull/1), alongside MoonDesk
 [#6](https://github.com/vectie/moondesk/pull/6), MoonClaw
@@ -35,7 +35,7 @@ and byte-for-byte comparison with the committed production UI. In its native
 Mac window, PR #6 opened at that exact head in an isolated MoonBook and loaded
 270 files grouped by directory. Filtering to one source file preserved the
 selected diff. A new-file line in `.github/workflows/ci.yml` exposed a
-localized comment composer; a disposable line draft saved locally and was
+localized comment composer, a disposable line draft saved locally and was
 discarded without posting to GitHub. The source also gives a timed-out PR
 file load an in-place Retry action and localizes checkout failure while
 keeping exact-head retry available. The 626-test Code UI suite, bundle and
@@ -55,14 +55,14 @@ The [unsigned `.21` workflow](https://github.com/vectie/moondesk/actions/runs/36
 completed full validation, focused Mac validation, packaging, re-verification,
 and artifact upload. A downloaded copy passed five-file verification and
 identified exact source `4b1521b9` with a nonhosted preview channel. Native
-tests now omit debug symbols; the
+tests now omit debug symbols, the
 [linker investigation](engineering/MOONBIT_NATIVE_LINKER_INVESTIGATION_2026-09-27.md)
 records the controlled 30.70-second link comparison and unchanged test counts.
 The preview helper builds Lepusa's runtime before creating the temporary
 MoonBit workspace, so a clean pinned Lepusa checkout packages successfully.
 Native inspection of that preview also exposed a false "workspace ready"
 composer status when Code assistance was not installed. Navigation now leaves
-that status empty until the daemon, capability, and model list are available;
+that status empty until the daemon, capability, and model list are available.
 the setup card remains the actionable message in the unavailable state.
 
 The exact-commit unsigned `0.0.0-preview.17` package at `5b83c6b5` passed
@@ -80,7 +80,7 @@ live `5b83c6b5` head. It displayed both successful GitHub checks, a Chinese
 conversation-comment context, and all 270 remote PR files. A transient
 GitHub timeout on the first file request recovered on retry. Path filtering
 and the selected new-file line 24 showed the localized exact-line context.
-The conversation and line drafts saved locally; the line draft reopened at
+The conversation and line drafts saved locally, the line draft reopened at
 its exact anchor after the review pane closed. An unsaved line draft disabled
 Close. Both disposable drafts were discarded, and no comment was posted to
 PR #6. With the default macOS WebKit keyboard setting, Option-Tab reached
@@ -110,7 +110,7 @@ and narrow browser checks confirmed the conversation remains reachable after
 opening a changed file. MoonDesk product state under `.moonsuite` is excluded
 from the Git change projection even in a repository without ignore rules.
 Untracked MoonBit `_build` and `.mooncakes` output is also kept out of the
-review queue; tracked files under those paths remain visible.
+review queue, tracked files under those paths remain visible.
 Code history now distinguishes MoonBooks with the same display title by adding
 the folder name only for duplicate titles. At 390 px, the session rail is
 shorter and scrollable so the composer and primary action remain visible.
@@ -124,16 +124,16 @@ changes. The request is limited to
 a path in the current change list. The UI drops responses for a different
 workspace, path, or HEAD. A local review journal now saves file decisions and
 hunk notes under MoonDesk product state, anchored to the exact HEAD and patch
-digest. The server rechecks that anchor before each write; records for a
+digest. The server rechecks that anchor before each write, records for a
 different patch are reported as stale instead of silently reattached. Notes
-can target an exact old or new diff line; the server verifies the line exists
+can target an exact old or new diff line, the server verifies the line exists
 in the exact patch before saving. Renamed files reveal earlier-path records as
 stale history. Repository-wide review progress revalidates each saved decision
 against the current patch digest, so changed files return to pending. The
-change list has a path search and All/Pending/Reviewed/Needs changes filters;
+change list has a path search and All/Pending/Reviewed/Needs changes filters.
 their counts and states come from the revalidated journal. Review
 notes block ordinary file, session, and MoonBook switches until saved or
-discarded. A stale save keeps the exact unsent note; refreshing the diff
+discarded. A stale save keeps the exact unsent note, refreshing the diff
 reanchors the view without silently moving its selected line. Repository and
 review-progress responses carry a request generation so older replies cannot
 overwrite a newer same-HEAD refresh. The change list refreshes after new Code edit evidence or a watched
@@ -148,7 +148,7 @@ rechecks the discovered repository, selected branch, local HEAD, and live open
 PR head. The UI keeps the draft when publication fails or the target becomes
 stale, and distinguishes this public PR comment from MoonBook-local file
 review notes. PR conversation drafts can now be saved in MoonDesk product
-state and restored on reopening the PR; a saved draft for a PR absent from the
+state and restored on reopening the PR, a saved draft for a PR absent from the
 open list remains inspectable and discardable. The local draft inventory stays
 available after an app restart even when GitHub is offline, provided the
 MoonBook still has its GitHub remote. An unsaved edit remains in the active
@@ -158,31 +158,31 @@ conversation comment is separate from the new remote line review. The remote
 review now loads the PR base-to-head file patches and allows a line comment
 only when the local HEAD matches the open PR, with branch identity checked
 when a branch is attached. The server rechecks the
-PR before and after paging through files and again before posting; it validates
+PR before and after paging through files and again before posting, it validates
 the base, head, file patch digest, hunk, side, and exact line. Binary and
 oversized patches remain visible as files without a line-post control. PR
 line drafts have a separate local store, restore across restarts, and remain
 inspectable and discardable when GitHub is offline. Each saved draft keeps its
 own exact line anchor, so several lines in the same PR can be drafted without
 overwriting one another. Changing file, hunk, or line while text is unsaved is
-blocked with a recovery message; changing the selection after saving clears the
+blocked with a recovery message, changing the selection after saving clears the
 active composer while retaining the saved draft inventory. An unsaved line draft
-stays in the active window and blocks closing; a saved draft can be closed. Failed
+stays in the active window and blocks closing, a saved draft can be closed. Failed
 publication retains the exact text. Disposable GitHub PR
 [#5](https://github.com/vectie/moondesk/pull/5) supplied the connected write
 check. Code restored a saved conversation draft after reload and published a
-top-level comment; its exact right-side line 4 review posted an inline comment.
+top-level comment, its exact right-side line 4 review posted an inline comment.
 Advancing the remote head blocked a later saved line draft and retained its
 text. The status no longer stays on "posting" after failure, and the client
 now decodes the server's bounded rejection message. The QA PR was closed and
 its remote branch removed. The connected PR file review was inspected in the
-in-app browser at desktop and 390 × 844; native-app visual and keyboard QA
+in-app browser at desktop and 390 × 844, native-app visual and keyboard QA
 for PR publication remain open. An unsigned local MoonDesk app
 was later built with an explicit local Lepusa checkout and its Code setup
-screen inspected at desktop and 392-pixel width; that does not exercise the PR
+screen inspected at desktop and 392-pixel width, that does not exercise the PR
 draft composer. A read-only connected request
 against the fixture PR confirmed GitHub returns base/head SHAs and file patches
-with the fields consumed by the new projection; that request did not exercise
+with the fields consumed by the new projection, that request did not exercise
 MoonDesk's guarded write path.
 
 Code now discovers up to 20 open PRs for the selected repository, including
@@ -190,9 +190,9 @@ PRs from other branches. A guarded checkout action rechecks the live PR and
 its exact head, fetches the GitHub PR ref into a private local ref, verifies
 the fetched SHA, and creates a detached sibling worktree under the MoonBook
 library. The original checkout and its dirty files remain in place. The new
-worktree appears as a MoonBook and can be opened explicitly in Code; a changed
+worktree appears as a MoonBook and can be opened explicitly in Code, a changed
 PR head creates a separate versioned worktree. Reopening an existing worktree
-with the same Git common directory and exact HEAD reuses it; a conflicting
+with the same Git common directory and exact HEAD reuses it, a conflicting
 folder still fails closed. Local validation covers the request guards and
 dirty-source isolation. Connected fixture QA fetched public PRs #2 and #3
 from `vectie/moondesk`, kept a dirty source file intact, opened both MoonBooks,
@@ -211,14 +211,14 @@ MoonBook, and ignores late responses after an edit, file switch, or workspace
 switch. A saved source file restores compiler actions, and the source editor
 receives more width when no Office document is open. Large source files stay
 editable in plain text after local highlighting and structural diagnostics
-pause, rather than making keystrokes wait for full recoloring. A browser check
-opened a 128 KB MoonBit file, typed into it, and discarded the edit; the source
+pause, instead of making keystrokes wait for full recoloring. A browser check
+opened a 128 KB MoonBit file, typed into it, and discarded the edit, the source
 stayed visible, highlighting stayed paused, and the file returned to its saved
 length. Desktop and narrow layouts were also inspected with a saved source
 file open. Direct `moon ide --json` checks resolved a symbol across two files.
 Local completion now maintains `aria-controls`, `aria-expanded`,
 `aria-activedescendant`, and selected-option state while the keyboard moves
-through suggestions; Tab closes the list and continues normal focus order.
+through suggestions, Tab closes the list and continues normal focus order.
 An isolated MoonDesk–MoonClaw control probe authenticated successfully. A
 fresh native MoonClaw executable now builds and serves the disposable
 MoonBook fixture with its private control configuration. The fixture lacks an
@@ -235,7 +235,7 @@ image-capable model catalog intact.
 
 The remaining Phase 3 acceptance checks and unfinished Phase 4–7 deliverables
 remain open. Real-executor scheduled Code work still requires connected
-acceptance; the schedule owner and UI path
+acceptance, the schedule owner and UI path
 are implemented and exercised with a disposable local MoonBook below.
 
 Phase 5 now has an ordered `content_parts` command contract for text and
@@ -249,16 +249,16 @@ the validated journal, outside session/watch responses. An authenticated
 MoonClaw media route and a bounded, same-origin MoonDesk proxy fetch each image
 when the transcript renders it. The Code composer has picker, paste, and drop intake, previews,
 remove controls, and retry retention after a failed submit. MoonGate's declared
-input modalities reach MoonClaw routing and the Code model chooser; models
+input modalities reach MoonClaw routing and the Code model chooser, models
 without declared image input are blocked with a visible explanation. Alternate
 unowned media fields still fail closed. Codec, UI state, and daemon package
 checks pass locally. Connected QA found that the native adapter copied
-validated `content_parts` into the generic payload during session creation;
+validated `content_parts` into the generic payload during session creation.
 MoonClaw correctly rejected that duplicate. The adapter now carries media
 only in the canonical native field, with a regression using the creation
 passthrough. A disposable loopback image model then accepted mixed text/image
 and image-only turns through MoonDesk. Its metadata receipt counted one image
-in each request; both canonical turns completed, and the same-origin media
+in each request, both canonical turns completed, and the same-origin media
 proxy returned bytes with the submitted PNG's SHA-256. After a managed
 MoonClaw restart, the image-only answer, ordered part, and exact image bytes
 replayed. The Code image button now opens a persistent file input inside the
@@ -266,12 +266,12 @@ trusted click, while Code paste/drop stop propagation to workspace import.
 The in-app browser file-chooser automation set a filename without firing the
 page's change event, so native picker, paste/drop preview, and narrow keyboard
 QA remain open. A real provider and its failure recovery are also unverified.
-The journal remains the media store for this phase; an external store is a
+The journal remains the media store for this phase, an external store is a
 later scaling option.
 
 A replay audit found that selected-book commands were journaled under the
 MoonBook root while Code session lookup still queried only the suite root.
-MoonClaw now offers one suite listing that includes direct MoonBooks; MoonDesk
+MoonClaw now offers one suite listing that includes direct MoonBooks, MoonDesk
 uses each row's validated book root for session reads, lifecycle changes, watch,
 and image retrieval. Local source checks and focused projection tests cover
 the root boundary. The rebuilt daemon's connected suite listing places the
@@ -285,10 +285,10 @@ provider returned token counts, sums those measured responses into the
 canonical turn, and leaves absent usage empty. MoonDesk shows the measured
 input, output, and cached input counts in the turn's work evidence disclosure.
 MoonClaw now projects `read_skill` as distinct canonical skill evidence with
-the installed skill name, resource path, and content digest; MoonDesk labels it
+the installed skill name, resource path, and content digest, MoonDesk labels it
 as a Skill in the folded work evidence, without duplicating the full skill
 body into the visible transcript. MoonClaw now also exposes a metadata-only
-catalog for the selected MoonBook, separating book-local and installed skills;
+catalog for the selected MoonBook, separating book-local and installed skills.
 Code shows names, descriptions, locations, and MoonClaw ownership on request.
 The catalog does not imply a skill is active in a turn. A new MoonClaw
 job-history endpoint pairs durable service start and terminal events into
@@ -297,12 +297,12 @@ after daemon restart is labeled interrupted, while a live run remains running.
 MoonDesk resolves the session's owning MoonBook and shows the most recent 50
 runs with status, timestamps, turn counts, and stop or failure reason. Local
 projection and UI tests distinguish failed, waiting, and interrupted runs and
-discard replies for another selected session. Cost estimates remain open;
+discard replies for another selected session. Cost estimates remain open.
 MoonTown-owned scheduled Code work is implemented below. Connected fixture QA
 showed the MoonClaw-owned skill catalog and the failed scheduled run in Code's
 job history.
 Code now offers a deliberate conversation JSON export from MoonClaw's canonical
-projection. It includes user/assistant text, turn outcomes, and image counts;
+projection. It includes user/assistant text, turn outcomes, and image counts.
 it omits image bytes/names, tool logs, and hidden work evidence. Export refuses
 a missing or wrong-session conversation. The connected fixture export returned
 the exact session and one turn with image bytes omitted. Chinese QA also
@@ -312,7 +312,7 @@ daemon from that stale file so the install action can be shown honestly.
 The Code rail now keeps the selected MoonBook and books with chats visible,
 while folding empty unselected books under one disclosure. This removes a long
 list of zero-count destinations from the first screen without losing access to
-them; search still surfaces matching chats. Connected browser QA at 390 × 844
+them, search still surfaces matching chats. Connected browser QA at 390 × 844
 showed no page or rail horizontal overflow and preserved the translated setup
 action.
 MoonTown's current standing-goal dispatch creates MoonBook watcher tasks, so
@@ -334,7 +334,7 @@ the next due turn.
 1. MoonTown stores each Code schedule under its product state with a MoonBook
    identity, a stable MoonClaw session ID, prompt, selected model, cadence,
    enabled state, next due time, and last dispatch/result receipt. A creation
-   request resolves the MoonBook from the catalog; callers do not supply an
+   request resolves the MoonBook from the catalog, callers do not supply an
    arbitrary filesystem root.
 2. At a due tick MoonTown persists a dispatch intent before sending a native
    MoonClaw Code turn. The turn uses a deterministic schedule/run command ID.
@@ -355,7 +355,7 @@ run exposed a shared suite-store session identity bug: a child MoonBook chat
 appeared under the suite. MoonClaw now binds listings and management to the
 snapshot's exact book root, and Code opens a scheduled conversation only when
 session ID, MoonBook ID, and root all agree. The rebuilt fixture daemon listed
-the session under its exact child MoonBook; Code enabled **Open conversation**
+the session under its exact child MoonBook, Code enabled **Open conversation**
 and navigated to that session. A later loopback-model schedule completed once,
 reconciled to done, and reopened after managed MoonClaw restart with one
 journaled command. Ambiguous-response retry and real MoonFort execution still
@@ -394,7 +394,7 @@ work. A fresh unsigned `0.0.0-preview.4` package passed the full helper:
 five-file checksums, release identity, and non-hosted preview channel metadata.
 The bundled sidecar's SHA-256 matched its workspace build output, its Code
 entry matched the checked-in production bundle, and its
-schedule route returned the expected MoonTown-setup 503 rather than 404. Its
+schedule route returned the expected MoonTown-setup 503 instead of 404. Its
 Chinese empty Code screen rendered from the packaged UI in the in-app browser.
 The exact `0.0.0-preview.4` native app passed a measured 392 × 854 Code form
 layout check. With
@@ -416,7 +416,7 @@ After a managed MoonClaw restart, that session reopened as done and the
 journal still contained one command. Code's Chinese browser UI then opened the
 same session and showed completed Work with its model answer.
 That check exposed a rail label of 就绪 for a completed session. The rail now
-labels completed and stopped outcomes explicitly; the rebuilt Chinese UI
+labels completed and stopped outcomes explicitly, the rebuilt Chinese UI
 displayed 已完成. The subsequent unsigned `0.0.0-preview.7` package passed the
 same five-file checksum, identity, and preview-channel checks. The
 `0.0.0-preview.8` package also passed packaging checks, but native QA on an
@@ -426,21 +426,21 @@ control and listens for its change event. The `0.0.0-preview.9` package passed
 packaging checks, but a connected browser test exposed an omitted top-level
 image-message route. The route now passes a regression for attachment and
 removal. A synthetic PNG selected through the rebuilt browser picker appeared
-in the tray; removal and same-file reattachment worked; an image-only Code
+in the tray, removal and same-file reattachment worked, an image-only Code
 turn completed against the disposable loopback model with one image, and the
 image and answer survived reload. At 390 px the Code header no longer
 collides: title and four actions use a two-column layout, and the transcript
 and composer remain reachable without horizontal overflow. The latest
 unsigned `0.0.0-preview.11` package passed five-file checksums, identity, and
 preview-channel verification. Apple's WebKit documentation says macOS file
-uploads require a `WKUIDelegate` open-panel callback; the local Lepusa runtime
+uploads require a `WKUIDelegate` open-panel callback, the local Lepusa runtime
 now installs that callback for both native window paths and completes the
 selection or cancellation from an app-owned panel. The latest unsigned
 `0.0.0-preview.12` package includes the local host change and passed the same
 packaging checks. With older preview instances stopped, the isolated `.12`
 native app opened macOS's Open panel, selected the synthetic PNG, displayed
 its preview and filename in Code, and removed it. The native host and Code
-intake gate passed for the fixture; an image-capable provider run remains
+intake gate passed for the fixture, an image-capable provider run remains
 pending. The
 published Lepusa dependency still blocks a clean-checkout preview on this
 compiler, and unsigned local packaging does not satisfy the external release
@@ -459,17 +459,17 @@ budget during the later route-splitting work.
 
 The current source tree now passes `scripts/check_moon_warning_budget.mjs` at
 0/0 warnings for native and Code UI JavaScript targets. The compatibility
-cleanup uses explicit derived-trait method extensions; test-only use of the
+cleanup uses explicit derived-trait method extensions, test-only use of the
 experimental Rabbita string renderer has scoped annotations. The remote PR
 review now shows its base revision and rename source, and surfaces an owner
 error in the review pane. This does not replace latest-commit hosted CI or the
 credentialed release evidence.
 Draft [MoonDesk PR #6](https://github.com/vectie/moondesk/pull/6) now supplies
 a large connected review case. The first full GitHub file page exceeded the
-server's bounded response; paging 20 files at a time loaded all 260 files.
+server's bounded response, paging 20 files at a time loaded all 260 files.
 The Code review renders their selected base-to-head patch, while a path search
 filters file controls and reports its match count. The live search found five
-matching files and presented an explicit no-match state; a selected diff stayed
+matching files and presented an explicit no-match state, a selected diff stayed
 visible during filtering, preserving a possible line draft. The UI and
 localization tests cover case-insensitive and renamed-path search, count
 translation, and empty results. The request still rechecks the exact PR head
@@ -488,8 +488,8 @@ MoonDesk should be the best place to move from **request to reviewed change**
 inside a MoonBook. The distinctive unit is not a chat message or a Git commit
 alone. It is a *change journey*: request, live work, affected files, checks,
 human decisions, and accepted book outcome, all connected by canonical
-identities and evidence. Git provides repository history and collaboration;
-MoonBook provides durable accepted knowledge and artifacts; MoonClaw owns agent
+identities and evidence. Git provides repository history and collaboration.
+MoonBook provides durable accepted knowledge and artifacts, MoonClaw owns agent
 execution. The UI must show which authority each action uses.
 
 The first-screen question in Code is: **What is happening to this change, and
@@ -502,7 +502,7 @@ success from a queued command, a local spinner, or an optimistic draft.
 ## Interaction principles
 
 1. Preserve the one-owner conversation: MoonClaw's canonical turn is the only
-   durable chat; MoonDesk may show local optimistic input but not replay raw
+   durable chat, MoonDesk may show local optimistic input but not replay raw
    events into a competing transcript.
 2. Use one quiet, dense three-region workbench: session rail, conversation,
    contextual files/review. The context pane can collapse without losing the
@@ -515,8 +515,8 @@ success from a queued command, a local spinner, or an optimistic draft.
 5. Use native controls, visible focus, keyboard order matching visual order,
    readable status text, and 44px targets where touch input is possible.
 6. Keep GitHub, Git, MoonBook review, and MoonFort promotion identities distinct.
-   A PR comment does not accept a MoonBook outcome; a file save does not publish
-   a PR; a selected trial does not promote it.
+   A PR comment does not accept a MoonBook outcome, a file save does not publish
+   a PR, a selected trial does not promote it.
 7. Preserve the current neutral visual identity. Avoid extra dashboards,
    decorative cards, emoji navigation, and a second global route hierarchy.
 
@@ -529,7 +529,7 @@ existing Code states and working-tree changes. Audit the running UI at desktop,
 narrow, and large-text sizes before claiming visual completion.
 
 **Gate:** one state map for empty, running, queued, approval, failed,
-disconnected, changed, reviewed, and accepted; no proposed action invents a
+disconnected, changed, reviewed, and accepted, no proposed action invents a
 new durable owner.
 
 ### Phase 1 — Make conversation control unambiguous
@@ -567,22 +567,22 @@ The conversation never moves or vanishes when Git context changes.
 **MoonDesk:** add navigable file and hunk review, baseline-aware line diffs,
 review progress, and comments tied to stable path and revision identities.
 Use GitHub PR/issue discovery and checks when a remote is configured. Separate
-local review drafts from published GitHub comments; require exact anchor and
+local review drafts from published GitHub comments, require exact anchor and
 HEAD validation before posting. Connect a reviewed MoonBook outcome through
 the existing authority boundary, never by treating a PR approval as book
 acceptance.
 
 **Gate:** stale base, rebased branch, renamed file, deleted file, binary diff,
 offline GitHub, unsent draft, and failed publication all remain navigable and
-recoverable. Review counts derive from source evidence rather than UI toggles.
+recoverable. Review counts derive from source evidence instead of UI toggles.
 
 ### Phase 4 — First-class code editing and navigation
 
-**MoonDesk:** evolve the existing multi-buffer source pane rather than creating
+**MoonDesk:** evolve the existing multi-buffer source pane instead of creating
 another editor store. Add precise diagnostics, definition/references, keyboard
 navigation, search, and richer diff presentation. Preserve its current save,
 reload, conflict, workspace scope, and source-path security behavior. Use Moon
-IDE for MoonBit where available; missing language services leave a reliable
+IDE for MoonBit where available, missing language services leave a reliable
 plain-text editor.
 
 **Gate:** dirty-buffer transitions, external edits, multi-file review, focus
@@ -611,7 +611,7 @@ available skills with provenance and authority, per-run logs and outcomes,
 token/cost evidence where measured, and MoonTown scheduled Code work with its
 own canonical session. Keep runtime detail behind progressive disclosure.
 
-**Gate:** every visible job or schedule links to a durable owner; interruption,
+**Gate:** every visible job or schedule links to a durable owner, interruption,
 restart, partial failure, and missing measurements never appear as success.
 
 ### Phase 7 — Release quality and differentiation
@@ -626,12 +626,12 @@ with a real MoonClaw runtime and, separately, a GitHub-connected repository.
 ## Sequencing and measurement
 
 Phases 1–4 are the coding-workflow spine. Phase 5 can proceed when the shared
-content contract is ready; Phase 6 runtime work belongs to MoonClaw and can
+content contract is ready, Phase 6 runtime work belongs to MoonClaw and can
 run alongside MoonDesk presentation work. Each phase should finish a complete
 user journey before adding another partial panel.
 
-Measure: time to first factual work update; number of context switches from
-request to reviewed change; percentage of changed files with a clear review
-state; draft loss on failures; duplicate transcript rows; actions requiring an
-opaque identifier; and success/failure recovery after restart. Record real UI
+Measure: time to first factual work update, number of context switches from
+request to reviewed change, percentage of changed files with a clear review
+state, draft loss on failures, duplicate transcript rows, actions requiring an
+opaque identifier, and success/failure recovery after restart. Record real UI
 observations separately from source-level or fixture-only checks.

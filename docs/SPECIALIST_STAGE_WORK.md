@@ -20,7 +20,7 @@ them to a writer, or correct an intermediate response before continuing.
    **Record stage response**. Select the next stage and preview it. Its prompt
    includes the original task and previous stage's recorded response.
 6. Repeat until **Final recorded output** appears. Copy the output for your work.
-   You can select an earlier stage and replace its recorded response; doing so
+   You can select an earlier stage and replace its recorded response, doing so
    clears later responses, so they must be carried through again explicitly.
 
 The ordinary **Try in chat** route still prepares all stages in one conversation.
@@ -28,18 +28,18 @@ Stage work gives each prepared conversation only that stage's declared reference
 and capability selections. These are preferences, not an isolation boundary or
 new permission grant. Existing Book context and runtime permissions still apply.
 The handoff text is supplied by the operator and is not a verified runtime receipt
-or accepted Book knowledge. Only the immediately previous response is carried;
+or accepted Book knowledge. Only the immediately previous response is carried.
 write handoffs to preserve earlier findings needed by later stages.
 
 ## Session scope
 
-The task and each response permit up to 8,000 characters; stage prompts retain
+The task and each response permit up to 8,000 characters, stage prompts retain
 the existing 48,000-character limit. Task files use the existing four-file,
 32 KiB each / 64 KiB total bounds and are copied when starting stage work.
 Adding/removing task files afterward does not alter an active stage journey.
 Close and successful chat preparation preserve recorded stage work in this page.
 Clear, switching/revising creators, and reload discard it. Saving a creator saves
-its definition only; it does not save these task inputs or responses. Record a
+its definition only, it does not save these task inputs or responses. Record a
 response before selecting another stage or previewing again.
 
 ## Grounding and checks
@@ -68,4 +68,4 @@ On 20 October 2026 the focused command passed all 74 tests. The broader
 `specialist-history.test.mjs` import harness: it loads the workspace runtime
 through a `data:` URL that cannot resolve `./work-journey-runtime.js`.
 The same failure was reproduced on the unchanged restored baseline. The full
-suite therefore remains failing; it is not a passed release gate.
+suite therefore remains failing, it is not a passed release gate.

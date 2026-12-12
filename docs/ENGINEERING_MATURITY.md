@@ -2,7 +2,7 @@
 
 MoonDesk does not infer product availability from source files, route names,
 screens, or prose plans. The machine-readable authority is
-`config/capability-maturity.json`; CI validates it with
+`config/capability-maturity.json`, CI validates it with
 `scripts/verify_maturity_manifests.mjs`.
 
 ## Capability stages
@@ -19,7 +19,7 @@ Stages are ordered and monotonic:
    pass.
 
 Availability is derived from evidence. `available` requires
-`release_qualified`; `preview` requires `packaged`; `internal` requires at
+`release_qualified`. `preview` requires `packaged`. `internal` requires at
 least `implemented`. A feature may have routes or UI while remaining `hidden`
 or `internal`.
 
@@ -31,7 +31,7 @@ gaps belong in `blockers`, not in a separate completion narrative.
 
 `config/moonsuite-integration.json` names the repositories, checkout paths,
 root variables, and development refs used by the required CI job. The workflow
-must match that manifest exactly. A missing checkout is an error; validation
+must match that manifest exactly. A missing checkout is an error, validation
 must never silently skip a required repository.
 
 Development CI intentionally tests the current `main` branches together so
@@ -47,10 +47,10 @@ trees are intentionally different because they own different responsibilities.
 
 For a capability-stage promotion:
 
-1. add or update the executable evidence;
-2. run the command from a clean checkout;
-3. update the ledger stage, availability, evidence, and blockers;
-4. run `node --test scripts/verify_maturity_manifests.test.mjs`;
+1. add or update the executable evidence.
+2. run the command from a clean checkout.
+3. update the ledger stage, availability, evidence, and blockers.
+4. run `node --test scripts/verify_maturity_manifests.test.mjs`.
 5. run `scripts/validate.sh full` with all integration roots supplied.
 
 Do not promote a capability merely because its implementation was merged. Do

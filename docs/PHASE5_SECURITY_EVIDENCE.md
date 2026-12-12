@@ -16,9 +16,9 @@ primary navigation **Desk / Wiki / Code / Flow / Packs**.
   boundary rejects `archive_entries` before any write and returns
   `moondesk.archive-import-receipt.v1`, including accepted/rejected/quarantined
   entries, staging requirement, refusal-to-overwrite policy, and promotion
-  policy. Thus no archive entry is extracted outside staging—or at all.
+  policy. Thus no archive entry is extracted outside staging, or at all.
 - Generated HTML, SVG, and JavaScript use an opaque sandbox without
-  `allow-same-origin`; CSP denies network, forms, objects, base URLs, and
+  `allow-same-origin`, CSP denies network, forms, objects, base URLs, and
   ambient application-origin authority. Cache, referrer, MIME-sniffing, and
   permissions policies remain restrictive.
 - The canonical desktop route table publishes `authority_scope` for every

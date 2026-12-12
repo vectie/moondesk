@@ -32,7 +32,7 @@ outputs at the bottom. It is a shell and projection layer, not another runtime.
    catalog-compatible work.
 5. Let MoonFlow validate, schedule, execute, reconcile, and recover the durable
    Work graph through exact MoonGate authority.
-6. Let MoonClaw execute bounded agent work and emit evidence; use MoonTown for
+6. Let MoonClaw execute bounded agent work and emit evidence, use MoonTown for
    civic coordination and reviewable cross-book synthesis.
 7. Review proposals through MoonBook's Bookkeeper before they become durable
    book truth.
@@ -48,7 +48,7 @@ outputs at the bottom. It is a shell and projection layer, not another runtime.
   Bookkeeper ownership.
 - Do not treat MoonWiki, MoonCode, MoonMini, or MoonStat as callable active
   products.
-- Do not make MoonGate the source of truth for filesystem contracts; shared
+- Do not make MoonGate the source of truth for filesystem contracts, shared
   MoonSuite layout contracts belong in MoonLib.
 - Do not keep obsolete routes after the current contract replaces them.
 - Do not expose platform concepts as the primary navigation when Book, Wiki,
@@ -128,7 +128,7 @@ outputs at the bottom. It is a shell and projection layer, not another runtime.
 - run as a native window app
 - supervise the local MoonDesk host and configured MoonClaw/MoonTown daemons
 - expose LaunchAgent/install/status controls where appropriate
-- keep browser development in `serve`/`desktop`; app packaging is Lepusa-only
+- keep browser development in `serve`/`desktop`, app packaging is Lepusa-only
 
 ## Data Contracts
 
@@ -159,7 +159,7 @@ MoonSuite filesystem contracts belong in MoonLib. MoonDesk should use MoonLib
 for suite root discovery, product registry records, product-home paths, suite
 temp paths, and book path construction. During migration, local helpers may
 exist only as thin adapters over MoonLib. MoonGate should consume the same
-MoonLib contracts to audit workspace health and legacy-path drift; it should
+MoonLib contracts to audit workspace health and legacy-path drift, it should
 not define the contract.
 
 Contract ownership rule: any MoonSuite path, registry, manifest, artifact

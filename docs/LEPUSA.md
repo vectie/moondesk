@@ -97,7 +97,7 @@ supervised localhost sidecar without requiring `moon run` at app launch time. Us
 `live-smoke` for a repeatable non-window test, `live-build` to write the
 standalone bundle, `live-session` to inspect the generated launch session, and
 `live-launch` to open the generated native-hosted MoonDesk app. These live
-commands require `--workspace-root`; MoonDesk does not infer a home-derived
+commands require `--workspace-root`, MoonDesk does not infer a home-derived
 workspace for live sidecars. Override the development sidecar port with:
 
 ```bash

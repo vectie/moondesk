@@ -9,7 +9,7 @@ The single-agent consolidation removes the separate Goal panel and desktop
 package-review/proof-gate inference. The runtime completion boundary is described
 in MoonClaw's `docs/executable_book_runtime_boundary.md`.
 The legacy nine-step lifecycle report is also removed from capabilities and
-session listings. MoonDesk uses the canonical conversation and runtime receipts;
+session listings. MoonDesk uses the canonical conversation and runtime receipts.
 ordinary work does not become blocked because it has no review or package.
 The runtime's [agent machine model](../../moonclaw/docs/executable_book_runtime_boundary.md#agent-machine)
 maps existing commands, context, files and tools to process/thread, memory,
@@ -27,16 +27,16 @@ sessions and finished manual runs retain their existing stop semantics. This
 is one background startup pass, not a new scheduler or desktop recovery queue.
 
 Capability catalogs describe action/tool names, aliases and protocol ownership.
-The runtime catalog owns tool argument schemas and execution policy; the core
+The runtime catalog owns tool argument schemas and execution policy, the core
 and desktop adapter no longer duplicate command approval, tool review or finish
 requirements. Desktop capability `commands` is an array of action names, and
 the obsolete `tool_specs` field is removed. Native packets carry the validated
-submission and acceptance identity; actual approval decisions still carry their
+submission and acceptance identity, actual approval decisions still carry their
 action and approval IDs through the ordinary command path.
 
 Capability negotiation decodes the response once and reuses the typed value
 for the existing readiness decision. Boolean readiness and status presentation
-share that decision; their public response shapes and acceptance rules remain.
+share that decision, their public response shapes and acceptance rules remain.
 
 MoonClaw restores session metadata through one snapshot/journal path, including
 the first user prompt used for the title. Missing title metadata can be recovered
@@ -50,7 +50,7 @@ ordered conversation, one durable owner, and one desktop projection:
 MoonDesk UI -> MoonDesk adapter -> MoonClaw canonical session -> MoonBook files
 ```
 
-MoonClaw must remain a standalone agent runtime; MoonDesk consumes its typed
+MoonClaw must remain a standalone agent runtime, MoonDesk consumes its typed
 surface and does not make it desktop-private. MoonDesk does not reconstruct
 chat from runtime events, local command queues, receipts, or artifact logs.
 
@@ -82,7 +82,7 @@ contracts. MoonGate may measure those contracts but does not own them.
 
 1. MoonClaw is the only durable session and conversation owner.
 2. The UI renders `mooncode_conversation.turns` in canonical order.
-3. A listing refresh updates metadata; it never replaces a newer selected
+3. A listing refresh updates metadata, it never replaces a newer selected
    conversation with a compact row.
 4. A lower or unchanged revision cannot replace the displayed revision.
 5. The optimistic user row is local only until a canonical turn acknowledges
@@ -95,14 +95,14 @@ contracts. MoonGate may measure those contracts but does not own them.
    last accepted revision and sequence.
 9. Session rail ordering comes from the MoonClaw listing and remains stable
    while a selected session is hydrated.
-10. New features must extend the canonical contract or renderer; they must not
+10. New features must extend the canonical contract or renderer, they must not
     add a second store, replay engine, or projection reducer in MoonDesk.
 
 MoonClaw's [Context/Journal path](../../moonclaw/docs/LONG_CONTEXT_COMPACTION.md)
 now uses one default context projection and one recovery-position decoder.
 Native receipt answers now read the same nested result shape as the producer,
 including after recovery. Runtime checkpoint references no longer duplicate
-execution headers; the desktop does not decode that private recovery format.
+execution headers, the desktop does not decode that private recovery format.
 The desktop continues to consume canonical conversation facts. Compaction does
 not erase journaled results or create a new confirmation step. The read-only `read(evidence_ref=...)` operation recovers retained session results by evidence ID,
 or lists the first/last range preserved in a compacted span. It never repeats
@@ -110,20 +110,20 @@ an effect and cannot recover output never retained by its original tool.
 
 The runtime also owns [canonical watch](../../moonclaw/docs/MOONCODE_STREAM_RESUME.md).
 MoonDesk adapts its session metadata and passes exact cursors through to the
-existing renderer; it no longer downloads raw event streams to construct watch
+existing renderer, it no longer downloads raw event streams to construct watch
 responses. Canonical usage comes from existing planner observations, including
 empty responses and recovery. The synchronous telemetry exporter was removed.
 Work graphs group actual calls by model batch, expose file/check-input references
-and link explicit recalled results. Cards and local file navigation are reused;
+and link explicit recalled results. Cards and local file navigation are reused.
 the duplicate detail list is removed where graph data is available. Complete
 dependency analysis and production outcome/cost baselines remain unmeasured.
-Known local sequences may run project scripts through existing shell execution;
+Known local sequences may run project scripts through existing shell execution.
 MoonBit projects can use `.mbtx`. Small tasks still use direct tools. No new
 programming SDK, mandatory script stage or agent team is introduced.
 11. Approval and cancellation commands are control-plane records, not chat
     turns. Approval renders as a stable work step inside its owning turn.
 12. Stop is offered only for canonical unfinished work and must interrupt the
-    MoonClaw task; desktop timers or optimistic state cannot claim cancellation.
+    MoonClaw task, desktop timers or optimistic state cannot claim cancellation.
 13. Stop names the canonical target command. A stale listing cannot retarget
     cancellation or navigate away from the selected canonical conversation.
 
@@ -197,7 +197,7 @@ POST      /api/mooncode/sessions/<session-id>/lifecycle
 ```
 
 The watch query carries `since_revision` and `since_sequence`. The endpoint
-returns a snapshot only when canonical state changed; heartbeats and retry
+returns a snapshot only when canonical state changed, heartbeats and retry
 guidance do not mutate the transcript.
 
 The listing form is metadata-only:
@@ -268,7 +268,7 @@ submit
 
 Completed work remains between the user message and assistant answer and uses
 native disclosure semantics. The collapsed summary is concise user-facing
-progress; low-level protocol diagnostics stay outside ordinary chat.
+progress, low-level protocol diagnostics stay outside ordinary chat.
 
 ## Session Rail
 
@@ -283,7 +283,7 @@ decode the listing before showing a zero-session empty state.
 
 Search filters the already-loaded metadata catalog without fetching or
 reordering conversations. Rename is inline. Archive removes an active row and
-clears selection when necessary; restore returns it to its durable source
+clears selection when necessary, restore returns it to its durable source
 order. Permanent delete requires explicit confirmation. Archived sessions live
 in a separate disclosure and are never mixed into the active groups.
 
@@ -308,7 +308,7 @@ rebuild a conversation.
 
 - MoonClaw unavailable: keep the last good transcript and show an actionable
   connection state.
-- Listing unavailable: preserve the last good rail; do not display zero as a
+- Listing unavailable: preserve the last good rail, do not display zero as a
   successful result.
 - Watch interruption: retain the accepted revision and reconnect with bounded
   backoff.
@@ -316,13 +316,13 @@ rebuild a conversation.
   prior turns.
 - Stale response: ignore it.
 - Unknown or malformed session: reject it at the boundary and expose a
-  diagnosable error rather than silently changing selection.
+  diagnosable error instead of silently changing selection.
 
 ## Validation
 
 Use focused checks for the packages affected by a change. MoonBit changes also
 require `moon info`, `moon fmt`, and review of generated interface differences.
-The repository release gate is `scripts/validate.sh full`; it is not an
+The repository release gate is `scripts/validate.sh full`, it is not an
 authoring check for documentation-only edits.
 
 For changes to conversation behavior, exercise real keyboard and mouse input,
@@ -337,25 +337,25 @@ MoonCode's shared primary-agent instruction works top down: identify an
 observable result, locate the existing implementation, decompose until the next
 change and its verification are clear, then act. Planning, implementation and
 verification alternate within the current loop. Progress describes useful
-results; ordinary work does not require a plan approval or additional phase.
+results, ordinary work does not require a plan approval or additional phase.
 
 The [discussion plan](mooncode-discussion-2026-11-04/CURRENT_PLAN.md) is the
 historical design baseline. Its main consolidation is implemented through the
 existing MoonClaw runtime:
 
 1. Goal state machines and dual authority are removed.
-2. `finish` owns completion; repairable gaps return to the same primary agent.
-3. Native verification receipts and tracked input versions support completion;
+2. `finish` owns completion, repairable gaps return to the same primary agent.
+3. Native verification receipts and tracked input versions support completion.
    journal checkpoints retain execution intent and completed-result references.
 4. Forced-mutation rules, permissive tool-call repair and duplicate acceptance
    projections are removed.
 5. Native tools use one catalog. Read-only subsets and explicit tool selection
-   remain; keyword bundles and native search-to-load trial state are removed.
+   remain, keyword bundles and native search-to-load trial state are removed.
 
 Progress checkpoints remain advisory throughout execution. Empty model
 follow-ups retain the existing claim and completed results for automatic
 continuation, without requiring milestones to be present or marked done.
-MoonDesk displays those runtime facts rather than deciding whether a plan
+MoonDesk displays those runtime facts instead of deciding whether a plan
 permits recovery or completion.
 
 Default to one primary agent and autonomous completion. Do not introduce a
@@ -365,5 +365,5 @@ sandbox boundaries remain enforced. No old-protocol compatibility or
 dual-write implementation is required.
 
 This describes source behavior. It does not claim installed-app deployment or
-live-model delivery quality. Dated test reports remain historical evidence;
+live-model delivery quality. Dated test reports remain historical evidence.
 current readiness requires current checks.

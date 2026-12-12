@@ -46,7 +46,7 @@ MoonClaw remains the runtime, and Bookkeeper acceptance remains separate.
   newer saved revision or another compatible specialist in place, retaining
   its handoff and position. Original saved definitions are never edited by
   composition, stage removal, reorder, or composed-revision saves.
-- References remain live paths; this feature does not pin file content or
+- References remain live paths, this feature does not pin file content or
   claim source freshness. The deduplicated union permits at most 20 knowledge
   references and 16 preferred capabilities. The final brief must fit the
   existing 48,000-character chat-preparation limit. Each handoff is required
@@ -60,7 +60,7 @@ MoonClaw remains the runtime, and Bookkeeper acceptance remains separate.
   and storage failures preserve local drafts and existing stored bytes.
 - Reordering retains each stage's own handoff. Detached controls cannot edit
   a reordered stage or replace a newer draft. Duplicate preparation is
-  single-flight; the exact preparation acknowledgement remains distinct from
+  single-flight, the exact preparation acknowledgement remains distinct from
   a result. Missing or changed Books and native staging errors preserve the
   composition for correction.
 
@@ -70,12 +70,12 @@ The authored MoonDesk PRD (`prd_work/content/moondesk.json`, 30 September
 2026 evidence dossier) requires service ownership and truthful unavailable
 states in MOONDESK-B03, exact selected material and explicit recovery scope in
 MOONDESK-B04, and contextual advanced controls in MOONDESK-R03. This extension
-preserves those contracts; it does not complete the PRD's separate
+preserves those contracts, it does not complete the PRD's separate
 MOONDESK-B05 catalog-backed MoonFlow graph import qualification.
 
 `docs/ROADMAP.md` calls for reusable book patterns. `SPECIALIST_BUILDER.md`
 provides the existing saved-brief and guarded chat path. `PRODUCT_CONTRACT.md`
-assigns composition UX to Desk; `EXECUTABLE_BOOK_ARCHITECTURE.md` retains
+assigns composition UX to Desk. `EXECUTABLE_BOOK_ARCHITECTURE.md` retains
 execution in MoonClaw and durable accepted knowledge in MoonBook. The new
 feature reuses those real boundaries and consumes no missing Leaf/Edit source.
 
@@ -95,7 +95,7 @@ stale Book/version/capability rejection, malformed stored composition,
 combined reference limits, oversize brief rejection, failed saves,
 interrupted preparation, Escape recovery and detached controls.
 
-The existing workspace runtime lazy-imports `./specialist-builder.js`; that
+The existing workspace runtime lazy-imports `./specialist-builder.js`, that
 module now statically imports `./specialist-composition.js`. Both paths are
 inside the existing Vite source graph, with no absolute deployment path or
 additional runtime registration. Tests verify this source route and execute
@@ -104,4 +104,4 @@ the imported modules, but do not claim a production bundle was built.
 No MoonBit files were changed. Compiled UI, native lifecycle, live provider,
 real-browser layout/accessibility and production qualification were not run.
 Current Leaf/Edit source and the integrated UI dependency graph remain
-unavailable; no older substitute, registry change, or browser retry was used.
+unavailable, no older substitute, registry change, or browser retry was used.

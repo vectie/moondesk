@@ -14,7 +14,7 @@ MOONDESK_IDENTITY_HOST=198.51.100.10:5003
 ```
 
 Allowed hosts are exact authorities including the port, not wildcard patterns.
-The identity endpoint authority must equal IDENTITY_HOST; the HTTP client owns
+The identity endpoint authority must equal IDENTITY_HOST, the HTTP client owns
 the Host header. Do not configure a different connection authority and try to
 override it with a duplicate Host header.
 Public mode is enabled whenever ALLOWED_HOSTS is nonempty. In this mode every
@@ -30,17 +30,17 @@ tokens are never returned by this login endpoint. Missing identity settings,
 invalid sessions, oversized responses, timeouts, and disabled/non-operator
 accounts deny access. Revocation is checked on every protected request.
 
-All write methods require an exact same-origin Origin header; missing Origin
+All write methods require an exact same-origin Origin header, missing Origin
 is not a bypass, including for local scripts. Cross-origin read requests with
 an Origin header are also denied. The scheme defaults to HTTP because the
-native server is HTTP; configure HTTPS only behind a correctly configured TLS
+native server is HTTP, configure HTTPS only behind a correctly configured TLS
 edge. Plain HTTP does not protect credentials on the client-to-edge network.
 
 Local desktop mode (empty ALLOWED_HOSTS) retains loopback authority checks and
 does not require the platform identity service. It must remain local-only.
 Host and Origin checks are rebinding/CSRF defenses, not authentication.
 
-Acceptance must check: anonymous and forged-cookie requests denied; spoofed
-loopback Host cannot bypass public auth; cross-origin and no-Origin writes
-denied; a real active operator can load the desktop; non-operators cannot;
-health does not disclose filesystem paths; identity outage fails closed.
+Acceptance must check: anonymous and forged-cookie requests denied, spoofed
+loopback Host cannot bypass public auth, cross-origin and no-Origin writes
+denied, a real active operator can load the desktop, non-operators cannot.
+health does not disclose filesystem paths, identity outage fails closed.

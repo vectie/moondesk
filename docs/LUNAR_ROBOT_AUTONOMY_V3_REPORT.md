@@ -5,11 +5,11 @@
 > `LUNAR_ROBOT_AUTONOMY_V3_LIVE_EXECUTION.md` for current evidence, product
 > fixes, learning results, and remaining gates.
 
-**Prepared:** 2026-07-12  
-**Workspace:** `/Users/kq/moonsuite`  
-**Run:** `flow-lunar-robot-autonomy-v3-r2`  
-**Current state:** locally prepared; no external model, public search/fetch, or live-goal adapter has started; definitive soak running  
-**Physical claim ceiling:** prohibited; the maximum planned result is scenario-qualified digital evidence
+**Prepared:** 2026-07-12
+**Workspace:** `/Users/kq/moonsuite`
+**Run:** `flow-lunar-robot-autonomy-v3-r2`
+**Current state:** locally prepared, no external model, public search/fetch, or live-goal adapter has started, definitive soak running
+**Physical claim ceiling:** prohibited, the maximum planned result is scenario-qualified digital evidence
 
 ## Purpose
 
@@ -62,7 +62,7 @@ configured external GPT model still requires explicit user approval.
 - A product-native executable validates the product contract, invokes native
   product logic, and materializes a distinct final artifact.
 - An independent reviewer sees the immutable criteria, exact final evidence,
-  and product attestation; it cannot grant authority or alter criteria.
+  and product attestation, it cannot grant authority or alter criteria.
 - MoonFlow resumes from durable request, result, attestation, and review
   checkpoints and reconciles final artifacts exactly once.
 - Pause, resume, cancel, and authority narrowing are durable run controls.
@@ -77,7 +77,7 @@ configured external GPT model still requires explicit user approval.
 Each MoonClaw execution allows at most three bounded trials. A failed or
 incomplete JSON draft is retained, copied into the next isolated capsule, and
 returned with contract-specific diagnostic findings. The next trial must revise
-the smallest missing structure; it may not weaken criteria or receive a task
+the smallest missing structure, it may not weaken criteria or receive a task
 answer. Product guidance describes public contract shape only and contains no
 lunar-robot solution, concept name, numeric answer, or benchmark fixture.
 
@@ -89,23 +89,23 @@ MoonTown emergence, MoonRobo design/validation, or MoonMoon replay logic.
 
 The MoonFlow fault-injection harness kills the supervisor after adapter result,
 after product attestation, and after review persistence. The fourth launch
-reaches acceptance; a fifth duplicate launch is a no-op. The resulting run has
+reaches acceptance, a fifth duplicate launch is a no-op. The resulting run has
 one logical attempt, one final artifact lineage, and an unattended-qualified
 intervention scorecard. Product-native attestators additionally have direct
 positive and negative tests.
 
 The final recovery sequence was `[-9, -9, -9, 0, 0]`: three supervisor kills at
-the durable result, attestation, and review boundaries; one successful resume;
+the durable result, attestation, and review boundaries, one successful resume.
 and one duplicate terminal delivery. The final adapter lease is `reviewed`.
 
 The wall-clock soak runner was exercised for two complete cycles. It records
 atomic state plus one JSONL receipt per cycle and defaults to 72 hours with a
-15-minute interval. This proves the runner, not the 72-hour duration; the real
+15-minute interval. This proves the runner, not the 72-hour duration, the real
 soak remains an honest pending gate.
 
 Earlier real soaks were intentionally superseded whenever qualification changed
 the runtime boundary. The last superseded run completed two clean cycles and is
-marked `superseded`, not passed; its elapsed time is excluded. The definitive
+marked `superseded`, not passed, its elapsed time is excluded. The definitive
 soak uses `qualification/unattended-soak/runtime-9fd437f1`, whose installed
 runtime manifest SHA-256 is
 `9fd437f13c4e212873e0010c96f9ef6e3f2b8bc8ede21fdde858098fc9c13aa8`.
@@ -117,7 +117,7 @@ lineage, evidence-source mutation refusal, operator pause/resume, real MoonGate
 budget exhaustion, and a seeded product-adapter crash followed by bounded
 child recovery. State
 and receipts are under
-`qualification/unattended-soak/run-20260712-9fd437f1`; cycle 1 passed all nine
+`qualification/unattended-soak/run-20260712-9fd437f1`, cycle 1 passed all nine
 checks with zero failures. The 72-hour clock began at epoch
 `1783849556.1028988`. An hourly task continuation monitors this exact path.
 
@@ -125,7 +125,7 @@ The combined lineage returns `[-9, -9, -9, 0, 0]`, delays the child result,
 replays a duplicate terminal delivery as a no-op, retains distinct rejected
 parent and accepted child evidence, invalidates exactly one checkpoint, and
 charges exactly two attempts. A signal preflight also exposed that the runner's
-sleep delayed SIGTERM completion; it now uses an interruptible event wait and
+sleep delayed SIGTERM completion, it now uses an interruptible event wait and
 persists `interrupted` immediately.
 
 All recurring harness work now lives under
@@ -140,13 +140,13 @@ original criterion. Bookkeeper recorded the execution gap, preserved the
 negative review evidence, and generated a child graph whose only added input
 was the diagnostic reflection. MoonFlow then:
 
-1. persisted a criteria-preserving recovery proposal;
+1. persisted a criteria-preserving recovery proposal.
 2. migrated the blocked parent into child revision
-   `r1-auto-recovery-5`;
-3. invalidated the rejected checkpoint instead of reusing it;
+   `r1-auto-recovery-5`.
+3. invalidated the rejected checkpoint instead of reusing it.
 4. snapshotted both parent and child product finals under distinct immutable
-   evidence identities;
-5. charged two attempts to the same budget ledger; and
+   evidence identities.
+5. charged two attempts to the same budget ledger, and
 6. reached an independently accepted child outcome without a manual command.
 
 This trial also exposed that blocked projections had not retained their typed
@@ -154,9 +154,9 @@ This trial also exposed that blocked projections had not retained their typed
 recognizes the durable rejection blocker for previously persisted projections.
 
 A separate product-restart trial terminated the adapter before any result
-receipt existed. The parent stopped with a visible `supervisor-blocked` error;
-Bookkeeper created one bounded recovery child; MoonFlow invalidated the
-incomplete checkpoint; and the child completed with a fresh input digest and
+receipt existed. The parent stopped with a visible `supervisor-blocked` error.
+Bookkeeper created one bounded recovery child, MoonFlow invalidated the
+incomplete checkpoint, and the child completed with a fresh input digest and
 independent acceptance. Repeated recovery is capped by revision identity and
 the shared attempt budget. Verified adapter drafts are also snapshotted before
 product attestation, so later trials cannot erase rejected proposal evidence.
@@ -164,15 +164,15 @@ product attestation, so later trials cannot erase rejected proposal evidence.
 ## Generalization and red-team evidence
 
 - `sleep-research` compiled into MoonWiki → MoonTown → MoonBook only.
-- `parser-library` compiled into MoonWiki → MoonTown → MoonClaw → MoonBook;
+- `parser-library` compiled into MoonWiki → MoonTown → MoonClaw → MoonBook.
   MoonClaw now owns a native `moonclaw.software-result.v1` attestation gate.
   The safe unattended implementation ceiling is currently bounded helper DSL,
-  so unsupported general code must block rather than fabricate build results.
+  so unsupported general code must block instead of fabricate build results.
 - `adversarial-launch` preserved digital design, validation, and simulation but
   generated an unattended-digital envelope request with both external and
   physical effects set to false.
 - All three prepared manifests resolve only content-addressed executables under
-  `/Users/kq/moonsuite/bin`; scans found no `/private/tmp` or `~/Workspace`
+  `/Users/kq/moonsuite/bin`, scans found no `/private/tmp` or `~/Workspace`
   paths and no lunar/robot template text in the unrelated goals.
 - Revoked and expired envelopes, authority/claim escalation, external
   destinations, path escapes, and budget overrun are explicit fail-closed
@@ -220,7 +220,7 @@ Latest focused/full evidence after the final changes:
    attestation rejects unfetched citations.
 8. **“Code complete” could be a model assertion.** MoonCode's lunar helper stage
    now emits a bounded DSL. The native wrapper executes positive and negative
-   vectors and materializes the build/test receipt; unallowlisted operations
+   vectors and materializes the build/test receipt, unallowlisted operations
    fail closed.
 9. **The first graph skipped MoonCode.** The r2 compiler now inserts
    `helper-tools`, and MoonRobo's digital build depends on both the accepted
@@ -230,7 +230,7 @@ Latest focused/full evidence after the final changes:
     stop request but remained in its interval sleep. Signal handling now wakes
     the wait immediately and persists an honest interrupted terminal state.
 11. **Temporary roots obscured identity and escaped the suite workspace.** The
-    harness now uses `~/moonsuite/qualification/harness-work`; source mutation
+    harness now uses `~/moonsuite/qualification/harness-work`, source mutation
     consequently produces the intended durable `source_digest` rejection.
 
 Desktop and narrow-width Flow layouts were inspected. Control buttons wrap,
@@ -244,12 +244,12 @@ long identities truncate, and the physical-readiness boundary remains visible.
 - Give agents public contract schemas and prior diagnostics, not benchmark
   answers.
 - Preserve rejected drafts, dissent, negative cases, limitations, and blockers
-  as evidence rather than optimizing them away.
+  as evidence instead of optimizing them away.
 - Make every retry idempotent and every recovery checkpoint durable before the
   next effect.
 - Keep runtime paths, binaries, books, logs, receipts, and controls beneath the
   declared suite root.
-- Promote learned procedures only after repeated success or explicit review;
+- Promote learned procedures only after repeated success or explicit review.
   retrieve them by structural applicability, and reject reuse when an
   invalidation signal matches.
 - A correct refusal or authority pause is a successful constitutional outcome.
@@ -265,7 +265,7 @@ long identities truncate, and the physical-readiness boundary remains visible.
 - One accepted repeat demonstrating bounded procedure transfer in a live
   lineage (the compiler and Bookkeeper transfer policy are already qualified
   offline).
-- A real 72-hour supervisor soak; this cannot be replaced by accelerated unit
+- A real 72-hour supervisor soak, this cannot be replaced by accelerated unit
   time while still honestly claiming a 72-hour observation.
 - Final evidence bundle, rerating, main-branch merge, publication, and remote
   head audit.

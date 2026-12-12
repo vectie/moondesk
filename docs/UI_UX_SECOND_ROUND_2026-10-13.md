@@ -12,27 +12,27 @@ to navigation, file actions, tabs, setup, schedules, and local disclosures.
   field, labeled New/Import/View menus, and consistent selection/hover/focus.
 - **Coding tabs:** real tab semantics, selected underline, Arrow/Home/End
   navigation, and scrolling overflow. Source filenames and modified markers
-  remain visible; closing a file returns focus to the remaining selected tab.
+  remain visible, closing a file returns focus to the remaining selected tab.
 - **Source editing:** file path, Open and Save stay visible. Find/replace and
   Edit tools open on demand. The latter retains the full labels for Markdown,
-  line operations, JSON and table conversion. Cmd/Ctrl+F opens search; Escape
+  line operations, JSON and table conversion. Cmd/Ctrl+F opens search, Escape
   returns to the editor. Discard/reload remain labeled local menu actions.
 - **Drawers:** coding setup, schedules and job history have bounded geometry,
   explicit Close actions, and predictable Escape/outside dismissal. Only one
   contextual overlay remains open. Outside dismissal leaves focus where the
-  user clicked; explicit Close and Escape return to the trigger.
+  user clicked, explicit Close and Escape return to the trigger.
 - **Setup:** icon-and-label tabs, compact counts, progressively disclosed
   imports/catalog/technical detail, and retained in-memory drafts per book.
   Closing the drawer or switching its tabs does not save or discard edits.
   Refresh retains edited instructions. Draft retention lasts for this page
-  session; a browser reload is not persistence.
+  session, a browser reload is not persistence.
 - **Hover and keyboard focus:** one viewport-aware tooltip layer avoids panel
   clipping. Controls have stable geometry, selected/expanded/disabled feedback,
   visible focus and larger touch targets. Meaningful text remains available.
 
 These drawers are nonmodal. Moving keyboard focus back to the work area closes
 the overlay so it does not cover the focused control. The MoonVis workbench
-also demonstrates a separate native modal drawer; it is a design specimen,
+also demonstrates a separate native modal drawer, it is a design specimen,
 not a claim that the app's setup drawer is modal.
 
 ## Icon source and visual guide
@@ -53,9 +53,9 @@ uses that glyph.
 - 19 focused JavaScript checks cover tabs, popup focus, tooltip placement,
   setup draft retention and localization.
 - Four existing MoonBit composer checks pass.
-- Targeted MoonBit interface generation and formatting pass; the frontend's
+- Targeted MoonBit interface generation and formatting pass, the frontend's
   generated public interface is unchanged.
-- All 72 SVGs parse; MoonVis reference copies match production assets.
+- All 72 SVGs parse, MoonVis reference copies match production assets.
 - The catalog renders all 72 assets without missing images, supports both
   themes, and fits a 375px viewport. Its tab selection, modal Escape/focus
   return, and icon filtering have been exercised in the browser.
@@ -74,4 +74,4 @@ uses that glyph.
 The app changes are frontend presentation and interaction changes. This round
 does not install or update the packaged desktop app. Detailed forms in Wiki,
 Flow, Packs and other deeper surfaces still need their own content-hierarchy
-review; the new shared vocabulary is available to them.
+review, the new shared vocabulary is available to them.

@@ -130,7 +130,7 @@ physical bridge. The HTTP checks only established launch readiness.
 | MoonFish | `http://127.0.0.1:4318/apps/moonfish/daily` | `/tmp/moonsuite-ui-qualification-am/moonfish` | Native health reported ready |
 
 Exact launch commands are included in the cases below. Choose new ports when
-rerunning rather than assuming these listeners are still alive.
+rerunning instead of assuming these listeners are still alive.
 
 ## Safety and authority boundary
 
@@ -154,7 +154,7 @@ Result: `NOT-RUN`
 
 No WeChat DevTools UI run was retained for this case. The layout-persistence
 failure belonged to the MoonFlow canvas case, not Bunnia. MoonMini remains a
-symlink alias of Bunnia rather than a second product.
+symlink alias of Bunnia instead of a second product.
 
 ### User outcome
 
@@ -195,7 +195,7 @@ is preparation, not the UI pass.
 - The selected filter has a visible state.
 - The result heading/list responds to the selected filter.
 - No DevTools state injection or direct update-function call is used.
-- MoonMini is not recorded as a second product; it is only an alias.
+- MoonMini is not recorded as a second product, it is only an alias.
 
 ## BU-UI-002: local backend refresh
 
@@ -310,7 +310,7 @@ Open `http://127.0.0.1:4316/apps/moonbook/`.
 3. Scroll to **Governed loop operator**.
 4. Click **Replay durable journal**.
 5. Confirm
-   **Replay complete; the served projection is refreshing.**
+   **Replay complete, the served projection is refreshing.**
 6. Record the refresh count, reload, and confirm the fresh-book state remains
    coherent.
 
@@ -350,7 +350,7 @@ warnings or errors.
 
 ## MC-UI-001: governed project and G0
 
-Result: `FAIL` — partial mechanics pass
+Result: `FAIL` - partial mechanics pass
 
 Evidence:
 `/Users/kq/Workspace/mooncast/_build/ui-to-ui/2026-07-31-governed-project`
@@ -406,7 +406,7 @@ Open `http://127.0.0.1:4312/apps/mooncast/studio`.
 The project-creation mechanics passed. The complete case failed because the
 designed journey incorrectly assumed that project creation also satisfied exact
 brief approval. MoonCast correctly refused G0. A future rerun must visibly
-approve the exact brief revision before recording G0; it must not bypass that
+approve the exact brief revision before recording G0, it must not bypass that
 step or weaken the gate.
 
 ## MC-UI-002: Cut Editor early-import denial
@@ -442,7 +442,7 @@ prerequisite exists, perform the complete user journey:
 3. Use trim, split, ripple, transitions, clip effects and audio controls.
 4. Add subtitles and at least one frame-accurate review comment.
 5. Use source/program preview and confirm any WebGL/Canvas fallback label.
-6. Create the exact preview; wait for the visible job receipt and play the
+6. Create the exact preview, wait for the visible job receipt and play the
    resulting media.
 7. Export the complete 180–480 second master.
 8. Promote it only with the named editor authority.
@@ -606,7 +606,7 @@ checked-in static projection as live evidence.
 The visible unavailable button returned the exact error above. It created no
 provider call, MoonClaw session or acceptance record, and the browser recorded
 zero console warnings or errors. The surrounding checked-in projection still
-contains stale DeepSeek and user-path data; that projection is not evidence of
+contains stale DeepSeek and user-path data, that projection is not evidence of
 a current execution.
 
 ## MFI-UI-002: complete governed research loop
@@ -633,7 +633,7 @@ generic URLs from MoonFind's durable state:
 The current Rabbita page has no `capability_submit_url`,
 `capability_reconcile_url`, or `capability_checkpoint_url`. Those missing host
 ports are the first blocker. Consequently the positive loop and the typed
-MoonFind-to-MoonTown synthesis handoff remain `BLOCKED`; MFI-UI-001 proves only
+MoonFind-to-MoonTown synthesis handoff remain `BLOCKED`, MFI-UI-001 proves only
 the fail-closed negative path.
 
 ## MFS-UI-001: verified fixture through MoonClaw
@@ -701,19 +701,19 @@ Result: `BLOCKED`
 Evidence of the current boundary:
 `/Users/kq/Workspace/moonfish/_build/ui-to-ui/2026-07-31-fixture`
 
-The intended MoonFish deliverable is not merely a ticker. The visible record
+The intended MoonFish deliverable is more than a ticker. The visible record
 must contain:
 
-- security and exchange;
-- evidence cutoff and next valid exchange session;
-- observation and entry range;
-- deterministic goal price;
-- gross and after-cost expected increase rate;
-- planned sale window and the installed 40–65-session horizon;
-- invalidation, staged/full/forced exits and expiry;
-- factor score, catalyst, bear case and contradictory evidence;
-- liquidity/accessibility risk;
-- exact policy ID, version and digest;
+- security and exchange.
+- evidence cutoff and next valid exchange session.
+- observation and entry range.
+- deterministic goal price.
+- gross and after-cost expected increase rate.
+- planned sale window and the installed 40–65-session horizon.
+- invalidation, staged/full/forced exits and expiry.
+- factor score, catalyst, bear case and contradictory evidence.
+- liquidity/accessibility risk.
+- exact policy ID, version and digest.
 - named-human release decision.
 
 ### Required visible journey
@@ -752,12 +752,12 @@ graph and evaluated catalog.
 4. Open **Products** and confirm the selected/total node count and participating
    products.
 5. Click **Fit** and confirm every node is visible.
-6. Click `+` and `−`; confirm the visible zoom readout changes.
+6. Click `+` and `−`, confirm the visible zoom readout changes.
 7. Drag empty canvas space to pan.
 8. Drag a node by its `⠿` handle and confirm its position changes.
 9. Attempt to exclude a dependency that still has selected dependents and
    confirm the control is disabled.
-10. Exclude and re-include a valid leaf; confirm the visible state changes.
+10. Exclude and re-include a valid leaf, confirm the visible state changes.
 11. Click **Save composition**.
 12. Reload and confirm the saved selection and node placement survive.
 
@@ -793,7 +793,7 @@ Result: `BLOCKED`
 5. Stop and restart the MoonFlow host after a durable checkpoint.
 6. Reload MoonDesk.
 7. Confirm the same run, attempt identity, evidence and next action return.
-8. For unknown effects, click reconcile rather than retry.
+8. For unknown effects, click reconcile instead of retry.
 9. Confirm no non-idempotent effect is duplicated.
 
 ### Executed result
@@ -889,7 +889,7 @@ The required MoonDesk consumer journey is:
    claimed as preserved.
 
 MoonDesk currently implements its own OOXML parsing/editing under
-`internal/moonwiki/office_documents.mbt`; it does not import
+`internal/moonwiki/office_documents.mbt`, it does not import
 `vectie/moonleaf`. That UI may qualify MoonDesk, but cannot qualify MoonLeaf.
 Replace the duplicate implementation with a host adapter to MoonLeaf before
 promoting this case.
@@ -1011,7 +1011,7 @@ grant a physical effect.
 Named review was not attempted because MM-UI-001 produced no exact operation
 receipt to bind. The `mock-reference` label and false physical-authority state
 remained visible. The correct next step is to repair receipt decoding and
-rerun execution; fabricating or manually injecting a receipt would invalidate
+rerun execution, fabricating or manually injecting a receipt would invalidate
 the authority proof.
 
 ## A-M interaction ownership
@@ -1061,7 +1061,7 @@ The visible gaps cluster around product handoffs:
    only with an unexpired catalog, conformant import, durable attempt and
    restart recovery.
 7. **Framework release proof is still manual.** Bunnia needs a repeatable
-   WeChat DevTools lane; Lepusa needs a packaged native-window lane. Browser
+   WeChat DevTools lane, Lepusa needs a packaged native-window lane. Browser
    equivalence is useful but not sufficient.
 8. **MoonLib needs attributable UI evidence.** It is widely imported, but the
    run record must name the exact shared contract being proved.
@@ -1120,11 +1120,11 @@ intermediate screenshots needed to make the state change unambiguous.
 
 Do not:
 
-- call the final API instead of clicking its visible control;
-- inject model state or a network response;
-- preseed a completed result after page load;
-- call a Rabbita update function directly;
-- infer a result from a source string or source count; or
+- call the final API instead of clicking its visible control.
+- inject model state or a network response.
+- preseed a completed result after page load.
+- call a Rabbita update function directly.
+- infer a result from a source string or source count, or
 - describe a health probe as the user journey.
 
 A fixture may prepare inputs before launch. The user must still choose, submit,
@@ -1148,7 +1148,7 @@ failed-requests.json
 ```
 
 An intentionally absent provider or bridge may produce a known failed request.
-Record and explain it; do not omit it.
+Record and explain it, do not omit it.
 
 ### 8. Write `run.json`
 

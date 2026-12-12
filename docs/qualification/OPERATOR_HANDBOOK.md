@@ -1,7 +1,7 @@
 # MoonSuite UI-to-UI operator handbook
 
 This handbook teaches a human operator how to qualify MoonSuite as a set of
-visible products rather than as a collection of builds, APIs, or in-memory
+visible products instead of as a collection of builds, APIs, or in-memory
 models. It covers direct applications, products whose correct release proof is
 through a visible consumer, and the principal interproduct journeys.
 
@@ -18,7 +18,7 @@ not a UI-to-UI pass.
 > [the consolidated 2026-07-31 report](CONSOLIDATED_UI_TO_UI_2026-07-31.md)
 > for the latest product-owned cases, focused-run status, exact interaction
 > contracts, and one proportional end-user procedure. Pending coordinator
-> outcomes remain untested rather than being inferred from implementation.
+> outcomes remain untested instead of being inferred from implementation.
 
 ## Current verified snapshot
 
@@ -55,7 +55,7 @@ MoonGate, MoonMold, MoonMoon, MoonProj, MoonRobo, MoonTown, MoonVis, and the
 public website.
 
 MoonFish is a domain pack with a pack-owned Daily Research application. It may
-be served by its native qualification service or hosted by MoonDesk; this does
+be served by its native qualification service or hosted by MoonDesk, this does
 not make the pack a second agent runtime.
 
 ### Consumer proof
@@ -75,7 +75,7 @@ consumer:
 | MoonLib | A consumer showing stable suite identity, paths, contracts, and evidence layout |
 
 Use result `CONSUMER-PROOF` only after the consumer journey passes. Before
-execution, use `NOT-RUN`; if the required consumer surface is missing, use
+execution, use `NOT-RUN`, if the required consumer surface is missing, use
 `BLOCKED`.
 
 ### Not applicable
@@ -94,11 +94,11 @@ not a separate published product.
 
 Install or make available:
 
-- MoonBit and the `moon` CLI;
-- Node.js 22 and `npm`;
-- `git` and `jq`;
-- `warren` for the current MoonProj browser surface;
-- a browser with Console and Network inspection;
+- MoonBit and the `moon` CLI.
+- Node.js 22 and `npm`.
+- `git` and `jq`.
+- `warren` for the current MoonProj browser surface.
+- a browser with Console and Network inspection.
 - product dependencies already installed, or permission to run the documented
   package installation command.
 
@@ -158,7 +158,7 @@ git -C /Users/kq/Workspace/<product> rev-parse HEAD
 git -C /Users/kq/Workspace/<product> status --short
 ```
 
-Record existing dirtiness; do not clean, reset, or overwrite it. A result
+Record existing dirtiness, do not clean, reset, or overwrite it. A result
 qualifies only the recorded revision and working-tree state.
 
 ### Create transient evidence storage
@@ -181,29 +181,29 @@ market data, private papers, or unclear-rights media in it.
 5. Record the viewport size.
 6. Capture `screenshots/01-start.png`.
 
-Do not reuse a console log from an earlier product; it makes attribution
+Do not reuse a console log from an earlier product, it makes attribution
 ambiguous.
 
 ## 3. Perform and record a genuine UI-to-UI action
 
 For every meaningful action, write down:
 
-1. the visible control name;
-2. the value typed or item selected;
-3. the source product and receiving product;
-4. the operation or run identity shown by the UI;
-5. the authority ceiling;
-6. the visible state before and after;
+1. the visible control name.
+2. the value typed or item selected.
+3. the source product and receiving product.
+4. the operation or run identity shown by the UI.
+5. the authority ceiling.
+6. the visible state before and after.
 7. the durable artifact or receipt, if claimed.
 
 Use the mouse and keyboard against the product. Do not:
 
-- call the final API instead of clicking its initiating control;
-- invoke a reducer or update function from developer tools;
-- inject fixture state after the page loads;
-- replace a host response in browser code;
-- infer rendered state from source strings;
-- count source records and call them visible nodes;
+- call the final API instead of clicking its initiating control.
+- invoke a reducer or update function from developer tools.
+- inject fixture state after the page loads.
+- replace a host response in browser code.
+- infer rendered state from source strings.
+- count source records and call them visible nodes.
 - grant publication, payment, trading, or physical authority.
 
 Terminal inspection after a visible action may corroborate the result. It may
@@ -213,10 +213,10 @@ not replace the visible action.
 
 If the UI claims durable state:
 
-1. record the visible run, project, attempt, or receipt ID;
-2. reload the page;
-3. reopen the same record through visible navigation;
-4. confirm its identity and state;
+1. record the visible run, project, attempt, or receipt ID.
+2. reload the page.
+3. reopen the same record through visible navigation.
+4. confirm its identity and state.
 5. when restart recovery is part of the contract, stop and restart the host,
    then reopen it again.
 
@@ -227,10 +227,10 @@ durability.
 
 A fail-closed journey can pass when denial is the intended outcome. Require:
 
-- a visible reason;
-- the exact missing capability or authority;
-- a visible next step;
-- no false success state;
+- a visible reason.
+- the exact missing capability or authority.
+- a visible next step.
+- no false success state.
 - no hidden external effect.
 
 ## 4. Assign the result honestly
@@ -248,7 +248,7 @@ Could the operator reach the first meaningful control?
 
 Additional labels:
 
-- `CONSUMER-PROOF`: a complete passing consumer journey for a non-UI product;
+- `CONSUMER-PROOF`: a complete passing consumer journey for a non-UI product.
 - `NOT-APPLICABLE`: no standalone lane by contract, with the required consumer
   case named.
 
@@ -258,7 +258,7 @@ present and broken. That is `FAIL`, as in `MP-UI-001`.
 ## 5. Direct product cases
 
 The following recipes define reproducible cases. A launch command is not a
-test; complete the visible actions and assertions.
+test, complete the visible actions and assertions.
 
 ### MoonBook — knowledge and replay
 
@@ -300,7 +300,7 @@ Case `MB-UI-002`, fresh-book authority denial:
 4. Confirm no control silently installs or assumes reviewer authority.
 
 Installing an authority fixture by CLI belongs to a separately authorized
-setup; the default case passes by remaining honestly denied.
+setup, the default case passes by remaining honestly denied.
 
 ### MoonCast — governed project and editor
 
@@ -348,7 +348,7 @@ This case proves project creation and workflow projection only.
 
 The 2026-07-31 run created revision 8 with one episode, three scenes, 15 shots,
 and seven drafts, but the direct G0 attempt returned
-`exact_brief_approval_required`. `MC-UI-001` is therefore `FAIL` as written;
+`exact_brief_approval_required`. `MC-UI-001` is therefore `FAIL` as written.
 the precise denial is useful evidence that project creation did not
 self-approve the brief.
 
@@ -415,7 +415,7 @@ gateway address as host-supplied configuration in the next rerun.
 
 For an execution case, the visible proposal must show the same MoonFlow run and
 attempt ID, declared workspace, authority, output, and receipt. MoonClaw is the
-only agent runtime; a domain pack must not start another model loop.
+only agent runtime, a domain pack must not start another model loop.
 
 ### MoonDesk — shell, import, and durable projections
 
@@ -479,7 +479,7 @@ Case `MF-UI-002`, governed synthesis:
 4. Open the typed MoonTown handoff.
 5. Follow the review and Bookkeeper return path described in `IP-02`.
 
-If **Open in MoonTown** is absent, classify the cross-product case `BLOCKED`;
+If **Open in MoonTown** is absent, classify the cross-product case `BLOCKED`.
 do not infer it from descriptive text.
 
 ### MoonFish — daily research pack
@@ -854,7 +854,7 @@ In the mini-application:
 
 `moon run cmd/main -- build --target wechat` or a render snapshot can
 corroborate framework output but cannot produce `CONSUMER-PROOF` by itself.
-MoonMini is only an alias; do not record it as a second product.
+MoonMini is only an alias, do not record it as a second product.
 
 For Rabbita's browser consumer proof, also operate a form, selection, dialog,
 keyboard action, and host-backed status update in a shipped Rabbita product
@@ -910,7 +910,7 @@ producer/result projection and MoonBook's separate acceptance projection:
 5. Reload MoonFind and confirm the exact review record and
    `ready-for-bookkeeper` state.
 6. Open MoonBook's existing Bookkeeper console and perform its own
-   authority-bound acceptance; never reuse MoonChat's receipt as MoonBook
+   authority-bound acceptance, never reuse MoonChat's receipt as MoonBook
    authority.
 
 If no consumer projection exists, use `BLOCKED`, not a separate MoonChat UI.
@@ -923,7 +923,7 @@ Through MoonDesk's text/code editor:
 2. Edit and save.
 3. Reload and confirm the edit.
 4. In a separate fixture case, create a host-side conflicting revision.
-5. Confirm the UI preserves and presents the conflict rather than silently
+5. Confirm the UI preserves and presents the conflict instead of silently
    overwriting it.
 
 Current MoonEdit documentation says it does not own host persistence or UI.
@@ -954,7 +954,7 @@ Through MoonDesk's office-document surface:
 4. Save, close, and reopen.
 5. Confirm the supported semantic edit and retained unsupported-content
    warnings.
-6. Compare only the fidelity MoonLeaf promises; do not claim exact visual or
+6. Compare only the fidelity MoonLeaf promises, do not claim exact visual or
    lexical round-trip where the format contract excludes it.
 
 If MoonDesk has no office-document surface, classify the consumer case
@@ -1020,9 +1020,9 @@ Start MoonDesk as described above, then:
 7. Confirm the capability catalog is labelled fixture evidence and any
    unavailable MoonGate state remains visible.
 8. Click **Fit** and confirm the full graph fits.
-9. Zoom in and out; confirm the percentage changes.
-10. Drag empty canvas space; confirm the canvas pans.
-11. Drag **Move node understand-needs**; confirm only that node moves.
+9. Zoom in and out, confirm the percentage changes.
+10. Drag empty canvas space, confirm the canvas pans.
+11. Drag **Move node understand-needs**, confirm only that node moves.
 12. Click **Save composition** and confirm a visible completed state.
 13. Click **Start governed run**.
 14. Confirm the durable run state and initial runnable work.
@@ -1032,12 +1032,12 @@ Start MoonDesk as described above, then:
 Known 2026-07-31 outcome:
 
 - import, 63-node rendering, Fit, zoom, node drag, pan, save, and start were
-  visibly exercised;
-- the durable projection reached sequence 64 and state `ready`;
-- exactly one item, `understand-needs`, was runnable;
-- the operator action queue reported `NOT PUBLISHED` / `UNAVAILABLE`;
+  visibly exercised.
+- the durable projection reached sequence 64 and state `ready`.
+- exactly one item, `understand-needs`, was runnable.
+- the operator action queue reported `NOT PUBLISHED` / `UNAVAILABLE`.
 - restart restored the imported book, 63 nodes, sequence 64, and the runnable
-  projection;
+  projection.
 - the moved node reset from `184px,142px` to `64px,72px`, so visual layout
   persistence failed.
 
@@ -1130,7 +1130,7 @@ From the imported Flow graph:
    artifact lineage.
 4. Open `integrate-robot` in MoonRobo and confirm it says **digital model**.
 5. Open `simulate-missions` in MoonMoon under sandbox authority.
-6. Return to MoonRobo `readiness-inspect`; require observations and blockers,
+6. Return to MoonRobo `readiness-inspect`, require observations and blockers,
    not physical readiness.
 7. Open `visualize-deliverable` in MoonVis.
 8. Return all correlated receipts to Flow.
@@ -1238,27 +1238,27 @@ failure simply because the main screen still rendered.
 
 For each interproduct transition, retain:
 
-- source and destination product;
-- operation and schema version;
-- run and attempt ID;
-- authority and claim ceiling;
-- input and output digest;
-- evidence or artifact reference;
-- provider/adapter identity and health;
-- required reviewer;
+- source and destination product.
+- operation and schema version.
+- run and attempt ID.
+- authority and claim ceiling.
+- input and output digest.
+- evidence or artifact reference.
+- provider/adapter identity and health.
+- required reviewer.
 - receipt and return-to-source action.
 
 ## 9. Safe authority boundaries
 
 The default local qualification explicitly withholds:
 
-- provider credentials and paid inference;
-- licensed market-data production use;
-- broker and real-money trading;
-- publication to any external destination;
-- customer communication and contract acceptance;
-- payment, settlement, or accounting mutation;
-- physical robot bridges and vendor commands;
+- provider credentials and paid inference.
+- licensed market-data production use.
+- broker and real-money trading.
+- publication to any external destination.
+- customer communication and contract acceptance.
+- payment, settlement, or accounting mutation.
+- physical robot bridges and vendor commands.
 - fabrication or manufacturing approval.
 
 Use deterministic, public-development, or mock-reference fixtures only where

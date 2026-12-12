@@ -7,7 +7,7 @@ then choose **Run this digital step**. Only a ready item with the exact
 operation, `workspace-mutation` authority and `digital-artifact` claim is eligible.
 
 The normal result stops at **Review**. Review remains a separate explicit
-decision; this path never dispatches a reviewer, observer or dependent item.
+decision, this path never dispatches a reviewer, observer or dependent item.
 Native Mold evidence is displayed as **fixture-reference-only**, with
 `production_qualified=false` and `physical_authority=false`. This does not qualify
 Blender, production work, physical equipment, or any robot.
@@ -26,7 +26,7 @@ The Desk host administrator configures:
 
 The configuration contains `capability_ref`, `envelope_ref`, `usage_ref`,
 `gate_executable`, `gate_sha256`, `mold_executable` and `mold_sha256`.
-The native v3 imported projection can omit `adapter_id`; Desk checks the exact
+The native v3 imported projection can omit `adapter_id`, Desk checks the exact
 product and operation, while native Flow resolves and verifies the adapter from
 the configured capability catalog before execution.
 Executable identities and paths are checked by Flow. The existing Gate authority
@@ -57,9 +57,9 @@ browser, even without local storage.
 
 A timeout or lost response shows **Reconcile same attempt**. Book/item changes
 and older replies cannot overwrite the newly selected action. Reconciliation
-retains the original ID and never reruns Mold; even `not-applied` is terminal for
+retains the original ID and never reruns Mold, even `not-applied` is terminal for
 this route. A host setup error is shown with its specific configuration blocker.
-Local storage failure blocks initial dispatch rather than allowing an untracked
+Local storage failure blocks initial dispatch instead of allowing an untracked
 request.
 
 A setup failure can be retried with the same ID only when Flow returns a

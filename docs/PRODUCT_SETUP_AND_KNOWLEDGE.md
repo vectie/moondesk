@@ -10,11 +10,11 @@ MoonDesk's coding setup gives a MoonBook reusable skills, working instructions, 
 2. Give the folder a name matching the `name` in the `SKILL.md` YAML header. Include a description describing when the skill should be used.
 3. Edit its instructions. Add supporting text files with relative paths, such as `references/examples.md`.
 4. Choose **Save and install**. MoonClaw's existing loader discovers the skill for the next turn and the agent can load it through `read_skill`.
-5. Choose **Export bundle** to share the skill and its supporting text files as JSON. **Uninstall skill** removes its editable files; History retains the previous version for restoration.
+5. Choose **Export bundle** to share the skill and its supporting text files as JSON. **Uninstall skill** removes its editable files, History retains the previous version for restoration.
 
-Import accepts Markdown, JSON bundles, or a folder selected by a browser supporting directory inputs. The editor manages text files; it does not provide a binary asset editor, registry marketplace, remote URL downloader, or package dependency installation.
+Import accepts Markdown, JSON bundles, or a folder selected by a browser supporting directory inputs. The editor manages text files, it does not provide a binary asset editor, registry marketplace, remote URL downloader, or package dependency installation.
 
-The existing available-skills catalog remains below the editor. It also shows skills discovered outside the managed installation directory, including bundled system skills. Those external entries remain informational rather than silently being copied or overwritten.
+The existing available-skills catalog remains below the editor. It also shows skills discovered outside the managed installation directory, including bundled system skills. Those external entries remain informational instead of silently being copied or overwritten.
 
 ### Set book instructions
 
@@ -27,11 +27,11 @@ Saving edits the book's actual `AGENTS.md`. The previous text is retained in His
 ### Reuse a model configuration
 
 1. Select **Model presets**.
-2. Choose an available connected model, reasoning effort, and task purpose; give the combination a name and save.
+2. Choose an available connected model, reasoning effort, and task purpose, give the combination a name and save.
 3. **Use preset** applies the values through the same live controls used by the Code composer.
 4. **Use for new chats** makes it the book default. The runtime applies this default when a new, empty Code conversation has loaded its model list. Resuming an existing conversation keeps its current controls.
 
-A disconnected model cannot be applied. Provider account connection remains in the existing Code setup flow. Presets store model selectors and preferences; they do not duplicate credentials or create provider routes.
+A disconnected model cannot be applied. Provider account connection remains in the existing Code setup flow. Presets store model selectors and preferences, they do not duplicate credentials or create provider routes.
 
 ### Save a repeatable request
 
@@ -56,8 +56,8 @@ Current transport scope excludes stdio servers, OAuth negotiation, server-initia
 ### Build a knowledge library
 
 1. Select **Knowledge** and **Add source**.
-2. Enter a title and the path of a file in the book; choose **Extract from file**. Text and the supported DOCX, XLSX, and PPTX content models can be indexed.
-3. Inspect or correct **Searchable text**. **Open original** opens the source file; editing the extracted text leaves that source unchanged.
+2. Enter a title and the path of a file in the book, choose **Extract from file**. Text and the supported DOCX, XLSX, and PPTX content models can be indexed.
+3. Inspect or correct **Searchable text**. **Open original** opens the source file, editing the extracted text leaves that source unchanged.
 4. Search the library. Results are ranked using exact phrases, matching terms, and the source title, and include source labels and extracted-text line ranges.
 5. Choose **Add passage to conversation** for an explicit citation attachment. MoonClaw also retrieves relevant passages automatically from the current request at the beginning of each coding turn.
 6. Re-extract a file after its original changes, or remove it from the library.
@@ -67,22 +67,22 @@ The index consists of passages of up to 20 extracted-text lines. Retrieval retur
 ### Enable hybrid semantic retrieval
 
 1. In **Knowledge**, expand **Semantic search**.
-2. Configure an OpenAI-compatible embeddings HTTP endpoint, embedding model and optional API token. This is a retrieval connection; it does not change the model used for coding conversations.
+2. Configure an OpenAI-compatible embeddings HTTP endpoint, embedding model and optional API token. This is a retrieval connection, it does not change the model used for coding conversations.
 3. Re-extract or save each knowledge source. MoonClaw sends the passages to that provider, and the index stores the returned vectors alongside the text.
 4. Search again. MoonClaw embeds the query and combines cosine similarity with normalized phrase/term scores. Results retain their source citations, and the UI identifies actual hybrid results.
 5. Changing the endpoint or model makes existing vectors ineligible until the source is saved again. Clear the endpoint to use text search only.
 
 Indexing and semantic queries send searchable text to the configured provider. If that provider or MoonClaw is unavailable, the source remains usable for text search and the UI reports the fallback. Configuring an endpoint alone is not presented as a completed semantic index. Embedding dimensions, response indexes and complete batches are checked before stored vectors are associated with passages.
 
-Citation line numbers refer to the searchable extraction, not native paragraph, slide, or spreadsheet positions. Office extraction includes the content supported by MoonDesk's existing document model; images, charts, and unparsed embedded objects are not represented as searchable text.
+Citation line numbers refer to the searchable extraction, not native paragraph, slide, or spreadsheet positions. Office extraction includes the content supported by MoonDesk's existing document model, images, charts, and unparsed embedded objects are not represented as searchable text.
 
 ### Compare and restore changes
 
 **History** records skill, book-instruction, model-preset, saved-prompt, integration and embedding-connection edits. Expand **Compare changes** to inspect the before and saved versions side by side.
 
 - Skills and instructions open as a draft for review before saving.
-- Preset, prompt, and integration configurations can be restored directly; restoration creates a new history entry.
-- Integration history stores endpoint configuration and whether a token existed, not the token. Restoring a connection retains a current token with the same connection name; a removed credential must be entered again.
+- Preset, prompt, and integration configurations can be restored directly, restoration creates a new history entry.
+- Integration history stores endpoint configuration and whether a token existed, not the token. Restoring a connection retains a current token with the same connection name, a removed credential must be entered again.
 
 ## Runtime and data ownership
 
@@ -95,7 +95,7 @@ Citation line numbers refer to the searchable extraction, not native paragraph, 
 | Embedding connection configuration | MoonClaw product artifact `knowledge-embeddings.json` | MoonClaw embedding client; credentials excluded from history |
 | Knowledge records and extraction | `<book-root>/book/knowledge/library.json` | Desk search UI and MoonClaw per-turn retrieval |
 
-Product artifact locations follow `product_artifact_for_workspace_root`. Depending on the MoonSuite layout, installed skills and MCP connections can be shared by books using the same resolved product home. Presets, prompts, and setup history are keyed by book identity; instructions and knowledge belong to the actual book directory.
+Product artifact locations follow `product_artifact_for_workspace_root`. Depending on the MoonSuite layout, installed skills and MCP connections can be shared by books using the same resolved product home. Presets, prompts, and setup history are keyed by book identity, instructions and knowledge belong to the actual book directory.
 
 ## Application contracts
 
@@ -106,7 +106,7 @@ Product artifact locations follow `product_artifact_for_workspace_root`. Dependi
 - `POST /v1/mooncode/knowledge`: embedding indexing and hybrid retrieval through the same daemon transport.
 - `moondesk:add-context`: user-reviewed prompt and knowledge attachments.
 
-The HTTP test path calls real tool discovery. Native tests exercise an in-process HTTP MCP server with initialization, session headers, JSON/SSE responses and a tool invocation; they do not claim compatibility with every third-party server. A separate loopback embedding fixture verifies reordered batch responses and semantic retrieval of a paraphrased source with citations, without a paid provider call.
+The HTTP test path calls real tool discovery. Native tests exercise an in-process HTTP MCP server with initialization, session headers, JSON/SSE responses and a tool invocation, they do not claim compatibility with every third-party server. A separate loopback embedding fixture verifies reordered batch responses and semantic retrieval of a paraphrased source with citations, without a paid provider call.
 
 ## Implementation references
 

@@ -2,12 +2,12 @@
 
 This document is both a qualification report and an operator tutorial for the
 cross-product loops that are meant to make MoonSuite feel like one system.
-Standalone product journeys are recorded in the sibling reports; this file
+Standalone product journeys are recorded in the sibling reports, this file
 tests the seams between products.
 
 The central distinction is:
 
-- a graph node proves that MoonDesk can *describe* work;
+- a graph node proves that MoonDesk can *describe* work.
 - a visible handoff, receiving-product state, durable receipt, and visible
   return path prove that products can *perform* work together.
 
@@ -15,11 +15,11 @@ The central distinction is:
 
 A result in this document is `PASS` only when the operator:
 
-1. starts from a visible product control;
-2. crosses the real product host boundary;
-3. sees the receiving product, run, evidence, denial, or review state;
-4. can relate that state to a durable artifact;
-5. does not rely on browser-side model injection or a direct API call;
+1. starts from a visible product control.
+2. crosses the real product host boundary.
+3. sees the receiving product, run, evidence, denial, or review state.
+4. can relate that state to a durable artifact.
+5. does not rely on browser-side model injection or a direct API call.
 6. retains the product's authority ceiling.
 
 An external fixture is allowed, but the operator must visibly select, paste, or
@@ -64,19 +64,19 @@ an executed stage, and a pending MoonTown intake is not a synthesis.
 The latest product-owned runbooks and the current focused replay are
 consolidated in
 [CONSOLIDATED_UI_TO_UI_2026-07-31.md](CONSOLIDATED_UI_TO_UI_2026-07-31.md).
-That report is the current operator index; the baseline and remediation tables
+That report is the current operator index, the baseline and remediation tables
 above remain historical records.
 
 The current pass treats the seams independently:
 
-- a MoonFind receiver receipt closes only the exact MoonFind review work item;
-  it is neither MoonChat execution nor MoonBook acceptance;
+- a MoonFind receiver receipt closes only the exact MoonFind review work item.
+  it is neither MoonChat execution nor MoonBook acceptance.
 - MoonChat has no standalone UI and is qualified through MoonFind and
-  MoonBook;
+  MoonBook.
 - MoonVis-to-MoonCast requires exact PNG bytes, digest, rights reference,
-  timeline lineage, frozen render plan, and exact-build client review;
+  timeline lineage, frozen render plan, and exact-build client review.
 - MoonFish's installed 40–65-session v2 policy must not be mixed with the
-  stale 2–20-session approved-artifact contract;
+  stale 2–20-session approved-artifact contract.
 - the physical chain remains blocked at MoonProj plan-artifact review and the
   MoonMold-to-MoonRobo portable-envelope/UI boundary.
 
@@ -86,7 +86,7 @@ decision normalized to `defer`, MoonChat retained `pending_review` /
 `research-evidence`, and a work item requiring `accepted-knowledge` failed.
 MoonFind rejected the failed ingest and created no MoonBook submission. The
 plain MoonFind URL also had no genuine MoonFlow receiver token, so receiver
-return remains `NOT-RUN` rather than fabricated.
+return remains `NOT-RUN` instead of fabricated.
 
 ## One execution spine
 
@@ -109,12 +109,12 @@ Bookkeeper owns accepted learning and applies the Three-Gap review loop.
 
 Every visible transition should expose:
 
-- source and destination product;
-- operation and schema versions;
-- authority and claim ceiling;
-- run and attempt identity;
-- evidence or artifact reference;
-- required reviewer;
+- source and destination product.
+- operation and schema versions.
+- authority and claim ceiling.
+- run and attempt identity.
+- evidence or artifact reference.
+- required reviewer.
 - final receipt or explicit denial.
 
 If a node does not tell the operator how to reach the receiving product, the
@@ -233,7 +233,7 @@ moon run --release cmd/main -- serve "$SUITE_ROOT" \
 ```
 
 Keep the terminal open. MoonGate being unavailable is acceptable for this
-fixture-only composition pass; it must be visible as unavailable rather than
+fixture-only composition pass, it must be visible as unavailable instead of
 silently treated as production evidence.
 
 ### Perform the visible journey
@@ -263,7 +263,7 @@ silently treated as production evidence.
 18. Confirm MoonFlow reports a durable run/import state and identifies
     `understand-needs` as the initial runnable item.
 19. Open browser developer tools. Record console errors and failed network
-    requests; neither list may contain an unexplained application error.
+    requests, neither list may contain an unexplained application error.
 20. Reload the page, return to the imported book and **Flow**, and confirm the
     run and composition still appear.
 
@@ -281,7 +281,7 @@ article.flow-node[data-work-item-id][data-product-id]
 
 ### Durable assertions
 
-After the visible action, terminal inspection may corroborate it; terminal
+After the visible action, terminal inspection may corroborate it, terminal
 inspection may not replace it:
 
 ```sh
@@ -301,7 +301,7 @@ requests, and screenshots of import, fitted canvas, moved node, and run state.
 The first visible import correctly failed with `Could not import MoonBook`.
 The detailed host contract showed that the source lacked root `book.json`.
 The library remained empty. Adding only the temporary compatibility manifest
-made a fresh visible retry legitimate; the retry copied the book and its
+made a fresh visible retry legitimate, the retry copied the book and its
 `flow/work-graph.json` into the isolated suite.
 
 This is useful product feedback: MoonBook's own initializer and MoonDesk's
@@ -311,25 +311,25 @@ importer currently disagree about the minimum portable manifest.
 
 The 2026-07-31 browser run exercised the real UI and host boundaries:
 
-- the canvas rendered 63 `article.flow-node` cards for 11 product IDs;
+- the canvas rendered 63 `article.flow-node` cards for 11 product IDs.
 - **Fit** produced a 6% overview
-  (`translate(44px, 44px) scale(0.06)`), and zoom reached 8%;
+  (`translate(44px, 44px) scale(0.06)`), and zoom reached 8%.
 - a visible node drag moved `understand-needs` from `64px,72px` to
-  `184px,142px`;
+  `184px,142px`.
 - a visible background drag panned the surface to
-  `translate(115px, 70px) scale(1)`;
+  `translate(115px, 70px) scale(1)`.
 - **Save composition** returned
-  **Composition saved · next run uses this selection**;
+  **Composition saved · next run uses this selection**.
 - **Start governed run** created run sequence 64 with 63 total items, one
-  ready item, and `understand-needs-v3` as the first runnable declaration;
+  ready item, and `understand-needs-v3` as the first runnable declaration.
 - after stopping and restarting MoonDesk, the imported book, 63 nodes, run
-  sequence 64, and the first runnable projection all returned;
+  sequence 64, and the first runnable projection all returned.
 - both the initial run and restart had zero browser console warnings/errors.
 
 Two required boundaries failed:
 
 1. the run workspace displayed **NOT PUBLISHED** / **UNAVAILABLE** because
-   MoonFlow had not published authority-bound operator handoffs; and
+   MoonFlow had not published authority-bound operator handoffs, and
 2. the moved node returned to `64px,72px` after restart, so the save action
    preserved the composition selection but not the operator's canvas layout.
 
@@ -340,7 +340,7 @@ The retained evidence is:
 ```
 
 Therefore IP-01 is `BLOCKED` end to end. Canvas interaction, run creation, and
-restart recovery are proven subresults; 63-stage product execution is not.
+restart recovery are proven subresults, 63-stage product execution is not.
 
 ## IP-02 — research reinforcement loop
 
@@ -368,10 +368,10 @@ sequenceDiagram
 
 The three Bookkeeper gaps are:
 
-1. **knowledge gap** — what accepted knowledge was missing or wrong;
-2. **capability gap** — what tool, workflow, or skill failed to produce the
-   accepted outcome;
-3. **outcome gap** — what real result differed from the intended result.
+1. **knowledge gap** - what accepted knowledge was missing or wrong.
+2. **capability gap** - what tool, workflow, or skill failed to produce the
+   accepted outcome.
+3. **outcome gap** - what real result differed from the intended result.
 
 Bookkeeper may propose a new memory, policy, skill, or workflow version. It
 must not self-approve that proposal.
@@ -397,9 +397,9 @@ must not self-approve that proposal.
 
 The published MoonFind preview visibly shows:
 
-- research execution, review, and Q&A controls;
-- a static 63-stage robotics composition description;
-- an **Open MoonClaw operator** link;
+- research execution, review, and Q&A controls.
+- a static 63-stage robotics composition description.
+- an **Open MoonClaw operator** link.
 - text claiming a MoonTown four-role challenge and Bookkeeper route.
 
 It does not expose a visible action or receipt that hands the selected research
@@ -458,15 +458,15 @@ http://127.0.0.1:44084/apps/mooncast/studio
 Use contract `moonwiki.mooncast-needs-export.v1`. It must include:
 
 - three exact evidence references and three exact intent references for brief,
-  bible, and script;
+  bible, and script.
 - customer, payable problem, audience, channels, acceptance, and repeat
-  hypothesis;
+  hypothesis.
 - budget, 180–480 second duration, at most two revisions, deliverables, and
-  payment milestones;
-- confirmed rights, confidentiality, provider/data restrictions;
-- creative objective, proposition, tone, metrics, and negative constraints;
-- no unresolved question;
-- `publication_authority: false`;
+  payment milestones.
+- confirmed rights, confidentiality, provider/data restrictions.
+- creative objective, proposition, tone, metrics, and negative constraints.
+- no unresolved question.
+- `publication_authority: false`.
 - `provider_execution_authority: false`.
 
 Validate the packet against:
@@ -496,7 +496,7 @@ forbids invented claims, physical commands, and publication.
 13. Open the project and confirm a visible
     `project → episode → scene → shot → asset` graph.
 14. Confirm seeded brief, bible, and script refer to the exact MoonWiki intent
-    records; no synthetic `moonwiki:*` source was invented.
+    records, no synthetic `moonwiki:*` source was invented.
 15. Reload and confirm packet approval and project/intake binding remain.
 
 This action must create no provider run and no publication.
@@ -505,31 +505,31 @@ This action must create no provider run and no publication.
 
 For a full pass, continue through MoonCast's normal gates:
 
-1. G0 qualified scenario;
-2. G1 rights;
-3. G2 bible/script;
-4. G3 storyboard/animatic and budget;
-5. asset factory and routed generation;
-6. G4 per-shot QC;
+1. G0 qualified scenario.
+2. G1 rights.
+3. G2 bible/script.
+4. G3 storyboard/animatic and budget.
+5. asset factory and routed generation.
+6. G4 per-shot QC.
 7. cut-editor import, narrative/compliance edits, preview, export, and master
-   promotion;
-8. technical, creative, and rights review;
-9. G5 accepted master;
-10. **Prepare governed handoff**;
-11. open the resulting MoonFlow run in MoonDesk;
+   promotion.
+8. technical, creative, and rights review.
+9. G5 accepted master.
+10. **Prepare governed handoff**.
+11. open the resulting MoonFlow run in MoonDesk.
 12. confirm operation, authority, cost, evidence, and review state.
 
 Do not grant G6 publication in local qualification.
 
 ### Current boundary
 
-A fresh intake-bound project cannot legitimately jump to the MoonFlow handoff;
+A fresh intake-bound project cannot legitimately jump to the MoonFlow handoff.
 the handoff is available only after production and accepted-master evidence.
 That fail-closed behavior is correct.
 
 The intake/project portion must be recorded separately from the full
 MoonCast-to-MoonFlow journey. Until the complete visible production lifecycle
-is exercised, the latter remains unproven rather than being shortened with
+is exercised, the latter remains unproven instead of being shortened with
 direct service calls.
 
 ### Executed intake result
@@ -538,13 +538,13 @@ The 2026-07-31 browser run completed the intake/project portion through visible
 controls:
 
 - `ui-journey-needs-001` version 1 changed from **COMPLETE / PENDING /
-  IMMUTABLE** to **APPROVED** after a named deliberate action;
-- `ui-journey-project-001` revision 8 survived reload;
-- the visible graph contained one episode, three scenes, and 15 shots;
+  IMMUTABLE** to **APPROVED** after a named deliberate action.
+- `ui-journey-project-001` revision 8 survived reload.
+- the visible graph contained one episode, three scenes, and 15 shots.
 - the brief, bible, and script JSON each retained its exact
-  `ui-wiki-*-1` source identity, digest, and provenance reference;
-- no synthetic `moonwiki:*` reference appeared;
-- no provider, publication, payment, or client-acceptance authority was used;
+  `ui-wiki-*-1` source identity, digest, and provenance reference.
+- no synthetic `moonwiki:*` reference appeared.
+- no provider, publication, payment, or client-acceptance authority was used.
 - the browser reported zero warnings/errors.
 
 Evidence is retained at:
@@ -577,14 +577,14 @@ publication.
 
 MoonMold is first-class because its spatial model is a governed, versioned
 domain artifact. It may be installed as a pack and used as a tool by a
-MoonBook/MoonClaw job; those are deployment and invocation roles, not two
+MoonBook/MoonClaw job, those are deployment and invocation roles, not two
 different runtimes.
 
 ### Visible test design
 
 Start from the imported composition in IP-01:
 
-1. Select `plan-project`; inspect its operation, input/output contracts,
+1. Select `plan-project`, inspect its operation, input/output contracts,
    dependency, authority, and acceptance criteria.
 2. Use a visible **Open in MoonProj** action. Confirm the receiving project
    plan and its source run ID.
@@ -645,15 +645,15 @@ For each run, create an untracked evidence folder:
 
 Record:
 
-- product commits and dirty-worktree status;
-- exact launch commands, ports, and isolated roots;
-- fixture digests;
-- browser URL and viewport;
-- every visible click/type/drag;
-- visible text and DOM anchors;
-- durable artifact paths and digests;
-- denied effects;
-- first blocker, if any;
+- product commits and dirty-worktree status.
+- exact launch commands, ports, and isolated roots.
+- fixture digests.
+- browser URL and viewport.
+- every visible click/type/drag.
+- visible text and DOM anchors.
+- durable artifact paths and digests.
+- denied effects.
+- first blocker, if any.
 - restart/reload result.
 
 Before assigning `PASS`, answer yes to all of these:
@@ -666,7 +666,7 @@ Before assigning `PASS`, answer yes to all of these:
 - Is the browser free of unexplained console and request failures?
 - Did reload or restart preserve every state claimed as durable?
 
-If any answer is no, use `FAIL`, `BLOCKED`, or `NOT-RUN`; do not infer a pass
+If any answer is no, use `FAIL`, `BLOCKED`, or `NOT-RUN`, do not infer a pass
 from source code, a build, a direct API request, or a screenshot alone.
 
 ## Product gaps exposed by these journeys
@@ -684,7 +684,7 @@ from source code, a build, a direct API request, or a screenshot alone.
    MoonBook consumer surface in the chain.
 6. **Media intake works, but production closure is absent.** MoonCast preserved
    exact MoonWiki source bindings and correctly prevents a fresh intake from
-   producing a final MoonFlow handoff; qualification still needs a complete
+   producing a final MoonFlow handoff, qualification still needs a complete
    safe 3–8 minute fixture or provider run.
 7. **Receiving-product receipts are not unified.** The operator needs a
    generic receipt drawer showing input/output contracts, authority, evidence,

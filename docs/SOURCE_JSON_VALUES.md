@@ -39,8 +39,8 @@ UTF-8, MIME `application/json;charset=utf-8`.
 
 A parent containing duplicate keys remains inspectable and downloadable, but
 a pointer through a repeated key is ambiguous and is refused. Both duplicate
-children are marked unavailable rather than choosing one silently. For the
-sample, `/review` downloads both `tag` members; `/review/tag` reports the
+children are marked unavailable instead of choosing one silently. For the
+sample, `/review` downloads both `tag` members. `/review/tag` reports the
 ambiguity. An escaped and unescaped spelling of the same decoded key count
 as the same key.
 
@@ -59,15 +59,15 @@ as the same key.
   the pointer to root. Pointers are not stored across page reloads.
 - The preview shows at most 4,000 UTF-16 units and explicitly reports shortening.
   Selection/download still contain the complete selected value. Browser
-  download acceptance or destination is owned by the browser; the panel says
+  download acceptance or destination is owned by the browser, the panel says
   the download was requested, not that a file was saved successfully.
 
 Inspection, navigation and download never alter source text, source-edit
 history, dirty state or the host save protocol. Normal save/conflict/recovery behavior is unchanged.
-Exactness is relative to the current textarea draft; existing textarea newline
+Exactness is relative to the current textarea draft, existing textarea newline
 normalization or decoding may already differ from on-disk bytes. Literal
 unpaired UTF-16 surrogates are refused because UTF-8 download would replace
-them; a JSON escape such as `"\ud800"` is retained exactly.
+them, a JSON escape such as `"\ud800"` is retained exactly.
 
 ## Scope and verification
 
@@ -95,7 +95,7 @@ minimal DOM, Blob and download adapters. They cover the sample traversal,
 exact output, selection/Back, changed and invalid drafts, ambiguity, paging,
 file/workspace switches, disabled controls, close/reopen reset and download
 failure. Existing navigation and declaration-outline tests also run. The
-close/reopen case creates a fresh editor surface with supplied source text;
+close/reopen case creates a fresh editor surface with supplied source text.
 it does not exercise host file save/reload.
 
 The production source runtime is wired through the existing lazy source-editor

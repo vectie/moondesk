@@ -21,7 +21,7 @@ dialogs. Actual filenames, document text and book names remain content.
 - 117 JavaScript tests passed, covering draft preservation, action prerequisites,
   loading/error/retry/empty states, localization, dialog controls and results.
 - 49 focused MoonBit tests passed. `moon info --target js`, `moon fmt` and
-  `moon check --target js` completed; no new public API changes.
+  `moon check --target js` completed, no new public API changes.
 - Preview inspection covered preferences, learning, check packs, Inbox, setup,
   specialist creation, command search/settings, collaboration and calendar.
 - No real collaboration message, preference, calendar event, model request,
@@ -29,11 +29,11 @@ dialogs. Actual filenames, document text and book names remain content.
 
 ## Packaged application
 
-- Installed the production frontend in `/Applications/MoonDesk.app`; verified
+- Installed the production frontend in `/Applications/MoonDesk.app`, verified
   its ad hoc signature and matched the installed entry HTML to the build.
   Previous assets are in `_build/ui-secondary-20261104/previous-assets`.
-- In the actual app, Settings opens the preferences drawer; its empty Save
-  action is disabled. Calendar New stays open and its empty Save is disabled;
+- In the actual app, Settings opens the preferences drawer, its empty Save
+  action is disabled. Calendar New stays open and its empty Save is disabled.
   Cancel returns to the calendar list.
 - Native inspection exposed WebKit's shorter default select appearance.
   Secondary forms now share an explicit control height and chevron treatment.

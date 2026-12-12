@@ -11,22 +11,22 @@ MoonDesk should let a person inspect, change, run, discuss, and review code in o
 | Codex | `12cca49c8` | Agent execution controls, goals, conversation branching, queue management, skills/plugins/MCP, context management |
 | Open WebUI | `f8ae8a6c3`, 0.12.0 | Knowledge retrieval, model presets, rich conversations, skill editing/versioning, shared work, calendar, voice |
 
-The Codex comparison covers its checked-in CLI/TUI/runtime/app-server. OpenSeek's rich editor is explicitly a read-only viewer; MoonDesk already has direct editing. Open WebUI's connected terminal requires a terminal service, and separately advertised Computer/desktop repositories are not part of this inventory. Runtime capabilities count as desktop features only when a connected user workflow exposes them.
+The Codex comparison covers its checked-in CLI/TUI/runtime/app-server. OpenSeek's rich editor is explicitly a read-only viewer, MoonDesk already has direct editing. Open WebUI's connected terminal requires a terminal service, and separately advertised Computer/desktop repositories are not part of this inventory. Runtime capabilities count as desktop features only when a connected user workflow exposes them.
 
 Feature work is the scope. Security expansion, distribution certification, release gates, CI expansion, and reliability campaigns are not phases of this program. Existing behavior and unrelated working-tree edits must be preserved.
 
 ## Existing features to extend
 
-- General and book-scoped Code sessions; search, rename, archive, restore, delete; canonical replay; stop, guide, queue; model and reasoning controls; image input.
-- Multiple editable source buffers, save, undo/redo, find/replace, local completion/highlighting, Markdown/JSON operations; saved MoonBit compiler diagnostics and navigation through the configured execution service.
+- General and book-scoped Code sessions, search, rename, archive, restore, delete, canonical replay, stop, guide, queue, model and reasoning controls, image input.
+- Multiple editable source buffers, save, undo/redo, find/replace, local completion/highlighting, Markdown/JSON operations, saved MoonBit compiler diagnostics and navigation through the configured execution service.
 - Repository changes, local review notes, reviewed state, PR context/checks, isolated PR checkout, public conversation and line comments, retained drafts.
 - Command evidence, browser preview/evidence, approach comparison, job history, skill inventory, conversation export, scheduled Code work.
-- DOCX/XLSX/PPTX item editing, document conversations, follow-up queues and review threads; JSON/JSONL/CSV/TSV/XLSX table views and transformations.
+- DOCX/XLSX/PPTX item editing, document conversations, follow-up queues and review threads, JSON/JSONL/CSV/TSV/XLSX table views and transformations.
 - Work-graph composition, declared plan authoring/dependencies, run/results surfaces, book templates, hosted pack apps, portable export and book learning.
 
 ## Feature comparison and implementation ledger
 
-Status vocabulary: **Existing**, **In progress**, **Pending**, **Implemented**, **Verified**, **External dependency**. Implemented requires a connected action and real state; Verified additionally identifies the targeted check or observed user journey. A button, test fixture, design, or adapter declaration alone does not complete a feature.
+Status vocabulary: **Existing**, **In progress**, **Pending**, **Implemented**, **Verified**, **External dependency**. Implemented requires a connected action and real state, Verified additionally identifies the targeted check or observed user journey. A button, test fixture, design, or adapter declaration alone does not complete a feature.
 
 ### Phase 1 Continuous coding workspace
 
@@ -111,7 +111,7 @@ Status vocabulary: **Existing**, **In progress**, **Pending**, **Implemented**, 
 
 Use the established neutral desktop palette, existing icons and compact controls. Navigation remains book/task oriented. Source, diff, preview, conversation and terminal maintain predictable positions. A user can focus any pane and return to the previous arrangement. Narrow layouts select one work surface at a time with explicit tabs and reachable composer controls.
 
-Selections become removable context chips naming their origin. Ask, Change and Explain preserve the draft and navigate to the right conversation. Feedback should keep its source location so the user can revisit it. Review findings link to implementation and then to the resulting diff. Completed tasks expose concrete outputs, rather than asking users to browse internal execution records.
+Selections become removable context chips naming their origin. Ask, Change and Explain preserve the draft and navigate to the right conversation. Feedback should keep its source location so the user can revisit it. Review findings link to implementation and then to the resulting diff. Completed tasks expose concrete outputs, instead of asking users to browse internal execution records.
 
 User-facing language answers: What am I making? What is happening? What changed? What can I inspect? What should I do next? Runtime identifiers and diagnostic contracts belong in details, not ordinary labels.
 
@@ -128,9 +128,9 @@ MoonClaw remains the canonical conversation and execution owner. Existing produc
 
 ## Validation and completion
 
-Each feature is verified at its meaningful boundary: queue ordering and dispatch, actual terminal input/output, persistent skill edits, Git discussions, document results, and layout/keyboard interaction. Use targeted tests and source checks during development. Native tests use stripped output because the previous investigation identified debug linking as the bottleneck. Shared build/format/interface operations are coordinated rather than duplicated by each agent.
+Each feature is verified at its meaningful boundary: queue ordering and dispatch, actual terminal input/output, persistent skill edits, Git discussions, document results, and layout/keyboard interaction. Use targeted tests and source checks during development. Native tests use stripped output because the previous investigation identified debug linking as the bottleneck. Shared build/format/interface operations are coordinated instead of duplicated by each agent.
 
-The final pass runs relevant MoonBit checks/tests, `moon info`, `moon fmt`, the production UI build, and browser checks of the changed user journeys. Existing APIs and public interface diffs are reviewed. Completion is reported per feature with remaining dependencies named; no phase is declared complete because its UI shell exists.
+The final pass runs relevant MoonBit checks/tests, `moon info`, `moon fmt`, the production UI build, and browser checks of the changed user journeys. Existing APIs and public interface diffs are reviewed. Completion is reported per feature with remaining dependencies named, no phase is declared complete because its UI shell exists.
 
 ## Delivery record and user guides
 
@@ -150,13 +150,13 @@ The implementation spans MoonDesk, MoonClaw's canonical conversation/provider ru
 - Git history returned the actual fixture commit, author, subject and parent information.
 - Shared room messages, replies, reactions and presence persisted through the running service. A weekday calendar event retained its file link and reminder.
 
-The fixture lives under `_build/product-preview`; it is separate from the user's running MoonDesk library. No GitHub comments, provider model requests, microphone/camera captures or paid image calls were made in these checks.
+The fixture lives under `_build/product-preview`, it is separate from the user's running MoonDesk library. No GitHub comments, provider model requests, microphone/camera captures or paid image calls were made in these checks.
 
 ### Verification boundaries
 
-Tests exercise actual PTY behavior, native persistence/dispatch, provider protocol loopback servers, the real TypeScript compiler API, and browser interactions. A local protocol fixture proves the request/response integration; it does not prove that an arbitrary configured provider supports that capability. GitHub discussions require a connected account. Image generation, embeddings and provider voice require a compatible configured endpoint/model. Hardware capture requires the browser's user permission.
+Tests exercise actual PTY behavior, native persistence/dispatch, provider protocol loopback servers, the real TypeScript compiler API, and browser interactions. A local protocol fixture proves the request/response integration, it does not prove that an arbitrary configured provider supports that capability. GitHub discussions require a connected account. Image generation, embeddings and provider voice require a compatible configured endpoint/model. Hardware capture requires the browser's user permission.
 
-Terminal sessions survive navigation/reload while the backend runs; they do not survive its restart. JS/TS semantic navigation covers opened buffers. Structural review currently supports JSON. Knowledge citations identify extracted text. Shared rooms serve people connected to the same MoonDesk server. Calendar export supplies recurrence and alarms to an external calendar app for reminders after MoonDesk closes. These boundaries are documented in the corresponding guides.
+Terminal sessions survive navigation/reload while the backend runs, they do not survive its restart. JS/TS semantic navigation covers opened buffers. Structural review currently supports JSON. Knowledge citations identify extracted text. Shared rooms serve people connected to the same MoonDesk server. Calendar export supplies recurrence and alarms to an external calendar app for reminders after MoonDesk closes. These boundaries are documented in the corresponding guides.
 
 ### Build integration fixes
 
@@ -176,7 +176,7 @@ The UI now selects its `main` MoonBit package explicitly. The Rabbita Vite resol
 | Formatting and interfaces | Relevant MoonDesk/UI/MoonClaw/MoonTown packages formatted and interfaces generated; expected new terminal/Git/schedule APIs inspected |
 | Whitespace | `git diff --check` passes |
 
-Built artifacts remain in the development trees. The installed/running packaged services have not been replaced. MoonDesk's updated runtime features require the corresponding updated MoonClaw and MoonTown executables. The full MoonClaw CLI currently encounters an existing compiler lowering failure in the unrelated gateway server; its coding daemon has a dedicated composition root using the same runtime. See the task-control guide for that build and the exact limitation.
+Built artifacts remain in the development trees. The installed/running packaged services have not been replaced. MoonDesk's updated runtime features require the corresponding updated MoonClaw and MoonTown executables. The full MoonClaw CLI currently encounters an existing compiler lowering failure in the unrelated gateway server, its coding daemon has a dedicated composition root using the same runtime. See the task-control guide for that build and the exact limitation.
 
 | Runnable artifact | Path |
 | --- | --- |
@@ -187,7 +187,7 @@ Built artifacts remain in the development trees. The installed/running packaged 
 
 The dedicated MoonClaw daemon build and version smoke check pass. It accepts the same desktop daemon launch arguments and delegates to the same runtime. No gateway workaround or experimental routing changes remain.
 
-After the user unlocked the Mac, the final 375 × 740 browser recheck passed on the 59.53-second production bundle. Focus chat reveals the composer; natural scrolling exposes the full draft, controls and expanded media panel. Page width stays at 375 pixels with no horizontal overflow. Chat focus and exact draft text survive reload. Split view returns to the work pane, and returning to chat preserves the draft. Keyboard Tab moves from the composer to the next enabled model control. The viewport override was reset afterward. No microphone/camera permissions or provider requests were needed for this layout check.
+After the user unlocked the Mac, the final 375 × 740 browser recheck passed on the 59.53-second production bundle. Focus chat reveals the composer, natural scrolling exposes the full draft, controls and expanded media panel. Page width stays at 375 pixels with no horizontal overflow. Chat focus and exact draft text survive reload. Split view returns to the work pane, and returning to chat preserves the draft. Keyboard Tab moves from the composer to the next enabled model control. The viewport override was reset afterward. No microphone/camera permissions or provider requests were needed for this layout check.
 
 ## Last month changes informing this program
 

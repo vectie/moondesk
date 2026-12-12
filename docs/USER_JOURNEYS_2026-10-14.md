@@ -1,6 +1,6 @@
 # MoonDesk: navigation from a user's job to a finished output
 
-Date: 2026-10-14. Status: five active journeys completed and verified; the MoonFish handoff is paused at the user's request. Original observations are retained below.
+Date: 2026-10-14. Status: five active journeys completed and verified, the MoonFish handoff is paused at the user's request. Original observations are retained below.
 
 The [December follow-up](design/work-continuity/README.md) covers additional
 cases across books, repeated runs and fresh clients. It records an open
@@ -33,7 +33,7 @@ navigation, file-opening, task, results, and URL synchronization code.
   Conversations, Sources, History, Check packs, Learning, Preferences, Inbox.
 - Task setup offers four document/research recipes even when `coding` is
   selected: board brief, document review, topic tracking, and presentation.
-  The board-brief form ends with **Start in chat**; the action routes to Wiki.
+  The board-brief form ends with **Start in chat**, the action routes to Wiki.
 - Book/Wiki has chat next to a document viewer, with Find and Add context.
   Those controls already avoid returning to Desk merely to attach a source.
 - Code has local Files, Changes, Preview, Terminal, and Compare tabs. Its
@@ -48,11 +48,11 @@ navigation, file-opening, task, results, and URL synchronization code.
   screen showed MoonFish navigation with no visible MoonDesk return control.
   Browser Back returned to the shell through its loading screen.
 - A return through the development server exposed a cached older shell.
-  The installed frontend was used to confirm the Flow transition; conclusions
+  The installed frontend was used to confirm the Flow transition, conclusions
   about current ownership and MoonBook controls use the installed version.
-- Source confirms file double-click selects a file; it does not open a working
+- Source confirms file double-click selects a file, it does not open a working
   editor. The document-opening action is in Selection details. Desk Back and
-  Forward track directories; shell destinations update URLs with replaceState.
+  Forward track directories, shell destinations update URLs with replaceState.
 
 These are interface observations and source inspection, not measured user
 completion times or evidence that outputs were generated successfully.
@@ -109,7 +109,7 @@ to know to leave for Code.
 relevant templates. Initial examples: Fix a bug, Build a feature, Review code,
 Write a brief, Create slides, Analyze data. A selected template names its
 output and opens the appropriate view while retaining the same book/task.
-Reuse the existing recipe machinery; do not introduce another task catalog.
+Reuse the existing recipe machinery, do not introduce another task catalog.
 
 ### 4. Compactness has hidden the main file action
 
@@ -126,8 +126,8 @@ selection. A meaningful view switch is fine when the destination is explicit.
 
 The existing Results implementation already groups outputs and conversations
 and offers export. It is reached through the Document tools modal. Some
-result actions open another broad destination rather than a visibly scoped
-piece of work; the current View work callback routes to Runs without using
+result actions open another broad destination instead of a visibly scoped
+piece of work, the current View work callback routes to Runs without using
 the bundle argument.
 
 **Change:** promote those existing result bundles into the active work view
@@ -176,7 +176,7 @@ Recent work       Conversation                  Output / editor
 Use the current 48px work header and compact rail. Avoid adding a permanent
 stepper, explanatory paragraphs, duplicate counts, or another dashboard row.
 Files, results, review, and execution details open as local panels. Names of
-books, tasks, and outputs stay as text; repeated utility actions use icons.
+books, tasks, and outputs stay as text, repeated utility actions use icons.
 Completion actions such as Export retain a clear label in the output menu.
 
 The user's progression is:
@@ -190,16 +190,16 @@ Runs page just to find the output already being discussed is avoidable travel.
 
 ## Implementation order and acceptance criteria
 
-1. **Continuity.** Add book/task identity to existing headers; expose direct
+1. **Continuity.** Add book/task identity to existing headers, expose direct
    book switching and contextual return targets. Preserve drafts, active
    conversation, selected object, file filters, scroll, and open panels per
    book/work. Keep Code's existing draft restoration. Check A → B → A restores
    each context independently.
 2. **Direct entry.** Replace the broad toolbox as the + entry point with the
-   focused task picker; add relevant coding templates and freeform entry.
+   focused task picker, add relevant coding templates and freeform entry.
    Make file double-click/Enter open the right view. A bug-fix task starts in
    Code and a document job starts in Book without an extra manual tab choice.
-3. **Visible completion.** Reuse result bundles beside the originating chat;
+3. **Visible completion.** Reuse result bundles beside the originating chat.
    make Open, Revise, Export, and exact-run links reachable there. A user can
    take the finished output without searching Desk, Flow, or a toolbox tab.
 4. **Connected specialist views.** Give Pack apps a visible return and result
@@ -211,7 +211,7 @@ Validate each phase using the six jobs above. Track unnecessary top-level
 switches, repeated context selection, ability to identify the current book
 and task, successful return to the same work, and discoverability of the final
 output. Targets: zero unrelated destination switches for normal draft/review/
-export; one deliberate transition into a specialist editor; one-action return.
+export, one deliberate transition into a specialist editor, one-action return.
 These are proposed acceptance targets, not current measured performance.
 
 ## Implementation anchors
@@ -251,10 +251,10 @@ Conversation content remains in the existing server archive. Local app storage
 retains unsent task drafts, source/context selections, the open document,
 review-panel selection, transcript reading positions and schedule-to-task
 bindings. Code panel choices and transcript positions are scoped per session.
-This is desktop-local presentation recovery; it is not cross-device sync.
+This is desktop-local presentation recovery, it is not cross-device sync.
 
 MoonTown owns schedule definitions and cadence. MoonClaw owns execution.
-Opening or editing a schedule does not submit a report request; Create/Save
+Opening or editing a schedule does not submit a report request, Create/Save
 schedule is the explicit execution setup action. A connected MoonTown owner
 service is required on the host. The original 2026-10-14 checks used an isolated
 MoonTown workspace and the existing MoonClaw private control. On 2026-10-15,
@@ -271,7 +271,7 @@ only. Its regression test and the live scheduled report pass.
 ### Verification
 
 - Book preview now shares Code's Markdown renderer. A final screenshot exposed
-  literal table and emphasis syntax in the older preview; the correction was
+  literal table and emphasis syntax in the older preview, the correction was
   verified with a rendered table, bold text, inline code and an indented fenced
   code block. All 20 Markdown editor tests pass, including the regression.
 - The packaged app was refreshed again after that correction, its signature
@@ -294,10 +294,10 @@ only. Its regression test and the live scheduled report pass.
   rebuilt with the workspace-path correction.
 - `/Applications/MoonDesk.app` contains the verified frontend build, with
   signature and embedded-file checks passing. Native cross-book task entry
-  also passes; the app is left ready on coding's task picker.
-- Verification used dedicated fixture books and one-time tasks; no production
+  also passes, the app is left ready on coding's task picker.
+- Verification used dedicated fixture books and one-time tasks, no production
   recurring job was enabled. Temporary library content is preserved with the
-  verification artifacts rather than left among the user's books.
+  verification artifacts instead of left among the user's books.
 
 Evidence: [report and draft](design/moondesk-icons/journey-report-desktop-final.png),
 [schedule controls](design/moondesk-icons/journey-schedules-desktop-final.png),

@@ -161,7 +161,7 @@ for that exact SHA. Its `preview` job is
 [`90200737627`](https://github.com/vectie/moondesk/actions/runs/30335949331/job/90200737627),
 ran from 2026-07-28 06:46:37 through 06:50:09 UTC, and completed successfully.
 The API reports runner `GitHub Actions 1000001278`, runner group
-`GitHub Actions`, and labels `["macos-14"]`; the workflow also declares
+`GitHub Actions`, and labels `["macos-14"]`, the workflow also declares
 `macos-14`. No more specific hosted image version was retained, so none is
 claimed here.
 
@@ -220,22 +220,22 @@ The stable release contract compares as follows:
   `e3c796ef78273d2a8e886d1c35a45f0b667f87632d42c2f5285ff928ce6c7430`)
 - exact differences: runtime-manifest digest
   `0d98e7099df3519e3fcb7f5e6a9e7a78be343355f3af8d7e03240cb21bdfac1e`
-  became `4fce392e6167c9dbdf05bd69ee9c51958c0993175b22810f83124610ca7e24d3`;
+  became `4fce392e6167c9dbdf05bd69ee9c51958c0993175b22810f83124610ca7e24d3`.
   ZIP `6efeeb75d7b376467c60170dab757cd7dd1845e9a0ccc6a008584aaf3ad32a28`
-  became `f155acfc5d58172a88614c3d6dd92e3a22392910d44926aabb3987c50c1f9902`;
+  became `f155acfc5d58172a88614c3d6dd92e3a22392910d44926aabb3987c50c1f9902`.
   DMG `3ec47f3c12b383f98b2f3a13ff544077b818c432fc8e8b55fab002829612bfe9`
   became `53db176a53bbb422d8ae9a0e2c34827da5a6c6f5233e502fbc55789db0af2df7`
 - those embedded digests also change `release-manifest.json`, `updates.json`,
-  and `SHA256SUMS`; downloaded/rebuilt ZIP sizes are 2,956,919/2,951,978 bytes
+  and `SHA256SUMS`, downloaded/rebuilt ZIP sizes are 2,956,919/2,951,978 bytes
   and DMG sizes are 3,643,529/3,636,873 bytes
 - the runtime manifest contains build-host absolute source paths, so its hosted
-  and local macOS 26.2 forms differ; ZIP/DMG packaging also carries
+  and local macOS 26.2 forms differ, ZIP/DMG packaging also carries
   host/toolchain and timestamp-sensitive bytes
 
 Both outputs independently satisfy the strict repository verifier, but this is
 contract reproducibility, not byte identity. It does not establish signing,
 notarization, stapling, clean-machine installation, update/rollback, or soak
-evidence; those remain Phase 9 work.
+evidence, those remain Phase 9 work.
 
 **Phase 2 gate result:** complete. The retained pull-request and default-branch
 CI runs, immutable Preview 11 run and artifact, downloaded-artifact

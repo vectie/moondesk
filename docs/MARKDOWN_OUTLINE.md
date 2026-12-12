@@ -10,7 +10,7 @@ Each row shows the heading level, title, and one-based line number.
 2. Use **Up** or **Down** to move that section past an adjacent sibling. Nested
    sections stay together, and a section cannot move out of its parent.
 3. Use the existing **Undo / Redo** controls or shortcuts. Each move is one
-   step and shares history with typing and find/replace; each tab keeps its own.
+   step and shares history with typing and find/replace, each tab keeps its own.
 4. **Save**, close the clean tab, and reopen to load the persisted Markdown.
 
 Try `samples/markdown-outline/launch-plan.md`. Move **Customer communication**

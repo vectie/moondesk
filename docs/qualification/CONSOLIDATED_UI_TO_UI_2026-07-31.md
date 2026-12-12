@@ -17,7 +17,7 @@ This report uses four deliberately narrow labels:
 | `NOT-APPLICABLE` | A standalone UI would violate the product shape. Qualification must happen through the named visible producer/consumer. |
 
 An API call, source inspection, unit test, build, or screenshot by itself is
-not `OBSERVED PASS`. Reload proves browser recovery; a process stop/start with
+not `OBSERVED PASS`. Reload proves browser recovery, a process stop/start with
 the same data root is required before claiming restart recovery.
 
 ## Current product matrix
@@ -25,10 +25,10 @@ the same data root is required before claiming restart recovery.
 This focused matrix covers the products that received new product-owned
 qualification guides in this pass. Bunnia/Rabbita, Lepusa, MoonDesk, MoonEdit,
 MoonFlow, MoonGate, MoonLeaf, MoonLib, and the public website were not silently
-reclassified; their retained cases remain in the
+reclassified, their retained cases remain in the
 [A–M](STANDALONE_A_M.md), [N–Z](STANDALONE_N_Z.md), and
 [remediation](REMEDIATION_2026-07-31.md) reports. MoonStat is retired, and
-MoonMini is an alias rather than a separate product.
+MoonMini is an alias instead of a separate product.
 
 | Product | Published surface and product-owned cases | Current focused result | Honest boundary or next gap |
 | --- | --- | --- | --- |
@@ -103,7 +103,7 @@ local URLs are:
 
 Before the first click, enable browser Network log preservation, clear the
 Console, and capture the start state. Do not qualify a retained DOM after a
-server rebuild; reload it from the real host.
+server rebuild, reload it from the real host.
 
 ### 3. Run the research reinforcement journey
 
@@ -113,7 +113,7 @@ server rebuild; reload it from the real host.
 3. In MoonTown, match the handoff id, producer run, participant books, topic,
    review owner, and output book. Confirm **PENDING · NOT EXECUTED**.
 4. Choose **Start governed salon** exactly once. If callback delivery fails,
-   restore MoonFind and choose **Reconcile same attempt** rather than creating a
+   restore MoonFind and choose **Reconcile same attempt** instead of creating a
    new run.
 5. Return to MoonFind. Confirm the reducer output is present and still pending
    named-human review.
@@ -136,7 +136,7 @@ server rebuild; reload it from the real host.
 
 For the positive path, the named human must explicitly approve the exact
 subset required by the work item. For the governed negative path exercised in
-this pass, choose **Request changes** over the exact ids; MoonFind normalizes
+this pass, choose **Request changes** over the exact ids, MoonFind normalizes
 that decision to `defer`, MoonChat must retain only `research-evidence`, and a
 work item requiring `accepted-knowledge` must fail without creating a
 Bookkeeper submission.
@@ -160,7 +160,7 @@ as a MoonChat execution receipt or MoonBook acceptance receipt.
    `sha256:34ff722b02b79c0950ba0e65f2412a859ca6bb2fccc1ae094f31b4cefe89190f`.
 4. Choose **simulate stale consumer** and require **DRIFT**. Return to
    **current binding** and require **ALIGNED**.
-5. Obtain the named product-owner rights decision; catalog identity alone is
+5. Obtain the named product-owner rights decision, catalog identity alone is
    not permission.
 6. In MoonCast Studio, create a 180–480 second governed project and inspect
    G0–G7. Keep unfinished gates visibly unfinished.
@@ -178,7 +178,7 @@ as a MoonChat execution receipt or MoonBook acceptance receipt.
 11. Confirm client acceptance does not publish, charge, or grant new rights.
 
 An SVG rejection, stale MoonVis binding, missing rights, or mismatched digest
-is a required governed stop. Recover by producing a new reviewed input; never
+is a required governed stop. Recover by producing a new reviewed input, never
 weaken validation.
 
 ### 5. Run MoonFish
@@ -205,7 +205,7 @@ visible sale window.
 
 ### 6. Run the governed physical-product slice
 
-Run each available surface honestly; do not describe the missing middle seams
+Run each available surface honestly, do not describe the missing middle seams
 as a complete chain.
 
 1. In MoonProj, open **项目组合**, inspect stage/Gate/health/agent projections,
@@ -226,7 +226,7 @@ as a complete chain.
 8. In MoonMoon, inspect the blocked mission, two route candidates, two terrain
    cells, and **Adapter preview**. The mission must remain blocked.
 9. In **Moonbook & Guide**, ask one known and one unrelated question. The
-   latter must report unavailable evidence rather than inventing an answer.
+   latter must report unavailable evidence instead of inventing an answer.
 
 ### 7. Capture one result package
 
@@ -288,7 +288,7 @@ not physical authority.
    a duplicate and misleading authority surface.
 5. **Receiver scope.** The current receiver receipt closes only MoonFind's
    exact review work item. It proves that the named decision, Three-Gap
-   statements, and portable bundle exist; it does not execute MoonChat and
+   statements, and portable bundle exist, it does not execute MoonChat and
    does not accept anything into MoonBook.
 6. **Commercial and physical gates.** Licensed market data, after-cost edge,
    real MoonCast providers, distribution rights, signed/notarized packaging,
@@ -332,7 +332,7 @@ Observed focused evidence:
 - MoonChat retained an append-only `pending_review` / `research-evidence`
   record. Because the qualification work item required `accepted-knowledge`,
   its result correctly returned `failed`,
-  `named-human-decisions-incomplete`; MoonFind rejected failed ingest with
+  `named-human-decisions-incomplete`, MoonFind rejected failed ingest with
   HTTP 409 and did not create `bookkeeper-outcome-submission.json`.
   Retained evidence:
   [MoonChat result](../../../moonchat/_build/ui-to-ui/2026-07-31-consolidated/moonchat-result.json),
@@ -341,18 +341,18 @@ Observed focused evidence:
   [native receipt](../../../moonchat/_build/ui-to-ui/2026-07-31-consolidated/native-receipt.json).
 - The run used MoonFind's plain product URL, not a genuine MoonDesk-launched
   URL with an opaque MoonFlow receiver token. The receiver panel and
-  **Return reviewed bundle to Flow** therefore remain `UNTESTED`; no token or
+  **Return reviewed bundle to Flow** therefore remain `UNTESTED`, no token or
   receipt was fabricated.
 - MoonCast Editor passed exact MoonVis PNG intake and final projection. The UI
-  retained approved take `take-intake-88f213035b5bc66627ab`; Source showed the
-  image plus `Analysis available · duration pending`; one governed mutation
+  retained approved take `take-intake-88f213035b5bc66627ab`, Source showed the
+  image plus `Analysis available · duration pending`, one governed mutation
   placed exactly one five-second `clip-intake-88f213035b5bc66627ab` at
   `00:00` on `track-ai-label`, authoritative editor r3. After reload the take
   said `Placed`, Add was disabled as `Already placed`, Program rendered the
   base video plus MoonVis mark, `16/16 sources bound`, and no error:
   [editor-logo-overlay-r3-final.png](../../../mooncast/_build/ui-to-ui/2026-07-31-consolidated/editor-logo-overlay-r3-final.png).
 - The MoonFish, MoonProj, MoonMold, and MoonRobo results in the product matrix
-  are the physical/finance agent's completed focused observations; their
+  are the physical/finance agent's completed focused observations, their
   intentionally untested process-restart and missing-integration boundaries
   remain explicit. Retained screenshots are:
   [MoonFish paper watch](../../../moonfish/_build/ui-to-ui/2026-07-31-consolidated/monitor-only-paper-release.png),
@@ -370,11 +370,11 @@ research journey intentionally stopped at the first unmet positive criterion:
 a deferred named-human decision cannot satisfy MoonChat
 `accepted-knowledge`. Consequently:
 
-- the negative/deferred consumer path is a pass;
+- the negative/deferred consumer path is a pass.
 - the positive accepted-knowledge path remains blocked by the deliberately
-  non-accepting decision;
+  non-accepting decision.
 - MoonFind's token-bound receiver panel remains untested because this was not a
-  genuine MoonDesk-launched work item; and
+  genuine MoonDesk-launched work item, and
 - MoonBook outcome intake/acceptance remains untested because no valid
   submission existed.
 

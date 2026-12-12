@@ -26,13 +26,13 @@ MoonClaw runs, MoonTown requests, source layers, or filesystem layout.
 
 Primary jobs:
 
-- find and read trusted knowledge;
-- capture a thought or source before it is lost;
-- edit a page and know whether it was saved;
-- ask the book to research, organize, or update something;
-- understand whether work is waiting, active, ready for review, or failed;
-- accept or reject proposed knowledge with context;
-- inspect sources and history when confidence matters;
+- find and read trusted knowledge.
+- capture a thought or source before it is lost.
+- edit a page and know whether it was saved.
+- ask the book to research, organize, or update something.
+- understand whether work is waiting, active, ready for review, or failed.
+- accept or reject proposed knowledge with context.
+- inspect sources and history when confidence matters.
 - recover from errors without losing work.
 
 ## Methodology
@@ -80,7 +80,7 @@ accessibility and testability defect unless it is intentionally non-interactive.
 
 ### 5. Verify Both Meaning And Mechanics
 
-Text assertions verify user meaning; API/filesystem assertions verify mechanics.
+Text assertions verify user meaning, API/filesystem assertions verify mechanics.
 For example, `Saved to Inbox.` is not sufficient by itself: the note must exist
 under the selected book, contain the submitted text, and remain visible after a
 hard refresh.
@@ -96,9 +96,9 @@ terminology. Those values may appear only after the user explicitly opens
 
 Required viewports:
 
-- desktop: `1280 x 720`;
-- compact desktop/tablet: `900 x 800`;
-- phone: `390 x 844`;
+- desktop: `1280 x 720`.
+- compact desktop/tablet: `900 x 800`.
+- phone: `390 x 844`.
 - narrow phone stress: `320 x 700`.
 
 At each viewport, assert no horizontal document overflow, no clipped action,
@@ -110,27 +110,27 @@ well as pointer input where practical.
 
 Each scenario records `PASS`, `FAIL`, `BLOCKED`, or `NOT APPLICABLE`, plus:
 
-- browser-visible evidence;
-- API/filesystem evidence;
-- screenshot when layout is material;
-- console errors/warnings;
+- browser-visible evidence.
+- API/filesystem evidence.
+- screenshot when layout is material.
+- console errors/warnings.
 - defect severity and reproduction steps.
 
 Severity:
 
-- **P0:** data loss, write outside the selected book, or security escape;
+- **P0:** data loss, write outside the selected book, or security escape.
 - **P1:** primary journey cannot be completed or internal state dominates the
-  default experience;
+  default experience.
 - **P2:** confusing feedback, inaccessible action, broken refresh, or serious
-  responsive defect;
+  responsive defect.
 - **P3:** cosmetic or low-frequency clarity defect with a usable workaround.
 
 ## User Journey Matrix
 
 ### U1. Enter Wiki And Resume Reading
 
-**User should see:** `Desk`, `Wiki`, and `Code`; Wiki selected; the current book;
-`Library`, `Search`, `Inbox`, `Activity`, `Review`, and `More`; a readable page
+**User should see:** `Desk`, `Wiki`, and `Code`, Wiki selected, the current book.
+`Library`, `Search`, `Inbox`, `Activity`, `Review`, and `More`, a readable page
 as the visual center.
 
 **Why:** the user needs orientation and continuity before taking action. Runtime
@@ -153,14 +153,14 @@ round trip, and zero console errors.
 **User should see:** book identity, simple sections (`Overview`, `Pages`,
 `Inbox`, `Published`), human-readable page names, and the selected document.
 
-**Why:** browsing should answer “what knowledge is here?” rather than expose
+**Why:** browsing should answer “what knowledge is here?” instead of expose
 storage structure.
 
 **User can do:** change section, expand folders, open pages, and switch books.
 
 **Likely user behavior:** choose `Pages`, scan titles, and open a relevant page.
 
-**Expected outcome:** the chosen page opens in Wiki; raw paths, source-layer
+**Expected outcome:** the chosen page opens in Wiki, raw paths, source-layer
 codes, and workspace roots are absent from the default tree.
 
 **Evidence:** role/text snapshot, selected page content, and absence scan for
@@ -179,8 +179,8 @@ book, and bounded snippet.
 **Likely user behavior:** search a remembered phrase and select the most relevant
 title/snippet.
 
-**Expected outcome:** matching content appears; selecting it returns to Library
-with the page open while staying in Wiki; no raw source-layer label is shown.
+**Expected outcome:** matching content appears, selecting it returns to Library
+with the page open while staying in Wiki, no raw source-layer label is shown.
 
 **Evidence:** search API response, DOM result, active mode/destination, selected
 page, empty-query behavior, and no-results behavior.
@@ -196,8 +196,8 @@ plain feedback, and secondary link/file import disclosures.
 
 **Likely user behavior:** type a short title/body and save immediately.
 
-**Expected outcome:** feedback says `Saved to Inbox.`; a scoped Markdown note is
-created; content survives refresh; a failed save retains the draft and says
+**Expected outcome:** feedback says `Saved to Inbox.`, a scoped Markdown note is
+created, content survives refresh, a failed save retains the draft and says
 `Could not save. Your draft is still here.`
 
 **Evidence:** DOM feedback, inbox API, file contents, hard refresh, and induced
@@ -243,7 +243,7 @@ acknowledgment.
 
 **Expected outcome:** imports persist inside the selected book and appear in the
 composer. The durable request is scoped to that book and contains the visible
-material paths in `context_entries`. Successful submission clears the composer;
+material paths in `context_entries`. Successful submission clears the composer.
 failure preserves its description and materials.
 
 **Evidence:** imported file, request API/file, exact `context_entries`, status
@@ -262,9 +262,9 @@ proposal title, plain explanation, and adjacent `Open proposal`, `Accept`, and
 **Likely user behavior:** open the proposal, compare it with current knowledge,
 optionally add a note, then decide.
 
-**Expected outcome:** a durable decision receipt is written; feedback states
-`Change accepted and recorded.` or `Change rejected and recorded.`; refresh
-preserves the decision; raw paths appear only after opening technical details.
+**Expected outcome:** a durable decision receipt is written, feedback states
+`Change accepted and recorded.` or `Change rejected and recorded.`, refresh
+preserves the decision, raw paths appear only after opening technical details.
 
 **Evidence:** review DOM, decision API, receipt file, refreshed review count,
 page-content invariant for rejection, and disclosure-state snapshot.
@@ -282,8 +282,8 @@ reveal technical location from a deeper disclosure.
 
 **Likely user behavior:** open this only when validating or explaining a claim.
 
-**Expected outcome:** traceability entry points are understandable; the current
-page remains visible; internal paths stay one deliberate step deeper.
+**Expected outcome:** traceability entry points are understandable, the current
+page remains visible, internal paths stay one deliberate step deeper.
 
 **Evidence:** before/after snapshots, focus continuity, and path absence/presence
 checks at each disclosure level.
@@ -312,7 +312,7 @@ content from the accessibility tree.
 **User should see:** the same six Wiki destinations, readable content, reachable
 primary actions, and no incoherent overlap at every required viewport.
 
-**Why:** the information hierarchy must survive constrained space; hiding the
+**Why:** the information hierarchy must survive constrained space, hiding the
 last navigation item or clipping review counts makes the product unreliable.
 
 **User can do:** navigate, search, save a note, edit, and review using pointer and
@@ -321,8 +321,8 @@ keyboard.
 **Likely user behavior:** scroll vertically and use the top navigation row on a
 phone.
 
-**Expected outcome:** document width never exceeds viewport width; all six
-destinations are reachable; focus is visible; labels and badges do not overlap;
+**Expected outcome:** document width never exceeds viewport width, all six
+destinations are reachable, focus is visible, labels and badges do not overlap.
 primary controls meet a practical touch target.
 
 **Evidence:** screenshots, bounding-box/overflow measurements, tab sequence,
@@ -349,7 +349,7 @@ journey, and console log.
 
 ### U12. Empty, Loading, Offline, And Large States
 
-**User should see:** purposeful empty/loading/error text rather than blank panes,
+**User should see:** purposeful empty/loading/error text instead of blank panes,
 fake success, or permanent spinners.
 
 **Why:** exceptional states are where users decide whether they can trust the
@@ -372,8 +372,8 @@ retry action, and shell responsiveness.
 1. Build and static-check the UI.
 2. Start canonical fixture and capture baseline desktop/mobile screenshots.
 3. Execute U1, U2, U3, U8, and U9 without mutations.
-4. Execute U4 and U5; verify files and refresh persistence.
-5. Execute U6 and U7; verify request/decision records and offline behavior.
+4. Execute U4 and U5, verify files and refresh persistence.
+5. Execute U6 and U7, verify request/decision records and offline behavior.
 6. Execute U10 at all viewports and keyboard checkpoints.
 7. Execute U11 against crafted route inputs and verify the sentinel.
 8. Execute U12 with empty and stress fixtures or equivalent route-level data.
@@ -384,7 +384,7 @@ retry action, and shell responsiveness.
 
 Release acceptance requires:
 
-- U1-U11 pass; U12 may document a bounded large-fixture follow-up only if no
+- U1-U11 pass, U12 may document a bounded large-fixture follow-up only if no
   correctness, data-loss, security, or unusable-state issue exists.
 - Inbox save, Wiki edit, review decision, and request submission each have both
   browser evidence and durable API/filesystem evidence.
@@ -401,8 +401,8 @@ Release acceptance requires:
 
 Executed 2026-07-10 against the production build and the disposable fixture at
 `/private/tmp/moondesk-wiki-e2e-20260710`. The initial verification server used
-`http://127.0.0.1:4544/`; the empty-book and large-library follow-up used
-`http://127.0.0.1:4545/`; the unified Activity follow-up used
+`http://127.0.0.1:4544/`, the empty-book and large-library follow-up used
+`http://127.0.0.1:4545/`, the unified Activity follow-up used
 `http://127.0.0.1:4546/`. All were stopped after their runs.
 
 ### Journey Results
@@ -444,12 +444,12 @@ Executed 2026-07-10 against the production build and the disposable fixture at
   indexed` and `Preview is not available`. `Create a note` opened an empty Inbox
   composer in the same book.
 - Large library: the fixture contained 301 visible entries (`index.md` plus 300
-  numbered pages). The entries API completed in `0.028151s`; the controlled
+  numbered pages). The entries API completed in `0.028151s`, the controlled
   phrase search completed in `0.026786s` and returned only `page-150.md`.
 - Responsive stress: all 301 rows remained available at 390x844, all six Wiki
   destinations fit, and document `scrollWidth` equaled the 390px viewport.
 - Unsaved navigation: page 150 retained the sentinel draft and URL after `Keep
-  editing`; explicit discard moved to page 151. The sentinel never appeared in
+  editing`, explicit discard moved to page 151. The sentinel never appeared in
   the page-150 file. The dialog fit between x=16 and x=374 at 390px with no
   horizontal document overflow.
 
@@ -460,12 +460,12 @@ Executed 2026-07-10 against the production build and the disposable fixture at
 - `Add link` persisted an Inbox import and increased the visible context from
   one to two materials without changing the `activity=activity` URL.
 - `Start building` created a staged request whose `context_entries` exactly
-  contained the current page and imported material path; Recent work displayed
+  contained the current page and imported material path, Recent work displayed
   the task title and `2 materials`.
 - Successful submission cleared the description and imported-material
   selection. Reducer coverage confirms failed submission preserves both.
 - At 390x844, the composer, material rows, attachment actions, and primary
-  action remained within the viewport; document `scrollWidth` was 390px.
+  action remained within the viewport, document `scrollWidth` was 390px.
 
 ### Automated Evidence
 

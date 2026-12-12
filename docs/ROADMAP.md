@@ -138,7 +138,7 @@ same typed path and registry helpers.
 
 Ownership rule: shared MoonSuite contracts live in MoonLib. MoonGate consumes
 that layer for validation, drift reports, metrics, snapshots, and health
-projection; it must not define a competing contract package or become a path
+projection, it must not define a competing contract package or become a path
 construction dependency for product repos.
 
 Done:
@@ -148,7 +148,7 @@ Done:
 - MoonLib publishes `vectie/moonlib/moonsuite` in MoonLib `0.1.1` with suite
   root, book root, artifact class, product-home, suite temp, external-tool
   home, suite manifest, and product registry helpers.
-- MoonDesk consumes MoonLib `0.1.1`; its local MoonSuite layout helper is now a
+- MoonDesk consumes MoonLib `0.1.1`, its local MoonSuite layout helper is now a
   compatibility adapter over `@moonsuite`.
 - MoonGate consumes MoonLib `0.1.1` for its own suite state and MoonClaw
   product-home candidates, and exposes MoonLib-derived drift reports.

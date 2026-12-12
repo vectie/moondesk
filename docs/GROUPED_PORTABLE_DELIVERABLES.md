@@ -10,14 +10,14 @@ In the selected Book's **Experienced Book package** panel:
 
 To add another report or app, browse to its folder and create another named deliverable. **Browse its folder** returns to an existing deliverable's root. Two files with the same basename in different subfolders retain both paths. Conflicting destination paths, including case-only collisions, are rejected.
 
-The existing individual **Add:** selections still create standalone outputs. They can be combined with named deliverables and an **accepted human result**. No extra acknowledgment is required for ordinary exports. A named deliverable must have a nonempty name and at least one selected file; remove an unwanted empty deliverable before preparing.
+The existing individual **Add:** selections still create standalone outputs. They can be combined with named deliverables and an **accepted human result**. No extra acknowledgment is required for ordinary exports. A named deliverable must have a nonempty name and at least one selected file, remove an unwanted empty deliverable before preparing.
 
 ## Limits and recovery
 
-- Up to 16 named deliverables and 128 selected files across named and standalone outputs; the existing 16 MiB per-member limit still applies
+- Up to 16 named deliverables and 128 selected files across named and standalone outputs, the existing 16 MiB per-member limit still applies
 - Each group uses an internal stable `group-*` output ID. Display names can be changed before preparation. The Book's existing `portable/outputs/<artifact_id>/` layout and portable output manifest are unchanged
-- Unprepared selections are tab-local. Refreshing the package list keeps them; switching Books clears them. A full page reload clears unsaved selections, while saved packages remain available under **Saved local packages**
-- A timeout may leave a complete package. Use **Check saved package** to inspect the same preparation. Repeated Prepare clicks cannot start another preparation while one is pending. **Start a new preparation** is explicit
+- Unprepared selections are tab-local. Refreshing the package list keeps them, switching Books clears them. A full page reload clears unsaved selections, while saved packages remain available under **Saved local packages**
+- If a timeout occurs, it may leave a complete package. Use **Check saved package** to inspect the same preparation. Repeated Prepare clicks cannot start another preparation while one is pending. **Start a new preparation** is explicit
 - Downloads retain the inspected package identity. Later edits or a new version require another explicit preparation
 
 ## Verified scope

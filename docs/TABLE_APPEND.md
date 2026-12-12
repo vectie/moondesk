@@ -3,7 +3,7 @@
 Use MoonDesk's local data explorer to combine saved monthly exports, batches
 or worksheet partitions into one downloadable table. The first table's rows
 come first, followed by every row from the second table. Repeated records are
-kept; no key, deduplication or row matching is required.
+kept, no key, deduplication or row matching is required.
 
 ## Walkthrough
 
@@ -34,7 +34,7 @@ in either source does not move values to an unrelated field.
 - Source record is a one-based data-record number excluding the header. JSONL
   blank lines are not records. A blank worksheet means a non-XLSX input.
 - Missing columns and empty cells are blank. JSON null displays as literal
-  `null`; nested objects and arrays remain compact JSON text.
+  `null`, nested objects and arrays remain compact JSON text.
 - Every saved row is included. Explorer filtering, sorting and grouping do
   not apply. Selecting the same path and worksheet twice repeats its rows.
 - XLSX data is a literal displayed-text projection. Identifiers like 001 and
@@ -43,7 +43,7 @@ in either source does not move values to an unrelated field.
   Formatting, formulas, merged cells and other workbook features are not
   carried into this derived table.
 - CSV cannot preserve cell types. Spreadsheet applications may reinterpret
-  identifiers or formula-looking values; prefer XLSX for literal text.
+  identifiers or formula-looking values, prefer XLSX for literal text.
 - URL state and download links retain both paths and selected worksheet names,
   including the first-sheet default. Reload, Back and links can restore that
   selection. Files are read afresh for each request, so an export can reflect
@@ -54,12 +54,12 @@ in either source does not move values to an unrelated field.
 ## Recovery and limits
 
 Duplicate headers within either table are ambiguous and block combination.
-Correct them in the source and reload; the form retains the second path.
+Correct them in the source and reload, the form retains the second path.
 Missing second files or renamed worksheets show a recoverable error. Reopen
 that file to select its current first worksheet, then choose the intended
-name. If the first source is unavailable, reopen it from the Desk tab; the
+name. If the first source is unavailable, reopen it from the Desk tab, the
 existing source-reader error applies. Paths must remain within the selected
-workspace. Empty inputs are allowed; two empty inputs download headers only.
+workspace. Empty inputs are allowed, two empty inputs download headers only.
 
 Output is bounded to 99,999 data records, 1,000 columns including the three
 provenance columns, and one million cells including headers. Existing input
@@ -71,7 +71,7 @@ silently truncated. The workflow combines two inputs per request.
 The existing `GET /api/workspaces/<id>/json-table` route accepts `append=1`,
 `path`, `append_path`, optional `sheet` and `append_sheet`, and
 `format=html|csv|xlsx`. URL-encode paths and worksheet names. Opening without a
-second file displays the chooser; incomplete or invalid downloads return 400.
+second file displays the chooser, incomplete or invalid downloads return 400.
 
 The focused test file is
 `internal/moonwiki/workspace_table_append_wbtest.mbt`. It exercises pure data

@@ -20,7 +20,7 @@ MoonSuite workspaces. Its executable is a local source-built MoonClaw
 `0.1.7+2801.9dfce310` at
 `~/Library/Application Support/app.vectie.moondesk.paiwork.external/bin/moonclaw`.
 This is separate from MoonDesk's managed runtime. The managed updater still
-refuses installation without an isolated updater backend; the older managed
+refuses installation without an isolated updater backend, the older managed
 `0.1.3` binary is incompatible with the current MoonDesk control route.
 
 Each profile has a separate private control configuration created with
@@ -61,7 +61,7 @@ and `moongate/deepseek-v4.1-flash` selected. PaiWork reported 47 installed,
 11 runnable passports in the saved profile and 43 installed, one runnable
 passport in the desktop profile. A saved-profile `book-finance` request through
 PaiWork `/api/v1/ask` completed and produced an assistant message in chat
-`7041e485-ca86-4239-b575-9f6565b2c20d`; MoonGate recorded a successful
+`7041e485-ca86-4239-b575-9f6565b2c20d`, MoonGate recorded a successful
 Ark DeepSeek request. No further inference run is needed for this smoke check.
 That answer discussed the PaiWork-supplied evidence references `[1]` through
 `[8]`, including duplicate filings, confirming that retrieval excerpts reached

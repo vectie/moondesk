@@ -29,8 +29,8 @@ clean-state transcript. The final `git status --porcelain
 
 The core boundary validator reported an explicit skip because
 `MOONCLAW_ROOT`, `MOONBOOK_ROOT`, and `MOONTOWN_ROOT` were all absent. This
-matches the validator contract: no roots means a visible skip; a partial set is
-an error; all three roots enable cross-product validation. This proof therefore
+matches the validator contract: no roots means a visible skip, a partial set is
+an error, all three roots enable cross-product validation. This proof therefore
 closes the MoonDesk clean-checkout gate but does not claim cross-product
 boundary, remote CI, signing, notarization, update, or release evidence.
 

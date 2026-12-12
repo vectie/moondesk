@@ -42,8 +42,8 @@ surface scrolls within its own area. The chat list is not stacked above the work
 
 ## Interaction details
 
-- Tool launchers become tabs when a pane is open; hidden panes do not appear selected.
-- Sidebar open state is remembered; narrow layouts support close, outside click and Escape.
+- Tool launchers become tabs when a pane is open, hidden panes do not appear selected.
+- Sidebar open state is remembered, narrow layouts support close, outside click and Escape.
 - Adding source context returns to a visible composer, including on narrow screens.
 - Hiding a tool preserves its source buffer. Closing composer settings preserves chosen values.
 - The settings summary translates both its sentence and selected values into English or Simplified Chinese.
@@ -61,11 +61,11 @@ drawer remain available. See `../moonvis/docs/ICON_LANGUAGE.md` for the rules.
 ## Verification
 
 - MoonBit JS check, interface generation, formatting and release build passed.
-- Four focused MoonBit composer tests passed; no frontend public interface changed.
+- Four focused MoonBit composer tests passed, no frontend public interface changed.
 - 26 focused JavaScript tests passed, including retained controls, initial layout,
   tab keys, context handling, tooltip dismissal and translation coverage.
 - Two source DOM integration tests passed for location navigation and declaration outlines.
-- Production preview built with Vite/esbuild; existing compiler warnings remain.
+- Production preview built with Vite/esbuild, existing compiler warnings remain.
 - Visual checks cover the 1440px desktop split, 977px single surface, and 375px
   mobile layout. Screenshot evidence lives in `docs/design/moondesk-icons/`.
 
@@ -85,7 +85,7 @@ packaged into `_build/desktop-layout-20261013/MoonDesk.app`, installed at
 
 - Used the local `../lepusa` checkout via the supported `--lepusa` option. The
   published dependency's older transitive source fails with the installed
-  compiler; the local host and packaging CLI built successfully.
+  compiler, the local host and packaging CLI built successfully.
 - Used port 4201 because the existing LaunchAgent owns 4199. The app runs its
   bundled sidecar and serves its bundled assets independently of the previews.
 - Retained the existing application workspace under
@@ -93,7 +93,7 @@ packaged into `_build/desktop-layout-20261013/MoonDesk.app`, installed at
 - Configured this local bundle's launcher to supply the existing
   `MOONDESK_EXECUTION_SANDBOX_CONFIG` path, defaulting to
   `$LEPUSA_APP_DATA_DIR/control/execution-sandbox/moonclaw.json`. This matches
-  the existing background service configuration; credentials stay in that
+  the existing background service configuration, credentials stay in that
   private file. This is a local package adjustment and must be retained when
   replacing this bundle with another local build.
 - Bundle validation and `codesign --verify --deep --strict` passed. Packaged
@@ -108,16 +108,16 @@ Native screenshot: [installed MoonDesk](design/moondesk-icons/layout-moondesk-pa
 ## Density follow-up
 
 The native review exposed excess space in the sidebar and empty composer.
-The duplicate "Ask MoonCode" heading is removed; the prompt remains the input
+The duplicate "Ask MoonCode" heading is removed, the prompt remains the input
 placeholder and accessible name. Session totals no longer appear beneath the
-composer; actionable status and error messages remain visible.
+composer, actionable status and error messages remain visible.
 
 Desktop chat rows now use one 32px line instead of a minimum 54px two-line row,
 with regular-weight titles, a 12px indent and a compact trailing menu. The
 repeated "Ready" subtitle is omitted. Other states and timestamps sit inline.
 Group headings use 28px rows, search uses 30px, and gaps between rows are 2px.
 Touch and phone controls retain 44px targets. The composer input starts at
-40px rather than 68px, with 10px vertical padding and 6px internal gaps.
+40px instead of 68px, with 10px vertical padding and 6px internal gaps.
 
 The updated frontend passed interface generation, formatting, release build
 and all four focused composer tests. The installed app at
@@ -132,7 +132,7 @@ Native evidence: [compact installed layout](design/moondesk-icons/layout-moondes
 Command and the destination tabs now share one typography rule: the same UI
 font stack, weight and line height, with a shared size of 12px in Code and
 13px elsewhere. Browser computed styles confirmed the match. This frontend
-is installed in `/Applications/MoonDesk.app`; the package is retained at
+is installed in `/Applications/MoonDesk.app`, the package is retained at
 `_build/desktop-command-font-20261013/MoonDesk.app`.
 
 ## Shared destination standard
@@ -149,14 +149,14 @@ retain 44px targets. Document and message content keep readable line spacing.
   Storage, services and saved work are disclosures. The file list no longer
   loses half its height to an always-visible details pane on smaller laptops.
   Repeated setup status is a named information icon, keeping long book names
-  readable; hover and accessibility names retain the full status.
-- **Book:** 48px chat and viewer headings; Find, Synthesize, Review, Attach,
+  readable, hover and accessibility names retain the full status.
+- **Book:** 48px chat and viewer headings, Find, Synthesize, Review, Attach,
   Send, Choose document and Open original use named icon controls with
-  tooltips. A flex layout gives remaining height to messages rather than
+  tooltips. A flex layout gives remaining height to messages instead of
   stretching the composer. Attachment drop target and warnings remain visible.
 - **Flow:** 48px context bar, a full-width canvas with compact tools, and
   status details available through disclosure. The empty canvas message is
-  centered in the actual viewport rather than positioned at fixed coordinates.
+  centered in the actual viewport instead of positioned at fixed coordinates.
 - **Packs:** compact header, applications and templates first, agents in
   concise rows. Passport capability counts, Pack Studio and collaboration
   are available on demand. The generic landing-page headline and repeated
@@ -172,14 +172,14 @@ No execution, authority, provider or data contracts change in this pass.
   same font stack, 12px size, 760 weight and 15px line height, in a 52px bar.
 - Desktop and 390px phone views were inspected for Desk, Book, Flow and Packs.
   No horizontal page overflow was found. Desk's inspector opens and dismisses
-  with Escape; the passport disclosure reveals its capabilities and counts.
+  with Escape, the passport disclosure reveals its capabilities and counts.
 - Existing Wiki/workspace and quick-access tests passed (62 focused cases
   across the final runs). Interface generation and the JS release/Vite build
-  succeeded; generated public interfaces did not change. Existing compiler
+  succeeded, generated public interfaces did not change. Existing compiler
   warnings remain unrelated to this presentation change.
 - `/Applications/MoonDesk.app` contains this frontend, with the working native
   runtime and local MoonClaw configuration retained. The staged app is
-  `_build/desktop-destinations-20261013/MoonDesk.app`; the preceding installed
+  `_build/desktop-destinations-20261013/MoonDesk.app`, the preceding installed
   version is preserved beside it as `MoonDesk.previous.app`. Code signature
   verification and comparison of every embedded frontend file both passed.
 
@@ -207,7 +207,7 @@ metadata. This revision replaces that treatment:
   visible when action is needed. Disabled applications remain disabled.
 - Agents use 40px desktop rows in two columns, with a single-line name,
   a selected indicator, plus for starting a task and status/details control.
-  Selecting the name retains the previous selection behavior; the selected
+  Selecting the name retains the previous selection behavior, the selected
   agent's name opens its chat. Full names remain available on hover.
 - A local search filters names, book identities, summaries and capabilities.
   It preserves the library and current MoonBook, announces result counts,
@@ -215,7 +215,7 @@ metadata. This revision replaces that treatment:
 - A single 380px inspector holds passports, versions, examples and capability
   counts. Pack Studio, collaboration and runtime explanation open there from
   the header, so users do not scroll past the entire agent library to reach them.
-- Repeated action words and source/version subtitles leave the collection;
+- Repeated action words and source/version subtitles leave the collection.
   icon actions retain accessible names and hover/focus tooltips. The attention
   glyph has a different shape from info and describes the actual status.
   Phone layout is one column, with 44px touch controls.
@@ -228,7 +228,7 @@ to use the same row treatment for installed applications and agents.
 ### Checks and packaged update
 
 - The real library (44 agents and the installed MoonFish app) was checked at
-  1280px and 390px. Desktop rows measure 40px instead of 100px; the app card
+  1280px and 390px. Desktop rows measure 40px instead of 100px, the app card
   measures 287.5 × 86px instead of 1180 × 112.5px. The 720px-high desktop
   preview shows 22 agents. Phone action targets measure 44 × 44px, with no
   horizontal page overflow.
@@ -236,7 +236,7 @@ to use the same row treatment for installed applications and agents.
   outside dismissal and the task picker were exercised. No task was submitted.
 - All 11 focused Packs tests pass. Interface generation, formatting and the
   Vite production build pass. The generated interface gains the expected
-  `PackInspection` state type; existing compiler warnings are unchanged.
+  `PackInspection` state type, existing compiler warnings are unchanged.
 - `/Applications/MoonDesk.app` was updated from the final frontend build.
   Signature verification and a complete embedded-file comparison pass.
   The native runtime is reused. Staging and rollback copies are in
@@ -244,7 +244,7 @@ to use the same row treatment for installed applications and agents.
   `MoonDesk.previous.app`, respectively).
 
 The installed app was reopened and visually verified on Packs with the existing
-44-agent library; the local MoonCode runtime reports ready. Evidence:
+44-agent library, the local MoonCode runtime reports ready. Evidence:
 [native app](design/moondesk-icons/layout-packs-compact-packaged.jpg),
 [desktop](design/moondesk-icons/layout-packs-compact-desktop.png),
 [phone](design/moondesk-icons/layout-packs-compact-mobile.png),
@@ -254,20 +254,20 @@ The installed app was reopened and visually verified on Packs with the existing
 
 The previous two-column agent layout still allocated too much width per item.
 Applications and agents now share an auto-fill grid with a 224px minimum
-column width, 6px gaps and no centered 1180px cap. Columns grow with the window;
+column width, 6px gaps and no centered 1180px cap. Columns grow with the window.
 there is no two-column limit. Empty tracks retain the small card size when
 search leaves only one result.
 
 Agent tiles are 32px tall on desktop, with 12px names using up to two short
 lines and 28px actions. App cards have 24px marks, tighter padding and actions
-beside each other. Touch actions remain 44px. This is a stylesheet-only update;
+beside each other. Touch actions remain 44px. This is a stylesheet-only update.
 selection, search, task launch and inspection behavior are unchanged.
 
 The real 44-agent library uses five columns at 1280px and six at 1600px,
 with all agents visible in the 720px-high desktop viewport. At 390px it
-flows to one column; actions measure 44 × 44px. No horizontal overflow was
+flows to one column, actions measure 44 × 44px. No horizontal overflow was
 found. The production build passes, and `/Applications/MoonDesk.app` now
-contains this frontend; its signature and embedded-file comparison pass.
+contains this frontend, its signature and embedded-file comparison pass.
 The preceding package is preserved at
 `_build/desktop-packs-flow-20261013/MoonDesk.previous.app`.
 
@@ -286,7 +286,7 @@ The installed app was reopened and left on Packs after visual verification:
 Agents were a second projection of the MoonBook library. That duplication is
 removed from Packs, which now contains applications and output templates.
 Application details, Pack Studio and runtime help remain in its inspector.
-The frontend no longer requests or stores the duplicate agent catalog;
+The frontend no longer requests or stores the duplicate agent catalog.
 backend agent execution APIs are unchanged.
 
 Each compact MoonBook card in Desk now has two always-visible icon actions:
@@ -298,11 +298,11 @@ Each compact MoonBook card in Desk now has two always-visible icon actions:
 The selected book's existing chat and file context survive actions on that
 same book. Existing pending-edit navigation behavior also applies when
 switching books. Buttons are separate accessible controls with names and
-tooltips, rather than nested inside the selection button.
+tooltips, instead of nested inside the selection button.
 
 Search moves to the MoonBook library and matches name, identity and location.
 It preserves the library and selection, and supports clear and no-results
-states. Cards keep the 32px desktop rhythm and 28px icon controls; touch
+states. Cards keep the 32px desktop rhythm and 28px icon controls, touch
 actions and search retain 44px targets. This supersedes the agent-grid
 recommendations earlier in this change record.
 
@@ -313,13 +313,13 @@ generation and formatting pass. Generated interfaces remove the obsolete
 frontend agent catalog types and add the MoonBook action type.
 
 The real library was inspected at desktop width and 390px. MoonBook cards
-measure 207 × 32px in the desktop rail; phone action targets measure 44 × 44px
+measure 207 × 32px in the desktop rail, phone action targets measure 44 × 44px
 with no horizontal page overflow. Direct chat, cross-book task selection,
 search, no-results and clear were exercised without submitting a task.
 Packs shows the installed MoonFish application with no Agents section.
 
 The production frontend build passes. `/Applications/MoonDesk.app` was
-updated with that build; signature verification and comparison of all embedded
+updated with that build, signature verification and comparison of all embedded
 frontend files pass. The native runtime is reused. The preceding installed
 app is preserved at
 `_build/desktop-moonbook-actions-20261014/MoonDesk.previous.app`.
@@ -328,7 +328,7 @@ Browser evidence: [desktop](design/moondesk-icons/layout-moonbook-actions-deskto
 [phone](design/moondesk-icons/layout-moonbook-actions-mobile.png).
 
 The installed app was reopened and both destinations were visually verified
-with the real library. It is left on Desk with coding selected; MoonCode
+with the real library. It is left on Desk with coding selected, MoonCode
 reports ready. Native evidence:
 [MoonBook actions](design/moondesk-icons/layout-moonbook-actions-packaged.jpg),
 [Packs](design/moondesk-icons/layout-packs-apps-only-packaged.jpg).
@@ -344,7 +344,7 @@ within the running app.
 Plus opens a focused goal form, a Book/Code working-view choice and compact
 presets. The broad thirteen-tab toolbox is replaced by separate task entry
 and grouped detail drawers. Book chat names its current task/file and exposes
-results/export. Files open on double-click or Enter; Markdown opens beside
+results/export. Files open on double-click or Enter, Markdown opens beside
 chat and can enter the existing editor.
 
 Result bundles expose their exact outputs, revision and recurring-request
@@ -358,13 +358,13 @@ No native runtime or backend execution changes were introduced.
 
 ### Verification and package
 
-- 97 focused MoonBit tests and 53 JavaScript tests pass; the four new journey
+- 97 focused MoonBit tests and 53 JavaScript tests pass, the four new journey
   tests were rerun after the final task-entry timing fix.
 - Interface generation, formatting and the production frontend build pass.
 - Real-library checks cover cross-book draft restoration, Markdown opening,
   Code preset staging, result drawers, Flow's picker, and MoonFish return.
 - At 390px, task preset controls are 44px tall with no page overflow.
-- Updated `/Applications/MoonDesk.app`; verified its signature and equality
+- Updated `/Applications/MoonDesk.app`, verified its signature and equality
   of embedded frontend files with the production build. The previous app is
   preserved at `_build/desktop-work-journey-20261014/MoonDesk.previous.app`.
 

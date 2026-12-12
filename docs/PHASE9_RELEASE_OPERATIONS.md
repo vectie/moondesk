@@ -14,7 +14,7 @@ sh scripts/preview_release.sh --version 0.1.0-preview.99 \
   --out "$PWD/_build/releases/moondesk-0.1.0-preview.99"
 ```
 
-The wrapper writes `release-identity.json`, generates `preview-channel.json`, and validates that channel metadata. The underlying `identity` and `channel` commands refuse overwrite. Stable versions must be `MAJOR.MINOR.PATCH`; preview versions must be `MAJOR.MINOR.PATCH-preview.NUMBER`.
+The wrapper writes `release-identity.json`, generates `preview-channel.json`, and validates that channel metadata. The underlying `identity` and `channel` commands refuse overwrite. Stable versions must be `MAJOR.MINOR.PATCH`, preview versions must be `MAJOR.MINOR.PATCH-preview.NUMBER`.
 
 ## Credentialed path
 
@@ -41,7 +41,7 @@ For soak evidence, the validator requires the frozen threshold values, every
 required scenario marked passed, at least 24 hours of coverage, at least 288
 timestamped RSS and file-descriptor samples, no excessive sample gap, and
 resource and failure counts within policy. A schema-shaped short smoke fails.
-Retain the raw measurements and operator receipts; this local validator does
+Retain the raw measurements and operator receipts, this local validator does
 not prove that an external run actually took place.
 
 Do not convert a local smoke or checklist into an external qualification claim.

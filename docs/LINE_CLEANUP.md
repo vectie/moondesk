@@ -24,7 +24,7 @@ action when the draft is ready.
 These controls edit literal source. They do not understand list numbering,
 Markdown fences or code syntax. Select only a block where reordering or removing
 repeated lines is intended, and inspect the result before saving. Unavailable,
-loading and saving sources have disabled controls; invalid stored selections
+loading and saving sources have disabled controls, invalid stored selections
 ask you to select again without changing the draft.
 
 ## Try the included inventory
@@ -32,7 +32,7 @@ ask you to select again without changing the draft.
 Open `inventory-before.txt`. Select the four lines between `Inventory 😀` and
 `Footer`: beta, alpha, beta, Zebra. Choose **Keep unique lines**, then
 **Sort ascending**. Compare with `inventory-actual.txt`: Zebra, alpha, beta.
-Both files retain CRLF line endings. Undo twice restores the input; Redo twice
+Both files retain CRLF line endings. Undo twice restores the input, Redo twice
 restores the output. `inventory-rendered.html` is actual compiled editor markup
 from the synthetic test journey, not a screenshot or a separately deployed app.
 

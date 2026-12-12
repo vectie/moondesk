@@ -7,11 +7,11 @@ Date: 2026-10-15
 Reviewed the current sibling checkout's `desktop/styles/tokens.css`,
 `base.css`, `main_header.css`, `sidebar.css`, `composer.css` and
 `transcript.css`, alongside MoonDesk's running packaged interface. OpenSeek's
-checked-in editor screenshot was also inspected; this was a source comparison,
+checked-in editor screenshot was also inspected, this was a source comparison,
 not a claim to have tested its entire running product.
 
 OpenSeek separates content from controls with a small type scale. Its base is
-14px; secondary controls use 13px, metadata 12px and larger titles 17px.
+14px, secondary controls use 13px, metadata 12px and larger titles 17px.
 Regular weight dominates. Selection uses a quiet background, dividers recede,
 and sidebar rows stay on one line. A panel has one clear heading and a few
 contextual actions. This makes the content easier to scan.
@@ -42,24 +42,24 @@ structure. Changes include:
 
 - The same system font for navigation, menus, inputs and document controls.
 - Quieter header shortcuts, file rows and dividers.
-- A 240px book/session rail; book actions appear on hover, focus or selection.
-- The current book stays in the top header; its duplicate Desk heading is hidden.
-- File counts move below the file list; empty selection/access messages disappear.
+- A 240px book/session rail, book actions appear on hover, focus or selection.
+- The current book stays in the top header, its duplicate Desk heading is hidden.
+- File counts move below the file list, empty selection/access messages disappear.
 - Book's format toolbar uses conventional glyphs with accessible names and
   tooltips, and occupies a full row above source and preview.
-- Empty background-work status disappears; existing work and scheduled tasks
+- Empty background-work status disappears, existing work and scheduled tasks
   retain their indicator.
 - Packs, Flow, task drawers and schedule forms share the same control hierarchy.
 - The schedule drawer has one heading, a compact week strip and flat task rows.
   Prompt text and timing help expand locally. Edit, run, pause/resume, remove
-  and conversation actions use named icons; empty days do not repeat text.
+  and conversation actions use named icons, empty days do not repeat text.
 
 ## Main workspace scheduling
 
 Two issues prevented the previous integration from being complete:
 
 1. MoonTown's desktop HTTP service stored schedules but did not advance them.
-2. MoonDesk uses workspace ids such as `book-coding`; MoonTown's registered
+2. MoonDesk uses workspace ids such as `book-coding`, MoonTown's registered
    book is `coding`. Schedule creation and dispatch now resolve that alias,
    while preserving exact matches for existing catalog entries.
 
@@ -72,16 +72,16 @@ is written to `code-schedules/runner.json` in MoonTown's product state.
 its UI and policy into the app's control directory, connects the local pack
 runtime, and installs `com.vectie.moontown.moondesk.desktop` as a user launch
 agent. It starts at login and stays running when MoonDesk closes. Existing
-MoonClaw credentials are referenced by path; they are not copied into the
+MoonClaw credentials are referenced by path, they are not copied into the
 launch agent. `register-desktop-schedule-books.mbtx` registers existing books
 through MoonTown's API. Newly created books already use that registration API.
 The 44 existing main-workspace books were registered. Legacy book folders
-without an identity manifest received a minimal `book.json`; existing
+without an identity manifest received a minimal `book.json`, existing
 manifests, documents and skills were preserved.
 
 The local service listens on `127.0.0.1:17842`. The packaged MoonDesk uses its
 existing `/api/mooncode/schedules` proxy to reach it. Recurrence runs while
-the Mac is awake and the user session is available; due work resumes after
+the Mac is awake and the user session is available, due work resumes after
 wake/login.
 
 ## Verification
@@ -99,24 +99,24 @@ stay in the same drawer. MoonTown is also available from **Packs**.
   run. MoonTown remained running and completed the second run independently.
   Completion times were 14:28:47 and 14:29:52 CST on 2026-10-15.
 - The dedicated file tools appended one line per run to
-  `books/coding/inbox/desktop-recurring-check-1792045714.txt`; the resulting
+  `books/coding/inbox/desktop-recurring-check-1792045714.txt`, the resulting
   file contains exactly two `Schedule verification completed` lines.
   Evidence: `_build/desktop-typography-20261015/recurring-evidence.json`.
 - The first attempted test selected an arbitrary shell command and waited for
   approval because no ExecutionSandbox route is configured in this workspace.
   That command was cancelled and its schedule paused. The successful test
   explicitly used existing read/write tools. Shell-based tasks still require
-  their normal execution setup; this change does not claim otherwise.
+  their normal execution setup, this change does not claim otherwise.
 - Both test schedules are paused, with no pending command. The background
   service remains installed for user-created schedules.
-- 104 focused MoonBit navigation/journey/editor tests passed; 44 JavaScript
+- 104 focused MoonBit navigation/journey/editor tests passed, 44 JavaScript
   tests passed with one optional live-proxy test skipped. The direct packaged
   recurrence check above covers the live path. MoonTown's 13 schedule tests
   passed, including workspace-id alias resolution.
   After the schedule drawer cleanup, the 12 calendar/task-schedule regression
   tests also passed (the optional live-proxy test remained skipped).
 - MoonBit interface generation/formatting and the frontend production build
-  passed. Desktop visual checks cover Desk, Code, Book editing, Flow and Packs;
+  passed. Desktop visual checks cover Desk, Code, Book editing, Flow and Packs.
   Book's formatting toolbar no longer overlaps its source/preview columns.
 - The final UI is installed in `/Applications/MoonDesk.app`. Its embedded
   assets are compared with the build and its ad-hoc signature is verified.
@@ -130,5 +130,5 @@ stay in the same drawer. MoonTown is also available from **Packs**.
 
 The 390px viewport has no horizontal page overflow. Its destination menu opens
 and retains access to all five destinations. The native macOS app was also
-inspected directly; its completed/paused schedule is visible in Code's calendar.
+inspected directly, its completed/paused schedule is visible in Code's calendar.
 MoonTown's embedded interface loads from the main workspace's Packs surface.

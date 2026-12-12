@@ -18,7 +18,7 @@ conversation and its execution history.
 - **Try another approach:** fork completed turns into an independent native
   conversation. The original chat continues. **Edit and retry from here** forks
   before a selected turn and restores its original text and images as a draft.
-  Files are shared within the same book; a conversation fork is not a Git
+  Files are shared within the same book, a conversation fork is not a Git
   worktree or a file rollback.
 - **Agent team:** inspect delegated worker status and results, open the worker
   chat, send guidance, or stop it. These controls operate on real worker links
@@ -39,7 +39,7 @@ usable. Finished PNG files are saved under `artifacts/images/` in the book.
 
 The result offers a preview, an open/download link, **Edit this image**, and
 **Use in task**. Editing sends the selected image pixels with the new prompt.
-Provider credentials come from the existing model configuration; this panel
+Provider credentials come from the existing model configuration, this panel
 does not maintain another credential store. A provider that lacks image
 generation reports an actionable error. An interrupted job is shown as
 interrupted after a daemon restart.
@@ -53,7 +53,7 @@ HTTP fixture and write the returned PNG bytes to an actual temporary book.
 
 Provider voice uses the selected coding provider's existing credentials to
 obtain a temporary WebRTC session token. The browser connects directly to the
-provider's realtime call endpoint. The current coding context is included;
+provider's realtime call endpoint. The current coding context is included.
 the voice companion discusses the task and can hand a coding request to the
 conversation's agent, then report the returned result.
 Provider/account realtime support is required. The adapter follows the official
@@ -73,5 +73,5 @@ Provider/account realtime support is required. The adapter follows the official
 
 Queue mutations are appended atomically to the existing journal and projected
 into command order before runtime claim selection. Branches copy settled native
-commands and their results; pending commands are not replayed. A MoonClaw binary
+commands and their results, pending commands are not replayed. A MoonClaw binary
 built with these endpoints is required for the desktop controls.

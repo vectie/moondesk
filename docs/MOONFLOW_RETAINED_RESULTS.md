@@ -38,7 +38,7 @@ set of trusted host records.
 Every output is checked, not only the clicked output. The host uses anchored
 descriptor-relative no-follow opens, rejects symlinks, FIFOs and nonregular
 files, and checks the opened inode, size and timestamps around the read. Reads
-use the POSIX host implementation; other native platforms fail closed as
+use the POSIX host implementation, other native platforms fail closed as
 unsupported. Linux is the verified platform for this change. Reads
 are limited to 4 MiB per file, 64 outputs and 16 MiB total output bytes. Each
 record is bounded at 4 MiB. Missing, changed, unsafe, unsupported or oversized
@@ -46,7 +46,7 @@ evidence has an explicit unavailable response.
 
 The preview contains at most 32,768 UTF-16 code units of escaped text/JSON.
 Non-UTF-8 or NUL-containing data receives a binary-content notice. Download is
-`application/octet-stream`, `attachment`, `no-store`, and `nosniff`; it returns
+`application/octet-stream`, `attachment`, `no-store`, and `nosniff`, it returns
 the original bytes without decoding, pretty-printing or newline conversion.
 Its URL appends `/download/{file-sha256-hex}-{record-observation-sha256-hex}`.
 The host rechecks all correlations and bytes, then requires both the selected
@@ -73,5 +73,5 @@ escaping, download identities, Close/reload/refresh/late callback handling.
 Native fixture tests require `MOONDESK_RETAINED_FIXTURE`,
 `MOONDESK_RETAINED_HTTP_EVIDENCE`, and `MOONDESK_RETAINED_UI_DIST`.
 The compiled UI crossing uses `MOONDESK_RETAINED_HTTP_EVIDENCE`.
-Without these, the tests print an explicit `NOT_CONFIGURED` marker; that is not
+Without these, the tests print an explicit `NOT_CONFIGURED` marker, that is not
 native protocol or HTTP qualification.

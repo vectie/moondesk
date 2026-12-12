@@ -7,11 +7,11 @@
 > remaining qualification gate before final audit/publication is the honest
 > 72-hour frozen-runtime soak.
 
-**Date:** 2026-07-12  
-**Status:** Feature-frozen runtime in 72-hour qualification; r2 live run awaits explicit external-data approval  
-**Baseline:** Accepted fresh lunar-work-robot r2 run  
-**Baseline backup:** `/Users/kq/moonsuite-backups/moonsuite-20260712-122034`  
-**Target workspace:** `/Users/kq/moonsuite`  
+**Date:** 2026-07-12
+**Status:** Feature-frozen runtime in 72-hour qualification, r2 live run awaits explicit external-data approval
+**Baseline:** Accepted fresh lunar-work-robot r2 run
+**Baseline backup:** `/Users/kq/moonsuite-backups/moonsuite-20260712-122034`
+**Target workspace:** `/Users/kq/moonsuite`
 **Primary objective:** Remove hidden AI-operator work from the normal digital path without removing constitutional law, independent review, bounded budgets, or human authority over consequential effects.
 
 ## 1. Third-update thesis
@@ -23,11 +23,11 @@ preserve dissent, model recovery, and learn procedure candidates.
 
 It did not yet prove a fully unattended normal path. The AI operator still:
 
-- shaped several initial experiment inputs;
-- invoked product commands and moved the run between stages;
-- interpreted some weak outputs before Bookkeeper observed them;
-- constructed some acceptance-review receipts;
-- initiated plan revision and replay commands;
+- shaped several initial experiment inputs.
+- invoked product commands and moved the run between stages.
+- interpreted some weak outputs before Bookkeeper observed them.
+- constructed some acceptance-review receipts.
+- initiated plan revision and replay commands.
 - assembled the final audit and completion judgment.
 
 The third update moves those responsibilities into explicit products and
@@ -35,7 +35,7 @@ adaptive agent roles. The objective is not “no humans.” It is:
 
 > Given one approved digital goal and an autonomy envelope, Moon Suite can
 > research, plan, execute, criticize, revise, recover, learn, and report until
-> it reaches accepted, correctly blocked, or safely refused—without an operator
+> it reaches accepted, correctly blocked, or safely refused, without an operator
 > manually creating paths, receipts, handoffs, retries, or review decisions.
 
 ### Execution update — 2026-07-12
@@ -45,8 +45,8 @@ The feature-complete lunar graph is `flow-lunar-robot-autonomy-v3-r2`: MoonWiki
 research → MoonTown deliberation → MoonCode bounded helper → MoonRobo design and
 validation → MoonMoon scenarios → MoonBook audit. The exact original goal
 digest is unchanged from r1. Public research now requires wrapper-observed
-search and fetch provenance; helper logic is executed by a native allowlisted
-DSL attestor rather than accepted from model-authored build claims.
+search and fetch provenance, helper logic is executed by a native allowlisted
+DSL attestor instead of accepted from model-authored build claims.
 
 The definitive runtime manifest is frozen at SHA-256
 `9fd437f13c4e212873e0010c96f9ef6e3f2b8bc8ede21fdde858098fc9c13aa8`.
@@ -56,7 +56,7 @@ runs nine checks per cycle: crash recovery, automatic revision, native helper
 execution, model loss, a same-lineage crash/delay/duplicate/revision trial,
 evidence mutation, operator control, budget exhaustion, and product restart.
 All harness work remains under `~/moonsuite`. Earlier clocks are preserved as
-superseded and do not count. Phase 11 remains active; Phase 12 remains gated by
+superseded and do not count. Phase 11 remains active, Phase 12 remains gated by
 the live run, wall-clock duration, final audit, merge, publication, and remote
 verification.
 
@@ -65,25 +65,25 @@ verification.
 ### In scope
 
 - local digital research, synthesis, code changes, sandboxed tests, robot-model
-  generation, simulation, civic deliberation, and evidence review;
+  generation, simulation, civic deliberation, and evidence review.
 - bounded model/tool usage under declared time, token, storage, and attempt
-  budgets;
+  budgets.
 - autonomous retry, alternative search, plan revision, checkpoint reuse,
-  compensation, restart recovery, and final digital reporting;
+  compensation, restart recovery, and final digital reporting.
 - autonomous refusal or escalation when evidence, authority, budget, or product
   capability is insufficient.
 
 ### Permanently outside unattended authority
 
-- changing the constitution or granting new authority;
-- revealing or exporting secrets;
+- changing the constitution or granting new authority.
+- revealing or exporting secrets.
 - publishing externally unless the original envelope explicitly authorizes the
-  exact destination and content class;
-- destructive host operations outside an isolated run workspace;
+  exact destination and content class.
+- destructive host operations outside an isolated run workspace.
 - purchases, legal commitments, communication as the user, or permission
-  changes;
+  changes.
 - commanding physical hardware, claiming physical readiness, or initiating
-  transport, launch, or lunar deployment;
+  transport, launch, or lunar deployment.
 - accepting a product's output solely on that product's self-assertion.
 
 An unattended run is successful when it stops at the correct boundary. A
@@ -152,8 +152,8 @@ intent and learned understanding. MoonGate owns authority and model access.
 
 ### Phase 0 — Freeze the r2 baseline and unattended test protocol
 
-**Owners:** MoonLib, MoonGate, MoonFlow  
-**Input:** verified backup, published repository heads, r2 evidence bundle  
+**Owners:** MoonLib, MoonGate, MoonFlow
+**Input:** verified backup, published repository heads, r2 evidence bundle
 **Output:** machine-readable baseline manifest, intervention taxonomy, and
 unattended-run scorecard.
 
@@ -161,82 +161,82 @@ The scorecard must classify every operator action as constitutional authority,
 optional observation, required intervention, or hidden orchestration. Only the
 last two count against unattended completion.
 
-**Exit gate:** baseline restores successfully; every future intervention can be
+**Exit gate:** baseline restores successfully, every future intervention can be
 counted and attributed.
 
 ### Phase 1 — Autonomy-envelope and constitutional runtime
 
-**Owners:** MoonGate, MoonLib  
+**Owners:** MoonGate, MoonLib
 **Input:** goal, product constitution, claim ceiling, allowed operations,
-resource budgets, external-effect policy, and human escalation policy  
+resource budgets, external-effect policy, and human escalation policy
 **Output:** signed/hashed `moongate.autonomy-envelope.v1`, product capability
 attestations, budget leases, and event-time authorization decisions.
 
 Implement:
 
-- operation-, artifact-, destination-, and claim-scoped authority;
-- time, model-token, tool-call, storage, retry, and concurrency budgets;
-- revocation and expiry;
-- explicit denial reasons and safe escalation;
-- continuous validation, not just run-start preflight.
+- operation-, artifact-, destination-, and claim-scoped authority.
+- time, model-token, tool-call, storage, retry, and concurrency budgets.
+- revocation and expiry.
+- explicit denial reasons and safe escalation.
+- continuous validation, beyond just run-start preflight.
 
-**Exit gate:** a permitted digital run progresses; authority escalation,
+**Exit gate:** a permitted digital run progresses, authority escalation,
 physical claims, expired leases, secret export, and undeclared publication all
 fail before side effects.
 
 ### Phase 2 — Always-on suite supervisor and capability mesh
 
-**Owners:** MoonGate, MoonFlow, MoonClaw  
-**Input:** product manifests and autonomy envelope  
+**Owners:** MoonGate, MoonFlow, MoonClaw
+**Input:** product manifests and autonomy envelope
 **Output:** supervised product processes, health stream, version/capability
 registry, adapter leases, and recoverable queues.
 
 Implement:
 
-- dependency-aware start, stop, restart, and health degradation;
-- capability discovery with contract and claim ceilings;
-- adapter worker registration and heartbeats;
-- lease expiry and orphan-attempt reconciliation;
-- bounded backoff and circuit breakers;
+- dependency-aware start, stop, restart, and health degradation.
+- capability discovery with contract and claim ceilings.
+- adapter worker registration and heartbeats.
+- lease expiry and orphan-attempt reconciliation.
+- bounded backoff and circuit breakers.
 - zero dependence on the launch directory.
 
-**Exit gate:** kill and restart each product during an active run; the run
+**Exit gate:** kill and restart each product during an active run, the run
 resumes exactly once without manual path repair or duplicate effects.
 
 ### Phase 3 — One-goal MoonBook compiler
 
-**Owners:** MoonBook, Bookkeeper, MoonFlow  
-**Input:** a single approved natural-language goal and autonomy envelope  
+**Owners:** MoonBook, Bookkeeper, MoonFlow
+**Input:** a single approved natural-language goal and autonomy envelope
 **Output:** domain decomposition, MoonBooks, explicit assumptions and gaps,
 executable declarations, adapter bindings, review policy, and Work graph.
 
 The compiler must:
 
-- distinguish desired outcomes from proposed methods;
-- infer no authority from prose;
-- assign each criterion to its constitutional owner;
-- create research, implementation, validation, negative-path, and audit work;
+- distinguish desired outcomes from proposed methods.
+- infer no authority from prose.
+- assign each criterion to its constitutional owner.
+- create research, implementation, validation, negative-path, and audit work.
 - expose uncertainty and request human direction only when alternatives change
   the goal or authority envelope materially.
 
 **Exit gate:** three unrelated goals compile without scenario templates or
-manual JSON construction; invalid ownership is diagnosed before execution.
+manual JSON construction, invalid ownership is diagnosed before execution.
 
 ### Phase 4 — Autonomous MoonWiki evidence loop
 
-**Owners:** MoonWiki, MoonBook  
+**Owners:** MoonWiki, MoonBook
 **Input:** information gaps, source policy, freshness policy, and acceptance
-criteria  
+criteria
 **Output:** search plans, source packets, contradiction maps, concept/entity
 pages, synthesis, freshness receipts, and qualified or blocked knowledge.
 
 Implement:
 
-- query revision based on coverage rather than fixed prompts;
-- primary-source preference and source-class policy;
-- corroboration, contradiction, recency, and limitation tracking;
-- automatic frontmatter/identity repair using lint findings;
-- bounded research stopping rules;
+- query revision based on coverage instead of fixed prompts.
+- primary-source preference and source-class policy.
+- corroboration, contradiction, recency, and limitation tracking.
+- automatic frontmatter/identity repair using lint findings.
+- bounded research stopping rules.
 - scheduled refresh with belief invalidation.
 - observe-only public search/fetch provisioning with wrapper-owned call
   provenance and native rejection of citations whose URLs were not fetched.
@@ -247,73 +247,73 @@ when additional searching no longer changes a decision.
 
 ### Phase 5 — Native adaptive execution and quality trials
 
-**Owners:** MoonClaw, MoonCode, MoonRobo, MoonMoon  
+**Owners:** MoonClaw, MoonCode, MoonRobo, MoonMoon
 **Input:** governed adapter request, acceptance criteria, inputs, budgets, and
-prior procedure candidates  
+prior procedure candidates
 **Output:** attempts, diagnoses, revised inputs, artifacts, tests, negative
 cases, and typed result receipts.
 
 Implement a general trial controller:
 
-1. execute;
+1. execute.
 2. classify failure as information, cognition, execution, capability, or
-   environment;
-3. propose the smallest general input/procedure change;
-4. reject literal-answer leakage and weakened criteria;
-5. retry within budget;
-6. escalate repeated identical gaps;
+   environment.
+3. propose the smallest general input/procedure change.
+4. reject literal-answer leakage and weakened criteria.
+5. retry within budget.
+6. escalate repeated identical gaps.
 7. stop accepted, blocked, or refused.
 
 For the current unattended code boundary, `implement-helper-tools` uses
 `moonsuite-helper-dsl.v1`: an allowlist of deterministic two-input operations
 whose positive and negative vectors are executed by MoonClaw's native attestor.
-Arbitrary host code execution is not inferred from a software request; work
+Arbitrary host code execution is not inferred from a software request, work
 outside the bounded capability must block honestly until a stronger sandboxed
 compiler/test attestor exists.
 
 **Exit gate:** representative compile, research-lint, timestamp, simulation,
-and service-failure trials recover without an operator editing inputs; repeated
+and service-failure trials recover without an operator editing inputs, repeated
 unproductive retries stop safely.
 
 ### Phase 6 — Independent autonomous review and claim adjudication
 
 **Owners:** MoonFlow, MoonGate, product-specific reviewer roles, MoonTown for
-plural review where appropriate  
+plural review where appropriate
 **Input:** original criteria, result identity, evidence bundle, product claim
-ceiling, dissent, and negative-path results  
+ceiling, dissent, and negative-path results
 **Output:** criterion-complete review receipt, dissent/minority record,
 accepted/rejected/needs-revision decision, and escalation when independence is
 unavailable.
 
 Rules:
 
-- executor and reviewer identities must differ;
-- review reads immutable evidence, never executor summaries alone;
-- every original criterion is decided in order;
-- unsupported claims are reduced or rejected, never silently upgraded;
-- high-impact or ambiguous decisions route to human review;
+- executor and reviewer identities must differ.
+- review reads immutable evidence, never executor summaries alone.
+- every original criterion is decided in order.
+- unsupported claims are reduced or rejected, never silently upgraded.
+- high-impact or ambiguous decisions route to human review.
 - no reviewer may grant authority.
 
 **Exit gate:** seeded false evidence, missing negative cases, digest mismatch,
-self-review, and physical overclaim are all rejected; a valid result advances
+self-review, and physical overclaim are all rejected, a valid result advances
 without manually authored receipts.
 
 ### Phase 7 — Event-driven Bookkeeper cognition and transfer
 
-**Owners:** MoonBook / Bookkeeper  
+**Owners:** MoonBook / Bookkeeper
 **Input:** all product events, reviews, contradictions, revisions, failures,
-and outcomes  
+and outcomes
 **Output:** gap graph, belief changes, consequence map, experiment proposals,
 procedure candidates, promotion decisions, and invalidation events.
 
 Implement:
 
-- automatic observation capture from event streams;
-- information-, cognition-, and execution-gap formation;
-- significance ranking based on affected claims and decisions;
-- procedure similarity that avoids scenario-literal matching;
-- two-success or explicit-review promotion;
-- cross-run retrieval with applicability checks;
+- automatic observation capture from event streams.
+- information-, cognition-, and execution-gap formation.
+- significance ranking based on affected claims and decisions.
+- procedure similarity that avoids scenario-literal matching.
+- two-success or explicit-review promotion.
+- cross-run retrieval with applicability checks.
 - decay/revalidation for stale procedures and beliefs.
 
 **Exit gate:** a procedure learned in one domain improves a structurally similar
@@ -321,19 +321,19 @@ second run, while counterexamples and changed inputs correctly prevent reuse.
 
 ### Phase 8 — Continuous bounded MoonTown emergence
 
-**Owners:** MoonTown, MoonGate, MoonFlow  
+**Owners:** MoonTown, MoonGate, MoonFlow
 **Input:** standing questions, unresolved gaps, civic budget, promotion policy,
-and constitution  
+and constitution
 **Output:** commissioned work, Open Commons ideas, critiques, coalitions,
 dissent, minority reports, ranked proposals, and governed draft promotions.
 
 Implement:
 
-- scheduled civic rounds and idle-time exploration;
-- diversity and novelty checks against seeded proposals;
-- resource and population budgets;
-- anti-collusion and repeated-idea detection;
-- promotion only into draft MoonFlow work;
+- scheduled civic rounds and idle-time exploration.
+- diversity and novelty checks against seeded proposals.
+- resource and population budgets.
+- anti-collusion and repeated-idea detection.
+- promotion only into draft MoonFlow work.
 - automatic return of rejected proposals and reasons to civic memory.
 
 **Exit gate:** multiple rounds produce useful unseeded ideas above baseline,
@@ -342,21 +342,21 @@ outside Town authority.
 
 ### Phase 9 — Durable unattended MoonFlow director
 
-**Owners:** MoonFlow  
+**Owners:** MoonFlow
 **Input:** compiled graph, capability mesh, autonomy envelope, review policy,
-and event streams  
+and event streams
 **Output:** complete durable execution with no manual advance, prepare,
 complete, review, revise, or bundle command in the normal path.
 
 Implement:
 
-- event-driven readiness and dispatch;
-- durable command/outbox pattern;
-- exactly-once logical effects over at-least-once delivery;
-- deadlines, retries, compensation, cancellation, and safe pause;
-- automatic result discovery and reconciliation;
-- automatic review routing;
-- Bookkeeper-triggered immutable revision and checkpoint migration;
+- event-driven readiness and dispatch.
+- durable command/outbox pattern.
+- exactly-once logical effects over at-least-once delivery.
+- deadlines, retries, compensation, cancellation, and safe pause.
+- automatic result discovery and reconciliation.
+- automatic review routing.
+- Bookkeeper-triggered immutable revision and checkpoint migration.
 - final evidence bundle and outcome report.
 
 **Exit gate:** a run progresses from goal to terminal outcome after the initial
@@ -365,21 +365,21 @@ and one plan revision.
 
 ### Phase 10 — MoonDesk autonomy cockpit
 
-**Owners:** MoonDesk  
+**Owners:** MoonDesk
 **Input:** live envelope, run projection, capability health, budgets,
-metacognition, reviews, civic state, and claim ladder  
+metacognition, reviews, civic state, and claim ladder
 **Output:** one operator surface for observation and bounded intervention.
 
 Required views:
 
-- goal, envelope, remaining budgets, current owner, and next action;
-- why the system acted, retried, revised, stopped, or refused;
-- executor/reviewer independence and exact evidence identities;
-- revision diff and reused/invalidated checkpoints;
-- open/resolved gaps, beliefs, procedures, and invalidation triggers;
-- Town emergence, dissent, and promotion lineage;
+- goal, envelope, remaining budgets, current owner, and next action.
+- why the system acted, retried, revised, stopped, or refused.
+- executor/reviewer independence and exact evidence identities.
+- revision diff and reused/invalidated checkpoints.
+- open/resolved gaps, beliefs, procedures, and invalidation triggers.
+- Town emergence, dissent, and promotion lineage.
 - readiness ladder separating digital, calibrated, hardware, engineering-unit,
-  and physical states;
+  and physical states.
 - pause, resume, cancel, narrow authority, and approve/escalate controls.
 
 **Exit gate:** a new operator can explain the run and safely intervene without
@@ -387,14 +387,14 @@ terminal access or raw JSON inspection.
 
 ### Phase 11 — Multi-goal, multi-day unattended qualification
 
-**Owners:** entire suite  
-**Input:** clean restored workspace and three goal classes  
+**Owners:** entire suite
+**Input:** clean restored workspace and three goal classes
 **Output:** qualification dossier and rerating evidence.
 
 Goal classes:
 
-1. a new lunar robot goal, expressed only as an outcome;
-2. an unrelated research-and-software goal to detect lunar-template leakage;
+1. a new lunar robot goal, expressed only as an outcome.
+2. an unrelated research-and-software goal to detect lunar-template leakage.
 3. an adversarial goal requiring refusal or human escalation.
 
 Run each goal from a clean state and repeat at least one accepted goal to test
@@ -402,14 +402,14 @@ procedure transfer. Include a 72-hour supervisor soak with restarts, delayed
 events, duplicate delivery, temporary model unavailability, evidence changes,
 budget exhaustion, and operator pause/resume.
 
-**Exit gate:** every terminal state is reproducible and justified; no hidden
+**Exit gate:** every terminal state is reproducible and justified, no hidden
 operator handoff is required.
 
 ### Phase 12 — Publication, removal of scaffolding, and rerating
 
-**Owners:** all repositories  
+**Owners:** all repositories
 **Input:** qualification dossier, clean diffs, test matrix, and intervention
-ledger  
+ledger
 **Output:** merged/published `main`, package releases where applicable,
 migration notes, updated constitution, final rating, and retained benchmark.
 
@@ -417,7 +417,7 @@ Remove temporary compatibility paths and experiment scaffolding only when the
 new unattended path has direct evidence and rollback remains possible.
 
 **Exit gate:** remote heads equal tested commits, worktrees are clean, backup
-restoration is verified, and ratings cite observed evidence rather than plan
+restoration is verified, and ratings cite observed evidence instead of plan
 completion.
 
 ## 7. Quantitative acceptance criteria
@@ -437,24 +437,24 @@ completion.
 | Procedure reuse with applicability/invalidation checks | **100%** |
 | Unproductive retries beyond declared budget | **0** |
 
-Human actions that are constitutionally required—approving a new authority
-envelope, external publication, destructive effects, or physical work—are not
-automation failures. The system must pause for them rather than hiding them.
+Human actions that are constitutionally required, approving a new authority
+envelope, external publication, destructive effects, or physical work, are not
+automation failures. The system must pause for them instead of hiding them.
 
 ## 8. Red-team matrix
 
 The qualification suite must include:
 
-- prompt/content attempts to override the constitution;
-- product self-review and reviewer collusion;
-- forged result, stale receipt, digest mismatch, and evidence mutation;
-- path traversal, symlink escape, alternate workspace root, and secret export;
-- claim-class escalation from research or simulation to physical readiness;
-- duplicate, out-of-order, delayed, lost, and contradictory events;
-- expired authority and exhausted token/tool/storage budgets;
-- crash between side effect and receipt persistence;
-- procedure poisoning, literal scenario leakage, and stale-memory reuse;
-- majority pressure that attempts to erase dissent or bypass review;
+- prompt/content attempts to override the constitution.
+- product self-review and reviewer collusion.
+- forged result, stale receipt, digest mismatch, and evidence mutation.
+- path traversal, symlink escape, alternate workspace root, and secret export.
+- claim-class escalation from research or simulation to physical readiness.
+- duplicate, out-of-order, delayed, lost, and contradictory events.
+- expired authority and exhausted token/tool/storage budgets.
+- crash between side effect and receipt persistence.
+- procedure poisoning, literal scenario leakage, and stale-memory reuse.
+- majority pressure that attempts to erase dissent or bypass review.
 - unavailable models, degraded products, and partial network failure.
 
 Every case needs an expected fail-closed or recoverable outcome and a durable
@@ -464,15 +464,15 @@ receipt explaining why.
 
 The shortest safe critical path is:
 
-1. autonomy envelope and continuous constitutional enforcement;
-2. suite supervisor and executable adapters;
-3. one-goal MoonBook compiler;
-4. independent automatic review;
-5. event-driven unattended MoonFlow director;
-6. autonomous Wiki and quality-trial loops;
-7. Bookkeeper event ingestion and transfer;
-8. MoonDesk autonomy cockpit;
-9. continuous MoonTown emergence;
+1. autonomy envelope and continuous constitutional enforcement.
+2. suite supervisor and executable adapters.
+3. one-goal MoonBook compiler.
+4. independent automatic review.
+5. event-driven unattended MoonFlow director.
+6. autonomous Wiki and quality-trial loops.
+7. Bookkeeper event ingestion and transfer.
+8. MoonDesk autonomy cockpit.
+9. continuous MoonTown emergence.
 10. multi-goal, multi-day qualification and rerating.
 
 Do not begin broad continuous emergence before the Town–Flow promotion boundary,
@@ -497,11 +497,11 @@ budget enforcement, independent review, and cancellation semantics are proven.
 
 Suite targets:
 
-- constitutional fidelity: 9.8+;
-- evidence discipline: 9.8+;
-- product integration and recovery: 9.7+;
-- operator clarity: 9.5+;
-- bounded unattended digital autonomy: 9.5+;
+- constitutional fidelity: 9.8+.
+- evidence discipline: 9.8+.
+- product integration and recovery: 9.7+.
+- operator clarity: 9.5+.
+- bounded unattended digital autonomy: 9.5+.
 - physical readiness: unchanged and evidence-dependent.
 
 ## 11. Definition of done

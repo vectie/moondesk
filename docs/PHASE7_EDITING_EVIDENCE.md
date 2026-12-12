@@ -3,7 +3,7 @@
 ## Closure
 
 Phase 7 is complete locally as of 2026-07-30. The product implementation is
-commit `94f957a4`. This document retains the repository-local evidence map; it
+commit `94f957a4`. This document retains the repository-local evidence map, it
 does not claim hosted or other external evidence.
 
 ## Office package editing
@@ -11,18 +11,18 @@ does not claim hosted or other external evidence.
 - DOCX, XLSX, and PPTX valid ZIP packages open, edit, save, close, reopen, and
   export.
 - Independent ZIP/member verification confirms saved package validity and
-  retention of unknown members rather than reconstructing only the supported
+  retention of unknown members instead of reconstructing only the supported
   subset.
 - XLSX support preserves formula content and sheet identity.
 - PPTX support preserves slide order and supported geometry.
-- Unsupported behavior remains explicit rather than being presented as a
+- Unsupported behavior remains explicit instead of being presented as a
   successful edit.
 
 ## Direct Code editing and coordination
 
 - Code supports direct file open, edit, save, diff, reload, and deliberate
   replace.
-- A baseline conflict preserves a dirty user draft; an external or agent change
+- A baseline conflict preserves a dirty user draft, an external or agent change
   cannot silently overwrite it.
 - The product journey performs a real MoonCode same-file edit and then a direct
   edit of that file.

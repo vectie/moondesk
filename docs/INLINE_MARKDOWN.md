@@ -3,7 +3,7 @@
 Open a supported text file in the source editor. Select the exact text to
 mark up, then choose **Wrap bold**, **Wrap italic**, or **Wrap code** beside
 the existing line tools. These add source delimiters and keep the original
-content selected for immediate editing. Each click is one Undo step; Redo
+content selected for immediate editing. Each click is one Undo step, Redo
 restores it. At a caret, delimiters are inserted with the caret between them.
 Use the ordinary Save action when the draft is ready.
 
@@ -17,13 +17,13 @@ an authoring starting point, not a promise of rendered formatting.
 Code chooses a backtick delimiter longer than any backtick run inside the
 selection. It pads selected edge backticks, and paired edge spaces around
 nonblank content, so ordinary code-span content survives Markdown's padding
-rule. Source line endings are retained even in multiline selections; a
+rule. Source line endings are retained even in multiline selections, a
 Markdown renderer may normalize code-span newlines to spaces. The tool does
 not interpret surrounding code fences, HTML blocks or other Markdown syntax.
 
 UTF-16 positions support emoji and backward selections. The host now captures
 selection direction and restores backward selections without collapsing
-them; previously its range check dropped backward ranges. A stale out-of-range
+them, previously its range check dropped backward ranges. A stale out-of-range
 stored selection leaves the draft unchanged and asks you to select again.
 Unavailable/loading/saving sources cannot be changed by these controls.
 

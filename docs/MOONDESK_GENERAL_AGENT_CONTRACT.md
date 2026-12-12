@@ -11,7 +11,7 @@ concern.
 1. A user selects a workspace document and optionally opens **Attach workspace
    file**. The picker searches the current MoonBook, accepts a trailing `@file`
    mention, and supports dragging a file row or search result onto the chat
-   drop target. Attaching records an existing workspace-relative path; it does
+   drop target. Attaching records an existing workspace-relative path, it does
    not import, copy, or mutate the file. Dropping an arbitrary operating-system
    file is intentionally not treated as an implicit import.
 2. `POST /api/moonclaw/chat` validates the workspace, selected document, and
@@ -23,7 +23,7 @@ concern.
    internal pipeline vocabulary out of the user conversation.
 4. The browser opens the same-origin
    `GET /api/moonclaw/tasks/<task-id>/events` stream. MoonDesk’s native host
-   supplies the private execution token and instance binding; the browser
+   supplies the private execution token and instance binding, the browser
    never receives either credential.
 5. The UI consumes bounded batches of SSE events and renders assistant deltas
    in the chat. `Failed` and `PostConversation` terminate the stream. A stream
@@ -37,7 +37,7 @@ MoonLeaf `0.1.6` is now the preferred bounded ZIP/OPC session for DOCX, XLSX,
 and PPTX opens. Its diagnostics are copied to the document model and only
 warnings requiring attention are shown in the popup. The existing projection
 parser remains as a compatibility fallback for deliberately minimal legacy
-fixtures; this is not a semantic sandbox and does not replace MoonFort’s
+fixtures, this is not a semantic sandbox and does not replace MoonFort’s
 execution boundary.
 
 ## Harness responsibilities
@@ -58,7 +58,7 @@ unsaved edits.
 
 Binary previews use a separate digest-bound artifact handle. The preview JSON
 keeps its legacy raw body for compatibility, but includes `artifact_url` and
-`artifact_digest` metadata for the UI. Image elements use native lazy loading;
+`artifact_digest` metadata for the UI. Image elements use native lazy loading.
 the `/api/workspaces/<id>/artifact` endpoint confines the path to the selected
 workspace, re-hashes the current bytes, and rejects missing or stale digests.
 Portable app-tool snapshots do not advertise this native-only route, so an

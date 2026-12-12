@@ -26,7 +26,7 @@ The gate answers five questions for every step:
 
 MoonClaw owns session metadata, custom titles, archive state, deletion, journal
 order, and canonical conversation. Moondesk owns only transport adaptation and
-UI state. The rail reads active and archived metadata catalogs; it does not
+UI state. The rail reads active and archived metadata catalogs, it does not
 hydrate or rebuild conversations. The selected transcript reads one canonical
 session and watches one monotonic revision.
 
@@ -72,7 +72,7 @@ Passed with the production bundle and real local processes.
 
 - A new session accepted keyboard submission and showed the local user row plus
   real Work within the first 180 ms browser sample.
-- The canonical answer arrived once; completed Work stayed folded between the
+- The canonical answer arrived once, completed Work stayed folded between the
   user and assistant rows.
 - Search returned exactly the matching row.
 - Rename survived a hard reload.
@@ -80,7 +80,7 @@ Passed with the production bundle and real local processes.
 - Restore reversed that move.
 - Permanent delete removed both active and archived session storage while the
   containing MoonBook remained intact.
-- The desktop and 390 x 844 layouts had no horizontal overflow; the rail,
+- The desktop and 390 x 844 layouts had no horizontal overflow, the rail,
   transcript, and composer remained reachable.
 - Browser error and warning logs were empty.
 

@@ -9,7 +9,7 @@ to remove whitespace between JSON tokens.
 2. Choose **Indent with: 2 spaces / 4 spaces / Tab** for Format JSON.
 3. Click Format JSON or Compact JSON. Inspect the selected result.
 4. Undo/Redo restores the text and selection. Use the ordinary Save action when
-   ready; layout changes remain unsaved until then.
+   ready, layout changes remain unsaved until then.
 
 The whole result stays selected, including backward selections, so another
 layout action needs no reselection. Each change is one Undo step. No-op and
@@ -27,8 +27,8 @@ whitespace too, including the final newline.
 
 Pretty layout uses the first LF's style in the selected input: CRLF if preceded
 by CR, otherwise LF. If there is no LF, inserted line breaks use LF. Internal
-mixed layout whitespace may normalize; strings are never normalized or trimmed.
-Empty containers remain inline; nonempty arrays/objects use one member per line.
+mixed layout whitespace may normalize, strings are never normalized or trimmed.
+Empty containers remain inline, nonempty arrays/objects use one member per line.
 
 ## Inputs and errors
 

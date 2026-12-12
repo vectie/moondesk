@@ -6,7 +6,7 @@ historical design decisions. Goal, Goal Runtime, independent quality/no-change
 protocols and desktop acceptance inference have been removed. Current execution
 and evidence limits are documented in MoonClaw's executable-book runtime boundary.
 The [agent machine and dynamic graph record](MOONCODE_AGENT_MACHINE_AND_DYNAMIC_GRAPH.md)
-defines the later design direction; graph projection and complete dependency
+defines the later design direction, graph projection and complete dependency
 analysis are not existing runtime guarantees.
 
 ## Scope
@@ -84,11 +84,11 @@ artifacts. Run it for the finished implementation or release, after focused
 checks. Documentation-only maintenance checks references and whitespace.
 
 Keep behavioral tool, authority and recovery checks. Remove assertions for
-retired protocols and prompt phrases with their implementations; preserve the
+retired protocols and prompt phrases with their implementations, preserve the
 user-facing behavior in the remaining execution-path tests.
 
 Revision-specific validation results and known release limitations belong in
-[HANDOFF](../HANDOFF.md). Historical test counts are not pass criteria; run the
+[HANDOFF](../HANDOFF.md). Historical test counts are not pass criteria, run the
 relevant checks against the source revision being delivered.
 
 ## Interactive And Model Evaluation
@@ -115,39 +115,39 @@ uses the actual MoonFort local backend: one model edit, autonomous Wasm GC core
 Native/JS and full Native regression. It records nine responses, actual usage,
 57.648 seconds to finish and no in-run test takeover. Source-copy scope,
 Degraded isolation, Native toolchain configuration and unavailable cash fees
-remain explicit; a successful expected-exit environment error is not a passing
+remain explicit, a successful expected-exit environment error is not a passing
 test. Only observed executor/parallel-binding bugs were fixed.
 
 The [full real-repository Native run](MOONCODE_LIVE_NATIVE_REPOSITORY_2026-11-06.md)
 works directly on existing MoonLib main with the complete repository and its
 original manifests. The final model run passed Native 12/12 and full 108/108,
 then independent Native/JS acceptance. Include the two stopped attempts in
-usage and rework: total 49 observed responses; successful final run 104.580
+usage and rework: total 49 observed responses, successful final run 104.580
 seconds. LocalOs remains Degraded and Shell environment does not configure
 moon_cmd by inheritance. General live success/cost baselines remain open.
 
 The [three-run token audit](MOONCODE_TOKEN_AUDIT_2026-11-06.md) separates actual
 provider usage from serialized-context replay. Existing follow-up tests require
-one current evidence ledger/progress view; result projection retains output and
+one current evidence ledger/progress view, result projection retains output and
 recall references without copying internal change inventories or edit diffs.
 Original journal facts remain intact. Real peer-task runs include repeated
-opaque refusals, a diagnostic repair/restart and a same-prompt rerun; never
+opaque refusals, a diagnostic repair/restart and a same-prompt rerun, never
 replace those costs with the successful subset or call character savings tokens.
 
 The [follow-up audit](MOONCODE_TOKEN_AUDIT_FOLLOWUP_2026-11-06.md) checks compact
 read/error indexes, one task/checkpoint prefix and original evidence retention.
-Fort's existing real E2E now executes a copied executable; SDK lookup keeps HOME
+Fort's existing real E2E now executes a copied executable, SDK lookup keeps HOME
 private. Same-bug trials cost 248354 then 213432 input tokens. The model still
-loaded the full guide after mandatory matching was removed; no skill-specific
+loaded the full guide after mandatory matching was removed, no skill-specific
 savings claim. Retain the first trial's transient Git timeout and all costs.
 
 The [built-in skill audit](MOONCODE_SKILL_COST_AUDIT_2026-11-06.md) validates a
-clean installed skill and its references, rather than copying its metadata into
+clean installed skill and its references, instead of copying its metadata into
 every Loader snapshot. Selected skill bodies remain complete in model context.
 One new historical-bug run used 74750 input/1685 output in eight responses, with
 one atomic call/two edits and no post-edit regression. Preserve the missing
 AGENTS read, original red test and redundant scratch-cleanup round. Shell's
-snapshot-lifetime description was clarified afterward; no measured savings
+snapshot-lifetime description was clarified afterward, no measured savings
 are attributed to that wording change.
 
 ## Historical Evidence

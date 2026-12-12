@@ -20,7 +20,7 @@
 A specialist here is a reusable, browser-local task brief over an installed
 MoonBook. PackStudio continues to own pack create/install/activate. The creator
 neither invents a new pack installer nor promotes the brief to adopted MoonBook
-behavior. The existing passport owns the displayed inventory; capability choices
+behavior. The existing passport owns the displayed inventory, capability choices
 are preferences and confer no authority. Unselected capabilities are not a
 security denylist. Existing Book context and configured runtime permissions apply.
 
@@ -37,7 +37,7 @@ security denylist. Existing Book context and configured runtime permissions appl
   reopening the saved revision. Storage failures never report success.
 - Changing the selected Book clears file and capability selections. Late search
   responses cannot attach another Book's files. A changed/removed Book version
-  requires reselecting it. Files remain live references resolved at run time;
+  requires reselecting it. Files remain live references resolved at run time.
   source content is not pinned to a digest by this feature.
 - Active chat, unsent Wiki or Code drafts (including image-only and pending Code
   submissions), document edits or review notes block example
@@ -45,7 +45,7 @@ security denylist. Existing Book context and configured runtime permissions appl
   that work first. Duplicate Try clicks are single-flight.
 - Cached and delayed conversation history cannot automatically replace a prepared
   example or its selected files. Already-queued automatic restores are checked
-  again by the native reducer; deliberate Resume remains separate.
+  again by the native reducer, deliberate Resume remains separate.
 - Preparation is acknowledged by exact request ID. It is not a completed trial,
   provider result, permission grant, portable agent export or release acceptance.
 
@@ -78,7 +78,7 @@ context isolation and blocked conditions for the normal MoonBit UI test suite.
 
 In the R563 cloud author environment, 57 Node checks pass. Focused MoonBit JS
 tests, `moon info` and module-wide `moon fmt` are blocked before compilation by
-missing declared `../../../moonleaf` workspace membership; the checkout also
+missing declared `../../../moonleaf` workspace membership, the checkout also
 has no restored UI dependency graph. The bundled `moonfmt` binary parses and
 formats the five edited MoonBit files directly. No dependency substitute or
 registry restoration was attempted. Browser startup is separately blocked and
@@ -92,7 +92,7 @@ The first R563 candidate missed the unsent MoonCode composer preserved while
 visiting Pack Home, and automatic conversation restoration could erase a newly
 staged example. The correction rejects preparation while Code draft/pending work
 exists and distinguishes automatic history restoration from deliberate Resume.
-Focused native tests cover the Pack Home transition and queued-restore race;
+Focused native tests cover the Pack Home transition and queued-restore race.
 production JavaScript tests exercise cached and delayed history callbacks. Native
 compilation remains blocked as above, so these native cases are source coverage,
 not claimed executed passes.
@@ -125,17 +125,17 @@ The copy retains the source's Book identity, selected capabilities, knowledge
 reference selections, reusable task form, ordered composition stages and their
 saved source snapshots/handoffs. Each copy carries the immediate source ID,
 source name and exact saved revision. These identify the origin of the copied
-brief; they are not a digest or snapshot of knowledge file bytes. Reference
+brief, they are not a digest or snapshot of knowledge file bytes. Reference
 contents remain live and are resolved by the ordinary Book chat route. New task
 input values and prepared previews are cleared, not copied into the variant.
 
 The source and copy remain independently editable. If the saved source later
 has a different revision, the builder shows that fact without silently refreshing
 the copy. Copying a variant records that variant's own ID/revision as the immediate
-source. The page retains an unfinished copy across Close/Escape; reload retains
+source. The page retains an unfinished copy across Close/Escape, reload retains
 only explicitly saved copies. Invalid lineage, identity collisions, conflicting
 cross-window saves and storage failures cannot report a successful replacement.
-A variant needs a different name from its immediate source; the existing 64-item
+A variant needs a different name from its immediate source, the existing 64-item
 library, selected-reference and brief-size limits still apply.
 
 `specialist-variants.test.mjs` and the mounted controls in
@@ -153,20 +153,20 @@ claimed by these tests.
 A saved creator with a task form can import a local UTF-8 CSV, explicitly map
 columns to fields, inspect per-row filled tasks/errors and prepare one selected
 exact brief through the existing guarded chat bridge. Return to the builder for
-another row; ordinary Send remains explicit for each task. See
+another row, ordinary Send remains explicit for each task. See
 [SPECIALIST_CSV_TASKS.md](SPECIALIST_CSV_TASKS.md) for limits and recovery.
 
 After inspection, **Edit task inputs for CSV row N** now lets you correct a
 blank/overlong input or adapt one valid row without reimporting or changing the
 saved creator. Compare original/task values, apply, select the row and review
-the refreshed exact brief. Cancel/reset preserve the imported cells; structural
+the refreshed exact brief. Cancel/reset preserve the imported cells, structural
 CSV errors still require fixing the file. Corrections stay only in this page
 session and are excluded from saved/exported creators.
 
 To keep CSV mapping and applied corrections across reload, explicitly **Save
 task checkpoint to file**. Reopen the same unchanged saved creator, **Restore
 local task checkpoint**, then inspect/select again before preparing a fresh
-brief. The checkpoint contains task data, including original unmapped columns;
+brief. The checkpoint contains task data, including original unmapped columns.
 review it before sharing. Task-only files and run results are excluded. See
 [SPECIALIST_TASK_CHECKPOINTS.md](SPECIALIST_TASK_CHECKPOINTS.md).
 
@@ -187,10 +187,10 @@ In **Saved specialists**, select **Export [name]** to request a local
 filled task inputs and CSV rows are not exported. Export includes the brief,
 Book identity/version, reference paths, capability preferences, optional task
 template, variant lineage and ordered composition snapshots/handoffs. These are
-user-authored definitions; review their text for private information before
+user-authored definitions, review their text for private information before
 sharing the file. No referenced knowledge-file bytes, origin/library storage,
 credential fields, runtime grants or provider results are bundled. Downloads
-are requested through the browser; Desk does not claim the file reached disk.
+are requested through the browser, Desk does not claim the file reached disk.
 
 To reuse the file in another Desk library or browser:
 
@@ -201,18 +201,18 @@ To reuse the file in another Desk library or browser:
 3. Explicitly choose **Bind to installed MoonBook**. Only ready installed
    passports with the exact Book ID/version and all selected capability
    preferences appear. The old workspace ID is informational. If multiple
-   installed workspaces match, choose the intended one; there is no inferred
+   installed workspaces match, choose the intended one, there is no inferred
    match by name or silently substituted version.
 4. Select **Use imported definition**. Desk refreshes the catalog and rechecks
    the chosen Book before replacing the current draft. **Cancel creator import**
    keeps that draft unchanged. This step does not save or send anything.
 5. Inspect/edit the imported fields and follow ordinary **Create specialist →
    Try in chat → Save specialist**. Create allocates a distinct local ID at
-   revision 1; original IDs/revisions are unverified provenance, never adopted
+   revision 1, original IDs/revisions are unverified provenance, never adopted
    creator identities. Composition source snapshots remain descriptive data.
    Both the main definition and stage references bind to the chosen installed
    Book. Ordinary Try refreshes that Book again and retains all chat/unsent-work
-   guards; ordinary **Send** is still a separate action.
+   guards, ordinary **Send** is still a separate action.
 
 Imports reject unknown/authority/runtime fields, malformed templates and nested
 stage snapshots, unsafe reference paths, incompatible contracts and invalid
@@ -226,13 +226,13 @@ an authority claim. Creating a later local variant identifies its immediate
 local saved source instead.
 
 Cancel, New, Revise, saved-creator navigation and a newer selected file invalidate
-obsolete asynchronous import completions. Close/Escape cancel pending work;
+obsolete asynchronous import completions. Close/Escape cancel pending work.
 an already decoded review or adopted draft remains in the page session only.
 Reload restores only explicitly saved creators. New edits during the adoption
 catalog check prevent the callback from replacing those edits. A catalog error
-retains a decoded review for explicit retry after reopening; a changed/missing
+retains a decoded review for explicit retry after reopening, a changed/missing
 Book requires an explicit compatible selection. Reimporting creates another
-independent draft, never an overwrite; saving it remains explicit. Storage
+independent draft, never an overwrite, saving it remains explicit. Storage
 failure retains the created draft and never reports a successful save.
 
 The focused `specialist-portable.test.mjs` and mounted controls in

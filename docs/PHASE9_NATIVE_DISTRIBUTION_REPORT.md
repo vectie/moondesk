@@ -1,7 +1,7 @@
 # Phase 9 native distribution report
 
 Date: 2026-07-30
-Status: repository-owned work implemented; Phase 9 external exit evidence remains blocked.
+Status: repository-owned work implemented, Phase 9 external exit evidence remains blocked.
 
 ## Repository-local implementation
 
@@ -10,7 +10,7 @@ MoonDesk reuses the existing `preview_release.sh`, MoonBit bundle/release comman
 - immutable `release-identity.json` binding version, channel, source commit, and SHA-256 digests of existing release/update manifests
 - validated stable/preview metadata consuming versioned `config/phase9-supported-targets.json` policy and setting `hosted: false`
 - Ed25519 update-metadata signing from `MOONDESK_UPDATE_PRIVATE_KEY_FILE` only
-- a credentialed macOS command path that signs the app, notarizes/staples/validates it, recreates the archive and DMG, signs and separately notarizes/staples/validates the distributed DMG, then reconciles final artifact hashes; afterward, `preview_release.sh` generates release identity and channel metadata and signs that channel metadata; absent protected inputs fail rather than falling back
+- a credentialed macOS command path that signs the app, notarizes/staples/validates it, recreates the archive and DMG, signs and separately notarizes/staples/validates the distributed DMG, then reconciles final artifact hashes, afterward, `preview_release.sh` generates release identity and channel metadata and signs that channel metadata, absent protected inputs fail instead of falling back
 - clean-machine, lifecycle, and soak evidence contracts/checklists
 - thresholds frozen before a 24-hour soak
 - repository-local non-credentialed smoke evidence under `_build/phase9-smoke`

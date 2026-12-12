@@ -18,7 +18,7 @@ documentation.
 The phase closes against its declared outcome and exit gate. Exhaustive
 localization, responsive-state, manual assistive-technology, packaged-native
 input, cross-platform packaging, signing, installation, update, and soak
-matrices remain valuable, but they belong to Phases 7 and 8 rather than the
+matrices remain valuable, but they belong to Phases 7 and 8 instead of the
 Phase 1 product-clarity gate.
 
 ## Exit-gate evidence

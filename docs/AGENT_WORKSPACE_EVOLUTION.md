@@ -1,11 +1,11 @@
 # Agent workspace evolution
 
-Status: local feature implementation complete; external qualification gates are explicit
+Status: local feature implementation complete, external qualification gates are explicit
 
 Last verified: 2026-09-04
 
 This plan turns the OWB workflow study and the MoonBook portability study into
-one product contract. MoonDesk stays a normal chat-and-document application;
+one product contract. MoonDesk stays a normal chat-and-document application.
 the agent harness remains behind the surface and interrupts only for warnings,
 decisions, or failures that need attention.
 
@@ -42,7 +42,7 @@ MoonCode.
 
 The comparison coordinator is server-owned under
 `.moonsuite/products/moondesk/comparisons/`. Browser storage is only a recovery
-copy. A selected branch creates a typed MoonGate evaluation candidate; it does
+copy. A selected branch creates a typed MoonGate evaluation candidate, it does
 not claim a verified outcome until the branch evidence is complete.
 
 ## Completion and integration gates
@@ -110,7 +110,7 @@ The implementation and CLI are documented in
 `../moonbook/docs/PORTABLE_EVOLVING_AGENT.md`. The bundle now carries verified
 named memory policy/counters and digest-bound MoonClaw, MoonFort, MoonTown and
 MoonGate dependency locks with capability and migration declarations. Content
-digests prove integrity; publisher identity signatures remain explicitly
+digests prove integrity, publisher identity signatures remain explicitly
 reserved for a host-verified later contract.
 
 Self-evolution remains governed:
@@ -128,18 +128,18 @@ lineage evidence.
 
 The workspace runtime no longer fingerprints or duplicates an entire
 conversation in hidden JSON on every stream fragment. MoonBit emits a tiny
-cursor/count/tail projection; JavaScript retains the canonical visible entries
+cursor/count/tail projection, JavaScript retains the canonical visible entries
 and replaces only the changed tail during streaming. Server writes are
 coalesced for 500 ms, identical writes are suppressed, and answer enhancement
 is scoped to the active chat thread and content signatures.
 
 Named service limits replace hidden UI magic numbers:
 
-- 256 durable conversations per MoonDesk service store;
-- 240 visible entries per conversation;
-- 240,000 characters per visible entry;
-- 256 preference/glossary records;
-- 1,000 anchored review records;
+- 256 durable conversations per MoonDesk service store.
+- 240 visible entries per conversation.
+- 240,000 characters per visible entry.
+- 256 preference/glossary records.
+- 1,000 anchored review records.
 - MoonBook agent payloads limited to 16 MiB per file.
 
 These are contract policy values, not model-output caps. MoonClaw’s configurable
@@ -149,15 +149,15 @@ output budget remains independent.
 
 Required automated and UI cases:
 
-- restart and reopen a document conversation;
-- multiple conversations for one document and workspace-wide conversation;
-- edit/delete/reorder/send-now follow-ups while a response streams;
-- reconnect with duplicate typed fragments;
-- exact DOCX/PDF page, PPTX slide, and XLSX sheet/range navigation;
-- recurring wording that proposes a schedule and one-shot wording that does not;
-- global/workspace preferences, disabled records, and forget;
-- anchored thread reply/resolve and stale baseline;
-- MoonCode comparison with two distinct approaches and explicit promotion;
+- restart and reopen a document conversation.
+- multiple conversations for one document and workspace-wide conversation.
+- edit/delete/reorder/send-now follow-ups while a response streams.
+- reconnect with duplicate typed fragments.
+- exact DOCX/PDF page, PPTX slide, and XLSX sheet/range navigation.
+- recurring wording that proposes a schedule and one-shot wording that does not.
+- global/workspace preferences, disabled records, and forget.
+- anchored thread reply/resolve and stale baseline.
+- MoonCode comparison with two distinct approaches and explicit promotion.
 - 1 MiB response, 240-message conversation, hundreds of citations, rapid file
   switching, reconnect during generation, and background streaming with an
   active Office viewer.

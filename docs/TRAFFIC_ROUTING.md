@@ -16,7 +16,7 @@ MoonClaw owns the authenticated `GET /v1/moongate-route` control endpoint. Its `
 
 The browser receives only MoonDesk same-origin APIs. The private MoonClaw token and instance binding remain in the native host. Every successful protected response must carry the expected `X-MoonClaw-Instance-ID`.
 
-Provider handoff is deliberately fail-closed at this boundary. MoonDesk validates the bounded one-time-code envelope and relays it only to the authenticated MoonClaw control plane; it never contacts LunaNexa or accepts a provider secret.
+Provider handoff is deliberately fail-closed at this boundary. MoonDesk validates the bounded one-time-code envelope and relays it only to the authenticated MoonClaw control plane, it never contacts LunaNexa or accepts a provider secret.
 
 The companion MoonClaw deployment owns that explicit operation at
 `POST /v1/provider-handoff`: redeem against the administrator-pinned
@@ -28,15 +28,15 @@ must never cause MoonDesk to fall back to a direct provider route.
 
 MoonDesk starts its managed MoonClaw with a clean environment. It explicitly
 allowlists only `MOONDESK_LUNANEXA_ISSUER` and `MOONGATE_CONTROL_TOKEN` for
-this operation; unrelated ambient provider credentials are still excluded.
+this operation, unrelated ambient provider credentials are still excluded.
 
 ## Other local data planes
 
 “AI traffic” means prompts, agent turns, model selection, provider inference, and their control/stream events. The following local product data planes are deliberately not tunneled through a model gateway:
 
-- sandbox diagnostics and promotion: MoonDesk → MoonClaw → MoonFort;
-- MoonTown owner records: MoonDesk → the loopback MoonTown owner API;
-- installed pack UI/assets: browser → MoonDesk → a validated loopback pack service;
+- sandbox diagnostics and promotion: MoonDesk → MoonClaw → MoonFort.
+- MoonTown owner records: MoonDesk → the loopback MoonTown owner API.
+- installed pack UI/assets: browser → MoonDesk → a validated loopback pack service.
 - local document previews: browser → MoonDesk's same-origin preview host.
 
 These paths carry no model prompts or provider inference. They remain loopback-only, typed, bounded, and separately authenticated or path-confined. `scripts/validate-traffic-routing.sh` enumerates every production native HTTP client so a new unclassified transport fails CI review.
@@ -64,4 +64,4 @@ Reference run on 2026-08-29 (200 private-route requests and 100 full MoonDesk re
 | MoonGate unavailable | 504.011 ms | 505.656 ms | 518.003 ms | 2.0 req/s |
 | MoonDesk with MoonGate unavailable | 506.755 ms | 509.565 ms | 509.565 ms | 2.0 req/s |
 
-The unavailable case is intentionally a live connection attempt rather than a stale-success cache. Its one-request failure latency is bounded to 1 second by the benchmark gate; normal UI polling is five seconds, so the failure probe cannot create a retry storm.
+The unavailable case is intentionally a live connection attempt instead of a stale-success cache. Its one-request failure latency is bounded to 1 second by the benchmark gate, normal UI polling is five seconds, so the failure probe cannot create a retry storm.

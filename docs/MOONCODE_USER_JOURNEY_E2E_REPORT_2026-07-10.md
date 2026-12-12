@@ -17,7 +17,7 @@ recovery, and responsive UI defects found in the baseline run below.
 Verified corrections:
 
 - MoonClaw now keeps the first accepted MoonBook root immutable. A real UI
-  coding turn wrote only under `books/code-lab/tools/...`; the suite-root
+  coding turn wrote only under `books/code-lab/tools/...`, the suite-root
   counterpart was absent, and the native session snapshot retained the Code
   Lab root.
 - Three real keyboard-submitted turns rendered as an unchanged append-only
@@ -86,7 +86,7 @@ Resolved planner blocker:
   error summary instead of spending multiple exponential retries hiding the
   real cause.
 - Explicit simple reads, exact writes, tools, and miniapps have bounded
-  deterministic plans; semantic reads and ordinary chat still use the real
+  deterministic plans, semantic reads and ordinary chat still use the real
   model planner. Both paths passed the live acceptance run.
 
 The sections below preserve the original failing baseline for comparison.
@@ -181,7 +181,7 @@ MoonClaw tool root -> canonical list -> reload/hydration` journey.
 | UJ-21 Browser health | PASS | No uncaught browser warnings or errors were collected. |
 | UJ-22 Storage boundary | PASS | Test data stayed under `_build/e2e/.../.moonsuite`; no standalone `.moonclaw`, `moondesk-workspace`, or source-tree suite state was found. The suite-root artifact escape remains UJ-17. |
 
-Summary: 7 pass, 14 fail, and 1 partial. UJ-22 passes legacy-storage isolation;
+Summary: 7 pass, 14 fail, and 1 partial. UJ-22 passes legacy-storage isolation.
 the distinct suite-root artifact escape is covered by UJ-17.
 
 ## Timings
@@ -196,7 +196,7 @@ the distinct suite-root artifact escape is covered by UJ-17.
 | MoonClaw unavailable | about 1.8 s | never | still queued after restart |
 
 The Code Lab failure timestamp is earlier than the first visible work sample
-because the UI polls canonical state; the important rendering result is that
+because the UI polls canonical state, the important rendering result is that
 the user saw one ordered failed work row and no answer.
 
 ## Release-Blocking Defects
@@ -261,7 +261,7 @@ Required correction:
 
 - define one canonical rail DTO with immutable session/workspace identity
 - group only from explicit canonical `workspace_id`, with General as an explicit
-  identity rather than a missing-data fallback
+  identity instead of a missing-data fallback
 - never regroup a session during detail hydration
 - preserve selected `session_id` through reload and hydrate it before painting a
   conflicting empty center state
@@ -289,7 +289,7 @@ queue that no runtime owns.
 
 The timed read request selected two legitimate files. Real work appeared, but
 the first read used the wrong root and terminated the whole turn. The folded
-copy said `Work interrupted`; expanded copy incorrectly included `Preparing
+copy said `Work interrupted`, expanded copy incorrectly included `Preparing
 changes to README.md` for a read tool and `Finished a work step` for a failed
 result. No assistant failure explanation was appended.
 
@@ -332,7 +332,7 @@ not add another projection or merge path.
 
 ## Recommended Fix Order
 
-1. Fix and lock MoonClaw's native session workspace root; add real read/write
+1. Fix and lock MoonClaw's native session workspace root, add real read/write
    containment E2E tests.
 2. Replace summary/detail regrouping with one canonical rail contract and stable
    selection hydration.
@@ -356,7 +356,7 @@ not add another projection or merge path.
 
 Use viewport screenshots for fixed desktop layouts. Full-page desktop captures
 were not used for the failure verdict because the browser compositor produced
-an inconsistent fixed-layer capture; DOM bounds and the viewport capture agree.
+an inconsistent fixed-layer capture, DOM bounds and the viewport capture agree.
 
 ## Exit State
 

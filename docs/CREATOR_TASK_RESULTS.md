@@ -8,7 +8,7 @@ inputs, compare attempts and export useful results for downstream work.
 ## Complete journey
 
 1. Select a valid CSV row and inspect its exact brief. Prepare/send the task in
-   the ordinary chat only when intended; the output notebook never sends tasks
+   the ordinary chat only when intended, the output notebook never sends tasks
    or reads responses from a provider automatically.
 2. Return to the saved creator and inspect/select the intended row. Choose
    **Record an observed response for selected task**. Paste the response you
@@ -20,11 +20,11 @@ inputs, compare attempts and export useful results for downstream work.
 4. Edit/correct task inputs normally. Each observation shows whether its exact
    captured inputs and complete brief still match the current batch. Changed
    inputs, mappings, task-file contents or missing current rows mark a historical
-   observation; earlier text is retained rather than relabeled. If a task
+   observation, earlier text is retained instead of relabeled. If a task
    changes during observation editing, Save refuses and preserves the text.
    Restore those exact inputs/files or cancel and select the intended task.
 5. Download **exact task-results JSON**, **spreadsheet-safe task-results CSV** or
-   **task-results Markdown**. JSON is the complete exact archive; Markdown is a
+   **task-results Markdown**. JSON is the complete exact archive, Markdown is a
    readable report with creator identity, captured briefs, responses and notes.
    CSV contains one observation per row for downstream sorting/transformation:
    observation number, source row, match flag, captured input values, task,
@@ -51,7 +51,7 @@ and saving an independent creator variant. The results export format is unchange
   inferred grades, runtime receipts, automatically accepted lessons or changes
   to the saved creator. A matching task says only that its exact input/brief
   projection matches the currently open batch. Live knowledge paths do not pin
-  their target file bytes; this does not verify what a model actually received.
+  their target file bytes, this does not verify what a model actually received.
 - Complete briefs include explicitly selected task-file text. JSON and Markdown
   can therefore contain private selected files, inputs and responses. The UI
   warns before use/export. Unrelated storage fields, grants, credentials, hidden
@@ -60,31 +60,31 @@ and saving an independent creator variant. The results export format is unchange
   contain JSON string literals, preventing formula-looking values such as `=`,
   `+`, `-` and `@` from becoming spreadsheet formulas. Parse a cell as JSON to
   recover exact strings, including CRLF, quotes and Unicode. This is intentional
-  rather than a silent apostrophe prefix or mutation of original text.
+  instead of a silent apostrophe prefix or mutation of original text.
 - Observations remain in this page session when the builder closes. Export
   before reload, new CSV/checkpoint intake, clear, revise or switching creators.
   The existing task checkpoint still excludes observations. Result JSON is an
-  archive, not a resumable task checkpoint; there is no result-file import.
+  archive, not a resumable task checkpoint, there is no result-file import.
 - Task-file snapshots may be cleared by the existing successful chat preparation
   acknowledgement. Re-add intended files and inspect the exact brief before
   attaching a later observation. An operator is responsible for relating the
-  pasted response to the displayed captured task; Desk cannot attest that link.
+  pasted response to the displayed captured task, Desk cannot attest that link.
 - Save or cancel unfinished observation text before result export. Failed
   downloads keep all records. Browser download requests do not prove disk writes.
   Detached controls are invalidated by the existing mounted-view epoch checks.
 
 ## Bounds and output
 
-At most 100 observations per batch; each response is 1–16384 UTF-16 code units
+At most 100 observations per batch, each response is 1–16384 UTF-16 code units
 and nonblank, notes at most 8192. New response/notes reject NUL or unmatched
 Unicode surrogates. A conservative aggregate check reserves space under the
-4 MiB exact-JSON archive limit; over-limit additions keep prior observations and
+4 MiB exact-JSON archive limit, over-limit additions keep prior observations and
 the unfinished text. Each download is bounded to 4 MiB without truncation. Very
-dense Markdown may exceed that bound; JSON remains the compact exact archive.
+dense Markdown may exceed that bound, JSON remains the compact exact archive.
 Legacy malformed Unicode in captured task text is preserved through JSON/CSV
-escapes and blocks Markdown rather than changing bytes silently.
+escapes and blocks Markdown instead of changing bytes silently.
 
-Markdown fences exceed literal backtick runs; response markup is inert in the
+Markdown fences exceed literal backtick runs, response markup is inert in the
 app's text nodes. Downloads have the format's MIME type and clean up their
 temporary link/Blob URL. No network transmission is added.
 
@@ -97,7 +97,7 @@ inputs, output bytes/MIME/resource cleanup, literal spreadsheet-safe CSV and
 failed downloads. The focused results/DOM/checkpoint/CSV closure passes 75 tests.
 The real existing Pack Home lazy entrypoint remains the route to these controls.
 
-No MoonBit source or API changed. Actual declared dependencies remain pinned;
+No MoonBit source or API changed. Actual declared dependencies remain pinned.
 the full Node suite uses the retained locked Terser/Vite/Rabbita resolver without
 installing or changing packages. Compiled Desk UI remains blocked on absent
 declared MoonLeaf/MoonEdit workspace sources. Browser/native/installed lifecycle,

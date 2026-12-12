@@ -3,7 +3,7 @@
 Open a Book with a declared work graph, open Flow, and use **Author a new
 declared plan** below the composition canvas. **Duplicate declared operation**
 creates a new safe item ID from the selected step's original source operation.
-You can duplicate an already duplicated row; its template remains the original
+You can duplicate an already duplicated row, its template remains the original
 source step. Change the copy's input paths, dependency IDs, criteria and timeout
 for the work you want to declare.
 
@@ -33,7 +33,7 @@ execution-sandbox client remains deny-only.
 
 The v2 form carries an explicit `added_templates` mapping from new item ID to
 an original source item ID. A source-owned item cannot be remapped to another
-operation. Omitted original rows are removals; dependencies are never silently
+operation. Omitted original rows are removals, dependencies are never silently
 rewired. Captured spatial reference evidence is resolved using the original
 template's exact contract, including for copies. This is declared work authoring,
 not a capability registry, approval mechanism or execution permission.

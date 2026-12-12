@@ -3,7 +3,7 @@
 The existing Flow run card consumes the engine's `moonflow.owner-summary.v1`
 payload. The title says what needs doing next. Item disclosures retain ordered
 reasons, unknown owners, exact artifacts and existing item diagnostics. Existing
-actions and controls remain in an adjacent disclosure; no execution permissions
+actions and controls remain in an adjacent disclosure, no execution permissions
 or mutation route is added.
 
 This requires the paired MoonFlow producer update. Older producers still load,
@@ -19,7 +19,7 @@ child revisions cannot show the old owner-level completion claim. Refresh
 responses are generation/workspace-bound and lower event heads are rejected.
 
 Internal acceptance is not customer approval, delivery acceptance or payment.
-An unknown attempt says to reconcile before retry; a failure asks for a governed
+An unknown attempt says to reconcile before retry, a failure asks for a governed
 recovery decision. Recorded roles are descriptive, not assignments or authority.
 
 Artifact references remain exact text because the run store uses suite-relative

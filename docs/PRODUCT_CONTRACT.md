@@ -25,7 +25,7 @@ remaining compiled/native/browser/provider qualification gates.
 An observed task can also open a [creator refinement](CREATOR_TASK_REFINEMENT.md):
 write a concrete correction in the ordinary purpose, create an independent
 variant, and prepare the same captured task/file snapshot through the existing
-guarded chat path. Send and Save remain explicit; retry does not prove improvement
+guarded chat path. Send and Save remain explicit, retry does not prove improvement
 or accept Book learning. The original creator and observation are preserved.
 
 - Operators browse books, files, tasks, artifacts and reviews.
@@ -47,7 +47,7 @@ The surrounding ownership is explicit:
 - MoonFlow owns validation, scheduling, execution, reconciliation, and restart
   recovery.
 - MoonGate owns exact capability and authority resolution.
-- MoonClaw is the sole agent runtime; MoonCode is one of its roles/profiles.
+- MoonClaw is the sole agent runtime, MoonCode is one of its roles/profiles.
 - MoonBook owns MoonWiki functionality, durable book truth, and Bookkeeper.
 - MoonTown owns civic coordination and reviewable cross-book synthesis.
 
@@ -127,8 +127,8 @@ MoonDesk must expose which local services are running, why an application or
 node is unavailable, how to retry or recover, and which state is durable. It
 must preserve MoonFind's reviewable desired graph separately from MoonFlow's
 executable Work model. MoonFlow receives a dependency-closed selection and
-performs catalog-backed validation and conformant import; MoonDesk presents the
-result rather than claiming execution itself. MoonDesk pins one catalog digest
+performs catalog-backed validation and conformant import, and MoonDesk presents
+the result instead of claiming execution itself. MoonDesk pins one catalog digest
 and one server-UTC evaluation time across validation and import, then persists
 the catalog snapshot, validation report, and import receipt under
 `.moonsuite/products/moondesk/moonflow-imports/<digest>/`.
@@ -136,7 +136,7 @@ the catalog snapshot, validation report, and import receipt under
 Run autonomy, intervention-scorecard, and control data are evidence, not UI
 defaults. When persisted evidence is absent, MoonDesk shows it as unavailable
 and withholds the corresponding controls. When present, pause, resume, cancel,
-and authority changes delegate to MoonFlow's control protocol; MoonDesk does
+and authority changes delegate to MoonFlow's control protocol. MoonDesk does
 not rank or write MoonFlow control state itself.
 
 ## Verification
@@ -144,10 +144,10 @@ not rank or write MoonFlow control state itself.
 Use the repository's targeted MoonBit tests during implementation. Release
 validation additionally requires:
 
-- a clean-machine application launch;
-- one complete human review and pack-app workflow;
-- service restart and state recovery;
-- direct file open-edit-save-reopen;
+- a clean-machine application launch.
+- one complete human review and pack-app workflow.
+- service restart and state recovery.
+- direct file open-edit-save-reopen.
 - update and rollback evidence.
 
 ## Release gates and next milestones
@@ -160,4 +160,4 @@ validation additionally requires:
   health, real credentials, named reviewers, and restart evidence.
 - Keep provider licensing, media rights, financial-data licensing, customer
   acceptance, robotics safety, and physical authority as external product
-  gates; repository fixtures cannot satisfy them.
+  gates, repository fixtures cannot satisfy them.

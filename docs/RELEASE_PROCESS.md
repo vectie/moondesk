@@ -17,16 +17,16 @@ The repository contains active CI and unsigned-preview workflows. GitHub
 retains successful `Required repository validation` jobs for:
 
 - pull request run [`30314186808`](https://github.com/vectie/moondesk/actions/runs/30314186808)
-  at commit `faebef38bf9d0e732089d7d9e0f8ccf1023a71f3`; the run was created at
+  at commit `faebef38bf9d0e732089d7d9e0f8ccf1023a71f3`, the run was created at
   2026-07-27 23:27:13 UTC, and its job ran from 23:27:15 through 23:28:13 UTC
 - default-branch push run [`30316790583`](https://github.com/vectie/moondesk/actions/runs/30316790583)
-  at merge commit `083e1729e5602146071c06fc5992c74acf608547`; the run was created at
+  at merge commit `083e1729e5602146071c06fc5992c74acf608547`, the run was created at
   2026-07-28 00:15:54 UTC, and its job ran from 00:16:03 through 00:17:12 UTC
 
 The unsigned-preview workflow has no retained run. Phase 2 remains open until
 a successful immutable preview-tag run retains its source commit, runner image,
-URL, and artifact identifier; the downloaded artifact passes read-only
-verification; and the same tagged version is rebuilt and compared from an
+URL, and artifact identifier, the downloaded artifact passes read-only
+verification, and the same tagged version is rebuilt and compared from an
 independent clean checkout.
 
 The exact disposable-candidate commands, sizes, hashes, refusal checks, and
@@ -91,7 +91,7 @@ mutation.
 The wrapper requires macOS because the native bundle, archive, and DMG tools
 are macOS-specific. Temporary workspace and UI directories are removed on
 exit. A partial release output is intentionally retained after failure for
-diagnosis; it cannot be overwritten by a retry. Move it aside or to Trash and
+diagnosis, it cannot be overwritten by a retry. Move it aside or to Trash and
 start with a new path.
 
 ## Phase C: Verify the artifact contract
@@ -186,7 +186,7 @@ sh scripts/preview_release.sh \
 
 Supplying only one credential input is rejected. When credentials are
 requested, signing, notarization, and stapling failures are terminal. A
-credential name is never serialized into public release metadata; only the
+credential name is never serialized into public release metadata, only the
 fact that a profile was supplied is recorded.
 
 This command path does not itself prove production readiness. Production still

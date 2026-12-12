@@ -15,7 +15,7 @@ Open `docs/samples/markdown-links/guide-before.md`:
    inline destinations with link/image labels and one-based line/UTF-16 columns.
    Use Previous/Next links for more than 25 occurrences.
 2. Choose **Select destination in editor** to inspect its exact token. This
-   uses existing source navigation; it does not change the draft.
+   uses existing source navigation, it does not change the draft.
 3. Choose **Edit destination** on `docs/old-guide.md`. The complete existing
    token is copied into the **New Markdown destination token** field.
 4. Enter `docs/new-guide.md`. Choose **Preview this occurrence** to change only
@@ -28,22 +28,22 @@ Open `docs/samples/markdown-links/guide-before.md`:
    `guide-after.md`. Prose, code examples, the FAQ, image and reference definition
    remain unchanged. The changed span stays selected.
 7. Use existing Undo/Redo and Save when ready. Apply emits one ordinary source
-   input; it does not independently save a file or change conflict handling.
+   input, it does not independently save a file or change conflict handling.
 
 Cancel closes the edit form without changing the source. An identical token
 is a no-op with Apply disabled. A malformed destination reports a recoverable
-error; fix it and preview again. Inspection and proposals are not persisted.
+error, fix it and preview again. Inspection and proposals are not persisted.
 
 ## Destination syntax and scope
 
 Enter one destination token, such as `docs/guide.md`, `#part`,
 `images/chart(v2).svg`, `images/chart\(v2\).svg` or `<docs/user guide.md>`.
 Parentheses in an unbracketed destination must be balanced or escaped. Angle
-brackets permit spaces. An empty token is allowed without a title; use `<>`
+brackets permit spaces. An empty token is allowed without a title, use `<>`
 for an empty destination when a title is present to avoid ambiguous parsing. Do not include a
 label, title, surrounding whitespace or a newline. Escapes and entities are
 kept as source text, never decoded. URLs are never opened, fetched, validated
-or checked for reachability; choosing a token is not an endorsement of it.
+or checked for reachability, choosing a token is not an endorsement of it.
 
 The scanner covers single-line inline links and images with bracketed labels,
 balanced/escaped destination parentheses, angle destinations, and optional
@@ -53,7 +53,7 @@ than a full Markdown/CommonMark/MDX renderer:
 - Reference-style links/definitions, autolinks, multiline links/titles and outer
   links with nested link/image labels are not inventoried. Reference definitions
   and title continuations are conservatively excluded through the next blank
-  line; put a blank line after definitions before inspecting ordinary prose.
+  line, put a blank line after definitions before inspecting ordinary prose.
 - Inline code, backtick/tilde fences (including conservative container-fence
   recognition), indented code, and blockquote lines are excluded.
 - Leading `---`/`+++` blocks are treated as front matter. Raw HTML-like blocks
@@ -69,7 +69,7 @@ than a full Markdown/CommonMark/MDX renderer:
 Limits: 120,000 UTF-16 units in the input and output, 1,000 supported occurrences,
 and 32 nested label brackets/destination parentheses. Exceeding document or
 occurrence limits fails inspection without a partial actionable inventory.
-Previews show up to 4,000 units per token and clearly disclose shortening; the
+Previews show up to 4,000 units per token and clearly disclose shortening, the
 input field and editor retain complete tokens. Application uses the whole
 reviewed token and rejects results that change the inspected link structure.
 Exactness is relative to textarea text, not original encoding or line endings
@@ -101,8 +101,8 @@ The compiled reducer, actual Undo/Redo, Save/conflict/reload, graphical layout,
 accessibility, native host and full product were not run for this change.
 
 The lazy source-runtime import includes the UI. The checked-in production
-bundle is not rebuilt; use the normal UI build in a provisioned environment
+bundle is not rebuilt, use the normal UI build in a provisioned environment
 before packaged use. The broader UI Node suite's production-minification test
 requires the absent `terser` dependency. No dependency install/substitution,
 network, browser launch or Moon command was attempted. R50 remains the last
-fully verified cumulative baseline; R51–55 and this source change are separate.
+fully verified cumulative baseline, R51–55 and this source change are separate.

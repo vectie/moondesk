@@ -34,12 +34,12 @@ This prevents "not running" from looking like "not installed."
 
 Catalog entries have one of four operator-visible states:
 
-- `configured`: the declared app is safely mounted and can be opened;
-- `configuration_required`: the pack declares an app but has no runtime file;
-- `configuration_invalid`: the runtime file is mismatched or unsafe;
+- `configured`: the declared app is safely mounted and can be opened.
+- `configuration_required`: the pack declares an app but has no runtime file.
+- `configuration_invalid`: the runtime file is mismatched or unsafe.
 - `workflow_only`: the pack deliberately has no standalone app entrypoint.
 
-The generic MoonDesk launcher renders this catalog; it does not know any pack
+The generic MoonDesk launcher renders this catalog, it does not know any pack
 id, domain route, provider, credential, or business rule. It also reports
 manifest-declared workflow, tool, and app-surface counts so operators can tell
 what was installed without opening implementation files.
@@ -60,9 +60,9 @@ All three fields are required when `app_area` is present. `id` is a normalized
 lowercase identifier that may use dots for namespacing, `category` is a
 normalized lowercase pack-style identifier, and `label` is operator-facing
 text. Pack Home displays the label and exposes the identifiers as generic data
-attributes; it does not branch on known categories or pack ids. Existing
+attributes, it does not branch on known categories or pack ids. Existing
 manifests may omit `app_area`. A malformed declaration fails closed and the
-affected pack is excluded from the catalog rather than being silently assigned
+affected pack is excluded from the catalog instead of being silently assigned
 to a guessed area.
 
 Until the shared pack manifest codec preserves `app_area` during installation,
@@ -86,7 +86,7 @@ the compatibility artifact can be removed after the shared codec carries the
 field end to end.
 
 The launcher opens the same-origin `/pack-apps/<pack-id>/` route. MoonDesk
-proxies only to an explicitly configured loopback `service_url`; this prevents
+proxies only to an explicitly configured loopback `service_url`, this prevents
 the desktop browser from navigating to a different origin and avoids exposing a
 general-purpose server-side request proxy. Requests must also stay within the
 manifest's first app entrypoint path. An HTML entrypoint may load sibling assets
@@ -96,7 +96,7 @@ subresources remain under the mounted route.
 The proxy forwards JSON requests and explicit `application/octet-stream`
 requests, including PaiWork Skill ZIP imports. Request bodies are capped at
 20 MiB and exceedance returns HTTP 413. The byte stream and content type are
-preserved for binary requests; other write requests must contain valid JSON.
+preserved for binary requests, other write requests must contain valid JSON.
 
 Runtime discovery is fail-closed. MoonDesk accepts only the exact
 `moonsuite.pack-app-runtime.v1` contract, normalized lowercase pack ids, an
@@ -107,7 +107,7 @@ names are rejected before proxying.
 
 The runtime file is deliberately not part of pack installation. Ports and URLs
 are environment/deployment concerns and can change without reinstalling a pack.
-It is durable workspace state rather than daemon memory: MoonDesk rereads the
+It is durable workspace state instead of daemon memory: MoonDesk rereads the
 active pointer, manifest, and runtime file for every launch request. After a
 MoonDesk restart it therefore recovers the same configuration, while an edited,
 removed, stale, or newly unsafe record fails closed instead of being retained in
@@ -151,7 +151,7 @@ Packs → Open pack → pack-owned Rabbita application
 ```
 
 Opening a pack follows its same-origin `launch_url`. Inspecting composition does
-not open the pack UI; it opens the selected MoonBook's typed graph, where the
+not open the pack UI, it opens the selected MoonBook's typed graph, where the
 operator can include or exclude dependency-safe nodes. Pack UI and graph
 composition are intentionally separate so ordinary work is not presented as an
 orchestration debugger.

@@ -16,11 +16,11 @@ The implementation should stay pure MoonBit:
 - MoonBit owns domain models, workspace contracts, adapters, and Rabbita UI.
 - Rabbita provides the desktop web UI.
 - A MoonBit local host process provides file and workspace APIs.
-- `../tauri` is only a reference for desktop architecture concepts; MoonDesk
+- `../tauri` is only a reference for desktop architecture concepts. MoonDesk
   must not contain Rust, Cargo, `src-tauri`, or Tauri runtime code.
 - MoonBook owns durable book truth, MoonWiki functionality, and the Bookkeeper
   role that closes reviewed outcomes.
-- MoonFind owns discovery and the desired capability graph; MoonDesk only
+- MoonFind owns discovery and the desired capability graph. MoonDesk only
   presents its nodes for operator selection and inspection.
 - MoonFlow validates, schedules, executes, reconciles, and recovers the durable
   work graph.
@@ -53,7 +53,7 @@ MoonDesk currently has a pure MoonBit host plus a live Rabbita desk:
   calendar-like due-tick view, ICS export, outcome analytics, and daemon plus
   LaunchAgent lifecycle controls.
 - MoonCode/MoonWiki switchable workspace shell. MoonWiki is the human-language
-  projection of MoonBook-owned knowledge; MoonCode is the book-scoped
+  projection of MoonBook-owned knowledge, and MoonCode is the book-scoped
   coding/chat role backed by MoonClaw runtime/session APIs.
 - MoonFind-authored Work-graph inspection and composition. MoonDesk renders
   exact operation, schema, authority, claim, review, catalog, and validation

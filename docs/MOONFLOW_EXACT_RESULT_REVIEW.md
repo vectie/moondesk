@@ -42,7 +42,7 @@ to decision evidence or verification output.
 - `GET` / `HEAD` on the existing retained identity route plus `/review`
 - `POST /api/moonflow/review` accepts only retained `identity`, `sha256`,
   `record_digest`, `review_id`, `expected_head`, `mutation_id`, `action`, `notes`
-- Actions are `begin`, `approved`, or `changes-requested`; decisions require
+- Actions are `begin`, `approved`, or `changes-requested`, decisions require
   nonempty notes, at most 16 Ki UTF-16 code units
 
 Submit rechecks the retained result protocol, all companion artifact bytes,
@@ -62,7 +62,7 @@ mutation's canonical payload digest and exact decision evidence. An action
 response string is never sufficient proof of a decision.
 
 The UI persists an in-flight mutation before sending HTTP. Duplicate clicks
-are disabled; lost acknowledgments can retry the original identity. Selection,
+are disabled, lost acknowledgments can retry the original identity. Selection,
 Book, run refresh, close, timeout and newer request generations prevent late
 callbacks from replacing the current selection. Notes render as escaped text.
 Inspection requests also have a bounded UI timeout. A confirmed stale-head
@@ -78,4 +78,4 @@ Artifact review retains R34's `fixture-reference-only`, digital-only boundary.
 The byte identity of a Mold artifact differs from its embedded semantic digest.
 An existing review must match the former. This does not establish production
 Mold/Blender qualification or physical authority. External review evidence is
-identified explicitly rather than interpreted as Desk notes.
+identified explicitly instead of interpreted as Desk notes.

@@ -531,7 +531,7 @@ outside the fixture root, or depends on network access.
   `wiki/index.md` remained unchanged after rejection.
 - Browser console warning/error logs were empty.
 - Lepusa live smoke against the rebuilt UI passed with
-  `lepusa live-smoke macos: ok`; release-readiness still reports the known
+  `lepusa live-smoke macos: ok`, release-readiness still reports the known
   missing signing configuration.
 
 ## Acceptance Criteria

@@ -4,7 +4,7 @@ Use this when an unsaved monthly export needs one row per account/month.
 The source editor's **Reshape draft columns into rows** panel reads the
 current textarea, including edits that have not been saved.
 
-1. Open a `.csv` or `.tsv` file in the source editor and make any draft edits.
+1. Load a `.csv` or `.tsv` file in the source editor and make any draft edits.
 2. Check the exact measurement headers, such as `Jan` and `Feb`.
    Every unchecked column remains an identifier. Selecting every column is
    allowed, producing only the variable and value columns.
@@ -16,7 +16,7 @@ current textarea, including edits that have not been saved.
    row. Source record numbers count the header as record 1, not physical
    lines. Preview and **Cancel preview** leave the draft unchanged.
 5. Choose **Apply to unsaved draft**. This emits the ordinary editor input
-   event; it does not write a file or invoke Save. Save explicitly if wanted.
+   event, it does not write a file or invoke Save. Save explicitly if wanted.
 6. **Undo reshape** restores the exact previous textarea value and selection
    while the scoped Undo is still available.
 
@@ -38,10 +38,10 @@ UTF-8 size are checked before expanded rows are allocated. Serialized output
 is reparsed and compared against all expected headers and values.
 
 Every output cell is quoted. Record separators are LF. The browser textarea
-already normalizes CRLF and CR to LF, including quoted multiline content;
-the feature preserves the current textarea's cell values, rather than the
+already normalizes CRLF and CR to LF, including quoted multiline content.
+the feature preserves the current textarea's cell values, instead of the
 original file's byte encoding or line endings. A leading BOM is not retained
-by Apply; scoped Undo restores the exact original textarea string, including
+by Apply, scoped Undo restores the exact original textarea string, including
 any BOM and original quoting. Use explicit Save only after review.
 
 ## Context and recovery

@@ -38,7 +38,7 @@ columns), CSV filename, explicit mappings, applied input corrections and an
 allowlisted creator definition with Book identity/version, selected reference
 paths, optional lineage and ordered composed stage snapshots/handoffs. CSV
 quoting, BOM, line endings and lexical cell text are preserved. Corrections
-remain distinct from original cells; the source CSV is never rewritten.
+remain distinct from original cells, the source CSV is never rewritten.
 
 The file contains task data and user-authored creator text. Review private
 information before sharing it. This is explicit local file output, with no
@@ -49,7 +49,7 @@ inspected briefs, selection, request IDs, grants and run results are excluded.
 Clear task-only files before restoring. This prevents unrelated current files
 from silently entering resumed briefs. Add intended files again explicitly, then
 inspect rows again. Export may be used while completed task files are present,
-but does not include them; an in-flight task-file read blocks export. A task-file
+but does not include them, an in-flight task-file read blocks export. A task-file
 read started during restore causes restore to fail while retaining both the
 existing batch and selected file.
 
@@ -64,17 +64,17 @@ existing batch and selected file.
   match an old task checkpoint. Keep the original saved creator available.
 - A checkpoint is editable, untrusted input data, not a signed artifact or an
   execution/acceptance receipt. No cached preview or selection is accepted.
-  Reference paths remain live; this does not pin knowledge-file bytes.
+  Reference paths remain live, this does not pin knowledge-file bytes.
 - Supported JSON has exact field allowlists, valid UTF-8 and a 4 MiB file limit.
   Embedded CSV retains its 512 KiB, 100-row and 32-column limits. Corrections
-  require complete valid mapped inputs and structurally valid rows; task and
+  require complete valid mapped inputs and structurally valid rows, task and
   complete-brief size limits are rechecked. Original invalid rows stay visible.
 - Changed/unavailable local creator storage fails safely. Close/reopen after an
   external save, then select the exact matching saved creator. A read in flight
   rechecks storage and creator identity before applying.
 - Close/Escape, clearing tasks, revising or switching creators cancels unfinished
   restore reads. A newer CSV/checkpoint read owns replacement. Late failures do
-  not overwrite new data or status. In-memory batches still clear on reload;
+  not overwrite new data or status. In-memory batches still clear on reload.
   only a file explicitly downloaded and later restored crosses that boundary.
 - Book/version/capability refresh, single-flight dispatch and ordinary unsent
   work guards remain required at preparation time. Missing services remain

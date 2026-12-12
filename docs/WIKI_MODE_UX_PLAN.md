@@ -30,7 +30,7 @@ Major upgrade slice implemented on 2026-07-10:
 - Activity now combines the task description, current page context, link/file
   capture, material list, and `Start building` action. Persisted imports remain
   in the selected book and are submitted as explicit request context.
-- Inbox remains an optional reusable material library rather than a required
+- Inbox remains an optional reusable material library instead of a required
   stop before starting book work.
 - Review is a dedicated decision surface with proposal context, an optional
   note, and adjacent accept/reject actions.
@@ -47,9 +47,9 @@ Major upgrade slice implemented on 2026-07-10:
 Still planned:
 
 - model page-specific provenance relationships instead of linking to book-wide
-  Activity and Review;
+  Activity and Review.
 - complete the guided book-creation flow so its Advanced setup is never needed
-  for a supported default pattern;
+  for a supported default pattern.
 - automate the full browser UX lane against the canonical seeded fixture and
   native bundle across all required viewports.
 
@@ -75,7 +75,7 @@ This creates three problems:
    review, and publishing at the same time.
 2. Technical status looks urgent even when it does not block the user's task.
 3. Forward and backward Wiki workflows are split across surfaces named after
-   subsystems rather than user intentions.
+   subsystems instead of user intentions.
 
 Existing `.quiet-*` CSS rules reduce some immediate noise, but hiding isolated
 elements is not a complete information architecture. Hidden data should be
@@ -90,14 +90,14 @@ knowledge.
 
 Their core jobs are:
 
-- open a book and continue where they stopped;
-- read a page without surrounding operational noise;
-- capture a note, URL, image, or file;
-- turn captured material into a durable Wiki page;
-- ask the system to research, organize, or update knowledge;
-- see whether work is waiting, in progress, completed, or needs attention;
-- review a proposed change and understand its sources;
-- trace a published result backward to evidence and history;
+- open a book and continue where they stopped.
+- read a page without surrounding operational noise.
+- capture a note, URL, image, or file.
+- turn captured material into a durable Wiki page.
+- ask the system to research, organize, or update knowledge.
+- see whether work is waiting, in progress, completed, or needs attention.
+- review a proposed change and understand its sources.
+- trace a published result backward to evidence and history.
 - recover safely from a failed save or unavailable background service.
 
 Operators and developers are secondary users. Their diagnostics must remain
@@ -161,7 +161,7 @@ Product names can remain in About, diagnostics, and technical documentation.
 
 Healthy background state is silent. Show status when work is actively running,
 when the user requested feedback, or when action is required. A compact task
-indicator can show `Working`, `Ready for review`, or `Needs attention`; it should
+indicator can show `Working`, `Ready for review`, or `Needs attention`, it should
 not continuously report connectivity, process health, or queue counters.
 
 ### 6. Evidence Without Anxiety
@@ -182,10 +182,10 @@ in expandable details.
 
 Keep `Desk`, `Wiki`, and `Code` as the stable product-mode switcher. In Wiki:
 
-- show the current book name and a book switcher;
-- remove routine connection and sync text from the title bar;
-- show a compact attention indicator only for active or blocked work;
-- place global search and the command palette in predictable locations;
+- show the current book name and a book switcher.
+- remove routine connection and sync text from the title bar.
+- show a compact attention indicator only for active or blocked work.
+- place global search and the command palette in predictable locations.
 - preserve the selected book and page when switching modes.
 
 ### Wiki Navigation
@@ -208,13 +208,13 @@ the normal Wiki navigation.
 
 The document surface should contain:
 
-- a restrained tab or breadcrumb for location;
-- the page title and content;
-- a primary `Edit` action when the page is editable;
+- a restrained tab or breadcrumb for location.
+- the page title and content.
+- a primary `Edit` action when the page is editable.
 - a clear save state only while editing: `Unsaved`, `Saving`, `Saved`, or
-  `Could not save`;
+  `Could not save`.
 - an overflow menu for Favorite, Open original, Reveal in Desk, and other
-  secondary actions;
+  secondary actions.
 - a collapsible `Sources and history` panel for provenance and backward runs.
 
 Do not show raw paths, renderer names, source-layer labels, or a `Command` button
@@ -225,15 +225,15 @@ in the always-visible toolbar.
 Merge the user-relevant parts of Town requests, Runs, progress, and events into
 one task-oriented surface:
 
-- one composer for the requested outcome and attached links/files;
-- a visible, removable list of book-owned materials and current page context;
-- one `Start building` action that submits those material paths with the task;
-- task title or first meaningful prompt line;
-- book and optional page context;
+- one composer for the requested outcome and attached links/files.
+- a visible, removable list of book-owned materials and current page context.
+- one `Start building` action that submits those material paths with the task.
+- task title or first meaningful prompt line.
+- book and optional page context.
 - state: `Waiting`, `Working`, `Ready for review`, `Completed`, or
-  `Needs attention`;
-- a plain-language progress summary;
-- result links after completion;
+  `Needs attention`.
+- a plain-language progress summary.
+- result links after completion.
 - `Cancel`, `Retry`, or `Review` only when applicable.
 
 Runtime events, run IDs, counts, and logs are available from `Details`, with a
@@ -241,16 +241,16 @@ second step to `Diagnostics` for process-level information.
 
 ### Review Surface
 
-Review should be a dedicated decision workflow rather than a small panel inside
+Review should be a dedicated decision workflow instead of a small panel inside
 Settings. It should show:
 
-- what is proposed;
-- why it changed;
-- the affected page;
-- sources used;
-- a readable diff;
-- `Accept`, `Request changes`, and `Reject` actions;
-- an optional note close to the decision controls;
+- what is proposed.
+- why it changed.
+- the affected page.
+- sources used.
+- a readable diff.
+- `Accept`, `Request changes`, and `Reject` actions.
+- an optional note close to the decision controls.
 - decision history after completion.
 
 The review view is the main backward-run entry point.
@@ -260,9 +260,9 @@ The review view is the main backward-run entry point.
 Keep Inbox as an optional reusable material library with simple capture
 language:
 
-- `New note` with title and body;
-- `Add link` and `Add files` as secondary modes or a compact segmented control;
-- one preview, shown only on request or beside the editor when space allows;
+- `New note` with title and body.
+- `Add link` and `Add files` as secondary modes or a compact segmented control.
+- one preview, shown only on request or beside the editor when space allows.
 - no `safe writes`, staging terminology, local intake labels, or duplicate load
   controls in the primary view.
 
@@ -288,11 +288,11 @@ configuration JSON, and portable-app exports under `Advanced setup`.
 Settings contains user preferences and book behavior. Diagnostics is a separate
 subpage with an explicit technical warning and copy/export actions. It owns:
 
-- daemon lifecycle and supervision;
-- LaunchAgent installation;
-- PID, command, CWD, logs, state and policy files;
-- raw task/run/event identifiers;
-- service health and transport details;
+- daemon lifecycle and supervision.
+- LaunchAgent installation.
+- PID, command, CWD, logs, state and policy files.
+- raw task/run/event identifiers.
+- service health and transport details.
 - registry and path ownership information.
 
 Diagnostics must not be required to complete a normal forward or backward run.
@@ -323,7 +323,7 @@ Open published page or result
   -> revise, request follow-up, or record a review decision
 ```
 
-The backward path must be available from the content itself; users should not
+The backward path must be available from the content itself, users should not
 need to know that evidence is stored under `raw/analysis-runs` or a product home.
 
 ## Surface-Level Change Map
@@ -368,10 +368,10 @@ accessible, and which existing behaviors must not regress.
 
 - Replace single-letter activity glyphs with the existing icon library or
   accessible icon-and-tooltip controls.
-- simplify the title bar and Wiki navigation;
-- make Library, Search, and Inbox the default visible destinations;
-- consolidate secondary document commands into an overflow menu;
-- implement explicit editor save states and unsaved-change protection;
+- simplify the title bar and Wiki navigation.
+- make Library, Search, and Inbox the default visible destinations.
+- consolidate secondary document commands into an overflow menu.
+- implement explicit editor save states and unsaved-change protection.
 - add `Sources and history` as a stable document action.
 
 Exit gate: a user can open, read, edit, and save a Wiki page without seeing
@@ -393,7 +393,7 @@ Diagnostics or reading an internal identifier.
 ### Phase 3: Capture, Search, And Creation Cleanup
 
 - Simplify Inbox into note, link, and file capture modes.
-- Remove source-layer badges and raw paths from default search results; retain
+- Remove source-layer badges and raw paths from default search results, retain
   book, title, useful snippet, and a user-facing type when needed.
 - Rebuild book creation as a short guided flow with optional Advanced setup.
 - Move portable exports and implementation configuration out of ordinary Wiki
@@ -441,11 +441,11 @@ Open Wiki on a seeded book and read `wiki/index.md`.
 
 Assert:
 
-- the book, page title, and page body dominate the first viewport;
-- Library, Search, and Inbox are immediately understandable;
+- the book, page title, and page body dominate the first viewport.
+- Library, Search, and Inbox are immediately understandable.
 - no PID, CWD, tick, daemon, dispatch, run ID, raw path, renderer, source layer,
-  or registry text appears in the ordinary view;
-- one clear `Edit` action is available for editable Markdown;
+  or registry text appears in the ordinary view.
+- one clear `Edit` action is available for editable Markdown.
 - no black background or low-contrast fallback appears before or after loading.
 
 ### UX E2E 2: Focused Markdown Edit
@@ -455,10 +455,10 @@ unsaved draft.
 
 Assert:
 
-- edit mode exposes only editing-related primary actions;
-- save state progresses through user-facing states without raw host messages;
-- failed save preserves the draft and offers retry;
-- navigation does not silently discard unsaved content;
+- edit mode exposes only editing-related primary actions.
+- save state progresses through user-facing states without raw host messages.
+- failed save preserves the draft and offers retry.
+- navigation does not silently discard unsaved content.
 - the saved file and preview contain the exact final text.
 
 ### UX E2E 3: Capture To Accepted Knowledge
@@ -467,10 +467,10 @@ Create an Inbox note, promote it to a Wiki proposal, review it, and accept it.
 
 Assert:
 
-- capture uses note/link/file language rather than staging or safe-write terms;
-- the task has a human title and plain-language state;
-- the review explains page, change, and sources before asking for a decision;
-- acceptance writes the expected Wiki content and durable decision record;
+- capture uses note/link/file language instead of staging or safe-write terms.
+- the task has a human title and plain-language state.
+- the review explains page, change, and sources before asking for a decision.
+- acceptance writes the expected Wiki content and durable decision record.
 - internal paths remain absent until Details is opened.
 
 ### UX E2E 4: Task To Result
@@ -480,10 +480,10 @@ complete it.
 
 Assert:
 
-- the UI says Waiting, Working, Ready for review, or Completed as appropriate;
-- only the current task creates a visible progress indicator;
-- result links open in the selected book without switching to Code;
-- raw events and IDs are hidden by default but available in Details;
+- the UI says Waiting, Working, Ready for review, or Completed as appropriate.
+- only the current task creates a visible progress indicator.
+- result links open in the selected book without switching to Code.
+- raw events and IDs are hidden by default but available in Details.
 - reload preserves the task and result state.
 
 ### UX E2E 5: Backward Provenance
@@ -493,10 +493,10 @@ task result, and original source.
 
 Assert:
 
-- each step has a human title and relationship label;
-- the user never has to navigate a filesystem path manually;
-- the selected book remains stable;
-- source evidence is read-only;
+- each step has a human title and relationship label.
+- the user never has to navigate a filesystem path manually.
+- the selected book remains stable.
+- source evidence is read-only.
 - a follow-up or revision can be started from the provenance view.
 
 ### UX E2E 6: Review Decisions
@@ -505,10 +505,10 @@ Accept one proposal, request changes on another, and reject a third.
 
 Assert:
 
-- decision actions are adjacent to the diff and note field;
-- destructive or rejecting actions require clear intent;
-- completed decisions leave readable history;
-- rejected content does not alter the accepted Wiki page;
+- decision actions are adjacent to the diff and note field.
+- destructive or rejecting actions require clear intent.
+- completed decisions leave readable history.
+- rejected content does not alter the accepted Wiki page.
 - pending-review count clears only after durable success.
 
 ### UX E2E 7: Background Service Unavailable
@@ -517,10 +517,10 @@ Run Wiki with MoonTown and MoonClaw unavailable.
 
 Assert:
 
-- reading, local editing, Inbox, Search, and generated preview still work;
-- no daemon error dominates the shell;
-- task creation explains that background work is unavailable and offers retry;
-- `View diagnostics` reveals the bounded technical reason;
+- reading, local editing, Inbox, Search, and generated preview still work.
+- no daemon error dominates the shell.
+- task creation explains that background work is unavailable and offers retry.
+- `View diagnostics` reveals the bounded technical reason.
 - restoring the service recovers without a full application restart.
 
 ### UX E2E 8: Diagnostics Disclosure
@@ -529,10 +529,10 @@ Start from the default Wiki surface and open Diagnostics deliberately.
 
 Assert:
 
-- no diagnostics content exists in the ordinary accessibility tree;
-- Settings requires an explicit navigation action to reach Diagnostics;
+- no diagnostics content exists in the ordinary accessibility tree.
+- Settings requires an explicit navigation action to reach Diagnostics.
 - PID, command, CWD, logs, policy files, supervision, and LaunchAgent controls
-  appear only there;
+  appear only there.
 - closing Diagnostics returns focus and context to the originating surface.
 
 ### UX E2E 9: Search Clarity
@@ -541,9 +541,9 @@ Search across Wiki pages, Inbox notes, original sources, reviews, and results.
 
 Assert:
 
-- results lead with title, book, useful type, and bounded snippet;
-- paths and internal source layers are hidden in default rows;
-- opening Details reveals provenance when relevant;
+- results lead with title, book, useful type, and bounded snippet.
+- paths and internal source layers are hidden in default rows.
+- opening Details reveals provenance when relevant.
 - keyboard selection, empty query, no results, large results, and failure states
   remain understandable.
 
@@ -554,25 +554,25 @@ tablet, and desktop widths using keyboard-only and touch-sized controls.
 
 Assert:
 
-- no overlapping, clipping, horizontal page scroll, or hidden final action;
-- navigation collapses predictably and restores context;
-- focus order follows visual order and focus is always visible;
-- icon controls have accessible names and tooltips;
+- no overlapping, clipping, horizontal page scroll, or hidden final action.
+- navigation collapses predictably and restores context.
+- focus order follows visual order and focus is always visible.
+- icon controls have accessible names and tooltips.
 - long page titles, book names, filenames, and translated text wrap safely.
 
 ## Unit And Integration Coverage
 
 Add focused MoonBit tests for:
 
-- internal-to-user task state projection;
-- status-by-exception rules;
-- vocabulary mapping and fallback copy;
-- Primary, Details, and Diagnostics visibility decisions;
-- navigation state and return-focus behavior;
-- editor save-state transitions and unsaved-draft protection;
-- provenance chain ordering and missing-link states;
-- review actions and durable-success gating;
-- diagnostics redaction and bounded output;
+- internal-to-user task state projection.
+- status-by-exception rules.
+- vocabulary mapping and fallback copy.
+- Primary, Details, and Diagnostics visibility decisions.
+- navigation state and return-focus behavior.
+- editor save-state transitions and unsaved-draft protection.
+- provenance chain ordering and missing-link states.
+- review actions and durable-success gating.
+- diagnostics redaction and bounded output.
 - responsive class/state selection where represented in the model.
 
 Existing route and filesystem security tests remain mandatory. The UX change
@@ -581,7 +581,7 @@ mode-boundary behavior.
 
 ## Success Metrics
 
-Use these as release gates rather than aesthetic aspirations:
+Use these as release gates instead of aesthetic aspirations:
 
 - Zero runtime implementation terms in the default reading and editing views,
   measured against the blocked vocabulary in UX E2E 1.

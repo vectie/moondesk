@@ -29,13 +29,13 @@ explain the interface.”
   outcome, owner evidence, single-step controls, Packs and Book context/drop.
 - 35 JavaScript tests passed: locale boundaries, coding comparison behavior
   and suggestion generation.
-- Production frontend built; installed resources updated in
-  `/Applications/MoonDesk.app`; ad hoc signature verified.
+- Production frontend built, installed resources updated in
+  `/Applications/MoonDesk.app`, ad hoc signature verified.
 - Inspected the actual packaged Book composer, Flow empty state, Packs
   collaboration drawer and Code comparison. Browser geometry confirmed both
   Code header sections are 40px high and the selected panel label is unclipped.
 - Suggestion collapse/reopen verified through UI. Existing chats were opened
-  for inspection; no new execution or comparison was submitted.
+  for inspection, no new execution or comparison was submitted.
 
 Screenshots are in `docs/design/visual-alignment-20261028/`. This pass verifies
 the named desktop surfaces in Chinese, plus locale regression checks. It does
@@ -62,7 +62,7 @@ content boundaries. No files were renamed, no model task was sent, and no review
 discussion or settings record was saved during visual inspection.
 
 For future UI passes, `MOONDESK_API_ORIGIN` can point the existing Vite development
-server at the installed backend (4201); production packaging retains the same
+server at the installed backend (4201), production packaging retains the same
 API routes. This allows visual iteration before the production bundle is built.
 
 The second-round production build was installed into `/Applications/MoonDesk.app`

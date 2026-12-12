@@ -8,19 +8,19 @@ This document records the document, data, artifact, shared-work and calendar imp
 
 Open **Document tools → Results**. A result groups its run, output files and originating conversation. Background document results are loaded across the selected MoonBook, and the latest completed run of each Code schedule appears alongside ordinary work.
 
-- Filter by **All results**, **Unread**, or **Needs attention**; search a title, summary or output filename.
+- Filter by **All results**, **Unread**, or **Needs attention**, search a title, summary or output filename.
 - Open an output file in the current workspace or return to its document/Code conversation.
 - **Add to task** adds the result summary and output paths to the shared contextual composer.
 - **Export result** creates a readable HTML work package.
 - **Mark read** records the viewed result revision in this browser. A changed result becomes unread again.
 
-The Code schedule owner currently retains its latest result, so this inbox does not claim to reconstruct the complete historical Code run archive. Read receipts are local to the browser; the underlying work and document results are server-owned.
+The Code schedule owner currently retains its latest result, so this inbox does not claim to reconstruct the complete historical Code run archive. Read receipts are local to the browser, the underlying work and document results are server-owned.
 
 ### Edit and discuss a spreadsheet
 
 Open an XLSX in the document workspace. Its populated cells now appear in a labelled grid with sheet tabs, sticky row/column headings, selected-cell highlighting and a formula/value toggle. Selecting a cell invokes the existing Office item editor and its existing save/review flow.
 
-**Export visible grid as CSV** exports the displayed populated-row/populated-column projection with CSV quoting. The preview preserves cell addresses and sheet identity; it does not invent missing cells or claim Excel layout/chart/pivot fidelity. The original Office package export remains available through the existing editor.
+**Export visible grid as CSV** exports the displayed populated-row/populated-column projection with CSV quoting. The preview preserves cell addresses and sheet identity, it does not invent missing cells or claim Excel layout/chart/pivot fidelity. The original Office package export remains available through the existing editor.
 
 ### Write and revise a note
 
@@ -63,7 +63,7 @@ Open **Document tools → Book room**, enter a display name and start in **Gener
 - Attach the selected document and navigate back to it.
 - **Add to task** sends a discussion into the shared task context.
 
-Messages, channels, replies and reactions persist in MoonDesk. Presence expires after 45 seconds; the visible room refreshes every five seconds. Drafts remain in the current browser session when switching channels or retrying a message.
+Messages, channels, replies and reactions persist in MoonDesk. Presence expires after 45 seconds, the visible room refreshes every five seconds. Drafts remain in the current browser session when switching channels or retrying a message.
 
 The room connects people using the same MoonDesk server and MoonBook. It does not create external invitations, hosted public share links, live collaborative document cursors, or independently executing multi-user agent chats. A display name is a collaboration label, not an account identity system.
 
@@ -76,15 +76,15 @@ Open Code's scheduled-work panel. The enhanced interface offers a seven-day cale
 - Edit, pause/resume, **Run now**, remove future runs, or open the resulting Code conversation.
 - See the latest completion status and time.
 
-MoonTown owns these schedules, including dispatch and persistence; MoonClaw remains the Code execution owner. Daily/weekday/weekly schedules use their saved IANA timezone and OS timezone data to retain wall-clock time across daylight-saving changes. Weekly tasks repeat on the start date's weekday. A manual run preserves the original calendar anchor. Interval schedules retain their existing behavior of measuring from the prior run's completion.
+MoonTown owns these schedules, including dispatch and persistence, MoonClaw remains the Code execution owner. Daily/weekday/weekly schedules use their saved IANA timezone and OS timezone data to retain wall-clock time across daylight-saving changes. Weekly tasks repeat on the start date's weekday. A manual run preserves the original calendar anchor. Interval schedules retain their existing behavior of measuring from the prior run's completion.
 
-Removing a schedule leaves its conversation available. A running schedule can be paused, and editing/removal becomes available after the active run finishes. The calendar is a projection of upcoming work; runtime availability and execution duration still affect actual completion.
+Removing a schedule leaves its conversation available. A running schedule can be paused, and editing/removal becomes available after the active run finishes. The calendar is a projection of upcoming work, runtime availability and execution duration still affect actual completion.
 
 ### Keep review dates and reminders with the book
 
 Open **Document tools → Calendar**. Create an event with title, notes, start/end, related file and reminder. Choose once/daily/weekdays/weekly recurrence. The agenda shows the next two weeks and allows editing/removing events or opening their related work.
 
-MoonDesk displays an inline reminder while that book calendar is open. **Enable desktop reminders** requests the browser's notification permission. **Export to calendar** downloads an `.ics` event with recurrence and a `VALARM`; importing that event into a calendar app provides its reminders when MoonDesk is closed. Exporting does not claim to install a calendar event automatically or provide closed-app MoonDesk delivery.
+MoonDesk displays an inline reminder while that book calendar is open. **Enable desktop reminders** requests the browser's notification permission. **Export to calendar** downloads an `.ics` event with recurrence and a `VALARM`, importing that event into a calendar app provides its reminders when MoonDesk is closed. Exporting does not claim to install a calendar event automatically or provide closed-app MoonDesk delivery.
 
 ## Implementation map
 
@@ -108,7 +108,7 @@ MoonDesk displays an inline reminder while that book calendar is open. **Enable 
 - MoonTown `code_schedules` native tests pass: 12/12, including durable edit/one-off/run-now/delete behavior, weekday weekend skipping, DST wall-clock preservation and manual-run anchor preservation.
 - MoonTown targeted native typecheck and interface generation succeed. The public interface changes are the new calendar/edit APIs and optional backward-compatible schedule fields.
 - New MoonDesk native tests cover room projection/presence, reaction toggling, calendar event fields and artifact template semantics. The parent integration pass owns their final execution and formatting. Earlier native package checks found no errors in the room/review/artifact implementation but were blocked by unrelated/in-progress package test errors.
-- Full integrated browser interaction and visual verification are still required in the parent task; these test results are not a claim that every new surface has been exercised in a running application.
+- Full integrated browser interaction and visual verification are still required in the parent task, these test results are not a claim that every new surface has been exercised in a running application.
 
 ### Local running-server verification
 
@@ -118,10 +118,10 @@ On the isolated loopback server `http://127.0.0.1:4397`, only the `Coding-demo` 
 - Posted typing/presence and confirmed the active participant in the room response.
 - Created **Product check: review the result bundle**, a weekday event in `Asia/Shanghai` with a 15-minute reminder and `README.md` context. A fresh GET retained the event fields.
 - Confirmed the workspace-wide automation result endpoint responds for this fixture. Its empty state did not provide live populated-result evidence.
-- The real server returned timestamps as numeric millisecond strings. Room/result date display now normalizes that representation; a regression test also covers second timestamps and ISO strings.
+- The real server returned timestamps as numeric millisecond strings. Room/result date display now normalizes that representation, a regression test also covers second timestamps and ISO strings.
 
 These checks establish live API behavior and read-after-write persistence, not restart recovery or browser interaction. The fixture data remains available for the parent's visual verification.
 
 ## Remaining comparison scope
 
-Within these document/shared-work areas, the largest remaining capabilities are full Office fidelity, true WYSIWYG note editing, external/public sharing and invitations, live collaborative document editing, cross-device result read receipts, historical Code schedule run retention, and closed-app MoonDesk event notifications. The delivered features intentionally describe their actual behavior in the interface rather than claiming those broader capabilities.
+Within these document/shared-work areas, the largest remaining capabilities are full Office fidelity, true WYSIWYG note editing, external/public sharing and invitations, live collaborative document editing, cross-device result read receipts, historical Code schedule run retention, and closed-app MoonDesk event notifications. The delivered features intentionally describe their actual behavior in the interface instead of claiming those broader capabilities.

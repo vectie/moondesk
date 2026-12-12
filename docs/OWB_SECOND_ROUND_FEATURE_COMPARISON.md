@@ -10,15 +10,15 @@ Implementation status updated: 2026-09-04
 
 This is the second feature comparison between MoonDesk/MoonBook and the local
 Open WebUI (`../owb`) checkout. It deliberately evaluates complete user
-workflows rather than hardening work. RBAC, SSO, storage engines, telemetry,
+workflows instead of hardening work. RBAC, SSO, storage engines, telemetry,
 deployment topology, stricter validation, and similar operational controls are
 outside this comparison.
 
 The comparison baseline was:
 
-- MoonDesk `main` at `153c8060`, clean and synchronized with `github/main`;
+- MoonDesk `main` at `153c8060`, clean and synchronized with `github/main`.
 - OWB `main` at `2a960a59f`, clean and synchronized with `origin/main`, with
-  the `0.11.3` changelog at its head;
+  the `0.11.3` changelog at its head.
 - MoonBook `main` at `b4ae568` plus a substantial local working tree containing
   the portable-agent and evolution implementation. Those MoonBook changes are
   counted as local capability, not as a released or remotely committed feature.
@@ -27,10 +27,10 @@ Primary evidence:
 
 - `../owb/README.md`, especially Models and Agents, Notes, Channels, Memory,
   Calendar, Automations, Artifacts, retrieval, image generation, and multi-model
-  conversations;
-- `../owb/CHANGELOG.md`, especially the `0.11.0`–`0.11.3` user workflows;
+  conversations.
+- `../owb/CHANGELOG.md`, especially the `0.11.0`–`0.11.3` user workflows.
 - `PRODUCT_CONTRACT.md`, `WORKSPACE_FEATURES.md`, and
-  `AGENT_WORKSPACE_EVOLUTION.md` in this repository;
+  `AGENT_WORKSPACE_EVOLUTION.md` in this repository.
 - `../moonbook/docs/PORTABLE_EVOLVING_AGENT.md` and the local
   `../moonbook/agent/` package.
 
@@ -107,12 +107,12 @@ The delivered commits are:
 The implementation follows a functional-core, imperative-shell split:
 
 - pure projections calculate agent passports, agenda groups, learning counts,
-  recipe requirements, and alternative-version context;
-- request handlers validate boundaries and perform the minimum durable I/O;
-- durable writes use explicit product-owned records and atomic replacement;
-- UI code consumes typed projections and sends ordinary user decisions;
+  recipe requirements, and alternative-version context.
+- request handlers validate boundaries and perform the minimum durable I/O.
+- durable writes use explicit product-owned records and atomic replacement.
+- UI code consumes typed projections and sends ordinary user decisions.
 - accepted learning is distinct from proposed learning, so observation never
-  silently changes future agent behavior;
+  silently changes future agent behavior.
 - Wiki chat continues to route to the general MoonClaw agent. These workflows
   do not enter MoonCode or expose model, reasoning, prompt, tool, or terminal
   controls.
@@ -122,21 +122,21 @@ The implementation follows a functional-core, imperative-shell split:
 The delivered slice was checked at the pure-model, HTTP, persistence, UI-state,
 bundle, and production-build boundaries:
 
-- MoonDesk native tests: 451 passing;
-- MoonDesk JavaScript tests: 115 passing;
-- nested Rabbita Desk tests: 580 JavaScript and 451 native passing;
-- workspace feature tests: 17 passing;
-- internationalization contract tests: 6 passing;
-- MoonCode developer-tool contract tests: 9 passing;
-- production bundle-cap tests: 2 passing;
+- MoonDesk native tests: 451 passing.
+- MoonDesk JavaScript tests: 115 passing.
+- nested Rabbita Desk tests: 580 JavaScript and 451 native passing.
+- workspace feature tests: 17 passing.
+- internationalization contract tests: 6 passing.
+- MoonCode developer-tool contract tests: 9 passing.
+- production bundle-cap tests: 2 passing.
 - isolated 240-message workspace projection benchmark: 82.6 ms against a
-  350 ms ceiling;
+  350 ms ceiling.
 - production UI build completed with the workspace feature code retained as a
-  lazy-loaded chunk;
+  lazy-loaded chunk.
 - Living Artifact browser journey passed create, isolated open, hydrate,
-  add-item, toggle-item, revision, persistence, and generated-shell checks;
+  add-item, toggle-item, revision, persistence, and generated-shell checks.
 - source-subscription browser journey passed creation, durable cadence/rule
-  projection, honest `needs_setup` state, retry, and general-agent routing;
+  projection, honest `needs_setup` state, retry, and general-agent routing.
 - Review Room browser journey passed assigned discussion creation, pinning,
   participant projection, general-agent routing, and review-package content.
 - multimodal browser journey passed screenshot paste, real PNG signature and
@@ -145,7 +145,7 @@ bundle, and production-build boundaries:
 
 An earlier concurrent benchmark run measured 362.4 ms while multiple build and
 test processes competed for the same machine. Subsequent isolated runs measured
-117.2 ms and 82.6 ms. This is recorded as test-host contention rather than
+117.2 ms and 82.6 ms. This is recorded as test-host contention instead of
 hidden as a product regression.
 
 The remaining acceptance journeys below are therefore a roadmap, not a claim
@@ -192,18 +192,18 @@ outcome.
 ### 1. Agent Library and Agent Passport
 
 The existing Packs home is the correct discovery location. Add an **Agents**
-section beside applications and templates; do not add it to the document chat.
+section beside applications and templates, do not add it to the document chat.
 
 An Agent Passport should show:
 
-- the outcome the agent helps produce;
-- example tasks and example deliverables;
-- accepted knowledge domains and source expectations;
-- capabilities expressed in user language;
-- supported document types and applications;
-- standing work the agent can perform;
-- current version, recent changes, and available update;
-- evaluation summaries and known limitations;
+- the outcome the agent helps produce.
+- example tasks and example deliverables.
+- accepted knowledge domains and source expectations.
+- capabilities expressed in user language.
+- supported document types and applications.
+- standing work the agent can perform.
+- current version, recent changes, and available update.
+- evaluation summaries and known limitations.
 - the MoonBook that will be created or updated.
 
 Primary journey:
@@ -224,22 +224,22 @@ Users should never need to know those command names.
 
 Ownership:
 
-- MoonBook: passport data, bundle lifecycle, version history, and durable agent;
-- MoonDesk: discovery, preview, install/update/rollback presentation;
-- MoonGate: optional evaluation summaries;
+- MoonBook: passport data, bundle lifecycle, version history, and durable agent.
+- MoonDesk: discovery, preview, install/update/rollback presentation.
+- MoonGate: optional evaluation summaries.
 - MoonClaw: first-run conversation and task execution.
 
 ### 2. Reusable task recipes
 
 OWB chat variables demonstrate that an agent workflow often needs a small,
 repeatable set of inputs. MoonSuite should express this through owner-defined
-schemas rather than prompt variables.
+schemas instead of prompt variables.
 
 Examples:
 
-- Prepare a board report: period, audience, source set, tone, and output;
-- Review a contract: jurisdiction, review goal, risk focus, and deadline;
-- Track a research topic: sources, cadence, material-change rule, and output;
+- Prepare a board report: period, audience, source set, tone, and output.
+- Review a contract: jurisdiction, review goal, risk focus, and deadline.
+- Track a research topic: sources, cadence, material-change rule, and output.
 - Produce a presentation: audience, duration, brand source, and slide count.
 
 The recipe appears as a compact form generated from the owning pack or
@@ -265,16 +265,16 @@ choose agent or template
 
 ### 3. Teach this book and Learning Review
 
-MoonBook should improve through normal user feedback rather than making people
+MoonBook should improve through normal user feedback instead of making people
 edit raw prompts or skill files.
 
 Message and document-change actions gain **Remember this** and
 **Teach this book**. The resulting card explains which kind of change is being
 proposed:
 
-- preference: terminology, tone, names, or formatting convention;
-- knowledge: an accepted fact with its source and scope;
-- procedure: a repeatable method learned from a correction;
+- preference: terminology, tone, names, or formatting convention.
+- knowledge: an accepted fact with its source and scope.
+- procedure: a repeatable method learned from a correction.
 - capability: a versioned behavior that requires evaluation before adoption.
 
 Primary journey:
@@ -295,10 +295,10 @@ show only a small confirmation or an actionable question.
 
 Ownership:
 
-- MoonDesk: teach action and Learning Review UI;
-- Bookkeeper: classification, evidence, adoption, and rollback;
-- MoonBook: durable learned knowledge/procedures/capability versions;
-- MoonClaw: candidate generation and replay on examples;
+- MoonDesk: teach action and Learning Review UI.
+- Bookkeeper: classification, evidence, adoption, and rollback.
+- MoonBook: durable learned knowledge/procedures/capability versions.
+- MoonClaw: candidate generation and replay on examples.
 - MoonGate: comparison evidence when needed.
 
 ### 4. Work Agenda
@@ -308,12 +308,12 @@ think in dates, deadlines, meetings, reminders, and expected results.
 
 Work Agenda combines:
 
-- one-time reminders and delayed follow-ups;
-- recurring MoonTown work;
-- document and review deadlines;
-- expected deliverable dates;
-- upcoming source checks;
-- completed and failed runs;
+- one-time reminders and delayed follow-ups.
+- recurring MoonTown work.
+- document and review deadlines.
+- expected deliverable dates.
+- upcoming source checks.
+- completed and failed runs.
 - links to the conversation, document, review, and artifact produced by a run.
 
 It should offer agenda, week, and month views without becoming a general
@@ -326,9 +326,9 @@ warning, failure, or required decision generates a notification.
 
 Ownership:
 
-- MoonTown: schedules, occurrences, reminders, and result linkage;
-- MoonDesk: agenda and conversational scheduling UX;
-- MoonClaw: interpretation of natural-language scheduling requests;
+- MoonTown: schedules, occurrences, reminders, and result linkage.
+- MoonDesk: agenda and conversational scheduling UX.
+- MoonClaw: interpretation of natural-language scheduling requests.
 - MoonBook: portable standing-work intent and accepted outcomes.
 
 ## P1 feature definitions
@@ -340,16 +340,16 @@ document, or deliverable.
 
 A Review Room provides:
 
-- invited people and participating agents;
-- document-anchored threads for pages, paragraphs, cells, and slide objects;
-- replies, mentions, reactions, pinned decisions, assignments, and unread state;
-- a decision summary linked to accepted/rejected document changes;
+- invited people and participating agents.
+- document-anchored threads for pages, paragraphs, cells, and slide objects.
+- replies, mentions, reactions, pinned decisions, assignments, and unread state.
+- a decision summary linked to accepted/rejected document changes.
 - a quiet agent presence that responds when mentioned and otherwise posts only
   results or actionable warnings.
 
 The document remains in the existing viewer and the room opens from Review.
 MoonFlow owns live presence, unread delivery, delegation, and conflict
-resolution; MoonDesk renders the user experience.
+resolution, MoonDesk renders the user experience.
 
 ### 6. Try another version
 
@@ -374,11 +374,11 @@ dashboard, or intake form and receive an interactive artifact beside the chat.
 
 Living artifacts should:
 
-- retain book-scoped data across conversations;
-- accept direct user edits and chat-directed updates;
-- cite their source material;
-- appear in Find & Add and synthesis;
-- export to the appropriate Office format when possible;
+- retain book-scoped data across conversations.
+- accept direct user edits and chat-directed updates.
+- cite their source material.
+- appear in Find & Add and synthesis.
+- export to the appropriate Office format when possible.
 - optionally become a portable app inside the MoonBook agent.
 
 This is the user-facing bridge between generated files and reusable pack
@@ -391,12 +391,12 @@ playground.
 
 Complete journeys include:
 
-- paste a screenshot and ask a question about it;
-- photograph a whiteboard and create an editable action plan;
-- record a voice note and insert a structured summary into the open document;
-- select an image in DOCX/PPTX and request a replacement or edit;
+- paste a screenshot and ask a question about it.
+- photograph a whiteboard and create an editable action plan.
+- record a voice note and insert a structured summary into the open document.
+- select an image in DOCX/PPTX and request a replacement or edit.
 - generate a chart or illustration from cited data and insert it into the
-  document;
+  document.
 - attach the transcript, source media, and generated result as ordinary
   artifacts.
 
@@ -417,7 +417,7 @@ Work Agenda shows the next check and links completed checks to their results.
 
 Start with local folders, websites, feeds, and Git repositories. Cloud Drive,
 OneDrive/SharePoint, Dropbox, Confluence, Notion, Slack, and similar providers
-should arrive through connector capabilities rather than provider-specific
+should arrive through connector capabilities instead of provider-specific
 branches in MoonDesk.
 
 ### 10. Send for review and Share agent
@@ -550,12 +550,12 @@ learning internal product topology:
 ## Features not to copy literally
 
 - A generic model marketplace or model picker in MoonWiki. The user chooses an
-  agent outcome; routing remains behind it.
+  agent outcome, routing remains behind it.
 - A standalone generic Notes product. MoonDesk should deepen the existing
   document workspace instead.
 - A generic Channels clone. Collaboration should be attached to books,
   documents, deliverables, and decisions.
 - Raw skill/prompt editors for ordinary users. Normal corrections should become
-  explainable learning proposals; source-level controls remain in MoonCode.
+  explainable learning proposals, source-level controls remain in MoonCode.
 - A separate media playground. Voice, images, and video should enter through
   the current task or document.
