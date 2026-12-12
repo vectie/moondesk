@@ -482,6 +482,9 @@ type PackAppCatalog
 type PackAppRecord
 
 #derive(Eq)
+type PackCatalogState
+
+#derive(Eq)
 type PackInspection
 
 #derive(@json.FromJson)

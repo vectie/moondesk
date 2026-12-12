@@ -1,4 +1,28 @@
 ///|
+#derive(Eq)
+enum PackCatalogState {
+  Loading
+  Ready
+  Failed(String)
+}
+
+///|
+fn pack_recovery(pack : PackAppRecord) -> String {
+  match pack.status {
+    "workflow_only" => "Workflow only"
+    "configuration_required" => "Start the app service, then check again."
+    "configuration_invalid" =>
+      if pack.configuration_message ==
+        "The pack service identity does not match this workspace and active version." {
+        "Restart the matching app service and retry."
+      } else {
+        "Check the app service configuration, then check again."
+      }
+    _ => "App unavailable"
+  }
+}
+
+///|
 fn pack_status_label(status : String) -> String {
   match status {
     "configured" => "Ready"
@@ -41,6 +65,7 @@ fn pack_inspect_button(
   let active = model.pack_inspection == Some(inspection)
   button(
     class="moon-icon-button pack-inspect-button " + state_class,
+    title=label,
     attrs=@html.Attrs::build()
       .data_set("pack-inspector-trigger", active.to_string())
       .aria_label(label)
@@ -169,20 +194,7 @@ fn render_template_action(
     div(
       class="template-recovery",
       attrs=@html.Attrs::build().role("status").aria_live("polite"),
-      [
-        button(
-          class="primary-button template-start-action",
-          attrs=@html.Attrs::build()
-            .data_set("testid", "template-start-disabled")
-            .data_set("template-id", template.template_id),
-          disabled=true,
-          "Owner unavailable",
-        ),
-        small(
-          pack.configuration_message +
-          " Refresh after the owner service is available.",
-        ),
-      ],
+      [small(pack_recovery(pack))],
     )
   }
 }
@@ -208,8 +220,14 @@ fn render_template_card(
           template.icon,
         ),
         div([
-          h3(template.title),
-          small(pack.display_name + " · " + template.primary_user),
+          h3(
+            attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
+            template.title,
+          ),
+          small(
+            attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
+            pack.display_name + " · " + template.primary_user,
+          ),
         ]),
         span(
           class="template-maturity " +
@@ -217,10 +235,17 @@ fn render_template_card(
           template_maturity_label(template.maturity),
         ),
       ]),
-      p(class="template-summary", template.summary),
+      p(
+        class="template-summary",
+        attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
+        template.summary,
+      ),
       p(class="template-completion", [
         strong("Done when "),
-        span(template.completion_statement),
+        span(
+          attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
+          template.completion_statement,
+        ),
       ]),
       div(class="template-guardrails", [
         span(template_cost_label(template)),
@@ -244,13 +269,12 @@ fn render_template_card(
       },
       div(class="template-card-actions", [
         render_template_action(pack, template),
-        small(
-          class="template-open-boundary",
-          "Opening the owner does not create an instance or start execution.",
-        ),
         details(class="template-details", [
           summary("Requirements and recovery"),
           div([
+            p(
+              "Opening the owner does not create an instance or start execution.",
+            ),
             p([strong("First action: "), span(template.primary_action)]),
             p(
               "\{template.requirements.operations.length()} typed operation(s) · \{template.requirements.schemas.length()} schema(s)",
@@ -305,16 +329,7 @@ fn render_template_catalog(model : Model) -> @rabbita.Html {
         .data_set("testid", "pack-template-catalog")
         .aria_label("New from template"),
       [
-        header(class="pack-section-heading", [
-          div([
-            p(class="eyebrow", "Start with a proven shape"),
-            h2("New from template"),
-            p(
-              "Choose an outcome. MoonDesk shows the limits and opens the owning product; the owner confirms inputs before creating an instance.",
-            ),
-          ]),
-          span("\{cards.length()} available"),
-        ]),
+        header(class="pack-section-heading", [h2("New from template")]),
         div(class="pack-template-grid", cards),
       ],
     )
@@ -339,12 +354,17 @@ fn pack_has_declared_area(pack : PackAppRecord) -> Bool {
 ///|
 fn render_pack_area(pack : PackAppRecord) -> @rabbita.Html {
   if pack_has_declared_area(pack) {
+    let attrs = @html.Attrs::build()
+      .data_set("testid", "pack-area")
+      .data_set("area-id", pack_area_value(pack.area_id))
+      .data_set("area-category", pack_area_value(pack.area_category))
     span(
       class="pack-area-label",
-      attrs=@html.Attrs::build()
-        .data_set("testid", "pack-area")
-        .data_set("area-id", pack_area_value(pack.area_id))
-        .data_set("area-category", pack_area_value(pack.area_category)),
+      attrs=match pack_area_value(pack.area_label) {
+        "Legal" => attrs.data_set("i18n", "pack.legal")
+        "Finance" => attrs.data_set("i18n", "pack.finance")
+        _ => attrs.data_set("i18n-scope", "content")
+      },
       pack_area_value(pack.area_label),
     )
   } else {
@@ -448,22 +468,22 @@ fn render_pack_primary_action(pack : PackAppRecord) -> @rabbita.Html {
       [ui_icon("chevron-right")],
     )
   } else {
-    button(
-      class="moon-icon-button pack-open-action",
-      attrs=@html.Attrs::build()
-        .data_set("testid", "pack-open-disabled")
-        .data_set("pack-id", pack.pack_id)
-        .aria_label(
-          if pack.status == "workflow_only" {
-            "No standalone app"
-          } else {
-            "Open unavailable"
-          },
-        ),
-      disabled=true,
-      [ui_icon("chevron-right")],
-    )
+    @html.nothing
   }
+}
+
+///|
+fn pack_check_button(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
+  button(
+    class="moon-icon-button",
+    title="Check again",
+    attrs=@html.Attrs::build()
+      .data_set("testid", "pack-recheck")
+      .aria_label("Check again"),
+    disabled=model.pack_catalog is Loading,
+    on_click=dispatch(RequestPackApps),
+    [ui_icon("refresh")],
+  )
 }
 
 ///|
@@ -494,13 +514,8 @@ fn render_pack_card(
           div([h2(pack.display_name), render_pack_area(pack)]),
         ]),
       ]),
-      if pack.configuration_message != "" &&
-        pack.configuration_message != "Ready to open" {
-        p(
-          class="pack-configuration-message",
-          attrs=@html.Attrs::build().role("status"),
-          pack.configuration_message,
-        )
+      if pack.status != "configured" || pack.launch_url == "" {
+        p(class="pack-configuration-message", pack_recovery(pack))
       } else {
         @html.nothing
       },
@@ -524,7 +539,12 @@ fn render_pack_card(
             "needs-attention"
           },
         ),
-        render_pack_primary_action(pack),
+        if pack.status == "configuration_invalid" ||
+          pack.status == "configuration_required" {
+          pack_check_button(dispatch, model)
+        } else {
+          render_pack_primary_action(pack)
+        },
       ]),
     ],
   )
@@ -544,11 +564,15 @@ fn render_pack_inspector(
           (
             pack.display_name,
             div(class="pack-advanced-body", [
-              span(
-                class="pack-state-label " + pack_status_class(pack.status),
-                pack_status_label(pack.status),
-              ),
-              small("v" + pack.version + " · " + pack.kind),
+              if pack.status == "configuration_invalid" ||
+                pack.status == "configuration_required" {
+                p(pack_recovery(pack))
+              } else {
+                span(
+                  class="pack-state-label " + pack_status_class(pack.status),
+                  pack_status_label(pack.status),
+                )
+              },
               if pack.description.trim() != "" {
                 p(
                   class="pack-description",
@@ -558,16 +582,13 @@ fn render_pack_inspector(
               } else {
                 @html.nothing
               },
-              ul(class="pack-capability-counts", [
-                li([strong(pack.workflow_count.to_string()), span("workflows")]),
-                li([strong(pack.tool_count.to_string()), span("tools")]),
-                li([
-                  strong(pack.entrypoint_count.to_string()),
-                  span("app surfaces"),
-                ]),
-              ]),
               div(class="pack-detail-actions", [
-                render_pack_primary_action(pack),
+                if pack.status == "configuration_invalid" ||
+                  pack.status == "configuration_required" {
+                  pack_check_button(dispatch, model)
+                } else {
+                  render_pack_primary_action(pack)
+                },
                 button(
                   class="moon-icon-button",
                   title="Pack setup",
@@ -578,14 +599,30 @@ fn render_pack_inspector(
               ]),
               details(class="pack-studio-details", [
                 summary("Technical details"),
+                code("v" + pack.version + " · " + pack.kind),
+                if pack.status != "configured" &&
+                  pack.configuration_message != "" {
+                  p(pack.configuration_message)
+                } else {
+                  @html.nothing
+                },
+                ul(class="pack-capability-counts", [
+                  li([
+                    strong(pack.workflow_count.to_string()),
+                    span("workflows"),
+                  ]),
+                  li([strong(pack.tool_count.to_string()), span("tools")]),
+                  li([
+                    strong(pack.entrypoint_count.to_string()),
+                    span("app surfaces"),
+                  ]),
+                ]),
                 div(class="pack-bridge-line", [
                   render_pack_bridge_status(pack),
                   if pack_bridge_ready(pack) {
                     code(pack_intake_operation_ids(pack).join(", "))
                   } else {
-                    small(
-                      "MoonTown integration is not configured for this pack.",
-                    )
+                    @html.nothing
                   },
                 ]),
               ]),
@@ -651,8 +688,12 @@ fn render_pack_home(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
       section(class="pack-home-hero", [
         div([h1("Packs")]),
         div(class="pack-home-summary", [
-          if model.pack_apps.is_empty() {
-            span(class="pack-load-status", model.pack_apps_status)
+          if model.pack_catalog is Loading {
+            span(
+              class="pack-load-status",
+              attrs=@html.Attrs::build().role("status"),
+              "Loading…",
+            )
           } else {
             @html.nothing
           },
@@ -666,18 +707,39 @@ fn render_pack_home(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
             "chat",
           ),
           pack_inspect_button(dispatch, model, Runtime, "How packs run", "help"),
-          button(
-            class="secondary-button compact-button moon-icon-button",
-            attrs=@html.Attrs::build()
-              .data_set("testid", "pack-home-refresh")
-              .aria_label("Refresh Packs"),
-            on_click=dispatch(RefreshAll),
-            [ui_icon("refresh")],
-          ),
+          if model.pack_catalog is Failed(_) {
+            @html.nothing
+          } else {
+            button(
+              class="secondary-button compact-button moon-icon-button",
+              title="Refresh Packs",
+              attrs=@html.Attrs::build()
+                .data_set("testid", "pack-home-refresh")
+                .aria_label("Refresh Packs"),
+              disabled=model.pack_catalog is Loading,
+              on_click=dispatch(RequestPackApps),
+              [ui_icon("refresh")],
+            )
+          },
         ]),
       ]),
       render_template_catalog(model),
-      if model.pack_apps.is_empty() {
+      if model.pack_catalog is Failed(error) {
+        section(class="pack-home-empty", [
+          strong(
+            attrs=@html.Attrs::build().role("alert"),
+            "Could not load packs.",
+          ),
+          button(
+            class="secondary-button",
+            on_click=dispatch(RequestPackApps),
+            "Retry",
+          ),
+          details([summary("Technical details"), code(error)]),
+        ])
+      } else if model.pack_apps.is_empty() && model.pack_catalog is Loading {
+        @html.nothing
+      } else if model.pack_apps.is_empty() {
         section(class="pack-home-empty", [
           strong("No domain packs are installed"),
           p("Install a pack to add applications and reusable workflows."),
@@ -689,12 +751,7 @@ fn render_pack_home(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
         ])
       } else {
         section(class="pack-app-section", [
-          header(class="pack-section-heading", [
-            div(class="pack-section-title", [
-              h2("Applications"),
-              span(model.pack_apps.length().to_string()),
-            ]),
-          ]),
+          header(class="pack-section-heading", [h2("Applications")]),
           section(
             class="pack-product-grid",
             attrs=@html.Attrs::build().aria_label("Installed MoonSuite packs"),

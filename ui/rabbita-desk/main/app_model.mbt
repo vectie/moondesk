@@ -45,7 +45,8 @@ struct Model {
   workspace_books_root_path : String
   moonsuite_products : Array[MoonSuiteProduct]
   pack_apps : Array[PackAppRecord]
-  pack_apps_status : String
+  pack_catalog : PackCatalogState
+  pack_catalog_generation : Int32
   agent_passports : Array[AgentPassportRecord]
   moonbook_query : String
   show_all_books : Bool
@@ -366,7 +367,8 @@ enum Msg {
   PickLibraryFolder
   LibraryFolderPicked(Result[String, String])
   SelectedLibrary(Result[WorkspaceMetadata, String])
-  LoadedPackApps(Result[PackAppCatalog, String])
+  RequestPackApps
+  LoadedPackApps(Int32, Result[PackAppCatalog, String])
   LoadedSpecialistCatalog(String, Result[SpecialistAgentCatalog, String])
   LoadedMoonFlowCollaboration(
     String,

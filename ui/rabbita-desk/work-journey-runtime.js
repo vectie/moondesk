@@ -137,9 +137,14 @@ export function renderTaskDraft({ draft, workspace, onContinue, onPreset, onKind
 export function installPackWorkspace({ onResults, onAttach, getOrigin, onReturn, onImport }) {
   let surface = null
   let opener = null
-  const close = () => {
+  let catalog = null
+  const close = (restore = true) => {
+    if (!surface) return
+    if (catalog) catalog.inert = false
+    catalog = null
     surface?.remove(); surface = null
-    opener?.focus(); opener = null
+    if (restore && opener?.isConnected) opener.focus({preventScroll:true})
+    opener = null
   }
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[data-testid="pack-open"], a[data-testid="template-start"]')
@@ -147,16 +152,20 @@ export function installPackWorkspace({ onResults, onAttach, getOrigin, onReturn,
     const url = new URL(link.href, location.href)
     if (url.origin !== location.origin || !url.pathname.startsWith('/pack-apps/')) return
     event.preventDefault()
-    close(); opener = link
+    close(false); opener = link
+    catalog = link.closest('.pack-home-main')
+    if (catalog) catalog.inert = true
     const origin = getOrigin?.()
     const book = document.querySelector('.work-book-switcher summary > span:not(.moon-icon)')?.textContent || 'MoonBook'
-    const title = link.closest('article')?.querySelector('h2,h3')?.textContent || link.getAttribute('aria-label')?.replace(/^(Open |打开 )/, '') || 'App'
+    const title = link.closest('article, .pack-inspector')?.querySelector('h2,h3')?.textContent || link.getAttribute('aria-label')?.replace(/^(Open |打开 )/, '') || 'App'
     const el = (tag, text = '') => { const node = document.createElement(tag); node.textContent = text; return node }
     surface = el('section'); surface.className = 'pack-app-workspace'; surface.setAttribute('aria-label', title)
     const header = el('header')
     const back = el('button', '← Packs'); back.type = 'button'; back.setAttribute('aria-label', 'Back to Packs'); back.addEventListener('click', close)
     const identity = el('strong', title); identity.title = title
     const context = el('span', origin?.title || book)
+    identity.dataset.i18nScope = 'content'
+    if (origin?.title) context.dataset.i18nScope = 'content'
     context.title = `${book} · ${origin?.title || 'New task'}`
     const returnTask = el('button', 'Return to task'); returnTask.type = 'button'; returnTask.addEventListener('click', () => { close(); onReturn?.(origin) })
     const attach = el('button', 'Attach file…'); attach.type = 'button'; attach.title = 'Return to this book and choose a saved output'; attach.addEventListener('click', () => { close(); onAttach() })
@@ -165,6 +174,7 @@ export function installPackWorkspace({ onResults, onAttach, getOrigin, onReturn,
     header.append(back, identity, context, returnTask, attach, results, external)
     const frame = el('iframe'); frame.src = url.href; frame.title = title
     surface.append(header, frame); document.body.append(surface)
+    back.focus({preventScroll:true})
     if (url.pathname.includes('/moonfish/')) {
       attach.textContent = 'Use output…'
       const oldAttach = attach.cloneNode(true)
@@ -222,7 +232,7 @@ export function installPackWorkspace({ onResults, onAttach, getOrigin, onReturn,
     }
   })
   document.addEventListener('click', event => {
-    if (event.target.closest?.('.primary-nav-desktop button, .primary-nav-compact-menu button, .work-book-option, .work-shortcuts button')) close()
+    if (event.target.closest?.('.primary-nav-desktop button, .primary-nav-compact-menu button, .work-book-option, .work-shortcuts button')) close(false)
     if (event.target.closest?.('.work-book-option, .work-tools-options button')) {
       event.target.closest('details')?.removeAttribute('open')
     }

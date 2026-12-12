@@ -3,6 +3,23 @@
 Read this with `AGENTS.md` before starting work. Record concrete pitfalls and
 their resolution here; keep task-specific evidence in `docs/`.
 
+## Report sources and Pack recovery, 2026-12-13
+
+- Begin the report check at Desk with a fresh MoonBook. Deep links and
+  pre-filled paths missed a blank source picker. A recently used table
+  says nothing about which number is being checked. Match the exact
+  passage, occurrence and source header before reusing the selection.
+  A second numeric column needs an explicit choice. Saving a new receipt
+  keeps earlier sources available through the existing version ledger.
+- A failed Pack catalog request used to render the successful empty state.
+  Keep retry scoped to the catalog. A late response from the previous
+  library or request must never replace the current catalog. Cover the
+  catalog with `inert` when an app opens, then return focus on Back.
+- The new checks in `scripts/work_continuity_smoke.mjs` cover a two-table
+  revision, re-opening the first source after another edit, and simulated
+  service recovery. Allow keyboard focus on the first file in the picker.
+  Focusing the parent-folder icon put its tooltip over that file at 390px.
+
 ## Returning to work, 2026-12-12
 
 See [delivery and verification](docs/design/work-continuity/DELIVERY.md).

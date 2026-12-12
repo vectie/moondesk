@@ -48,6 +48,7 @@
 .task-start-preset { min-height: 36px; padding: 8px 10px; font-size: 12px; text-align: left; border: 1px solid var(--mooncode-line, #ddd); border-radius: 6px; background: transparent; color: inherit; }
 .task-start-preset:hover { background: var(--mooncode-field, #f4f4f5); }
 .pack-app-workspace { position: fixed; z-index: 1000; inset: 52px 0 0; display: flex; flex-direction: column; background: var(--mooncode-bg, #fff); }
+body:has(.pack-app-workspace) [data-column-resize="packs"] { visibility: hidden; }
 .pack-app-workspace > header { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 12px; border-bottom: 1px solid var(--mooncode-line, #ddd); font-size: 12px; }
 .pack-app-workspace > header strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pack-app-workspace > header span { flex: 1; color: var(--mooncode-muted, #777); }
@@ -133,6 +134,27 @@
   border-radius: var(--radius-sm, 6px); border: 1px solid var(--mooncode-line); background: var(--mooncode-bg);
 }
 .work-versions .version-bar :is(input,select) { width: auto; flex: 1 1 100px; }
+.work-versions [hidden], .work-versions .version-source:empty { display: none; }
+.work-versions .version-browser {
+  border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden;
+}
+.version-browser .version-bar {
+  min-height: var(--control-height); padding: var(--space-1) var(--space-2);
+  color: var(--muted); font-size: var(--text-meta); border-bottom: 1px solid var(--line-soft);
+}
+.version-browser .version-bar span { min-width: 0; flex: 1; }
+.version-files { max-height: min(32dvh, 280px); overflow-y: auto; padding: var(--space-1); }
+.version-files > span { display: inline-block; padding: var(--space-2); color: var(--muted); }
+.version-files .version-file {
+  display: flex; width: 100%; align-items: center; gap: var(--space-2);
+  padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-control);
+  background: transparent; color: inherit; text-align: start;
+  font: inherit; min-height: var(--control-height);
+}
+.version-file .moon-icon { flex-shrink: 0; color: var(--muted); }
+.version-files .version-file:hover { background: var(--line-soft); }
+.version-files .version-file:focus-visible { outline-offset: -2px; }
+@media (pointer:coarse) { .version-files .version-file { min-height: 44px; } }
 .work-versions textarea { min-height: 5lh; resize: vertical; }
 .work-versions .status-line:empty { display: none; }
 .work-versions .version-rows { max-height: min(28dvh, 240px); overflow: auto; }

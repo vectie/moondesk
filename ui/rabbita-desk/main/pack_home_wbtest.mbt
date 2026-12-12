@@ -181,11 +181,53 @@ test "Pack Home catalog result becomes the visible product list" {
   }
   let (_, model) = update_workspace_results(
     code_mode_test_dispatch,
-    LoadedPackApps(Ok(catalog)),
+    LoadedPackApps(0, Ok(catalog)),
     init_model(),
   )
   assert_eq(model.pack_apps.length(), 2)
-  assert_eq(model.pack_apps_status, "1 ready · 2 installed")
+  assert_true(model.pack_catalog is Ready)
+}
+
+///|
+test "Packs never confuses loading, failure or a stale reply with an empty catalog" {
+  let dispatch = code_mode_test_dispatch
+  let render = fn(model) {
+    render_test_dom(component_of_html(render_pack_home(dispatch, model)))
+  }
+  let (_, pending) = update_workspace_results(
+    dispatch,
+    RequestPackApps,
+    init_model(),
+  )
+  assert_true(render(pending).contains("Loading…"))
+  assert_false(render(pending).contains("No domain packs"))
+  let (_, failed) = update_workspace_results(
+    dispatch,
+    LoadedPackApps(1, Err("offline")),
+    pending,
+  )
+  assert_true(render(failed).contains("Retry"))
+  assert_false(render(failed).contains("No domain packs"))
+  let (_, retry) = update_workspace_results(dispatch, RequestPackApps, failed)
+  let empty : PackAppCatalog = {
+    app_count: 0,
+    configured_count: 0,
+    template_count: None,
+    apps: [],
+  }
+  let (_, ready) = update_workspace_results(
+    dispatch,
+    LoadedPackApps(2, Ok(empty)),
+    retry,
+  )
+  let (_, current) = update_workspace_results(
+    dispatch,
+    LoadedPackApps(1, Err("late")),
+    ready,
+  )
+  assert_true(render(current).contains("No domain packs"))
+  assert_false(render(current).contains("Retry"))
+  assert_true(current.desk_entries_state == pending.desk_entries_state)
 }
 
 ///|
@@ -232,9 +274,20 @@ test "Packs icon launches preserve destinations and unavailable app behavior" {
       render_pack_primary_action(pack_home_test_record("workflow_only")),
     ),
   )
-  assert_true(unavailable.contains("disabled"))
-  assert_true(unavailable.contains("aria-label=\"No standalone app\""))
+  assert_false(unavailable.contains("button"))
   assert_false(unavailable.contains("href="))
+  let model = init_model()
+  let blocked = render_test_dom(
+    component_of_html(
+      render_pack_card(
+        code_mode_test_dispatch,
+        model,
+        pack_home_test_record("configuration_invalid"),
+      ),
+    ),
+  )
+  assert_true(blocked.contains("pack-recheck"))
+  assert_false(blocked.contains("pack-open-disabled"))
 }
 
 ///|

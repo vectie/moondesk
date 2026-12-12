@@ -6,7 +6,8 @@ fn update_app_results(
 ) -> (@rabbita.Cmd, Model) {
   match msg {
     LoadedWorkspaceMetadata(_)
-    | LoadedPackApps(_)
+    | RequestPackApps
+    | LoadedPackApps(_, _)
     | LoadedSpecialistCatalog(_, _)
     | LoadedMoonFlowCollaboration(_, _)
     | LoadedWorkspaces(_)

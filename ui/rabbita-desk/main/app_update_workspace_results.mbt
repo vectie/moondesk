@@ -55,21 +55,36 @@ fn update_workspace_results(
         { ..model, agent_passports: agents, },
       )
     }
-    LoadedPackApps(Ok(catalog)) =>
+    RequestPackApps => {
+      let generation = model.pack_catalog_generation + 1
+      (
+        fetch_pack_apps_at_cmd(dispatch, generation),
+        { ..model, pack_catalog: Loading, pack_catalog_generation: generation, },
+      )
+    }
+    LoadedPackApps(generation, result) => {
+      guard generation == model.pack_catalog_generation else {
+        return (@rabbita.none, model)
+      }
+      let (apps, state) : (Array[PackAppRecord], PackCatalogState) = match
+        result {
+        Ok(catalog) => (catalog.apps, Ready)
+        Err(error) => ([], Failed(error))
+      }
+      let inspection = match model.pack_inspection {
+        Some(Application(id)) if !apps.any(pack => pack.pack_id == id) => None
+        other => other
+      }
       (
         @rabbita.none,
         {
           ..model,
-          pack_apps: catalog.apps,
-          pack_apps_status: if catalog.apps.is_empty() {
-            "No domain packs installed"
-          } else {
-            "\{catalog.configured_count} ready · \{catalog.app_count} installed"
-          },
+          pack_apps: apps,
+          pack_catalog: state,
+          pack_inspection: inspection,
         },
       )
-    LoadedPackApps(Err(error)) =>
-      (@rabbita.none, { ..model, pack_apps_status: error, })
+    }
     LoadedMoonFlowCollaboration(workspace_id, result) =>
       if workspace_id != model.selected_workspace_id {
         (@rabbita.none, model)

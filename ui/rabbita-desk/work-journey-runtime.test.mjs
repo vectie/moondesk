@@ -3,6 +3,26 @@ import assert from 'node:assert/strict'
 import { JSDOM } from 'jsdom'
 import { workPanelItems, taskDraft, codingTaskPresets, mergeTaskThreads, taskPosition, taskArtifacts, taskResultPackage, renderTaskDraft } from './work-journey-runtime.js'
 import { taskSchedulePayload, linkedScheduleResults } from './task-schedule-runtime.js'
+import { installPackWorkspace } from './work-journey-runtime.js'
+
+test('a Pack opened from details takes focus and excludes the covered catalog until return', () => {
+  const dom = new JSDOM('<main class="pack-home-main"><aside class="pack-inspector"><h2>Review</h2><a href="/pack-apps/example/" data-testid="pack-open">Launch</a></aside></main>',{url:'http://localhost/'})
+  try {
+    globalThis.document = dom.window.document
+    globalThis.location = dom.window.location
+    installPackWorkspace({getOrigin:()=>({title:'Draft'})})
+    const link = document.querySelector('a')
+    const catalog = document.querySelector('main')
+    link.click()
+    assert.equal(catalog.inert,true)
+    assert.equal(document.querySelector('.pack-app-workspace iframe').title,'Review')
+    assert.equal(document.activeElement.getAttribute('aria-label'),'Back to Packs')
+    document.activeElement.click()
+    assert.equal(catalog.inert,false)
+    assert.equal(document.activeElement,link)
+    assert.equal(document.querySelector('.pack-app-workspace'),null)
+  } finally { delete globalThis.document; delete globalThis.location; dom.window.close() }
+})
 
 test('task start and recent conversations have focused destinations', () => {
   assert.deepEqual(workPanelItems('tasks'), [['tasks', 'Start a task']])

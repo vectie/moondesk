@@ -1,6 +1,6 @@
 import { uiText as t, uiLocale, userContent } from './ui-locale.js'
 import { parseTaskCsv } from './specialist-task-csv.js'
-import { setIconButton } from './ui-icons.js'
+import { iconMarkup, setIconButton } from './ui-icons.js'
 
 const el = (tag, label = '', cls = '') => {
   const node = document.createElement(tag)
@@ -33,6 +33,63 @@ const select = (label, entries) => {
 const stamp = version => new Date(Number(version.created_at)).toLocaleString(uiLocale())
 const tablePath = path => /\.(csv|tsv)$/i.test(path)
 const parse = (data,path) => parseTaskCsv(data, /\.tsv$/i.test(path) ? '\t' : ',')
+
+// A receipt is for a particular number, not the entire document. Reuse an
+// older receipt only if its original, unambiguous passage still exists.
+function receiptForNumber(records, number, text) {
+  return records.find(({proof}) => {
+    if (!proof || proof.passage !== number.line || proof.value !== number.value) return false
+    if (text.indexOf(proof.passage) !== text.lastIndexOf(proof.passage)) return false
+    if (Number.isInteger(proof.offset)) return proof.offset === number.before.length
+    return occurrences(number.line).filter(n => n.value === proof.value).length === 1
+  })
+}
+
+// Load only the directory being viewed. Opening a report must never walk a book.
+async function browseTables(panel, workspace, directory, choose, initial = false) {
+  const location = el('div','','version-bar')
+  const entries = el('div','','version-files')
+  const navigate = path => browseTables(panel, workspace, path, choose)
+  if (directory) {
+    location.append(action('Up one folder', () => navigate(directory.split('/').slice(0,-1).join('/')), 'chevron-left'))
+    location.append(literal('span',directory))
+  } else location.append(el('span','Root folder'))
+  const status = el('span','Loading…')
+  status.setAttribute('role','status')
+  entries.append(status)
+  panel.replaceChildren(location,entries)
+  const url = '/api/workspaces/' + encodeURIComponent(workspace) + '/entries?' + new URLSearchParams({path:directory})
+  try {
+    const response = await fetch(url)
+    if (!response.ok) throw Error()
+    const files = await response.json()
+    if (entries.parentNode !== panel) return
+    const items = files.filter(file => file.readable !== false &&
+      (file.kind === 'Directory' || tablePath(file.path)))
+    entries.replaceChildren()
+    for (const file of items) {
+      const folder = file.kind === 'Directory'
+      const row = action('', () => folder ? navigate(file.path) : choose(file.path))
+      row.className = 'version-file'
+      row.innerHTML = iconMarkup(folder ? 'folder' : 'files')
+      const name = file.path.split('/').pop()
+      const section = !directory && folder && ['raw','wiki','inbox'].includes(name)
+      row.append(section ? el('span',file.display_name) : literal('span',name))
+      row.title = file.path
+      row.dataset.i18nPreserve = 'title'
+      entries.append(row)
+    }
+    if (!items.length) entries.append(el('span','No CSV or TSV files in this folder.'))
+    // Focusing the back icon on entry immediately covers the first filename
+    // with its tooltip. Start navigation on the first choice instead.
+    if (!initial && !panel.hidden && !document.activeElement?.closest?.('input,textarea')) {
+      (entries.querySelector('button') || location.querySelector('button'))?.focus()
+    }
+  } catch {
+    status.textContent = t('Could not load this folder.')
+    entries.replaceChildren(status,action('Retry',()=>navigate(directory)))
+  }
+}
 
 export function occurrences(text, focus = {}) {
   const found = []
@@ -227,7 +284,7 @@ export async function renderVersions(host, options) {
     catch (failure) { if (seq === generation) error(failure); return }
     if (seq !== generation) return
     const text = selected.content
-    status.textContent = !hasCopy ? t('Working copy unavailable') : run && !matched && !id ? t('No retained copy for this run. Showing the current file.') : !records.length ? t('Only the current file is available.') : ''
+    status.textContent = !hasCopy ? t('Working copy unavailable') : run && !matched && !id ? t('No retained copy for this run. Showing the current file.') : ''
     bar.append(action('Export selected version',() => exportCopy(path,text),'download'))
     if (!id) bar.append(action('Keep this version',() => save(text), 'save'))
     if (id && hasCopy) {
@@ -235,15 +292,21 @@ export async function renderVersions(host, options) {
       compare.append(el('summary','Compare with working copy'),compareLines(text,data.content))
       body.append(compare)
     }
-    const record = selected.version || records.find(v => v.digest === data.digest && v.proof) ||
-      records.find(v => v.digest === data.digest)
+    const canCheck = !id && options.editable && /^(wiki|inbox)\/.*\.(md|markdown)$/i.test(path)
+    const numbers = canCheck ? occurrences(text, options) : []
+    const focus = numbers.find(n => n.at === options.at && n.value === options.number) ||
+      numbers.find(n => n.exact && n.value === options.number) || numbers.find(n => n.value === options.number)
+    const record = focus ? receiptForNumber(records,focus,text) :
+      selected.version || records.find(v => v.digest === data.digest && v.proof) || records.find(v => v.digest === data.digest)
     const proof = record?.proof
+    let checkedSource
     if (proof) {
       const [saved,source] = await Promise.all([
         id ? selected : request(workspace,path,record.id).catch(()=>null),
         request(workspace,proof.path).catch(()=>null),
       ])
       if (seq !== generation) return
+      checkedSource = source
       const state = compareProof(proof,source)
       const evidence = el('details','','version-evidence')
       evidence.open = state !== 'same' || !!options.number
@@ -255,7 +318,7 @@ export async function renderVersions(host, options) {
         if (state === 'changed') {
           const next = parse(source.content,proof.path)
           const updated = columnEvidence(next,proof.column,proof.row)
-          if (updated) evidence.append(literal('strong',`${proof.value} → ${updated.value}`))
+          if (updated?.header === proof.header) evidence.append(literal('strong',`${proof.value} → ${updated.value}`))
         }
       } else evidence.append(el('p','Source unavailable · not checked'))
       body.append(evidence)
@@ -269,51 +332,76 @@ export async function renderVersions(host, options) {
         (proof?.original !== proof?.passage || records.some(v=>v.digest !== record.digest))) {
       revisionRule(body,options,record)
     }
-    if (id || !options.editable || !/^(wiki|inbox)\/.*\.(md|markdown)$/i.test(path)) {
-      body.append(literal('pre',text))
-      return
-    }
-    const numbers = occurrences(text,options)
-    const focus = numbers.find(n => n.at === options.at && n.value === options.number) || numbers.find(n => n.exact && n.value === options.number) || numbers.find(n => n.value === options.number) || numbers.find(n => n.line === proof?.passage && n.value === proof.value)
     if (!numbers.length) { body.append(literal('pre',text)); return }
     const target = select('Number to check',numbers.map(n => [n.at,n.label]))
-    if (focus) target.value = focus.at
+    const selectedNumber = focus || numbers.find(n => n.line === proof?.passage && n.value === proof.value && (proof.offset == null || proof.offset === n.before.length)) || numbers[0]
+    target.value = selectedNumber.at
+    target.onchange = () => {
+      const next = numbers.find(n => n.at === Number(target.value))
+      return renderVersions(host,{...options,at:next.at,number:next.value,context:next.line,offset:next.before.length,version:'',focusTarget:true})
+    }
     const sourceInput = el('input')
     sourceInput.setAttribute('aria-label',t('Source table'))
     sourceInput.placeholder = t('CSV or TSV path in this MoonBook')
-    const recent = [...new Set([proof?.path,...options.sources || []].filter(p => p && tablePath(p)))]
+    const recent = [...new Set([proof?.path,...options.sources || [],...records.map(v=>v.proof?.path)].filter(p => p && tablePath(p)))]
     const list = el('datalist')
     list.id = 'work-source-files'
     for (const value of recent) { const option = el('option'); option.value=value; list.append(option) }
     sourceInput.setAttribute('list',list.id)
-    sourceInput.value = recent[0] || ''
+    const linked = receiptForNumber(records,selectedNumber,text)?.proof
+    sourceInput.value = linked?.path || ''
     const sourceBar = el('div','','version-bar')
     const result = el('div','','version-source')
+    const browser = el('div','','version-browser')
+    browser.hidden = true
+    const check = action('Check source',()=>inspect(),'search')
+    check.hidden = !sourceInput.value
     let lookup = 0
-    const inspect = async () => {
+    const toggleBrowser = (open, initial = false) => {
+      browser.hidden = !open
+      browse.setAttribute('aria-expanded',String(open))
+      if (!open) return
+      const parent = sourceInput.value.split('/').slice(0,-1).join('/')
+      return browseTables(browser,workspace,parent,sourcePath=>{
+        sourceInput.value = sourcePath
+        check.hidden = false
+        browse.focus()
+        return inspect()
+      }, initial)
+    }
+    const browse = action('Browse tables',()=>toggleBrowser(browser.hidden),'folder')
+    const inspect = async (initialSource) => {
+      toggleBrowser(false)
       const requestId = ++lookup
       result.replaceChildren(el('p','Loading…'))
-      const sourcePath = sourceInput.value.trim()
+      const sourcePath = sourceInput.value
       try {
         if (!tablePath(sourcePath)) throw Error('Choose a CSV or TSV source.')
-        const source = await request(workspace,sourcePath).catch(()=>null)
+        const source = initialSource ?? await request(workspace,sourcePath).catch(()=>null)
         if (requestId !== lookup) return
         if (typeof source?.content !== 'string') throw Error('Source file unavailable. Check the path.')
         let csv
         try { csv = parse(source.content,sourcePath) }
         catch { throw Error('Check the table format, headers and size (up to 100 rows and 32 columns).') }
-        const column = select('Column',csv.headers.map((label,i)=>[i,label]))
+        const column = select('Column',[['',t('Choose a column')],...csv.headers.map((label,i)=>[i,label])])
         const row = select('Row or sum',[[0,t('Sum of rows')], ...csv.rows.map(item=>[item.number,`#${item.number} · ${item.cells[0]}`])])
-        column.value = String(proof?.path === sourcePath ? proof.column : Math.max(0,csv.headers.findIndex((_,i) => columnEvidence(csv,i,0))))
-        if (proof?.path === sourcePath && proof.row && csv.rows.some(item => item.number === proof.row)) row.value = String(proof.row)
+        const numeric = csv.headers.map((_,i)=>i).filter(i => columnEvidence(csv,i,0))
+        if (linked?.path === sourcePath) {
+          if (csv.headers[linked.column] === linked.header && (!linked.row || csv.rows.some(item=>item.number === linked.row))) {
+            column.value = String(linked.column)
+            row.value = String(linked.row)
+          }
+        } else if (numeric.length === 1) column.value = String(numeric[0])
         const columns = el('div','','version-bar')
         columns.append(column,row)
         const changes = el('div','','version-changes')
         result.replaceChildren(columns,changes)
         const preview = () => {
-          const number = numbers.find(n => n.at === Number(target.value))
-          const evidence = columnEvidence(csv,Number(column.value),Number(row.value))
-          changes.replaceChildren(sourceRows(csv,{column:Number(column.value),row:Number(row.value)}))
+          const number = selectedNumber
+          const index = column.value === '' ? -1 : Number(column.value)
+          changes.replaceChildren(sourceRows(csv,{column:index,row:Number(row.value)}))
+          if (index < 0) return
+          const evidence = columnEvidence(csv,index,Number(row.value))
           if (!evidence) { changes.append(el('p','Choose a numeric cell or a complete numeric column.')); return }
           const proposal = el('textarea')
           proposal.setAttribute('aria-label',t('Revised passage'))
@@ -327,26 +415,43 @@ export async function renderVersions(host, options) {
             if (!proposal.value.trim()) return
             const start = number.at - number.before.length
             const next = text.slice(0,start) + proposal.value + text.slice(start + number.line.length)
-            save(next,{...evidence,path:sourcePath,digest:source.digest,passage:proposal.value,original:number.line})
+            const offset = proposal.value === number.before + evidence.value + number.after ? number.before.length : undefined
+            return save(next,{...evidence,path:sourcePath,digest:source.digest,passage:proposal.value,original:number.line,offset})
           })
           confirm.className = 'primary-button'
-          proposal.oninput = () => { confirm.disabled = !proposal.value.trim() }
+          proposal.oninput = () => {
+            confirm.disabled = !proposal.value.trim()
+            confirm.textContent = t(proposal.value === number.line ? 'Save source' : 'Save revision')
+            replaceNumber.hidden = proposal.value === number.before + evidence.value + number.after
+          }
+          proposal.oninput()
           replaceNumber.addEventListener('click', proposal.oninput)
           keepBoth.addEventListener('click', proposal.oninput)
-          changes.append(literal('strong',`${number.value} → ${evidence.value}`),buttons,proposal,confirm)
+          if (number.value === evidence.value) {
+            changes.append(el('strong','Values match'),confirm)
+          } else {
+            buttons.prepend(literal('strong',`${number.value} → ${evidence.value}`))
+            changes.append(buttons,proposal,confirm)
+          }
         }
-        target.onchange = column.onchange = row.onchange = preview
+        column.onchange = row.onchange = preview
         preview()
       } catch (failure) {
         if (requestId === lookup) result.replaceChildren(el('p',failure.message))
       }
     }
-    sourceInput.oninput = () => { lookup++; target.onchange = null; result.replaceChildren() }
+    sourceInput.oninput = () => {
+      lookup++
+      check.hidden = !sourceInput.value
+      result.replaceChildren()
+      toggleBrowser(!sourceInput.value, true)
+    }
     sourceInput.onkeydown = event => { if (event.key === 'Enter') inspect() }
-    sourceBar.append(sourceInput,list,action('Check source',inspect,'search'))
-    body.append(target,sourceBar,result)
-    if (sourceInput.value) inspect()
-    else result.append(el('p','No source linked. Choose a table to check this number.'))
+    sourceBar.append(sourceInput,list,browse,check)
+    body.append(target,sourceBar,browser,result)
+    if (options.focusTarget) target.focus()
+    if (sourceInput.value) await inspect(linked === proof ? checkedSource : undefined)
+    else await toggleBrowser(true, true)
   }
   let busy = false
   async function save(content, proof) {

@@ -18,9 +18,20 @@ fn fetch_workspace_metadata_cmd(dispatch : Dispatch[Msg]) -> @rabbita.Cmd {
 
 ///|
 fn fetch_pack_apps_cmd(dispatch : Dispatch[Msg]) -> @rabbita.Cmd {
+  dispatch(RequestPackApps)
+}
+
+///|
+fn fetch_pack_apps_at_cmd(
+  dispatch : Dispatch[Msg],
+  generation : Int32,
+) -> @rabbita.Cmd {
   @http.get(@desk.desktop_api_url(["api", "desktop", "pack-apps"])).expect_json(result => {
       dispatch(
-        LoadedPackApps(http_result(result, "Invalid installed pack catalog")),
+        LoadedPackApps(
+          generation,
+          http_result(result, "Invalid installed pack catalog"),
+        ),
       )
     },
   )

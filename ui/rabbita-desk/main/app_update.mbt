@@ -70,7 +70,8 @@ fn update(
     PickLibraryFolder => update_library_selection(dispatch, msg, model)
     LibraryFolderPicked(_) => update_library_selection(dispatch, msg, model)
     SelectedLibrary(_) => update_library_selection(dispatch, msg, model)
-    LoadedPackApps(_) => update_app_results(dispatch, msg, model)
+    RequestPackApps | LoadedPackApps(_, _) =>
+      update_app_results(dispatch, msg, model)
     LoadedSpecialistCatalog(_, _) => update_app_results(dispatch, msg, model)
     LoadedMoonFlowCollaboration(_, _) =>
       update_app_results(dispatch, msg, model)

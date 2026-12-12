@@ -56,6 +56,130 @@ async function stop(child) {
 }
 
 const townRoot = join(root,'.moonsuite/products/moontown')
+async function testReportFromDesk(browser,host) {
+  const page = await browser.newPage({viewport:{width:1280,height:780}})
+  page.setDefaultTimeout(45000)
+  const report = join(book,'wiki/周报.md')
+  const attendance = join(book,'raw/december/报名与到场.csv')
+  const original = '# 开放日周报\n\n两场活动共报名 32 人，到场 27 人。\n\n材料费 450 元。\n'
+  const figures = '场次,报名,到场\n上午,16,13\n下午,16,15\n'
+  await mkdir(dirname(attendance),{recursive:true})
+  await writeFile(report,original)
+  await writeFile(attendance,figures)
+  await writeFile(join(book,'raw/预算.tsv'),'类别\t金额\n印刷\t315\n名牌\t100\n')
+  const view = page.locator('.work-versions')
+  const row = text => page.locator('.desk-file-row').filter({hasText:text}).first()
+  const check = value => page.locator('button.work-number').filter({hasText:new RegExp('^'+value+'$')}).first().click()
+  const choose = name => view.locator('.version-file').filter({hasText:name}).click()
+  const close = async () => {
+    await page.keyboard.press('Escape')
+    await view.waitFor({state:'detached'})
+  }
+  const save = async () => {
+    await view.locator('.version-changes .primary-button').click()
+    await view.locator('details.version-rule summary').waitFor()
+  }
+  try {
+    await page.goto(host+'/?workspace=book-weekly&locale=zh-Hans&activity=desk')
+    await row('知识库').dblclick()
+    await row('周报.md').dblclick()
+    await check('27')
+    await choose('原始资料')
+    await choose('december')
+    await choose('报名与到场.csv')
+    const column = view.locator('select[aria-label="列"]')
+    assert.equal(await column.inputValue(),'')
+    assert.equal(await view.locator('.version-changes .primary-button').count(),0)
+    await column.selectOption({label:'到场'})
+    assert.match(await view.locator('.version-changes textarea').inputValue(),/报名 32 人，到场 28 人/)
+    await screenshot(page,'attendance')
+    await save()
+    await close()
+    await check('450')
+    await choose('原始资料')
+    await page.setViewportSize({width:390,height:812})
+    await screenshot(page,'browse-tables')
+    await choose('预算.tsv')
+    assert.equal(await view.locator('.version-evidence').count(),0)
+    assert.equal(await view.locator('.version-changes textarea').inputValue(),'材料费 415 元。')
+    assert.ok(await view.evaluate(n=>n.scrollWidth <= n.clientWidth))
+    await save()
+    const expected = original.replace('27','28').replace('450','415')
+    const [file] = await Promise.all([page.waitForEvent('download'),
+      view.locator('button[aria-label="导出所选版本"]').click()])
+    assert.equal(file.suggestedFilename(),'周报.md')
+    assert.equal(await readFile(await file.path(),'utf8'),expected)
+    assert.equal(await readFile(report,'utf8'),expected)
+    await close()
+    await page.setViewportSize({width:1280,height:780})
+    await writeFile(attendance,figures.replace('15','14'))
+    await page.reload()
+    await check('28')
+    await view.locator('.version-evidence').getByText('28 → 27',{exact:true}).waitFor()
+    assert.equal(await column.inputValue(),'2')
+    await view.locator('select[aria-label="待核对的数字"]').selectOption({index:0})
+    await view.locator('.version-file').first().waitFor()
+    assert.equal(await view.locator('.version-evidence').count(),0)
+    assert.equal(await view.locator('.version-changes .primary-button').count(),0)
+    console.log('Verified Desk → report → CSV and TSV revisions → export → reopen → changed source.')
+  } catch (error) {
+    await screenshot(page,'failed-from-desk')
+    throw error
+  } finally { await page.close() }
+}
+
+async function testPackRecovery(browser,host) {
+  const page = await browser.newPage({viewport:{width:900,height:650}})
+  page.setDefaultTimeout(30000)
+  const app = {pack_id:'sample',display_name:'Review',version:'1.0',description:'',kind:'DomainPack',
+    area_id:'legal.review',area_category:'legal',area_label:'Legal',status:'configuration_invalid',
+    configuration_message:'The pack service identity does not match this workspace and active version.',
+    launch_url:'',entrypoint_count:1,workflow_count:1,tool_count:0}
+  let state = 'offline'
+  let requests = 0
+  await page.route('**/api/desktop/pack-apps', route=>{
+    requests++
+    if (state==='offline') return route.fulfill({status:503,json:{error:'off'}})
+    const ready = state==='ready'
+    const apps = ready ? [{...app,status:'configured',configuration_message:'Ready to open',launch_url:'/pack-apps/sample/'}] : [app]
+    return route.fulfill({json:{app_count:1,configured_count:ready?1:0,apps}})
+  })
+  await page.route('**/pack-apps/sample/',r=>r.fulfill({contentType:'text/html',body:'<h1>Review</h1>'}))
+  try {
+    await page.goto(host+'/?workspace=book-weekly&locale=zh-Hans&activity=packs')
+    const packs = page.locator('.pack-home-main')
+    await packs.getByText('应用包加载失败。',{exact:true}).waitFor()
+    assert.doesNotMatch(await packs.innerText(),/尚未安装/)
+    state='blocked'
+    await packs.getByRole('button',{name:'重试',exact:true}).click()
+    const card = packs.locator('.pack-product-card')
+    await card.getByText('法律',{exact:true}).waitFor()
+    assert.equal(await card.locator('h2').textContent(),'Review')
+    assert.equal(await card.locator('a,button:disabled').count(),0)
+    await card.getByRole('button',{name:'Review 的详情：配置异常'}).click()
+    const inspector = packs.locator('.pack-inspector')
+    await inspector.locator('summary').filter({hasText:'技术详情'}).click()
+    assert.doesNotMatch(await inspector.innerText(),/service identity|Configuration issue/)
+    await screenshot(page,'pack-recovery')
+    state='ready'
+    const before = requests
+    await inspector.locator('[data-testid=pack-recheck]').click()
+    await inspector.getByRole('link',{name:'打开 Review'}).click()
+    const back = page.locator('.pack-app-workspace button').first()
+    await back.waitFor()
+    assert.equal(await packs.evaluate(n=>n.inert),true)
+    assert.equal(await back.evaluate(n=>n===document.activeElement),true)
+    await back.click()
+    assert.equal(await packs.evaluate(n=>n.inert),false)
+    assert.equal(await page.locator('.pack-app-workspace').count(),0)
+    assert.equal(requests,before+1)
+    console.log('Verified simulated Pack failure, local retry, identity error, ready, launch and return.')
+  } catch(error) {
+    await screenshot(page,'failed-pack')
+    throw error
+  } finally {await page.close()}
+}
+
 async function testSchedule(browser,host) {
   // The clock is disabled. Only this temporary owner's terminal observations
   // are simulated. Creation, queueing, retrieval and deletion use its API.
@@ -301,6 +425,8 @@ try {
   assert.equal(await page.locator('.work-save-conflict').count(),0)
   assert.deepEqual(errors,[])
   console.log('Verified return from Desk and reload at the same position.')
+  await testReportFromDesk(browser,host)
+  await testPackRecovery(browser,host)
   if (townCheckout) await testSchedule(browser,host)
   if (tex) await testCode(browser,host)
 } finally {

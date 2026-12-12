@@ -93,11 +93,12 @@
 }
 
 .pack-configuration-message {
-  min-height: 42px;
-  padding: 10px 12px;
-  border-radius: 9px;
-  background: var(--bg-panel-strong);
-  font-size: 12px;
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+}
+
+.pack-product-card:has(.pack-inspect-button[aria-expanded="true"]) .pack-configuration-message {
+  display: none;
 }
 
 .pack-capability-counts {
