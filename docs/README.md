@@ -10,6 +10,10 @@ files, Wiki work, Code work, MoonFind-authored graphs, town requests, runtime
 evidence, and app-tool packaging visible to an operator without taking
 ownership of the runtimes or domain workflows it displays.
 
+The [work continuity review and interactive prototype](design/work-continuity/README.md)
+records the December 2026 findings on result ownership, resuming work and
+checking sources. It includes a proposed rollout and acceptance cases.
+
 ## Scope And Boundary
 
 MoonDesk owns the local desktop experience:

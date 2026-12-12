@@ -2,6 +2,10 @@
 
 Date: 2026-10-14. Status: five active journeys completed and verified; the MoonFish handoff is paused at the user's request. Original observations are retained below.
 
+The [December follow-up](design/work-continuity/README.md) covers additional
+cases across books, repeated runs and fresh clients. It records an open
+result attribution problem in the installed service.
+
 ## Assessment
 
 The compact layout has improved scanning, but producing something still asks
