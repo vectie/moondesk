@@ -240,7 +240,9 @@ test "Desk file list renders honest zero loading stale and error states" {
   })
   assert_true(zero.contains("data-state=\"legitimate-zero\""))
   assert_true(zero.contains("data-testid=\"desk-empty-folder\""))
-  assert_true(zero.contains("This folder is empty"))
+  assert_polite_atomic_status(zero, "desk-empty-folder")
+  assert_eq(zero.split("This folder is empty").count(), 2)
+  assert_false(zero.contains("Create a folder, create a note"))
   let stale = desk_entries_test_markup({
     ..base,
     entries: [entry],

@@ -233,19 +233,21 @@ fn render_desk_entries_state_panel(
 ) -> @rabbita.Html {
   let children : Array[@rabbita.Html] = if state is LegitimateZero {
     [
-      div(attrs=@html.Attrs::build().data_set("testid", "desk-empty-folder"), [
-        render_polite_state_announcement(
-          "desk-entries-state-announcement",
-          desk_entries_state_title(state, model),
-          desk_entries_state_detail(state, model),
-        ),
-        strong(interface_label("desk.empty.title", "This folder is empty")),
-        p(
-          interface_label(
-            "desk.empty.action", "Create a note or import files to get started.",
+      div(
+        attrs=@html.Attrs::build()
+          .data_set("testid", "desk-empty-folder")
+          .role("status")
+          .aria_live("polite")
+          .aria_atomic("true"),
+        [
+          strong(interface_label("desk.empty.title", "This folder is empty")),
+          p(
+            interface_label(
+              "desk.empty.action", "Create a note or import files to get started.",
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     ]
   } else {
     [
