@@ -44,6 +44,17 @@ moon -C ui/rabbita-desk test --target js ../../../moonleaf/pdf_text
 Read this with `AGENTS.md` before starting work. Record concrete pitfalls and
 their resolution here; keep task-specific evidence in `docs/`.
 
+## Packaged document checks, 2026-12-13
+
+- Check Word edits in the full shell. Wait for the editable paragraph and
+  type into it with the keyboard. WebKit's automated fill left the original
+  title intact inside the shadow root. Confirm the draft and enabled Save
+  button before testing cancellation or saving. Check the footnote both as
+  a reference and as a note after reload.
+- A focused export icon can show a tooltip that takes the first Escape.
+  Use the drawer close button after downloading on narrow screens. Exercise
+  Escape separately after saving, before focusing the export icon.
+
 ## Report sources and Pack recovery, 2026-12-13
 
 - Begin the report check at Desk with a fresh MoonBook. Deep links and

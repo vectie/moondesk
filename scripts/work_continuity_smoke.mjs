@@ -110,7 +110,10 @@ async function testReportFromDesk(browser,host) {
     assert.equal(file.suggestedFilename(),'周报.md')
     assert.equal(await readFile(await file.path(),'utf8'),expected)
     assert.equal(await readFile(report,'utf8'),expected)
-    await close()
+    // An export tooltip can take the first Escape. Exercise the narrow drawer's
+    // close button here and keep keyboard dismissal coverage on the first edit.
+    await page.getByTestId('document-toolbox').getByRole('button',{name:'关闭文档工具'}).click()
+    await view.waitFor({state:'detached'})
     await page.setViewportSize({width:1280,height:780})
     await writeFile(attendance,figures.replace('15','14'))
     await page.reload()
@@ -124,6 +127,60 @@ async function testReportFromDesk(browser,host) {
     console.log('Verified Desk → report → CSV and TSV revisions → export → reopen → changed source.')
   } catch (error) {
     await screenshot(page,'failed-from-desk')
+    throw error
+  } finally { await page.close() }
+}
+
+async function testWordFromDesk(browser,host) {
+  const file = join(book,'wiki/会议纪要.docx')
+  const bytes = await readFile(new URL('../ui/rabbita-desk/fixtures/moonleaf/sample.docx',import.meta.url))
+  await writeFile(file,bytes)
+  const page = await browser.newPage({viewport:{width:1280,height:780}})
+  page.setDefaultTimeout(45000)
+  const errors = []
+  page.on('pageerror',e=>errors.push(e.message))
+  const row = text => page.locator('.desk-file-row').filter({hasText:text}).first()
+  const word = page.getByTestId('wiki-docx-document')
+  const heading = word.locator('[data-paragraph="0"]')
+  const editable = word.locator('[data-paragraph="0"][contenteditable="plaintext-only"]')
+  const edit = page.getByTestId('wiki-edit-office')
+  const save = page.getByTestId('wiki-docx-save')
+  const prefix = async text => {
+    await edit.click()
+    // Type into the existing paragraph, keeping the read-only footnote in place.
+    await editable.press(process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home')
+    await editable.pressSequentially(text)
+    await page.locator('[data-testid="wiki-docx-save"]:enabled').waitFor()
+    assert.equal(await heading.textContent(),text+'你好 MoonLeaf1')
+  }
+  const verify = async title => {
+    await word.locator('mfrac').waitFor()
+    assert.equal(await heading.textContent(),title+'1')
+    assert.equal(await heading.locator('sup').textContent(),'1')
+    assert.equal(await word.locator('mfrac').textContent(),'12')
+    assert.equal(await word.locator('ol li').textContent(),'Note')
+    await word.getByAltText('Cropped equation figure').waitFor()
+  }
+  try {
+    await page.goto(host+'/?workspace=book-weekly&locale=zh-Hans&activity=desk')
+    await row('知识库').dblclick()
+    await row('会议纪要.docx').dblclick()
+    await verify('你好 MoonLeaf')
+    await prefix('Draft ')
+    await page.getByTestId('wiki-docx-cancel').click()
+    await edit.waitFor()
+    await verify('你好 MoonLeaf')
+    assert.deepEqual(await readFile(file),bytes)
+    await prefix('Q4 ')
+    await save.click()
+    await edit.waitFor()
+    await page.reload()
+    await verify('Q4 你好 MoonLeaf')
+    await screenshot(page,'word')
+    assert.deepEqual(errors,[])
+    console.log('Verified Desk → Word → cancel → save → reopen with footnote, equation and figure.')
+  } catch (error) {
+    await screenshot(page,'word-failure')
     throw error
   } finally { await page.close() }
 }
@@ -250,7 +307,8 @@ async function testCode(browser,host) {
   const url=host+'/api/workspaces/book-weekly/latex/build?path=main.tex'
   const reply=await fetch(url,{method:'POST',headers:{origin:host,'content-type':'application/json'}})
   if (!reply.ok) throw new Error('TeX build failed '+reply.status+' '+(await reply.text()).slice(0,240))
-  assert.equal(Buffer.from(await reply.arrayBuffer()).subarray(0,5).toString(),'%PDF-')
+  const compiled = Buffer.from(await reply.arrayBuffer())
+  assert.equal(compiled.subarray(0,5).toString(),'%PDF-')
   const page=await browser.newPage({viewport:{width:1280,height:780}})
   page.setDefaultTimeout(45000)
   const errors=[]
@@ -276,8 +334,15 @@ async function testCode(browser,host) {
     return n?.selectionStart===15 && n.selectionEnd===23
   })
   await page.locator('.moonstem-preview canvas').first().waitFor()
+  const [download] = await Promise.all([page.waitForEvent('download'),
+    page.locator('.moonstem-preview a[download="main.pdf"]').click()])
+  assert.equal(download.suggestedFilename(),'main.pdf')
+  assert.deepEqual(await readFile(await download.path()),compiled)
+  await page.getByTestId('mode-packs').filter({visible:true}).click()
+  await page.waitForURL(url=>url.searchParams.get('activity')==='packs')
+  await page.locator('.title-bar [data-testid="mode-packs"][aria-current="page"]:visible').waitFor()
   assert.deepEqual(errors,[])
-  console.log('Verified packaged TeX, retained PDF alongside source and selection after return.')
+  console.log('Verified packaged TeX, retained PDF, restored selection, byte-identical download and navigation to Packs.')
 }
 
 let child, town, browser
@@ -427,6 +492,7 @@ try {
   assert.deepEqual(errors,[])
   console.log('Verified return from Desk and reload at the same position.')
   await testReportFromDesk(browser,host)
+  await testWordFromDesk(browser,host)
   await testPackRecovery(browser,host)
   if (townCheckout) await testSchedule(browser,host)
   if (tex) await testCode(browser,host)
