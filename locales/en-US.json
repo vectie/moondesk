@@ -1,4 +1,7 @@
 {
+  "Local copy": "Local copy",
+  "Conversation changed elsewhere. Your edits are in a local copy.": "Conversation changed elsewhere. Your edits are in a local copy.",
+  "Open local copy": "Open local copy",
   "schedule.resume_now": "Resume and run now",
   "versions.table_error": "Check the table format, headers and size (up to 100 rows and 32 columns).",
   "versions.table_missing": "Source file unavailable. Check the path.",

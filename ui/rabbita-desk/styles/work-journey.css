@@ -162,3 +162,11 @@
 .result-work-detail details > :is(p,button) { display: block; margin-top: var(--space-2); max-width: 100%; }
 .result-work-detail details p { font-variant-numeric: tabular-nums; color: var(--muted); }
 .result-work-detail button { white-space: normal; overflow-wrap: anywhere; text-align: start; }
+
+.work-save-conflict {
+  position: fixed; z-index: 160; inset: auto 16px 16px auto;
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2, 8px);
+  max-width: min(420px, calc(100vw - 32px)); padding: var(--space-3, 12px);
+  background: var(--mooncode-bg, #fff); border: 1px solid var(--mooncode-line);
+  border-radius: var(--radius-md, 8px); pointer-events: auto;
+}

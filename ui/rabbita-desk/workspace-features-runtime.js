@@ -87,6 +87,8 @@ const restoredDocumentKeys = new Set()
 const serverThreadsByWorkspace = new Map()
 const serverThreadLoads = new Set()
 const pendingConversationWrites = new Map()
+const writingConversations = new Set()
+const conversationConflicts = new Map()
 let pendingConversationWriteTimer = 0
 const chatEnhancementSignatures = new WeakMap()
 let livingArtifactRuntime = null
@@ -814,32 +816,65 @@ function loadServerThreads() {
 
 function queueServerConversationWrite(record) {
   const key = `${record.workspace_id}::${record.conversation_id}`
+  if (conversationConflicts.has(key)) return
   pendingConversationWrites.set(key, record)
   globalThis.clearTimeout(pendingConversationWriteTimer)
   pendingConversationWriteTimer = globalThis.setTimeout(() => {
-    const writes = Array.from(pendingConversationWrites.values())
-    pendingConversationWrites.clear()
-    for (const next of writes) {
-      fetch('/api/document-conversations', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(next),
-      }).then(async response => {
-        if (response.status === 409) {
-          serverThreadLoads.delete(next.workspace_id)
-          loadServerThreads()
-          return
-        }
-        if (!response.ok) throw new Error('conversation save failed')
-        const saved = normalizeServerThread(await response.json())
-        const threads = serverThreadsByWorkspace.get(next.workspace_id) || []
-        serverThreadsByWorkspace.set(next.workspace_id, [
-          saved,
-          ...threads.filter(thread => thread.id !== saved.id),
-        ])
-      }).catch(() => {})
-    }
+    for (const pending of pendingConversationWrites.keys()) void flushConversation(pending)
   }, 500)
+}
+
+async function flushConversation(key) {
+  const next = pendingConversationWrites.get(key)
+  if (!next || writingConversations.has(key)) return
+  writingConversations.add(key)
+  pendingConversationWrites.delete(key)
+  const workspace = next.workspace_id
+  try {
+    const response = await fetch('/api/document-conversations', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(next),
+    })
+    if (!response.ok && response.status !== 409) return
+    const payload = await response.json()
+    const all = readStored(storageKeys.threads, {})
+    const local = all[workspace] || []
+    const threads = serverThreadsByWorkspace.get(workspace) || []
+    const current = threads.find(thread => thread.id === next.conversation_id)
+    const others = threads.filter(thread => thread.id !== next.conversation_id)
+    if (response.status === 409) {
+      // A concurrent editor won. Never retry an old draft against their revision.
+      pendingConversationWrites.delete(key)
+      const remote = payload.conversation && normalizeServerThread(payload.conversation)
+      if (current) {
+        const copy = { ...current, id: 'draft-' + globalThis.crypto.randomUUID(), draft: true,
+          archived: false, revision: 0, title: current.title + ' · ' + uiText('Local copy') }
+        all[workspace] = [copy, ...local.filter(thread => thread.id !== current.id)].slice(0, 24)
+        writeStored(storageKeys.threads, all)
+        conversationConflicts.set(key, copy)
+        serverThreadsByWorkspace.set(workspace, [...(remote ? [remote] : []), copy, ...others])
+        if (workspace === serverState.workspace_id) render()
+      }
+      return
+    }
+    const saved = normalizeServerThread(payload)
+    if (saved.id !== next.conversation_id) return
+    const queued = pendingConversationWrites.get(key)
+    if (queued) queued.expected_revision = saved.revision
+    const latest = queued && current ? { ...current, revision: saved.revision } : saved
+    serverThreadsByWorkspace.set(workspace, [latest, ...others])
+    const cached = local.find(thread => thread.id === saved.id)
+    if (cached) {
+      cached.revision = saved.revision
+      writeStored(storageKeys.threads, all)
+    }
+  } catch {
+    // Keep the bounded browser cache available when the server is offline.
+  } finally {
+    writingConversations.delete(key)
+    if (pendingConversationWrites.has(key)) void flushConversation(key)
+  }
 }
 
 function serverConversationRecord(thread, action = 'upsert') {
@@ -1520,7 +1555,9 @@ function persistCurrentThread() {
   if (!activeTaskId && !chat.length && !serverState.request_prompt) return
   const workspaceId = serverState.workspace_id || 'workspace'
   const taskId = activeTaskId || (draftTaskId ||= `draft-${globalThis.crypto.randomUUID()}`)
-  const previousPosition = currentThreads().find(thread => thread.id === taskId)?.position || {}
+  if (conversationConflicts.has(`${workspaceId}::${taskId}`)) return
+  const previous = currentThreads().find(thread => thread.id === taskId)
+  const previousPosition = previous?.position || {}
   const localPanel = !['threads', 'tasks'].includes(featureState.toolbox_tab)
     ? { open: featureState.toolbox_open, tab: featureState.toolbox_tab } : previousPosition.panel
   const position = taskPosition(serverState, { chat_scroll: previousPosition.chat_scroll || 0, panel: localPanel })
@@ -1534,10 +1571,9 @@ function persistCurrentThread() {
   const all = readStored(storageKeys.threads, {})
   const threads = Array.isArray(all[workspaceId]) ? all[workspaceId] : []
   const firstUser = serverState.work_title || chat.find(entry => entry.role === 'user')?.content || serverState.request_prompt || 'Task'
-  const previous = threads.find(item => item.id === taskId)
   const record = {
     id: taskId,
-    title: boundedText(firstUser, 72),
+    title: previous?.title && previous.title !== 'Document conversation' ? previous.title : boundedText(firstUser, 72),
     document: serverState.selected_document || previous?.document || '',
     documents: normalizeDocumentPaths(
       serverState.selected_document,
@@ -1547,11 +1583,11 @@ function persistCurrentThread() {
       position?.files,
       artifactPathsFromChat(chat),
     ),
-    baseline: serverState.office?.baseline || '',
+    baseline: serverState.office?.baseline || previous?.baseline || '',
     updated_at: Date.now(),
     status: serverState.request_status || 'ready',
-    archived: false,
-    revision: 0,
+    archived: !!previous?.archived,
+    revision: Number(previous?.revision) || 0,
     draft: !activeTaskId,
     position: { ...position, updated_at: Date.now() },
     chat: chat.slice(-240).map(entry => ({
@@ -1559,9 +1595,6 @@ function persistCurrentThread() {
       content: String(entry.content || '').slice(0, 240000),
     })),
   }
-  const previousDuplicateRemoved = threads.find(item => item.id === taskId)
-  if (previousDuplicateRemoved?.title && previousDuplicateRemoved.title !== 'Document conversation') record.title = previousDuplicateRemoved.title
-  if (previousDuplicateRemoved) record.revision = Number(previousDuplicateRemoved.revision) || 0
   all[workspaceId] = [record, ...threads.filter(item => item.id !== taskId && (!activeTaskId || item.id !== draftTaskId))]
     .sort((left, right) => right.updated_at - left.updated_at)
     .slice(0, 24)
@@ -1582,7 +1615,11 @@ function persistCurrentThread() {
       }
       if (changed) writeStored('moondesk.task-schedules.v1', bindings)
     }
-    queueServerConversationWrite(serverConversationRecord(record))
+    // Opening files, moving panels and recovering a cursor are local navigation.
+    const next = serverConversationRecord(record)
+    if (!previous || JSON.stringify(next.entries) !== JSON.stringify(serverConversationRecord(previous).entries)) {
+      queueServerConversationWrite(next)
+    }
     draftTaskId = ''
   }
   lastThreadPersistenceFingerprint = persistenceFingerprint
@@ -1624,6 +1661,7 @@ function maybeRestoreCurrentThread() {
 }
 
 function restoreTask(thread, documentPath = thread.position?.document ?? thread.document ?? '', automaticRestore = false) {
+  conversationConflicts.delete(`${serverState.workspace_id}::${thread.id}`)
   if (!thread.position) thread = { ...thread, position: { files: taskSources(thread).filter(source => source.kind === 'workspace').map(source => source.path) } }
   pendingTaskTransition = { taskId: thread.draft ? '' : thread.id, draftId: thread.draft ? thread.id : '', prompt: thread.position?.prompt || '', document: documentPath, automaticRestore, panel: thread.position?.panel }
   if (!automaticRestore) {
@@ -4659,6 +4697,21 @@ function render() {
   }
   const localPosition = localToolPosition()
   root.replaceChildren()
+  const conflictKey = `${state.workspace_id}::${state.task_id}`
+  const copy = conversationConflicts.get(conflictKey)
+  if (copy && state.workspace_mode === 'Wiki') {
+    const alert = element('aside', 'work-save-conflict')
+    alert.setAttribute('role', 'alert')
+    alert.append(element('span', '', uiText('Conversation changed elsewhere. Your edits are in a local copy.')))
+    const open = element('button', 'secondary-button', uiText('Open local copy'))
+    open.type = 'button'
+    open.onclick = () => {
+      conversationConflicts.delete(conflictKey)
+      restoreTask(copy)
+    }
+    alert.append(open)
+    root.append(alert)
+  }
   if (state.search_open) root.append(renderSearch(state))
   if (state.synthesis_open) root.append(renderSynthesis(state))
   if (capturedLearning?.open) root.append(renderCapturedLearning(capturedLearning))

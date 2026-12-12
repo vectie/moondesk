@@ -1,4 +1,7 @@
 {
+  "Local copy": "本地副本",
+  "Conversation changed elsewhere. Your edits are in a local copy.": "对话已在其他窗口更新，你的修改已保留在本地副本。",
+  "Open local copy": "打开本地副本",
   "schedule.resume_now": "恢复排程并立即运行",
   "versions.table_error": "请检查表格格式和列名。最多支持 100 行、32 列。",
   "versions.table_missing": "来源文件不可用，请检查路径。",
