@@ -195,9 +195,12 @@ async fn handle_document_automation_results(
     "workspace_id": workspace_id,
     "conversation_id": conversation_id,
     "results": Json::array(
-      document_automation_results_for_conversation(
-        workspace_root, workspace_id, conversation_id,
-      ),
+      [
+        ..document_automation_results_for_conversation(
+          workspace_root, workspace_id, conversation_id,
+        ),
+        ..saved_schedule_receipts(workspace_root, workspace_id, conversation_id),
+      ],
     ),
   })
 }

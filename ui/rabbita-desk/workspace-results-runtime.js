@@ -8,12 +8,18 @@ const receiptsKey = 'moondesk.result-inbox.read.v1'
 
 function runFileAction(row, file, bundle, options, mark) {
   const line = el('div', 'result-file')
-  const open = userContent(action(file.title || file.path, () => { mark(bundle); options.openFile(file.path, bundle) }))
+  const retained = bundle.versions?.find(v => v.path === file.path)
+  const open = userContent(action(file.title || file.path, () => {
+    mark(bundle)
+    if (retained && options.openVersions) options.openVersions(file,bundle)
+    else options.openFile(file.path, bundle)
+  }))
   open.title = file.path
   line.append(open)
-  if (options.openVersions && /\.(md|markdown|csv|tsv|tex)$/i.test(file.path)) line.append(setIconButton(action('Versions and sources', () => options.openVersions(file,bundle)), 'history', uiText('Versions and sources')))
+  if (!retained && options.openVersions && /\.(md|markdown|csv|tsv|tex)$/i.test(file.path)) line.append(setIconButton(action('Versions and sources', () => options.openVersions(file,bundle)), 'history', uiText('Versions and sources')))
   if (options.revise && !runtimeFile(file)) line.append(setIconButton(action('Revise', () => options.revise(bundle, file)), 'edit', uiText('Revise')))
-  if (options.downloadFile) line.append(setIconButton(action('Download output', () => options.downloadFile(file)), 'download', uiText('Download output')))
+  if (retained && options.downloadVersion) line.append(setIconButton(action('Export selected version', () => options.downloadVersion(file,retained)), 'download', uiText('Export selected version')))
+  else if (options.downloadFile) line.append(setIconButton(action('Download output', () => options.downloadFile(file)), 'download', uiText('Download output')))
   row.append(line)
 }
 
@@ -70,6 +76,11 @@ function renderResultInbox(state, options = {}) {
     view = { filter: 'all', query: '', background: [], codeSchedules: [], loaded: false, loading: false, error: '' }
     views.set(scope, view)
   }
+  if (options.scheduled) {
+    view.background = options.scheduled.receipts
+    view.codeSchedules = options.scheduled.schedules
+    view.loaded = true
+  }
   const root = el('div', 'document-tool-content result-inbox')
   root.dataset.testid = 'result-inbox'
   let receipts = {}
@@ -101,6 +112,7 @@ function renderResultInbox(state, options = {}) {
       if (!response.ok) throw new Error('load failed')
       const payload = await response.json()
       view.background = Array.isArray(payload.results) ? payload.results : []
+      options.onRefresh?.(view.background,view.codeSchedules)
       view.loaded = true
     } catch { view.error = 'Scheduled results could not be loaded. Your existing work is still available.' }
     view.loading = false
@@ -158,13 +170,10 @@ function renderResultInbox(state, options = {}) {
       if (bundle.conversation_id) actions.append(action('Open conversation', () => {
         mark(bundle)
         if (bundle.conversation_kind === 'code') {
-          const url = new URL(globalThis.location.href)
-          for (const name of [...url.searchParams.keys()]) if (name.startsWith('work_') || ['command', 'book_root', 'return_to', 'path'].includes(name)) url.searchParams.delete(name)
-          url.searchParams.set('activity', 'code'); url.searchParams.set('workspace', key); url.searchParams.set('session', bundle.conversation_id)
-          globalThis.location.assign(url)
+          options.openCodeSession?.(bundle.conversation_id)
         } else options.openConversation?.(bundle.conversation_id)
       }))
-      if (options.openWork && bundle.artifacts.length) actions.prepend(action('View work', () => { mark(bundle); options.openWork(bundle) }))
+      if (options.openWork && (bundle.attention || bundle.artifacts.length)) actions.prepend(action('View work', () => { mark(bundle); options.openWork(bundle) }))
       if (bundle.code_session_id) actions.append(action('Open run', () => options.openCodeSession?.(bundle.code_session_id)))
       actions.append(action('Add to task', () => globalThis.dispatchEvent(new CustomEvent('moondesk:add-context', { detail: {
         kind: 'result', label: bundle.title, workspaceId: key,

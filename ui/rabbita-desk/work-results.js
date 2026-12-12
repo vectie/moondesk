@@ -89,6 +89,9 @@ export function resultBundles(state = {}, threads = [], background = [], codeSch
       summary: result.summary || previous?.summary || '', status,
       code_session_id: result.code_session_id || previous?.code_session_id || '',
       conversation_kind: result.conversation_kind || previous?.conversation_kind || '',
+      versions: result.versions || previous?.versions || [],
+      source_paths: result.source_paths || previous?.source_paths || [],
+      time_kind: result.time_kind || previous?.time_kind,
       document_path: result.document_path || previous?.document_path || '', artifacts: [...paths.values()],
       created_at: result.created_at || previous?.created_at || '',
       attention: Boolean(result.warning || needsAction(status)),
@@ -96,7 +99,7 @@ export function resultBundles(state = {}, threads = [], background = [], codeSch
   }
   for (const [key, ids] of owners) bundles.get(key).conversation_id = unique(ids)
   for (const schedule of codeSchedules) {
-    if (!Number(schedule.last_finished_at) || (state.workspace_id && schedule.book_id !== state.workspace_id)) continue
+    if (!['done','failed','cancelled'].includes(schedule.last_status) || !Number(schedule.last_finished_at) || (state.workspace_id && schedule.book_id !== state.workspace_id)) continue
     if (results.some(result => result.goal_id === schedule.id && result.run_id === schedule.last_command_id)) continue
     const key = 'code:' + schedule.id + ':' + schedule.last_command_id
     bundles.set(key, {
@@ -106,6 +109,20 @@ export function resultBundles(state = {}, threads = [], background = [], codeSch
       created_at: new Date(Number(schedule.last_finished_at) * 1000).toISOString(),
       attention: needsAction(schedule.last_status),
     })
+  }
+  const byGoal = new Map()
+  for (const item of bundles.values()) {
+    if (!item.goal_id) continue
+    if (!byGoal.has(item.goal_id)) byGoal.set(item.goal_id, [])
+    byGoal.get(item.goal_id).push(item)
+  }
+  for (const history of byGoal.values()) {
+    history.sort((a,b) => resultTimestamp(b.created_at) - resultTimestamp(a.created_at))
+    const latest = history[0]
+    latest.previous_output = history.find(item => item !== latest && !item.attention && item.artifacts.some(file => !runtimeFile(file)) && /done|complete|success|ready/i.test(item.status))
+    latest.attempts = history.length
+    const schedule = codeSchedules.find(s => s.id === latest.goal_id && s.book_id === state.workspace_id)
+    latest.can_retry = !!schedule && !schedule.pending_command_id && schedule.last_status === 'failed' && schedule.last_command_id === latest.run_id
   }
   return [...bundles.values()].map(bundle => ({
     ...bundle, revision: JSON.stringify([bundle.status, bundle.summary, bundle.artifacts, bundle.created_at]),

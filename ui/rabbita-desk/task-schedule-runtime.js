@@ -4,8 +4,25 @@ import { uiText, uiLocale, userContent } from './ui-locale.js'
 
 const bindingKey = 'moondesk.task-schedules.v1'
 const scheduleViews = new Map()
-export function taskScheduleBindings() {
-  try { return JSON.parse(localStorage.getItem(bindingKey) || '{}') } catch { return {} }
+export function taskScheduleBindings(schedules = []) {
+  let cache = {}
+  try { cache = JSON.parse(localStorage.getItem(bindingKey) || '{}') || {} } catch {}
+  for (const schedule of schedules) {
+    const link = schedule.task_binding
+    if (link && link.workspaceId === schedule.book_id && (!link.sessionId || link.sessionId === schedule.session_id)) cache[schedule.id] = link
+    else if (cache[schedule.id]?.workspaceId && cache[schedule.id].workspaceId !== schedule.book_id) delete cache[schedule.id]
+  }
+  return cache
+}
+
+export async function bindExistingSchedule(id, binding) {
+  const response = await fetch('/api/mooncode/schedules',{method:'POST',headers:{'content-type':'application/json'},
+    body: JSON.stringify({action:'bind',id,task_binding:binding})})
+  if (!response.ok) throw Error('Schedule link unavailable')
+  const owner = await response.json()
+  if (!owner.schedules?.find(s=>s.id===id)?.task_binding) throw Error('Schedule link unavailable')
+  rememberTaskSchedules(binding.workspaceId,owner.schedules)
+  return owner
 }
 
 export function taskSchedulePayload(draft, origin, now = Date.now()) {
@@ -14,7 +31,12 @@ export function taskSchedulePayload(draft, origin, now = Date.now()) {
   const prompt = [draft.prompt, sources.length ? `Sources in this MoonBook:\n${sources.join('\n')}` : '',
     outputs.length ? `Update these outputs and keep their paths:\n${outputs.join('\n')}` : '',
     'Summarize what changed when you finish.'].filter(Boolean).join('\n\n')
-  return { ...scheduleDraftPayload({ ...draft, id: draft.editing ? draft.id : '', prompt }, origin.workspaceId, now), id: draft.id }
+  const task_binding = {
+    workspaceId:origin.workspaceId, conversationId:origin.thread?.id || origin.bundle.conversation_id || '',
+    title:origin.bundle.title, kind:origin.bundle.conversation_kind || '', prompt:draft.prompt,
+    sourcePaths:sources, outputPaths:outputs,
+  }
+  return { task_binding, ...scheduleDraftPayload({ ...draft, id: draft.editing ? draft.id : '', prompt }, origin.workspaceId, now), id: draft.id }
 }
 
 export function taskScheduleEditDraft(schedule, binding, now = Date.now()) {
@@ -26,7 +48,7 @@ export function taskScheduleEditDraft(schedule, binding, now = Date.now()) {
 export function taskScheduleSummary(workspaceId, conversationId) {
   const view = scheduleViews.get(workspaceId)
   if (!view?.loaded) return null
-  const bindings = taskScheduleBindings()
+  const bindings = taskScheduleBindings(view.schedules)
   return view.schedules.filter(schedule => bindings[schedule.id]?.conversationId === conversationId).length
 }
 export function rememberTaskSchedules(workspaceId, schedules) {
@@ -67,7 +89,7 @@ export function renderTaskSchedules(origin, { el, onEdit, onOpenRun, onChanged, 
     const glyph = el('span', 'moon-icon'); glyph.dataset.icon = 'refresh'; glyph.setAttribute('aria-hidden', 'true'); refresh.append(glyph)
     const toolbar = el('div', 'task-schedule-actions'); toolbar.append(refresh); root.append(toolbar)
     const status = el('p', 'status-line', view.error || (view.busy ? 'Updating schedules…' : '')); status.setAttribute('role', 'status'); root.append(status)
-    const bindings = taskScheduleBindings()
+    const bindings = taskScheduleBindings(view.schedules)
     const schedules = view.schedules.filter(schedule => schedule.book_id === workspaceId && bindings[schedule.id] && (!conversationId || bindings[schedule.id].conversationId === conversationId))
     if (view.loaded && !schedules.length) {
       root.append(el('p', 'document-tool-empty', 'No scheduled work'))
@@ -89,6 +111,17 @@ export function renderTaskSchedules(origin, { el, onEdit, onOpenRun, onChanged, 
         const glyph = el('span', 'moon-icon'); glyph.dataset.icon = icon; glyph.setAttribute('aria-hidden', 'true'); button.append(glyph); button.onclick = callback; actions.append(button)
       }
       if (schedule.last_command_id && schedule.session_id && onOpenRun) { const run = el('button', 'secondary-button', 'Open last run'); run.type = 'button'; run.onclick = () => onOpenRun(schedule.session_id); actions.append(run) }
+      if (!schedule.task_binding && bindings[schedule.id]?.conversationId) {
+        const link = el('button','secondary-button', 'Sync task link')
+        link.type = 'button'
+        link.onclick = async () => {
+          link.disabled = true
+          try { view.schedules = (await bindExistingSchedule(schedule.id,bindings[schedule.id])).schedules }
+          catch { view.error = 'Schedule link unavailable' }
+          draw(); onChanged?.()
+        }
+        actions.append(link)
+      }
       row.append(actions); root.append(row)
     }
   }
@@ -98,9 +131,11 @@ export function renderTaskSchedules(origin, { el, onEdit, onOpenRun, onChanged, 
 
 export function linkedScheduleResults(schedules, bindings, workspaceId, conversationId = '') {
   return schedules.flatMap(schedule => {
-    const binding = bindings[schedule.id]
+    const binding = schedule.task_binding || bindings[schedule.id]
+    if (Array.isArray(schedule.task_receipts)) return schedule.task_receipts.filter(item =>
+      item.workspace_id === workspaceId && (!conversationId || item.conversation_id === conversationId))
     if (!binding || binding.workspaceId !== workspaceId || schedule.book_id !== workspaceId ||
-      (conversationId && binding.conversationId !== conversationId) || !Number(schedule.last_finished_at)) return []
+      (conversationId && binding.conversationId !== conversationId) || !Number(schedule.last_finished_at) || !['failed','cancelled','done'].includes(schedule.last_status)) return []
     return [{
       contract: 'moondesk.document_automation_result.v1', kind: 'background_result',
       id: `scheduled-${schedule.id}-${schedule.last_command_id}-${schedule.last_finished_at}`,
@@ -108,8 +143,8 @@ export function linkedScheduleResults(schedules, bindings, workspaceId, conversa
       conversation_id: binding.conversationId, code_session_id: schedule.session_id,
       conversation_kind: binding.kind || '',
       decision: schedule.last_status, summary: `${binding.title} · ${schedule.last_status}`,
-      path: binding.outputPaths?.[0] || '', document_path: binding.outputPaths?.[0] || '',
-      output_paths: binding.outputPaths || [], warning: schedule.last_status === 'failed',
+      path: schedule.last_status === 'done' ? binding.outputPaths?.[0] || '' : '', document_path: binding.outputPaths?.[0] || '',
+      output_paths: schedule.last_status === 'done' ? binding.outputPaths || [] : [], warning: schedule.last_status === 'failed',
       created_at: new Date(Number(schedule.last_finished_at) * 1000).toISOString(),
     }]
   })
@@ -125,7 +160,7 @@ export function renderTaskSchedule(origin, { el, onClose, onSaved }) {
   }
   const root = el('div', 'document-tool-content task-schedule')
   if (origin.saved) {
-    root.append(el('h3', '', 'Task scheduled'), el('p', 'status-line', 'New results will appear in this task.'))
+    root.append(el('h3', '', 'Task scheduled'), el('p', 'status-line', origin.linkError ? 'Schedule created. Link this task again to sync other clients.' : 'New results will appear in this task.'))
     const done = el('button', 'primary-button', 'Done'); done.type = 'button'; done.onclick = onClose; root.append(done)
     return root
   }
@@ -178,7 +213,8 @@ export function renderTaskSchedule(origin, { el, onClose, onSaved }) {
       const result = await response.json()
       if (!response.ok || !Array.isArray(result.schedules)) throw new Error(response.status === 503 ? 'Start MoonTown to schedule this task. Your draft is kept.' : result.message || 'This schedule could not be saved. Try again.')
       const bindings = taskScheduleBindings()
-      bindings[payload.id] = { workspaceId: origin.workspaceId, conversationId: origin.thread?.id || '', kind: origin.bundle.conversation_kind || '', title: origin.bundle.title, prompt: draft.prompt, outputPaths: origin.bundle.artifacts.map(file => file.path) }
+      bindings[payload.id] = payload.task_binding
+      origin.linkError = result.binding_error
       try { localStorage.setItem(bindingKey, JSON.stringify(bindings)) } catch {}
       scheduleViews.set(origin.workspaceId, { schedules: result.schedules, loaded: true, busy: false, error: '' })
       origin.saved = payload.id

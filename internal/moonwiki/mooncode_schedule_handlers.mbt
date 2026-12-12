@@ -9,7 +9,12 @@ async fn handle_mooncode_schedules(
 ) -> Unit {
   if method_ is Get || method_ is Head {
     match moontown_owner_get_json(workspace_root, "/api/code-schedules") {
-      Ok(payload) => send_json(conn, method_, payload)
+      Ok(payload) =>
+        send_json(
+          conn,
+          method_,
+          bind_work_schedules(workspace_root, payload, Json::null()),
+        )
       Err(error) =>
         send_api_error(conn, method_, 503, "Service Unavailable", error)
     }
@@ -26,11 +31,37 @@ async fn handle_mooncode_schedules(
       return
     }
   }
+  if mooncode_output_text(payload, "action") == "bind" {
+    match moontown_owner_get_json(workspace_root, "/api/code-schedules") {
+      Ok(response) =>
+        send_json(
+          conn,
+          method_,
+          bind_work_schedules(workspace_root, response, payload),
+        )
+      Err(error) =>
+        send_api_error(conn, method_, 503, "Service Unavailable", error)
+    }
+    return
+  }
+  let owner = match payload {
+    Object(fields) => {
+      let copy = fields.copy()
+      copy.remove("task_binding")
+      Json::object(copy)
+    }
+    _ => payload
+  }
   match
     moontown_owner_post_json_with_status(
-      workspace_root, "/api/code-schedules", payload,
+      workspace_root, "/api/code-schedules", owner,
     ) {
-    Ok(response) => send_json(conn, method_, response)
+    Ok(response) =>
+      send_json(
+        conn,
+        method_,
+        bind_work_schedules(workspace_root, response, payload),
+      )
     Err((code, error)) =>
       send_api_error(
         conn,

@@ -1,4 +1,11 @@
 {
+  "schedule.relink": "同步任务关联",
+  "schedule.link_error": "暂时无法同步任务关联",
+  "schedule.bind_error": "排程已创建，请重新同步任务关联。",
+  "schedule.start_error": "启动失败，请重试。",
+  "schedule.previous": "上次成功的成果",
+  "schedule.no_copy": "本次运行没有留存版本。",
+  "schedule.attempts": "执行历史",
   "research.structure": "研究结构",
   "research.unchecked": "尚未检查正文。",
   "research.completeness": "已填写阶段",

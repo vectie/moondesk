@@ -1,4 +1,11 @@
 {
+  "schedule.relink": "Sync task link",
+  "schedule.link_error": "Schedule link unavailable",
+  "schedule.bind_error": "Schedule created. Link this task again to sync other clients.",
+  "schedule.start_error": "Could not start the schedule. Try again.",
+  "schedule.previous": "Previous successful output",
+  "schedule.no_copy": "No retained copy for this run.",
+  "schedule.attempts": "Run history",
   "research.structure": "Research Structure",
   "research.unchecked": "Document text has not been reviewed.",
   "research.completeness": "Stages filled",

@@ -1,4 +1,5 @@
 import { workPanelItems, renderTaskDraft, installPackWorkspace, mergeTaskThreads, taskPosition, taskResultPackage, taskArtifacts, taskSources, downloadTaskFile } from './work-journey-runtime.js'
+import { resultBundles, resultTimestamp } from './work-results.js'
 import { currentWork, renderCurrentWork, workVisit } from './current-work.js'
 import { renderResearchTab } from './wiki-research-runtime.js'
 import { uiText, uiLocale, userContent } from './ui-locale.js'
@@ -915,42 +916,70 @@ function loadQueuedFollowups() {
     })
 }
 
-function loadDocumentAutomationResults() {
-  const workspaceId = String(serverState.workspace_id || '').trim()
-  const conversationId = String(serverState.task_id || draftTaskId || '').trim()
-  const identity = `${workspaceId}::${conversationId}`
+let scheduledWork = null
+let scheduleGeneration = 0
+function scheduleScope() {
+  return JSON.stringify([serverState.library_scope,serverState.workspace_id,serverState.workspace_path])
+}
+
+function scheduledReceipts() {
+  if (scheduledWork?.scope !== scheduleScope()) return []
+  return [...scheduledWork.receipts,...(taskScheduleRuntime?.linkedScheduleResults(
+    scheduledWork.schedules, taskScheduleRuntime.taskScheduleBindings(scheduledWork.schedules), serverState.workspace_id) || [])]
+}
+
+async function loadDocumentAutomationResults() {
+  const workspaceId = serverState.workspace_id
+  const scope = scheduleScope()
+  const generation = ++scheduleGeneration
   globalThis.clearTimeout(featureState.background_results_timer)
-  if (!workspaceId || !conversationId || featureState.background_results_identity !== identity) return
-  Promise.allSettled([
-    fetch(`/api/document-automation-results?workspace_id=${encodeURIComponent(workspaceId)}&conversation_id=${encodeURIComponent(conversationId)}`).then(response => response.ok ? response.json() : {}),
+  if (!workspaceId || (!serverState.task_id && !draftTaskId && serverState.workspace_mode !== 'Desk' && !featureState.toolbox_open)) return
+  const previous = scheduledWork?.scope === scope ? scheduledWork : null
+  const [documents, scheduled] = await Promise.allSettled([
+    fetch('/api/document-automation-results?workspace_id=' + encodeURIComponent(workspaceId)).then(r=>r.ok ? r.json() : null),
     import('./task-schedule-runtime.js').then(async runtime => {
-      const bindings = runtime.taskScheduleBindings()
-      if (!Object.values(bindings).some(binding => binding.workspaceId === workspaceId && binding.conversationId === conversationId)) return []
-      const response = await fetch('/api/mooncode/schedules')
-      if (!response.ok) return []
-      const schedules = (await response.json()).schedules || []
       taskScheduleRuntime = runtime
-      runtime.rememberTaskSchedules(workspaceId, schedules)
-      queueMicrotask(renderTaskScheduleSummary)
-      return runtime.linkedScheduleResults(schedules, bindings, workspaceId, conversationId)
+      const response = await fetch('/api/mooncode/schedules')
+      return response.ok ? response.json() : null
     }),
-  ]).then(([documents, scheduled]) => {
-      if (`${serverState.workspace_id || ''}::${serverState.task_id || draftTaskId || ''}` !== identity) return
-      const results = [...(documents.status === 'fulfilled' ? documents.value?.results || [] : []), ...(scheduled.status === 'fulfilled' ? scheduled.value : [])]
-      const unseen = results.filter(result => {
-        const id = String(result.id || '')
-        if (!id || featureState.background_result_ids.has(id)) return false
-        featureState.background_result_ids.add(id)
-        return true
-      })
-      if (unseen.length) forward('append-background-results', JSON.stringify(unseen))
-    })
-    .catch(() => {})
-    .finally(() => {
-      if (featureState.background_results_identity === identity) {
-        featureState.background_results_timer = globalThis.setTimeout(loadDocumentAutomationResults, 15000)
-      }
-    })
+  ])
+  if (scope !== scheduleScope() || generation !== scheduleGeneration || !globalThis.document?.querySelector(rootSelector)) return
+  const schedules = scheduled.value?.schedules?.filter(s=>s.book_id===workspaceId) || []
+  const receipts = documents.value?.results || previous?.receipts || []
+  if (scheduled.value) taskScheduleRuntime.rememberTaskSchedules(workspaceId,schedules)
+  scheduledWork = {scope,receipts,schedules}
+  const conversationId = serverState.task_id || draftTaskId
+  const recent = new Map()
+  for (const result of scheduledReceipts()) {
+    if (!conversationId || result.conversation_id !== conversationId || !result.id || result.conversation_kind === 'code') continue
+    const key = result.goal_id || result.id
+    const last = recent.get(key)
+    if (!last || resultTimestamp(result.created_at) >= resultTimestamp(last.created_at)) recent.set(key,result)
+  }
+  const unseen = [...recent.values()].filter(result => {
+    if (featureState.background_result_ids.has(result.id)) return false
+    featureState.background_result_ids.add(result.id)
+    if (result.warning && result.goal_id) {
+      const last = (serverState.chat || []).filter(entry=>entry.role==='background_result').map(entry=>{
+        try { return JSON.parse(entry.content) } catch { return {} }
+      }).reverse().find(item=>item.goal_id===result.goal_id)
+      if (last?.warning && last.decision===result.decision) return false
+    }
+    return true
+  })
+  if (unseen.length) forward('append-background-results', JSON.stringify(unseen))
+  if (JSON.stringify(previous) !== JSON.stringify(scheduledWork)) {
+    const current = featureState.result_run
+    if (current?.goal_id) {
+      const latest = resultBundles(serverState,currentThreads(),scheduledReceipts(),schedules).find(b=>b.goal_id===current.goal_id)
+      if (latest) featureState.result_run = latest
+    }
+    render()
+  }
+  if (generation === scheduleGeneration && (schedules.length || conversationId || serverState.workspace_mode === 'Desk')) {
+    featureState.background_results_timer = globalThis.setTimeout(loadDocumentAutomationResults, 30000)
+    featureState.background_results_timer?.unref?.()
+  }
 }
 
 function saveQueuedFollowups() {
@@ -1537,8 +1566,13 @@ function persistCurrentThread() {
     if (draftTaskId) {
       const bindings = readStored('moondesk.task-schedules.v1', {})
       let changed = false
-      for (const binding of Object.values(bindings)) {
-        if (binding.workspaceId === workspaceId && binding.conversationId === draftTaskId) { binding.conversationId = activeTaskId; changed = true }
+      for (const [id,binding] of Object.entries(bindings)) {
+        if (binding.workspaceId === workspaceId && binding.conversationId === draftTaskId) {
+          binding.previousDraft = draftTaskId
+          binding.conversationId = activeTaskId
+          changed = true
+          import('./task-schedule-runtime.js').then(runtime => runtime.bindExistingSchedule(id,binding)).catch(()=>{})
+        }
       }
       if (changed) writeStored('moondesk.task-schedules.v1', bindings)
     }
@@ -3072,6 +3106,7 @@ function openCurrentWork(row) {
   if (row.kind === 'code') forward('resume-code-task', row.item.id)
   if (row.kind === 'file') forward('open-work-file', row.item)
   if (row.kind === 'result') {
+    if (!row.pending && row.item.versions?.length === 1 && row.item.artifacts.length === 1) return openVersions({path:row.item.versions[0].path,run:row.item.run_id})
     const files = row.item.artifacts.filter(file => !file.path.endsWith('/result.json'))
     if (!row.pending && files.length === 1) return openTaskResult(files[0].path, row.item)
     featureState.result_run = row.item
@@ -3097,7 +3132,7 @@ function rememberVisit(state) {
 }
 
 function currentWorkRows() {
-  return currentWork({...serverState, visits}, currentThreads())
+  return currentWork({...serverState, visits}, currentThreads(),scheduledReceipts(),scheduledWork?.scope === scheduleScope() ? scheduledWork.schedules : [])
 }
 
 function renderThreadsTab() {
@@ -3867,7 +3902,7 @@ function renderResultsTab(state) {
     import('./task-schedule-runtime.js').then(runtime => {
       if (!host.isConnected) return
       taskScheduleRuntime = runtime
-      host.replaceChildren(runtime.renderTaskSchedule(origin, { el: element, onClose: () => { featureState.schedule_origin = null; render() }, onSaved: render }))
+      host.replaceChildren(runtime.renderTaskSchedule(origin, { el: element, onClose: () => { featureState.schedule_origin = null; render() }, onSaved: () => { render(); void loadDocumentAutomationResults() } }))
     })
     return host
   }
@@ -3876,13 +3911,69 @@ function renderResultsTab(state) {
     const panel = element('div', 'document-tool-content result-work-detail')
     const back = element('button', 'secondary-button', '← Results')
     back.addEventListener('click', () => { featureState.result_run = null; render() })
-    panel.append(back, element('h3', '', bundle.title), element('p', 'status-line', bundle.status), element('p', '', bundle.summary))
+    panel.append(back, userContent(element('h3', '', bundle.title)), element('p', 'status-line', uiText(bundle.status)))
+    if (bundle.summary && bundle.summary !== bundle.title) panel.append(userContent(element('p','',bundle.summary)))
+    if (bundle.conversation_id) {
+      const origin = element('button','secondary-button','Open conversation')
+      origin.onclick = () => openCurrentWork({kind:bundle.conversation_kind === 'code' ? 'code':'thread', item:{id:bundle.conversation_id}})
+      panel.append(origin)
+    }
+    if (bundle.code_session_id) {
+      const run = element('button','secondary-button','Open run')
+      run.onclick = () => openCurrentWork({kind:'code',item:{id:bundle.code_session_id}})
+      panel.append(run)
+    }
+    if (bundle.can_retry) {
+      const retry = element('button','primary-button','Run now')
+      const notice = element('p','status-line')
+      notice.setAttribute('role','status')
+      retry.onclick = async () => {
+        retry.disabled = true
+        try {
+          const response = await fetch('/api/mooncode/schedules',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'run-now',id:bundle.goal_id})})
+          if (!response.ok) throw Error()
+          notice.textContent = uiText('Queued')
+          bundle.can_retry = false
+          void loadDocumentAutomationResults()
+        } catch { notice.textContent = uiText('Could not start the schedule. Try again.'); retry.disabled=false }
+      }
+      panel.append(retry,notice)
+    }
+    if (bundle.source_paths?.length) {
+      const sources = element('details')
+      sources.append(element('summary','','Sources'))
+      for (const path of bundle.source_paths) {
+        const source = userContent(element('button','secondary-button',path))
+        source.onclick = () => openTaskResult(path,bundle)
+        sources.append(source)
+      }
+      panel.append(sources)
+    }
+    if (bundle.previous_output) {
+      const previous = bundle.previous_output
+      panel.append(element('h4','','Previous successful output'))
+      for (const file of previous.artifacts) {
+        const output = userContent(element('button','secondary-button',file.path))
+        output.onclick = () => openVersions({path:file.path,run:previous.run_id})
+        if (/\.(md|markdown|tex|csv|tsv)$/i.test(file.path)) panel.append(output)
+        else panel.append(element('p','status-line','No retained copy for this run.'))
+      }
+    }
+    if (bundle.attempts > 1) {
+      const attempts = element('details')
+      attempts.append(element('summary','','Run history'))
+      for (const item of resultBundles(serverState,currentThreads(),scheduledReceipts(),scheduledWork?.schedules || []).filter(item => item.goal_id === bundle.goal_id)) {
+        const when = resultTimestamp(item.created_at)
+        attempts.append(element('p','', [item.time_kind==='scheduled' ? uiText('Scheduled') : '', when ? new Date(when).toLocaleString(uiLocale()) : '', uiText(item.status)].filter(Boolean).join(' · ')))
+      }
+      panel.append(attempts)
+    }
     for (const file of bundle.artifacts) {
       const open = element('button', 'secondary-button', file.title || file.path)
-      open.addEventListener('click', () => openTaskResult(file.path, bundle))
+      open.addEventListener('click', () => bundle.versions?.some(v => v.path === file.path) ? openVersions({path:file.path,run:bundle.run_id}) : openTaskResult(file.path, bundle))
       panel.append(userContent(open))
     }
-    if (!bundle.artifacts.length) panel.append(element('p', 'document-tool-empty', 'This work has no output files.'))
+    if (!bundle.artifacts.length && !bundle.previous_output && !bundle.can_retry) panel.append(element('p', 'document-tool-empty', 'This work has no output files.'))
     return panel
   }
   if (!resultInboxRuntime) {
@@ -3894,6 +3985,11 @@ function renderResultsTab(state) {
   }
   return resultInboxRuntime.renderResultInbox(state, {
       threads: currentThreads(),
+      scheduled: scheduledWork?.scope === scheduleScope() ? scheduledWork : null,
+      onRefresh: (receipts,schedules) => {
+        if (state.workspace_id === serverState.workspace_id && state.library_scope === serverState.library_scope) scheduledWork = {scope:scheduleScope(),receipts,schedules}
+      },
+      downloadVersion: (file,version) => import('./work-version-runtime.js').then(runtime=>runtime.downloadVersion(state.workspace_id,file,version)).catch(()=>openVersions({path:file.path})),
       openFile: openTaskResult,
       openVersions: (file,bundle) => openVersions({path:file.path, run:bundle.run_id || '', task:bundle.conversation_id}),
       openConversation: id => emit('restore-thread', id),
@@ -3931,7 +4027,7 @@ function renderTaskSchedulesTab(state) {
   }
   return taskScheduleRuntime.renderTaskSchedules({ workspaceId: state.workspace_id, conversationId: state.task_id || draftTaskId || '' }, {
     el: element,
-    onChanged: render,
+    onChanged: () => { render(); void loadDocumentAutomationResults() },
     onChooseResult: () => { featureState.toolbox_tab = 'results'; render() },
     onOpenRun: id => { featureState.toolbox_open = false; forward('resume-code-task', id) },
     onEdit: (schedule, binding) => {
@@ -4227,14 +4323,14 @@ function renderTypedChatFragments() {
         element('p', '', value.summary || 'The scheduled work completed.'),
         element('small', '', [value.decision, value.run_id].filter(Boolean).join(' · ')),
       )
-      host.replaceChildren(
-        copy,
-        button(
-          'secondary-button', value.path ? 'Open result' : 'View work',
-          value.path ? 'open-path' : 'destination',
-          [value.path || 'runs'],
-        ),
-      )
+      const open = element('button','secondary-button',value.path ? 'Open result' : 'View work')
+      open.onclick = () => {
+        const related = resultBundles(serverState,currentThreads(),[...scheduledReceipts(),value],scheduledWork?.schedules || [])
+        const item = related.find(b=>value.goal_id ? b.goal_id === value.goal_id : b.run_id === value.run_id)
+        if (item) openCurrentWork({kind:'result',pending:item.attention,item})
+        else emit('toolbox-tab','results')
+      }
+      host.replaceChildren(copy,open)
     } else if (kind === 'preference_usage') {
       const count = Math.max(0, Number(value.count) || 0)
       host.replaceChildren(
@@ -4477,7 +4573,7 @@ function render() {
     featureState.last_task_busy = null
     loadQueuedFollowups()
   }
-  const backgroundIdentity = `${serverState.workspace_id || ''}::${serverState.task_id || draftTaskId || ''}`
+  const backgroundIdentity = scheduleScope() + '::' + (serverState.task_id || draftTaskId || '') + (serverState.workspace_mode === 'Desk' ? ':desk' : '')
   if (featureState.background_results_identity !== backgroundIdentity) {
     featureState.background_results_identity = backgroundIdentity
     featureState.background_result_ids = new Set(
@@ -4566,7 +4662,7 @@ function renderTaskOutputs() {
   const taskKey = `${serverState.workspace_id}:${serverState.task_id || draftTaskId}`
   const previousFiles = seenTaskOutputs.get(taskKey)
   seenTaskOutputs.set(taskKey, files.map(file => file.path))
-  if (previousFiles && files.length && !previousFiles.includes(files.at(-1).path) && (!previousFiles.length || !serverState.selected_document || previousFiles.includes(serverState.selected_document))) {
+  if (!serverState.editing_document && !serverState.request_prompt && previousFiles && files.length && !previousFiles.includes(files.at(-1).path) && (!previousFiles.length || !serverState.selected_document || previousFiles.includes(serverState.selected_document))) {
     forward('open-task-output', files.at(-1).path)
   }
   const existing = chat.querySelector('.task-output-strip')
@@ -4587,8 +4683,8 @@ function renderTaskOutputs() {
     ['download', 'Download output', () => { void downloadTaskFile(serverState.workspace_id, activeFile).catch(error => { featureState.export_status = error.message; render() }) }],
     ['calendar', 'Schedule this task', () => {
       const thread = currentThreads().find(thread => thread.id === (serverState.task_id || draftTaskId))
-      if (!thread) return
-      const bindings = readStored('moondesk.task-schedules.v1', {})
+      if (!thread) return emit('toolbox-tab','results')
+      const bindings = taskScheduleRuntime?.taskScheduleBindings(scheduledWork?.schedules) || readStored('moondesk.task-schedules.v1', {})
       if (Object.values(bindings).some(binding => binding.workspaceId === serverState.workspace_id && binding.conversationId === thread.id)) {
         featureState.schedule_origin = null; featureState.toolbox_open = true; featureState.toolbox_tab = 'schedules'; render(); return
       }

@@ -122,6 +122,12 @@ async function request(workspace,path,id = '',update) {
   return response.json()
 }
 
+export async function downloadVersion(workspace, file, version) {
+  const data = await request(workspace,file.path,version.id)
+  if (data.version.id !== version.id) throw Error('Working copy unavailable')
+  exportCopy(file.path,data.content)
+}
+
 export async function renderVersions(host, options) {
   const {workspace,path,run,task} = options
   const status = el('p','Loading…','status-line')

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { renderTaskSchedule, taskScheduleEditDraft, taskSchedulePayload } from './task-schedule-runtime.js'
+import { linkedScheduleResults, taskScheduleBindings, renderTaskSchedule, taskScheduleEditDraft, taskSchedulePayload } from './task-schedule-runtime.js'
 import { localDateTime } from './mooncode-calendar-runtime.js'
 
 class Field {
@@ -63,12 +63,22 @@ test('real MoonDesk proxy and MoonTown owner retain, update and finish schedule 
     const result = await response.json(); assert.equal(response.ok, true, JSON.stringify(result)); return result
   }
   try {
-    const created = await post({ action: 'create', id, book_id: 'book-journey-check', title: 'Weekly report check', prompt: 'Refresh inbox/report.md using inbox/revenue.csv', model: 'moongate/deepseek-v4.1-flash', interval_seconds: 604800, next_due_at: Math.floor(Date.now() / 1000) + 86400, repeat: false, recurrence: 'weekly', timezone: 'Asia/Shanghai' })
+    const created = await post({ action: 'create', id, book_id: 'book-journey-check', title: 'Weekly report check', task_binding:{ workspaceId:'book-journey-check',conversationId:'report-chat',title:'Weekly',outputPaths:['inbox/report.md'] }, prompt: 'Refresh inbox/report.md using inbox/revenue.csv', model: 'moongate/deepseek-v4.1-flash', interval_seconds: 604800, next_due_at: Math.floor(Date.now() / 1000) + 86400, repeat: false, recurrence: 'weekly', timezone: 'Asia/Shanghai' })
     assert.equal(created.schedules.find(schedule => schedule.id === id).book_id, 'book-journey-check')
     const loaded = await (await fetch(`${base}/api/mooncode/schedules`)).json()
     assert.equal(loaded.schedules.find(schedule => schedule.id === id).title, 'Weekly report check')
+    assert.equal(taskScheduleBindings(loaded.schedules)[id].conversationId,'report-chat')
     const paused = await post({ action: 'pause', id }); assert.equal(paused.schedules.find(schedule => schedule.id === id).enabled, false)
     const resumed = await post({ action: 'resume', id }); assert.equal(resumed.schedules.find(schedule => schedule.id === id).enabled, true)
     const queued = await post({ action: 'run-now', id }); assert.ok(Number(queued.schedules.find(schedule => schedule.id === id).next_due_at) <= Date.now() / 1000)
   } finally { await post({ action: 'delete', id }) }
+})
+test('fresh clients use the owner-acknowledged conversation and retained outcomes, never an in-flight attempt', () => {
+  const schedule = {id:'weekly',book_id:'book-a',session_id:'S', last_command_id:'2',last_status:'accepted',last_finished_at:12,
+    task_binding:{workspaceId:'book-a',conversationId:'chat',sessionId:'S'},
+    task_receipts:[{workspace_id:'book-a',run_id:'1',conversation_id:'chat',decision:'done',created_at:12}]}
+  assert.equal(taskScheduleBindings([schedule]).weekly.conversationId,'chat')
+  assert.deepEqual(linkedScheduleResults([schedule],{},'book-a','chat').map(item=>item.run_id),['1'])
+  assert.equal(linkedScheduleResults([schedule],{},'other').length,0)
+  assert.equal(linkedScheduleResults([{...schedule,task_receipts:null}],{},'book-a').length,0)
 })

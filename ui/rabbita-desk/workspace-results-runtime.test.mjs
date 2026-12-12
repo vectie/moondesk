@@ -127,3 +127,17 @@ test('replaying a receipt keeps one result and eight failed runs require only on
   const recovered = resultBundles({},[],[...runs,{run_id:'r9',goal_id:'weekly',decision:'done',created_at:10}])
   assert.equal(filterResultBundles(recovered,'attention','').length,0)
 })
+test('the latest failure opens one decision with exact previous bytes and an owner-supported retry',()=>{
+  const state={workspace_id:'book-a'}
+  const receipt={workspace_id:'book-a',conversation_id:'chat',goal_id:'weekly',title:'Weekly'}
+  const good={...receipt,id:'0',run_id:'0',created_at:42,decision:'done',path:'wiki/report.md',versions:[{path:'wiki/report.md',id:'old'}]}
+  const failed=Array.from({length:8},(_,i)=>({...receipt,id:String(i+1),run_id:String(i+1),created_at:43+i,decision:'failed'}))
+  const schedules=[{id:'weekly',book_id:'book-a',last_status:'failed',last_command_id:'8',last_finished_at:50}]
+  const results=resultBundles(state,[],[...failed,good,...failed],schedules)
+  assert.equal(results.length,9)
+  const [attention] = filterResultBundles(results,'attention','')
+  assert.equal(attention.can_retry,true)
+  assert.equal(attention.previous_output.versions[0].id,'old')
+  assert.equal(attention.attempts,9)
+  assert.equal(filterResultBundles(resultBundles(state,[],[...failed,{...good,created_at:51}]),'attention','').length,0)
+})
