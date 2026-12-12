@@ -13,6 +13,7 @@ fn update_mooncode_results(
     | StartedMoonClawCodexAuth(_)
     | StartedMoonClawCopilotAuth(_)
     | SavedMoonClawOpenRouterKey(_)
+    | LoadedBookSessions(_, _)
     | LoadedMoonCodeSessions(_)
     | LoadedMoonCodeSelectedSession(_, _)
     | LoadedMoonCodeArchivedSessions(_)

@@ -311,3 +311,22 @@ async test "canonical code routes reject stale instance responses and reflected 
     assert_false(message.contains(config.auth_token))
   }
 }
+
+///|
+async test "listing health probe stops waiting when a live listener never answers" {
+  let server = @http.Server::Server(@socket.Addr::parse("127.0.0.1:0"))
+  defer server.close()
+  @async.with_task_group(group => {
+    group.spawn_bg(
+      () => {
+        server.run_forever((_, _, _) => @async.sleep(3000), allow_failure=true)
+      },
+      no_wait=true,
+      allow_failure=true,
+    )
+    let result = @async.with_timeout(1500, () => {
+      moonclaw_port_reachable(server.addr.port(), timeout_ms=75)
+    })
+    assert_false(result)
+  })
+}

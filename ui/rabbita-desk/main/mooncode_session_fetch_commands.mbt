@@ -3,8 +3,11 @@ fn fetch_mooncode_sessions_cmd(
   dispatch : Dispatch[Msg],
   workspace_id : String,
 ) -> @rabbita.Cmd {
+  if workspace_id != "" {
+    return fetch_active_mooncode_sessions_cmd(dispatch, workspace_id)
+  }
   @rabbita.batch([
-    fetch_active_mooncode_sessions_cmd(dispatch, workspace_id),
+    fetch_active_mooncode_sessions_cmd(dispatch, ""),
     fetch_archived_mooncode_sessions_cmd(dispatch),
   ])
 }
@@ -138,7 +141,11 @@ fn fetch_active_mooncode_sessions_cmd(
       Ok(payload) => decode_mooncode_session_listing(payload)
       Err(error) => Err(error.to_string())
     }
-    dispatch(LoadedMoonCodeSessions(decoded))
+    if workspace_id == "" {
+      dispatch(LoadedMoonCodeSessions(decoded))
+    } else {
+      dispatch(LoadedBookSessions(workspace_id, decoded))
+    }
   })
 }
 

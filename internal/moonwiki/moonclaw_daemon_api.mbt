@@ -873,6 +873,7 @@ fn moonclaw_configuration_evidence_from_descriptor(
 async fn moonclaw_daemon_status_with_platform(
   workspace_root : String,
   platform_support : MoonClawPlatformSupport,
+  probe_readiness~ : Bool = true,
 ) -> Json {
   let context = workspace_context(workspace_root)
   let root = context.suite_root
@@ -994,14 +995,14 @@ async fn moonclaw_daemon_status_with_platform(
     managed_install &&
     running_version.has_prefix(installed_version)
   let probe_daemon = moonclaw_status_probe(port, reachable, info_path)
-  let model_readiness = if reachable {
+  let model_readiness = if reachable && probe_readiness {
     moonclaw_model_readiness_from_probe(
       moonclaw_get_json(probe_daemon, "/v1/moongate-route"),
     )
   } else {
     moonclaw_model_readiness_unknown("daemon-not-reachable")
   }
-  let auth_readiness = if reachable {
+  let auth_readiness = if reachable && probe_readiness {
     moonclaw_auth_readiness_from_probe(
       moonclaw_get_json(probe_daemon, "/v1/auth/status"),
     )
@@ -1100,8 +1101,15 @@ async fn ensure_moonclaw_daemon_running(
   workspace_root : String,
   action~ : String = "start",
 ) -> Json {
-  let status = moonclaw_daemon_status(workspace_root)
-  if json_bool(status, "running", default=false) {
+  // Browsing existing sessions is independent of provider routing and login.
+  let listing = action == "list-sessions"
+  let status = moonclaw_daemon_status_with_platform(
+    workspace_root,
+    moonclaw_platform_support(),
+    probe_readiness=!listing,
+  )
+  if json_bool(status, "running", default=false) ||
+    (listing && json_string(status, "status", default="") == "port_unreachable") {
     return status
   }
   if !json_bool(status, "service_configured", default=false) {
@@ -1296,8 +1304,15 @@ async fn process_is_alive(pid : Int32) -> Bool {
 }
 
 ///|
-async fn moonclaw_port_reachable(port : Int32) -> Bool {
-  let (response, body) = @http.get("http://127.0.0.1:\{port}/v1/health") catch {
+async fn moonclaw_port_reachable(
+  port : Int32,
+  timeout_ms~ : Int32 = 2000,
+) -> Bool {
+  // A listener can accept TCP and never respond. A stalled health check must
+  // not block opening a local file or restoring the Code session list.
+  let (response, body) = @async.with_timeout(timeout_ms, () => {
+    @http.get("http://127.0.0.1:\{port}/v1/health")
+  }) catch {
     _ => return false
   }
   if response.code != 200 {

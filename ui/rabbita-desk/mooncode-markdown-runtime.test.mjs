@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { JSDOM } from 'jsdom'
 import { readFileSync } from 'node:fs'
-import { bookReference, markdownLineOffset, installMoonCodeMarkdownRuntime } from './mooncode-markdown-runtime.js'
+import { bookReference, markdownLineOffset, installMoonCodeMarkdownRuntime, resumeReading } from './mooncode-markdown-runtime.js'
 
 test('heading navigation offsets keep the original CRLF and complete large draft', () => {
   const text = '# First\r\n' + 'unchanged '.repeat(43000) + '\r\n## 证据\r\nend'
@@ -104,4 +104,29 @@ test('installed renderer makes Book links clickable and coalesces live previews'
       else delete globalThis[name]
     }
   }
+})
+
+test('reading position is scoped to the book and file and only restored on open',()=>{
+  const dom=new JSDOM('<div class="work-document-preview"><div id="source"></div></div>',{url:'http://localhost'})
+  try {
+    const {document}=dom.window
+    dom.window.requestAnimationFrame=callback=>callback()
+    const source=document.getElementById('source')
+    const view=source.parentElement
+    const root=source.attachShadow({mode:'open'})
+    Object.defineProperty(view,'clientHeight',{value:420})
+    const open = (workspace,path='wiki/index.md')=>resumeReading(source,root,{workspace,path})
+    open('first')
+    view.scrollTop=321
+    view.dispatchEvent(new dom.window.Event('scroll'))
+    open('other')
+    assert.equal(view.scrollTop,0)
+    open('first','wiki/other.md')
+    assert.equal(view.scrollTop,0)
+    open('first')
+    assert.equal(view.scrollTop,321)
+    view.scrollTop=72
+    open('first')
+    assert.equal(view.scrollTop,72)
+  } finally {dom.window.close()}
 })

@@ -459,6 +459,7 @@ enum Msg {
   StartedMoonClawCodexAuth(Result[MoonClawCodexAuthFlow, String])
   StartedMoonClawCopilotAuth(Result[MoonClawCopilotAuthFlow, String])
   SavedMoonClawOpenRouterKey(Result[MoonClawSetupResult, String])
+  LoadedBookSessions(String, Result[Array[MoonCodeSession], String])
   LoadedMoonCodeSessions(Result[Array[MoonCodeSession], String])
   LoadedMoonCodeSelectedSession(String, Result[MoonCodeSession, String])
   LoadedMoonCodeArchivedSessions(Result[Array[MoonCodeSession], String])

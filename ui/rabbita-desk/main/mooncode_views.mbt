@@ -197,69 +197,72 @@ fn mooncode_session_list_children(
 fn mooncode_session_groups(model : Model) -> Array[MoonCodeSessionGroup] {
   let query = model.mooncode_session_query.trim().to_owned().to_lower()
   let searching = query != ""
-  let group_order : Array[String] = []
-  let group_labels : Map[String, String] = Map([])
-  let group_workspaces : Map[String, String] = Map([])
-  let group_sessions : Map[String, Array[MoonCodeSession]] = Map([])
+  let groups : Array[MoonCodeSessionGroup] = []
+  let by_id : Map[String, MoonCodeSessionGroup] = Map([])
+  let names : Map[String, String] = Map([])
+  let roots : Map[String, String] = Map([])
+  let counts : Map[String, Int32] = Map([])
+  for workspace in model.workspaces {
+    names[workspace.id] = workspace.name
+    roots[workspace.id] = workspace.root_path
+    counts[workspace.name] = counts.get(workspace.name).unwrap_or(0) + 1
+  }
+  fn add(
+    id : String,
+    workspace_id : String,
+    name : String,
+  ) -> MoonCodeSessionGroup {
+    if by_id.get(id) is Some(group) {
+      return group
+    }
+    let root = roots.get(workspace_id).unwrap_or("")
+    let label = if counts.get(name).unwrap_or(0) > 1 && root != "" {
+      name + " · " + @desk.display_name(root)
+    } else {
+      name
+    }
+    let group : MoonCodeSessionGroup = {
+      id,
+      workspace_id,
+      label,
+      sessions: [],
+    }
+    groups.push(group)
+    by_id[id] = group
+    group
+  }
   if !searching {
-    group_order.push("general")
-    group_labels["general"] = "General"
-    group_workspaces["general"] = ""
-    group_sessions["general"] = []
+    ignore(add("general", "", "General"))
     for workspace in model.workspaces {
-      let group_id = "workspace:" + workspace.id
-      if !mooncode_group_order_has(group_order, group_id) {
-        group_order.push(group_id)
-        group_labels[group_id] = mooncode_workspace_group_label(
-          model,
-          workspace.id,
-          workspace.name,
-        )
-        group_workspaces[group_id] = workspace.id
-        group_sessions[group_id] = []
-      }
+      ignore(add("workspace:" + workspace.id, workspace.id, workspace.name))
     }
   }
   for session in model.mooncode_sessions {
     if searching && !mooncode_session_matches_query(session, query) {
       continue
     }
-    let group_id = mooncode_session_group_id(session)
-    if !mooncode_group_order_has(group_order, group_id) {
-      group_order.push(group_id)
-      group_labels[group_id] = mooncode_session_group_label(model, session)
-      group_workspaces[group_id] = if mooncode_session_is_general(session) {
-        ""
-      } else {
-        session.workspace_id
-      }
-      group_sessions[group_id] = []
+    let general = mooncode_session_is_general(session)
+    let workspace = if general { "" } else { session.workspace_id }
+    let name = if general {
+      "General"
+    } else if session.workspace_name != "" {
+      session.workspace_name
+    } else {
+      names.get(workspace).unwrap_or(workspace)
     }
-    let sessions = group_sessions.get(group_id).unwrap_or([])
-    sessions.push(session)
-    group_sessions[group_id] = sessions
+    add(mooncode_session_group_id(session), workspace, name).sessions.push(
+      session,
+    )
   }
-  if !searching && model.selected_workspace_id != "" {
-    let selected_group_id = "workspace:" + model.selected_workspace_id
-    if !mooncode_group_order_has(group_order, selected_group_id) {
-      group_order.push(selected_group_id)
-      group_labels[selected_group_id] = mooncode_workspace_group_label(
-        model,
-        model.selected_workspace_id,
-        mooncode_workspace_name_for_id(model, model.selected_workspace_id),
-      )
-      group_workspaces[selected_group_id] = model.selected_workspace_id
-      group_sessions[selected_group_id] = []
-    }
-  }
-  let groups : Array[MoonCodeSessionGroup] = []
-  for group_id in group_order {
-    groups.push({
-      id: group_id,
-      workspace_id: group_workspaces.get(group_id).unwrap_or(""),
-      label: group_labels.get(group_id).unwrap_or("General"),
-      sessions: group_sessions.get(group_id).unwrap_or([]),
-    })
+  let selected = model.selected_workspace_id
+  if !searching && selected != "" {
+    ignore(
+      add(
+        "workspace:" + selected,
+        selected,
+        names.get(selected).unwrap_or(selected),
+      ),
+    )
   }
   groups
 }
@@ -276,88 +279,12 @@ fn mooncode_session_matches_query(
 }
 
 ///|
-fn mooncode_group_order_has(
-  group_order : Array[String],
-  group_id : String,
-) -> Bool {
-  for existing in group_order {
-    if existing == group_id {
-      return true
-    }
-  }
-  false
-}
-
-///|
 fn mooncode_session_group_id(session : MoonCodeSession) -> String {
   if mooncode_session_is_general(session) {
     "general"
   } else {
     "workspace:" + session.workspace_id
   }
-}
-
-///|
-fn mooncode_session_group_label(
-  model : Model,
-  session : MoonCodeSession,
-) -> String {
-  if mooncode_session_is_general(session) {
-    "General"
-  } else if session.workspace_name != "" {
-    mooncode_workspace_group_label(
-      model,
-      session.workspace_id,
-      session.workspace_name,
-    )
-  } else {
-    mooncode_workspace_group_label(
-      model,
-      session.workspace_id,
-      mooncode_workspace_name_for_id(model, session.workspace_id),
-    )
-  }
-}
-
-///|
-/// A book title is not necessarily unique in a suite. Show its folder name
-/// when needed so selecting a Code history group is unambiguous.
-fn mooncode_workspace_group_label(
-  model : Model,
-  workspace_id : String,
-  name : String,
-) -> String {
-  let mut root = ""
-  let mut matching_names = 0
-  for workspace in model.workspaces {
-    if workspace.id == workspace_id {
-      root = workspace.root_path
-    }
-    if workspace.name == name {
-      matching_names += 1
-    }
-  }
-  if matching_names > 1 && root != "" {
-    name + " · " + @desk.display_name(root)
-  } else {
-    name
-  }
-}
-
-///|
-fn mooncode_workspace_name_for_id(
-  model : Model,
-  workspace_id : String,
-) -> String {
-  if workspace_id == "" {
-    return "General"
-  }
-  for workspace in model.workspaces {
-    if workspace.id == workspace_id {
-      return workspace.name
-    }
-  }
-  workspace_id
 }
 
 ///|

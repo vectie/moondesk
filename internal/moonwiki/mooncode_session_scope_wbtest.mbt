@@ -84,3 +84,34 @@ test "native live listing reopens the same session with canonical turn state" {
     )
   }
 }
+
+///|
+async test "concurrent listing reads share work without reusing a previous reply or another scope" {
+  let mut count = 0
+  async fn read() -> Result[Array[Json], String] {
+    count += 1
+    @async.sleep(40)
+    Ok([])
+  }
+  @async.with_task_group(group => {
+    let one = group.spawn(() => {
+      share_session_listing("root", "book", "active", read)
+    })
+    let two = group.spawn(() => {
+      share_session_listing("root", "book", "active", read)
+    })
+    let archive = group.spawn(() => {
+      share_session_listing("root", "book", "archived", read)
+    })
+    let other = group.spawn(() => {
+      share_session_listing("root", "other", "active", read)
+    })
+    assert_eq(one.wait(), Ok([]))
+    assert_eq(two.wait(), Ok([]))
+    assert_eq(archive.wait(), Ok([]))
+    assert_eq(other.wait(), Ok([]))
+  })
+  assert_eq(count, 3)
+  assert_eq(share_session_listing("root", "book", "active", read), Ok([]))
+  assert_eq(count, 4)
+}

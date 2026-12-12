@@ -162,7 +162,8 @@ fn update(
       update_mooncode_results(dispatch, msg, model)
     SavedMoonClawOpenRouterKey(_) =>
       update_mooncode_results(dispatch, msg, model)
-    LoadedMoonCodeSessions(_) => update_mooncode_results(dispatch, msg, model)
+    LoadedBookSessions(_, _) | LoadedMoonCodeSessions(_) =>
+      update_mooncode_results(dispatch, msg, model)
     LoadedMoonCodeSelectedSession(_, _) =>
       update_mooncode_results(dispatch, msg, model)
     LoadedMoonCodeArchivedSessions(_) =>

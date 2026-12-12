@@ -59,7 +59,7 @@ fn fetch_requested_selection_cmd(
         model.selected_mooncode_session_id != "" ||
         model.requested_workspace_id != ""
       ) {
-      fetch_mooncode_sessions_cmd(dispatch, "")
+      fetch_mooncode_sessions_cmd(dispatch, model.requested_workspace_id)
     } else {
       @rabbita.none
     },

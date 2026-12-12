@@ -449,6 +449,51 @@ function linkReportNumbers(root, content) {
   }
 }
 
+// A document can be unmounted on every trip to Desk. Remember a relative
+// position inside its section so that reflow at a different width is harmless.
+const readers = new WeakMap()
+export function resumeReading(source, root, context) {
+  const view = source.closest('.work-document-preview')
+  if (!view || !context.workspace || !context.path) return
+  const win = source.ownerDocument.defaultView
+  const overlay = source.ownerDocument.querySelector('[data-testid="workspace-feature-overlays"]')
+  let library
+  try { library = JSON.parse(overlay?.dataset.state || '{}').library_scope } catch {}
+  const key = 'moondesk.reading:' + JSON.stringify([library,context.workspace,context.path])
+  const previous = readers.get(view)
+  if (previous?.key === key && previous.source === source) return
+  previous?.detach()
+  let saved
+  try { saved = JSON.parse(win.localStorage.getItem(key)) } catch {}
+  const frame = win.requestAnimationFrame?.bind(win) || (callback=>win.setTimeout(callback,0))
+  const offset = node => node.getBoundingClientRect().top - view.getBoundingClientRect().top
+  let scheduled = false
+  const persist = () => {
+    if (scheduled) return
+    scheduled = true
+    frame(() => {
+      scheduled = false
+      if (!view.isConnected || readers.get(view)?.key !== key || !view.clientHeight) return
+      const heading = root.getElementById(outlines.get(source)?.select.value || '')
+      const position = {top:view.scrollTop}
+      if (heading && position.top > 0) {
+        position.section = heading.id
+        position.offset = offset(heading)
+      }
+      try { win.localStorage.setItem(key, JSON.stringify(position)) } catch {}
+    })
+  }
+  readers.set(view,{key,source,detach:()=>view.removeEventListener('scroll',persist)})
+  view.addEventListener('scroll',persist,{passive:true})
+  frame(() => {
+    if (!source.isConnected || readers.get(view)?.key !== key) return
+    const heading = saved?.section && root.getElementById(saved.section)
+    view.scrollTop = heading && Number.isFinite(saved.offset)
+      ? view.scrollTop + offset(heading) - saved.offset : Number(saved?.top) || 0
+    syncActiveSection(source)
+  })
+}
+
 function renderSource(source, immediate = false) {
   if (!(source instanceof HTMLElement)) return
   // A long dissertation must not rebuild its full preview on every keystroke.
@@ -472,6 +517,7 @@ function renderSource(source, immediate = false) {
   root.replaceChildren(style, renderBlocks(content, context))
   if (source.closest('.work-document-preview') && /^(wiki|inbox)\/.*\.(md|markdown)$/i.test(context.path) && content.length <= 524288) linkReportNumbers(root,content)
   installDocumentOutline(source, root)
+  resumeReading(source,root,context)
   renderedSources.set(source, identity)
 }
 

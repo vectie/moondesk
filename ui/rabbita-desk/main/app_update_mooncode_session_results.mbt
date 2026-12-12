@@ -73,8 +73,13 @@ fn update_mooncode_session_results(
         commands.push(fetch_moonclaw_models_cmd(dispatch))
         commands.push(fetch_moonclaw_auth_cmd(dispatch))
         commands.push(fetch_mooncode_capability_cmd(dispatch))
+        if (model.workspace_mode == MoonCode || model.workspace_mode == Desk) &&
+          model.selected_workspace_id != "" {
+          commands.push(
+            fetch_mooncode_sessions_cmd(dispatch, model.selected_workspace_id),
+          )
+        }
         if moonclaw_model_readiness_allows_sessions(ready) {
-          commands.push(fetch_mooncode_sessions_cmd(dispatch, ""))
           next_probes = 0
         } else if ready is None && model.moonclaw_startup_probes < 6 {
           next_probes = model.moonclaw_startup_probes + 1
@@ -138,7 +143,7 @@ fn update_mooncode_session_results(
         result.daemon
       }
       (
-        if ready {
+        if ready && model.workspace_mode == MoonCode {
           fetch_mooncode_sessions_cmd(dispatch, "")
         } else {
           @rabbita.none
@@ -346,6 +351,32 @@ fn update_mooncode_session_results(
           moonclaw_auth_failed: true,
         },
       )
+    LoadedBookSessions(workspace, Ok(rows)) => {
+      // Only supplement the sidebar. Keep hydrated chats and the selected task intact.
+      if workspace != model.selected_workspace_id {
+        return (@rabbita.none, model)
+      }
+      let known : Map[String, Bool] = Map([])
+      for session in model.mooncode_sessions {
+        known[session.id] = true
+      }
+      let fresh = rows.filter(row => {
+        row.workspace_id == workspace && !known.contains(row.id)
+      })
+      if fresh.is_empty() {
+        return (@rabbita.none, model)
+      }
+      (
+        @rabbita.none,
+        {
+          ..model,
+          mooncode_sessions: model.mooncode_sessions + fresh,
+          mooncode_sessions_state: None,
+          mooncode_sessions_error: "",
+        },
+      )
+    }
+    LoadedBookSessions(_, Err(_)) => (@rabbita.none, model)
     LoadedMoonCodeSessions(Ok(mooncode_sessions)) => {
       let mooncode_sessions = mooncode_preserve_selected_inflight_session(
         model, mooncode_sessions,

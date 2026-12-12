@@ -1,11 +1,44 @@
 ///|
+/// A startup restore, daemon notification and model change can request the
+/// same listing concurrently. Share only the in-flight read. A later request
+/// must always observe the current set of sessions.
+let listing_reads : Map[String, @async.Lazy[Result[Array[Json], String]]] = Map([],
+)
+
+///|
+async fn share_session_listing(
+  root : String,
+  book : String,
+  scope : String,
+  read : async () -> Result[Array[Json], String],
+) -> Result[Array[Json], String] {
+  let key = ToJson::to_json([root, book, scope]).stringify()
+  let job = match listing_reads.get(key) {
+    Some(existing) => existing
+    None => {
+      let job = @async.Lazy(() => {
+        defer listing_reads.remove(key)
+        read()
+      })
+      listing_reads[key] = job
+      job
+    }
+  }
+  job.wait() catch {
+    _ => Err("MoonClaw session listing is unavailable")
+  }
+}
+
+///|
 async fn handle_mooncode_sessions(
   workspace_root : String,
   request_path : String,
   method_ : @http.RequestMethod,
   conn : @http.ServerConnection,
 ) -> Unit {
-  let workspace_filter = query_value(request_path, "workspace").unwrap_or("")
+  let workspace_filter = decode_query_value(
+    query_value(request_path, "workspace").unwrap_or(""),
+  )
   let list_format = query_value(request_path, "format").unwrap_or("full")
   let scope = query_value(request_path, "scope").unwrap_or("active")
   if scope != "active" && scope != "archived" {
@@ -21,10 +54,13 @@ async fn handle_mooncode_sessions(
     return
   }
   let listing_rows = match
-    moonclaw_runtime_session_listing_result(
-      workspace_root,
-      archived=scope == "archived",
-    ) {
+    share_session_listing(workspace_root, workspace_filter, scope, () => {
+      moonclaw_runtime_session_listing_result(
+        workspace_root,
+        archived=scope == "archived",
+        workspace_id=workspace_filter,
+      )
+    }) {
     Ok(rows) => rows
     Err(error) => {
       send_api_error(conn, method_, 503, "Service Unavailable", error)
@@ -419,7 +455,18 @@ async fn moonclaw_runtime_session_listing_rows(
 async fn moonclaw_runtime_session_listing_result(
   workspace_root : String,
   archived~ : Bool = false,
+  workspace_id~ : String = "",
 ) -> Result[Array[Json], String] {
+  let workspaces = discover_workspaces(workspace_root)
+  let book_root = if workspace_id == "" {
+    workspace_root
+  } else {
+    guard workspaces.filter(book => book.id == workspace_id).get(0)
+      is Some(book) else {
+      return Ok([])
+    }
+    book.root_path
+  }
   let daemon = ensure_moonclaw_daemon_running(
     workspace_root,
     action="list-sessions",
@@ -435,16 +482,28 @@ async fn moonclaw_runtime_session_listing_result(
   }
   let endpoint = if archived {
     @mooncode.moonclaw_native_archived_session_listing_endpoint(
-      workspace_root,
-      include_books=true,
+      book_root,
+      include_books=workspace_id == "",
     )
   } else {
     @mooncode.moonclaw_native_session_listing_endpoint(
-      workspace_root,
-      include_books=true,
+      book_root,
+      include_books=workspace_id == "",
     )
   }
-  let native_rows = match moonclaw_get_json(daemon, endpoint) {
+  // A cold suite query can traverse hundreds of books. The short health
+  // probe is separate from this read, which can legitimately take longer.
+  let listing = @async.with_timeout(
+    if workspace_id == "" {
+      90000
+    } else {
+      30000
+    },
+    () => moonclaw_get_json(daemon, endpoint),
+  ) catch {
+    _ => return Err("MoonClaw session listing timed out")
+  }
+  let native_rows = match listing {
     Ok(payload) =>
       match @mooncode.runtime_session_listing_rows(payload) {
         Ok(rows) => rows
@@ -452,7 +511,6 @@ async fn moonclaw_runtime_session_listing_result(
       }
     Err(error) => return Err(error)
   }
-  let workspaces = discover_workspaces(workspace_root)
   Ok(
     native_rows.map(row => {
       moonclaw_runtime_listing_row_with_workspace(row, workspaces)

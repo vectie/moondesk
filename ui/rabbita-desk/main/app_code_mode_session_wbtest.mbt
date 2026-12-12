@@ -3768,3 +3768,30 @@ test "Code unavailable blocks submission and preserves the draft" {
   assert_true(markup.contains("data-testid=\"mooncode-send\""))
   assert_true(markup.contains("disabled"))
 }
+
+///|
+test "scoped recent Code rows preserve other chats and ignore a late book response" {
+  let other = code_mode_test_session("general", workspace_id="")
+  let book = code_mode_test_session("in-book", workspace_id="book-a")
+  let model = {
+    ..init_model(),
+    selected_workspace_id: "book-a",
+    mooncode_sessions: [other],
+  }
+  let reply = LoadedBookSessions("book-a", Ok([book, other]))
+  let (_, fresh) = update_mooncode_session_results(
+    code_mode_test_dispatch, reply, model,
+  )
+  assert_eq(fresh.mooncode_sessions.length(), 2)
+  assert_eq(fresh.mooncode_sessions[1].id, "in-book")
+  let (_, replay) = update_mooncode_session_results(
+    code_mode_test_dispatch, reply, fresh,
+  )
+  assert_eq(replay.mooncode_sessions.length(), 2)
+  let (_, late) = update_mooncode_session_results(
+    code_mode_test_dispatch,
+    reply,
+    { ..model, selected_workspace_id: "book-b", },
+  )
+  assert_eq(late.mooncode_sessions.length(), 1)
+}

@@ -3,6 +3,31 @@
 Read this with `AGENTS.md` before starting work. Record concrete pitfalls and
 their resolution here; keep task-specific evidence in `docs/`.
 
+## Returning to work, 2026-12-12
+
+See [delivery and verification](docs/design/work-continuity/DELIVERY.md).
+The shared jobs directory once returned all 48 runs for each unrelated book.
+Use `moonclaw_run_index.mbt` for lists and direct reads. Keep unknown owners
+in library history. Match threads by explicit run IDs before using unique
+legacy paths. Reused output paths do not identify prior file contents.
+
+- Persist the schedule binding only after MoonTown acknowledges the owner.
+  Test from a fresh client. Retry uses the owner's run-now operation, which
+  also enables a paused schedule. Check retained bytes before offering an
+  older output. The timestamp alone cannot prove which command wrote it.
+- Use the same origin as the sidecar for write tests. A standalone Vite
+  origin can read through the proxy while writes fail. Markdown content is in
+  the preview's open shadow root. Localize the actions there and keep source
+  text intact. Research fields track completion, not quality.
+- A live daemon PID and listening socket can still leave HTTP unanswered.
+  Bound the health check. Session reads should not wait for provider and
+  login readiness. For local integration tests match the launcher's app data
+  directory and control configuration. A missing app data path can produce
+  a false stale-install diagnosis. Leave real schedules alone in rehearsals.
+- The workspace comparator must preserve order on mixed-case and Unicode
+  titles. Compare precomputed lowercase character arrays. Per-comparison
+  conversion and repeated scans for duplicate names scale poorly.
+
 ## LaTeX build and preview
 
 MoonDesk compiles saved LaTeX sources through MoonStem. Serve the PDF.js
