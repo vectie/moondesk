@@ -18,6 +18,7 @@ struct MoonCodeEvidenceRow {
 
 ///|
 struct MoonCodeActivityRow {
+  gateway : Json?
   item_id : String
   tone : String
   label : String
@@ -132,6 +133,7 @@ fn render_mooncode_activity_row(
             },
           ]),
         ]),
+        render_gateway_progress(row.status, row.gateway),
         render_mooncode_activity_body(dispatch, model, row),
       ]),
     ],

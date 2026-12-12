@@ -62,6 +62,7 @@ fn mooncode_canonical_turns_from_backend_conversation(
             retry_prompt,
             backend_turn.approvals,
             backend_turn.extensions.get("usage"),
+            backend_turn.extensions.get("gateway"),
           ) {
           Some(item) => turn.body_items.push(item)
           None => ()
@@ -148,6 +149,7 @@ fn mooncode_canonical_work_item(
   retry_prompt : String,
   approvals : Array[@mooncode_core.MoonCodeApproval],
   usage : Json?,
+  gateway : Json?,
 ) -> MoonCodeTranscriptItem? {
   let summary = work.summary
   let status = work.status
@@ -158,7 +160,11 @@ fn mooncode_canonical_work_item(
     Some(row) => evidence.push(row)
     None => ()
   }
-  if summary == "" && detail == "" && reasoning == "" && evidence.length() == 0 {
+  if summary == "" &&
+    detail == "" &&
+    reasoning == "" &&
+    evidence.length() == 0 &&
+    !(gateway is Some(Object(_))) {
     return None
   }
   Some(
@@ -184,6 +190,7 @@ fn mooncode_canonical_work_item(
       session_id,
       retry_prompt,
       evidence,
+      gateway,
       graph: work.graph(),
     }),
   )

@@ -18,6 +18,7 @@ test "work graph reuses evidence once, retains failed output and links resources
     client_turn_id: "client",
     session_id: "s",
     retry_prompt: "",
+    gateway: None,
     evidence: [evidence],
     graph: {
       "nodes": [
@@ -93,6 +94,7 @@ test "activity body renders live thinking card and typed search/web/read tool ba
     client_turn_id: "client-live",
     session_id: "s-live",
     retry_prompt: "",
+    gateway: None,
     evidence: [search_row, web_row],
     graph: Json::null(),
   }

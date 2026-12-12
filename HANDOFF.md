@@ -28,6 +28,15 @@ legacy paths. Reused output paths do not identify prior file contents.
   titles. Compare precomputed lowercase character arrays. Per-comparison
   conversion and repeated scans for duplicate names scale poorly.
 
+## MoonGate progress — 2026-12-12
+
+Use the active canonical turn's optional `gateway` extension. Never infer
+progress from the latest provider request, a timer or a different session.
+The link uses only a loopback origin and a per-call round key. Do not append
+the Book path, prompt or session. Keep the link outside folded work details,
+hide completed/cancelled state, and preserve Stop and Retry. Old MoonClaw
+versions omit the extension; MoonDesk does not poll MoonGate itself.
+
 ## LaTeX build and preview
 
 MoonDesk compiles saved LaTeX sources through MoonStem. Serve the PDF.js
