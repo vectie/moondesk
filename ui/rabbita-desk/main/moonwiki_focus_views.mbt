@@ -14,6 +14,16 @@ fn render_wiki_focus_workspace(
 }
 
 ///|
+/// Match the two render targets without putting raw task identifiers in chat.
+fn wiki_chat_projection_key(model : Model) -> String {
+  let book = model.selected_workspace_id.hash()
+  let task = model.wiki_agent_task_id.hash()
+  let count = model.wiki_chat_entries.length()
+  let cursor = model.wiki_chat_stream_cursor.hash()
+  "\{book}:\{task}:\{count}:\{cursor}"
+}
+
+///|
 fn render_wiki_chat(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
   aside(
     class="wiki-chat",
@@ -120,6 +130,7 @@ fn render_wiki_chat(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
         class="wiki-chat-thread",
         attrs=@html.Attrs::build()
           .data_set("testid", "wiki-chat-thread")
+          .data_set("chat-projection", wiki_chat_projection_key(model))
           .tabindex(0)
           .aria_live("polite"),
         wiki_chat_messages(dispatch, model),

@@ -170,3 +170,26 @@ test('markdown, raw and plain-text projections use the original content exactly 
   withChat(children,()=>assert.deepEqual(projectChatFromDom(stateFor(children)).map(i=>i.content),['**authored**','Markdown','plain']))
   assert.equal(raw.reads,0)
 })
+
+test('state arriving before its message nodes never commits a partial restoration', async () => {
+  const {chatProjectionReady} = await import('./workspace-features-runtime.js')
+  const state={workspace_mode:'Wiki',workspace_id:'weekly',task_id:'report',chat_projection_key:'a',chat_count:2,chat_tail_bytes:8}
+  const thread={dataset:{chatProjection:'a'},children:[]}
+  assert.equal(chatProjectionReady(state,null),false)
+  assert.equal(chatProjectionReady(state,thread),false)
+  thread.children.push(new ChatElement('Report'),new ChatElement('Answer'))
+  assert.equal(chatProjectionReady(state,thread),true)
+  assert.equal(chatProjectionReady({...state,task_id:'prior',chat_projection_key:'b'},thread),false)
+  assert.equal(chatProjectionReady({...state,workspace_id:'other',chat_projection_key:'c'},thread),false)
+  assert.equal(chatProjectionReady({...state,chat_count:0},thread),false)
+  assert.equal(chatProjectionReady({...state,workspace_mode:'Desk'},null),true)
+})
+
+test('a rendered result retains its typed payload after its styling class changes', () => {
+  const message=new ChatElement('Report')
+  const receipt=new ChatElement('Done')
+  receipt.dataset={kind:'background_result',payload:'{"summary":"Complete"}'}
+  receipt.classList={contains:name=>name==='wiki-chat-background-result'}
+  withChat([message,receipt],()=>assert.deepEqual(projectChatFromDom(stateFor([message,receipt])).at(-1),
+    {role:'background_result',content:'{"summary":"Complete"}'}))
+})

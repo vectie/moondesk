@@ -27,6 +27,13 @@ legacy paths. Reused output paths do not identify prior file contents.
 - The workspace comparator must preserve order on mixed-case and Unicode
   titles. Compare precomputed lowercase character arrays. Per-comparison
   conversion and repeated scans for duplicate names scale poorly.
+- Verify a cold and repeated Book restore. The workspace state can arrive
+  before the corresponding chat nodes. Never write that temporary empty
+  projection as a new conversation revision. Keep local position changes
+  separate from edits and retain the typed result payload after rendering.
+- For an isolated MoonTown test, register the active pack and its local
+  runtime and use the real path of the temporary book. On macOS /var and
+  /private/var refer to the same directory but the owner requires the latter.
 
 ## MoonGate progress — 2026-12-12
 

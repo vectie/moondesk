@@ -663,9 +663,19 @@ function hasNonWhitespaceText(content) {
   return (content >= '!' && content < '\x7f') || content.trim().length > 0
 }
 
+// State and message nodes can arrive in separate renders. A gap is never
+// an edit, even when the same book already has a local conversation cache.
+function chatProjectionReady(state, thread) {
+  if (state.workspace_mode !== 'Wiki') return true
+  if (!thread) return !state.chat_count && !state.task_id
+  if (thread.dataset.chatProjection !== state.chat_projection_key) return false
+  if (!state.chat_count) return !thread.children.length
+  return thread.children.length > 0 || (state.chat_count === 1 && !state.chat_tail_bytes)
+}
+
 function chatEntryFromNode(node) {
   if (!(node instanceof HTMLElement)) return null
-  if (node.classList.contains('wiki-chat-fragment')) {
+  if (node.classList.contains('wiki-chat-fragment') || node.dataset.kind && node.dataset.payload) {
     const role = String(node.dataset.kind || '').trim()
     const content = String(node.dataset.payload || '')
     return role && content ? { role, content } : null
@@ -683,7 +693,7 @@ function projectChatFromDom(state, previousChat = [], previousFingerprint = '') 
   if (!(thread instanceof HTMLElement)) return previousChat
   const nodes = Array.from(thread.children).filter(node =>
     node.classList?.contains('wiki-chat-message') ||
-    node.classList?.contains('wiki-chat-fragment'))
+    node.classList?.contains('wiki-chat-fragment') || node.dataset?.kind && node.dataset?.payload)
   const expectedCount = Math.max(0, Number(state.chat_count) || 0)
   if (expectedCount === previousChat.length && nodes.length === expectedCount && expectedCount > 0) {
     const tail = chatEntryFromNode(nodes.at(-1))
@@ -1548,7 +1558,7 @@ function persistEnabledPackIds(enabled) {
 }
 
 function persistCurrentThread() {
-  if (pendingTaskTransition) return
+  if (pendingTaskTransition || serverState.chat_projection_pending) return
   if (serverState.workspace_mode !== 'Wiki') return
   const activeTaskId = String(serverState.task_id || '').trim()
   const chat = Array.isArray(serverState.chat) ? serverState.chat : []
@@ -1642,7 +1652,7 @@ function updateThread(threadId, update) {
 }
 
 function maybeRestoreCurrentThread() {
-  if (serverState.workspace_mode !== 'Wiki' || serverState.request_prompt) return
+  if (serverState.workspace_mode !== 'Wiki' || serverState.request_prompt || serverState.chat_projection_pending) return
   const key = documentKey()
   if (!shouldRestoreDocumentThread(
     serverState.task_id,
@@ -4480,7 +4490,7 @@ function enhanceChatMessages(state) {
     const entry = entries[index]
     if (!entry || entry.role === 'user' || entry.role === 'assistant-stream') continue
     const signature = `${entry.role}:${String(entry.content || '').length}:${String(entry.content || '').slice(-64)}`
-    if (chatEnhancementSignatures.get(node) === signature) continue
+    if (chatEnhancementSignatures.get(node) === signature && node.querySelector(':scope > .workspace-answer-actions')) continue
     chatEnhancementSignatures.set(node, signature)
     node.dataset.messageIndex = String(index)
     node.querySelector(':scope > .workspace-answer-actions')?.remove()
@@ -4607,12 +4617,12 @@ function render() {
   const sameTask = serverState.workspace_id === nextServerState.workspace_id && serverState.task_id === nextServerState.task_id
   const previousChat = sameTask && Array.isArray(serverState.chat) ? serverState.chat : []
   const previousChatFingerprint = sameTask ? serverState.chat_projection_fingerprint || '' : ''
-  nextServerState.chat = projectChatFromDom(
-    nextServerState,
-    previousChat,
-    previousChatFingerprint,
-  )
-  nextServerState.chat_projection_fingerprint = chatProjectionFingerprint(nextServerState)
+  const ready = chatProjectionReady(nextServerState, document.querySelector('[data-testid="wiki-chat-thread"]'))
+  nextServerState.chat_projection_pending = !ready
+  nextServerState.chat = ready
+    ? projectChatFromDom(nextServerState, previousChat, previousChatFingerprint)
+    : previousChat
+  nextServerState.chat_projection_fingerprint = ready ? chatProjectionFingerprint(nextServerState) : ''
   if (serverState.workspace_id !== nextServerState.workspace_id) {
     const origin = bookWorkOrigins.get(nextServerState.workspace_id) || readStored('moondesk.work-origins.v1', {})[nextServerState.workspace_id]
     draftTaskId = !nextServerState.task_id && nextServerState.request_prompt && origin?.taskId?.startsWith('draft-') ? origin.taskId : ''
@@ -4742,10 +4752,10 @@ function render() {
   featureState.suppress_followup_auto_once = false
   if (shouldSendFollowup) maybeSendNextFollowup()
   renderDocumentMap(state)
-  enhanceChatMessages(state)
+  if (ready) enhanceChatMessages(state)
   renderTaskOutputs()
   renderTaskScheduleSummary()
-  if (!pendingTaskTransition && pendingTaskScroll && pendingTaskScroll.workspaceId === serverState.workspace_id && pendingTaskScroll.taskId === serverState.task_id && serverState.workspace_mode === 'Wiki') {
+  if (ready && !pendingTaskTransition && pendingTaskScroll && pendingTaskScroll.workspaceId === serverState.workspace_id && pendingTaskScroll.taskId === serverState.task_id && serverState.workspace_mode === 'Wiki') {
     const position = pendingTaskScroll
     pendingTaskScroll = null
     requestAnimationFrame(() => {
@@ -4933,11 +4943,13 @@ globalThis.__moondeskPendingWorkspaceFeatureSignals = []
 
 const observer = typeof MutationObserver === 'function' ? new MutationObserver(records => {
   if (records.some(record => {
-    if (record.type === 'attributes' && record.attributeName === 'data-state') return true
+    if (record.type === 'attributes') return true
     if (record.type !== 'childList') return false
+    if (record.target.matches?.('[data-testid="wiki-chat-thread"]')) return true
     return Array.from(record.addedNodes).some(node =>
       node instanceof Element &&
       (node.matches(rootSelector) || node.querySelector(rootSelector) ||
+        node.matches('[data-testid="wiki-chat-thread"]') || node.querySelector('[data-testid="wiki-chat-thread"]') ||
         node.matches('[data-testid="desk-current-work"]') || node.querySelector('[data-testid="desk-current-work"]') ||
         node.matches('[data-testid="office-change-review-host"]') ||
         node.querySelector('[data-testid="office-change-review-host"]') ||
@@ -5007,7 +5019,7 @@ function install() {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['data-state'],
+    attributeFilter: ['data-state', 'data-chat-projection'],
   })
   document.addEventListener('click', event => {
     const send = event.target instanceof Element
@@ -5109,6 +5121,7 @@ export {
   boundedText,
   changeCategory,
   chatProjectionFingerprint,
+  chatProjectionReady,
   conversationPersistenceFingerprint,
   historyChanges,
   learningProposalCounts,

@@ -139,6 +139,7 @@ fn workspace_features_state_payload(model : Model) -> Json {
     // The transcript is already present in the visible chat DOM. Keep only a
     // tiny change projection here so a long streamed answer is not copied into
     // a second JSON attribute on every token batch.
+    "chat_projection_key": wiki_chat_projection_key(model),
     "chat_count": model.wiki_chat_entries.length(),
     "chat_revision": model.wiki_chat_stream_cursor,
     "chat_tail_role": model.wiki_chat_entries
