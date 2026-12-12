@@ -60,7 +60,8 @@ async fn handle_town_progress(
   let dispatch_root = town_moondesk_dispatches_root(root)
   let request_root = town_moondesk_requests_root(root)
   let message_root = @pathx.join(moontown_product_root(root), "book-results")
-  let latest_run = latest_run_info(root)
+  let runs = suite_runs(root, None)
+  let latest_run = latest_run_info(runs)
   send_json(conn, method_, {
     "daemon_tick": daemon_tick,
     "daemon_running": json_bool(lifecycle, "running", default=false),
@@ -75,7 +76,7 @@ async fn handle_town_progress(
     "request_count": count_matching_files(request_root, ".json"),
     "message_count": count_matching_files(message_root, ".json"),
     "dispatch_count": count_matching_files(dispatch_root, ".json"),
-    "run_count": count_run_workspaces(root),
+    "run_count": runs.length(),
     "latest_request": latest_matching_name(request_root, ".json"),
     "latest_message": latest_matching_name(message_root, ".json"),
     "latest_dispatch": latest_matching_name(dispatch_root, ".json"),

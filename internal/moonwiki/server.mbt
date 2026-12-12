@@ -9,6 +9,8 @@ priv struct RunRef {
   workspace_id : String
   run_id : String
   run_root : String
+  shared : Array[String]
+  record : Json
 }
 
 ///|

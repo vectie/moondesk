@@ -1,4 +1,9 @@
 {
+  "work.library_history": "全库历史",
+  "work.no_owner": "未归属",
+  "work.library_history_error": "未能加载全库历史，请重新展开重试。",
+  "work.shared_from": "共享来源",
+  "work.run_details": "运行详情",
   "nav.desk": "桌面",
   "nav.wiki": "知识库",
   "nav.code": "代码",

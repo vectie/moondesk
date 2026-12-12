@@ -282,6 +282,7 @@ fn init_model() -> Model {
     review_decision_note: "",
     review_decision_status: "review decisions idle",
     town_messages: [],
+    runs_generation: 0,
     runs: [],
     moonflow_runs: [],
     moonflow_single_step: None,

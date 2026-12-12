@@ -74,3 +74,22 @@
   .mooncode-calendar-form { grid-template-columns: 1fr; }
   .result-bundle-actions button { flex: 1 1 auto; min-height: 44px; }
 }
+
+.result-inbox .result-bundle {
+  padding: var(--space-3) var(--space-2);
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.result-inbox .result-bundle.needs-attention .result-bundle-heading > span { color: var(--warning, var(--ink)); }
+.result-inbox .result-bundle h4 { font-size: var(--text-body); font-weight: var(--weight-label); }
+.result-inbox .result-bundle-heading > span, .result-runtime, .result-library { font-size: var(--text-meta); color: var(--muted); }
+.result-runtime, .result-library { margin-block-start: var(--space-2); }
+.result-runtime summary, .result-library summary { cursor: pointer; padding-block: var(--space-1); }
+.result-library a { display: block; overflow-wrap: anywhere; padding: var(--space-1) var(--space-2); }
+.result-library strong { margin-inline-end: var(--space-2); color: var(--ink); }
+.result-file { display: flex; gap: var(--space-1); align-items: center; }
+.result-file > button:first-child { flex: 1; min-width: 0; text-align: start; overflow-wrap: anywhere; justify-content: start; }
+.result-inbox .result-bundle-actions { margin-top: var(--space-1); gap: var(--space-1); }

@@ -134,52 +134,19 @@ async fn latest_matching_name(root : String, suffix : String) -> String {
 
 ///|
 async fn count_run_workspaces(workspace_root : String) -> Int32 {
-  let mut count = 0
-  for workspace in discover_workspaces(workspace_root) {
-    let run_root = moonclaw_jobs_root(workspace.root_path)
-    for name in read_directory_names(run_root, include_hidden=false) {
-      if name.has_prefix("run-") && is_directory(@pathx.join(run_root, name)) {
-        count += 1
-      }
-    }
-  }
-  count
+  suite_runs(workspace_root, None).length()
 }
 
 ///|
-async fn latest_run_info(workspace_root : String) -> Json {
-  let root = workspace_context(workspace_root).suite_root
-  let mut latest : Json = {
-    "workspace_id": "",
-    "run_id": "",
-    "status": "",
-    "artifact_count": 0,
+async fn latest_run_info(runs : Array[RunRef]) -> Json {
+  guard runs.get(0) is Some(latest) else { return Json::object({}) }
+  let run = project_run(latest)
+  {
+    "workspace_id": run.book_id,
+    "run_id": run.run_id,
+    "status": run.status,
+    "artifact_count": run.artifacts.length(),
   }
-  for workspace in discover_workspaces(root) {
-    let run_root = moonclaw_jobs_root(workspace.root_path)
-    let names = read_directory_names(run_root, include_hidden=false)
-    let mut index = names.length()
-    while index > 0 {
-      index -= 1
-      let name = names[index]
-      let absolute = @pathx.join(run_root, name)
-      if name.has_prefix("run-") && is_directory(absolute) {
-        let artifacts = run_artifacts(workspace, name, absolute)
-        latest = {
-          "workspace_id": workspace.id,
-          "run_id": name,
-          "status": if @fs.exists(@pathx.join(absolute, "result.json")) {
-            "ready"
-          } else {
-            "available"
-          },
-          "artifact_count": artifacts.length(),
-        }
-        break
-      }
-    }
-  }
-  latest
 }
 
 ///|
@@ -187,46 +154,31 @@ async fn moonclaw_progress_summary(
   workspace_root : String,
   requested_workspace : String?,
 ) -> Json {
-  let mut run_count = 0
+  let runs = suite_runs(workspace_root, requested_workspace)
   let mut ready_count = 0
   let mut artifact_count = 0
-  let mut latest_run = ""
   let mut latest_status = ""
-  for workspace in discover_workspaces(workspace_root) {
-    match requested_workspace {
-      Some(id) if id != workspace.id => continue
-      _ => ()
+  for index, entry in runs {
+    let run = project_run(entry)
+    if [
+        "ready", "complete", "completed", "accepted", "done", "succeeded", "success",
+      ].contains(run.status.to_lower()) {
+      ready_count += 1
     }
-    let run_root = moonclaw_jobs_root(workspace.root_path)
-    let names = read_directory_names(run_root, include_hidden=false)
-    for name in names {
-      if !name.has_prefix("run-") {
-        continue
-      }
-      let absolute = @pathx.join(run_root, name)
-      if !is_directory(absolute) {
-        continue
-      }
-      let artifacts = run_artifacts(workspace, name, absolute)
-      let status = if @fs.exists(@pathx.join(absolute, "result.json")) {
-        "ready"
-      } else {
-        "available"
-      }
-      run_count += 1
-      if status == "ready" {
-        ready_count += 1
-      }
-      artifact_count += artifacts.length()
-      latest_run = name
-      latest_status = status
+    artifact_count += run.artifacts.length()
+    if index == 0 {
+      latest_status = run.status
     }
   }
   {
-    "run_count": run_count,
+    "run_count": runs.length(),
     "ready_count": ready_count,
     "artifact_count": artifact_count,
-    "latest_run": latest_run,
+    "latest_run": if runs.is_empty() {
+      ""
+    } else {
+      runs[0].run_id
+    },
     "latest_status": latest_status,
   }
 }

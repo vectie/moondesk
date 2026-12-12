@@ -48,12 +48,16 @@ fn update_town_results(
       (@rabbita.none, { ..model, town_progress: Some(progress), })
     LoadedTownProgress(Err(error)) =>
       (@rabbita.none, { ..model, dispatch_status: error, })
-    LoadedMoonclawProgress(Ok(progress)) =>
+    LoadedMoonclawProgress(id, _) if id != model.selected_workspace_id =>
+      (@rabbita.none, model)
+    LoadedMoonclawProgress(_, Ok(progress)) =>
       (@rabbita.none, { ..model, moonclaw_progress: Some(progress), })
-    LoadedMoonclawProgress(Err(error)) =>
+    LoadedMoonclawProgress(_, Err(error)) =>
       (@rabbita.none, { ..model, host_status: error, })
-    LoadedEvents(Ok(events)) => (@rabbita.none, { ..model, events, })
-    LoadedEvents(Err(error)) =>
+    LoadedEvents(id, _) if id != "" && id != model.selected_workspace_id =>
+      (@rabbita.none, model)
+    LoadedEvents(_, Ok(events)) => (@rabbita.none, { ..model, events, })
+    LoadedEvents(_, Err(error)) =>
       (@rabbita.none, { ..model, dispatch_status: error, })
     LoadedReviewItems(Ok(review_items)) =>
       (

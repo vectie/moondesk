@@ -1,4 +1,9 @@
 {
+  "work.library_history": "Library history",
+  "work.no_owner": "Unassigned",
+  "work.library_history_error": "Could not load library history. Reopen to retry.",
+  "work.shared_from": "Shared from",
+  "work.run_details": "Run details",
   "nav.desk": "Desk",
   "nav.wiki": "Wiki",
   "nav.code": "Code",

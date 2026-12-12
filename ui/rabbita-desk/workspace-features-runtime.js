@@ -3823,11 +3823,11 @@ function renderResultsTab(state) {
       openConversation: id => emit('restore-thread', id),
       openCodeSession: id => { featureState.toolbox_open = false; forward('resume-code-task', id) },
       openWork: bundle => { featureState.result_run = bundle; render() },
-      revise: bundle => {
+      revise: (bundle, file) => {
         featureState.toolbox_open = false
         const thread = currentThreads().find(thread => thread.id === bundle.conversation_id)
-        if (thread) restoreTask({ ...thread, position: { ...thread.position, prompt: `Revise ${bundle.title}.\n\nChanges I want: ` } }, bundle.artifacts[0]?.path || thread.document || '')
-        else forward('revise-result', bundle.artifacts[0]?.path || '', bundle.title)
+        if (thread) restoreTask({ ...thread, position: { ...thread.position, prompt: `Revise ${bundle.title}.\n\nChanges I want: ` } }, file.path || thread.document || '')
+        else forward('revise-result', file.path, file.title || bundle.title)
         render()
       },
       schedule: bundle => {

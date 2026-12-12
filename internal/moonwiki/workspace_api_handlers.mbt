@@ -139,74 +139,28 @@ async fn workspace_product_registry_products(root : String) -> Array[Json] {
 fn sorted_discovered_workspaces(
   workspaces : Array[@desk.DeskWorkspace],
 ) -> Array[@desk.DeskWorkspace] {
-  let sorted : Array[@desk.DeskWorkspace] = []
-  let added : Array[String] = []
-  while sorted.length() < workspaces.length() {
-    let mut best : @desk.DeskWorkspace? = None
-    for workspace in workspaces {
-      if added.contains(workspace.id) {
-        continue
-      }
-      match best {
-        Some(current) =>
-          if discovered_workspace_before(workspace, current) {
-            best = Some(workspace)
-          }
-        None => best = Some(workspace)
-      }
+  // Compare normalized keys once per book. Previously each pair re-scanned
+  // every selected ID and allocated both names as character arrays.
+  let keyed = workspaces.map(book => {
+    (book.name.to_lower(), book.root_path, book)
+  })
+  keyed.sort_by((a, b) => {
+    let order = a.0.compare(b.0)
+    if order == 0 {
+      a.1.compare(b.1)
+    } else {
+      order
     }
-    match best {
-      Some(workspace) => {
-        sorted.push(workspace)
-        added.push(workspace.id)
-      }
-      None => break
+  })
+  let seen : Map[String, Bool] = Map([])
+  let sorted : Array[@desk.DeskWorkspace] = []
+  for (_, _, book) in keyed {
+    if !seen.contains(book.id) {
+      seen[book.id] = true
+      sorted.push(book)
     }
   }
   sorted
-}
-
-///|
-fn discovered_workspace_before(
-  left : @desk.DeskWorkspace,
-  right : @desk.DeskWorkspace,
-) -> Bool {
-  if left.name != right.name {
-    lexical_string_before(left.name, right.name)
-  } else {
-    lexical_string_before(left.root_path, right.root_path)
-  }
-}
-
-///|
-fn lexical_string_before(left : String, right : String) -> Bool {
-  let left_chars = string_chars(left.to_lower())
-  let right_chars = string_chars(right.to_lower())
-  let limit = if left_chars.length() < right_chars.length() {
-    left_chars.length()
-  } else {
-    right_chars.length()
-  }
-  for index in 0..<limit {
-    let left_code = left_chars[index].to_int()
-    let right_code = right_chars[index].to_int()
-    if left_code < right_code {
-      return true
-    }
-    if left_code > right_code {
-      return false
-    }
-  }
-  left_chars.length() < right_chars.length()
-}
-
-///|
-fn string_chars(value : String) -> Array[Char] {
-  let chars : Array[Char] = []
-  for ch in value {
-    chars.push(ch)
-  }
-  chars
 }
 
 ///|

@@ -85,64 +85,49 @@ async fn collect_moonclaw_event_records(
   limit : Int32,
 ) -> Array[Json] {
   let events : Array[Json] = []
-  for workspace in discover_workspaces(workspace_root) {
-    match requested_workspace {
-      Some(id) if id != workspace.id => continue
-      _ => ()
+  for run in suite_runs(workspace_root, requested_workspace) {
+    if events.length() >= limit {
+      break
     }
-    let run_root = moonclaw_jobs_root(workspace.root_path)
-    for run_name in read_directory_names(run_root, include_hidden=false) {
-      if events.length() >= limit {
-        return events
-      }
-      if !run_name.has_prefix("run-") {
-        continue
-      }
-      let event_path = @pathx.join(
-        @pathx.join(run_root, run_name),
-        "events.jsonl",
-      )
-      for record in read_jsonl_file(event_path, limit - events.length()) {
-        let kind = json_string(record, "type", default="event")
-        events.push(
-          event_record(
-            id=@desk.stable_id(
-              "moonclaw",
-              run_name + kind + events.length().to_string(),
-            ),
-            source="moonclaw",
-            kind~,
-            severity=severity_for_text(kind + " " + record.stringify()),
-            title=json_string(record, "title", default=kind),
-            detail=json_string(record, "message", default=record.stringify()),
-            path=moonclaw_run_relative_path(run_name, "events.jsonl"),
-            run_id=run_name,
-            tick=0,
-            created_at=json_string(record, "created_at", default=""),
+    let run_name = run.run_id
+    let event_path = @pathx.join(run.run_root, "events.jsonl")
+    for record in read_jsonl_file(event_path, limit - events.length()) {
+      let kind = json_string(record, "type", default="event")
+      events.push(
+        event_record(
+          id=@desk.stable_id(
+            "moonclaw",
+            run_name + kind + events.length().to_string(),
           ),
-        )
-      }
-      let result_path = @pathx.join(
-        @pathx.join(run_root, run_name),
-        "result.json",
+          source="moonclaw",
+          kind~,
+          severity=severity_for_text(kind + " " + record.stringify()),
+          title=json_string(record, "title", default=kind),
+          detail=json_string(record, "message", default=record.stringify()),
+          path=moonclaw_run_relative_path(run_name, "events.jsonl"),
+          run_id=run_name,
+          tick=0,
+          created_at=json_string(record, "created_at", default=""),
+        ),
       )
-      if @fsx.exists(result_path) && events.length() < limit {
-        let result = read_json_file_or_object(result_path)
-        events.push(
-          event_record(
-            id=@desk.stable_id("moonclaw-result", run_name),
-            source="moonclaw",
-            kind="result",
-            severity=severity_for_text(result.stringify()),
-            title=run_name,
-            detail=trim_for_record(result.stringify()),
-            path=moonclaw_run_relative_path(run_name, "result.json"),
-            run_id=run_name,
-            tick=0,
-            created_at="",
-          ),
-        )
-      }
+    }
+    let result_path = @pathx.join(run.run_root, "result.json")
+    if @fsx.exists(result_path) && events.length() < limit {
+      let result = read_json_file_or_object(result_path)
+      events.push(
+        event_record(
+          id=@desk.stable_id("moonclaw-result", run_name),
+          source="moonclaw",
+          kind="result",
+          severity=severity_for_text(result.stringify()),
+          title=run_name,
+          detail=trim_for_record(result.stringify()),
+          path=moonclaw_run_relative_path(run_name, "result.json"),
+          run_id=run_name,
+          tick=0,
+          created_at="",
+        ),
+      )
     }
   }
   events

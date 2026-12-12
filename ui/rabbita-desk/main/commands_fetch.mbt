@@ -137,8 +137,23 @@ fn fetch_runs_cmd(
   dispatch : Dispatch[Msg],
   workspace_id : String,
 ) -> @rabbita.Cmd {
+  dispatch(RequestRuns(workspace_id))
+}
+
+///|
+fn fetch_runs_at_cmd(
+  dispatch : Dispatch[Msg],
+  generation : Int32,
+  workspace_id : String,
+) -> @rabbita.Cmd {
   @http.get(@desk.moonclaw_workspace_url("runs", workspace_id)).expect_json(result => {
-    dispatch(LoadedRuns(http_result(result, "Invalid MoonClaw run listing")))
+    dispatch(
+      LoadedRunsAt(
+        generation,
+        workspace_id,
+        http_result(result, "Invalid MoonClaw run listing"),
+      ),
+    )
   })
 }
 
@@ -332,7 +347,10 @@ fn fetch_moonclaw_progress_cmd(
 ) -> @rabbita.Cmd {
   @http.get(@desk.moonclaw_workspace_url("progress", workspace_id)).expect_json(result => {
       dispatch(
-        LoadedMoonclawProgress(http_result(result, "Invalid MoonClaw progress")),
+        LoadedMoonclawProgress(
+          workspace_id,
+          http_result(result, "Invalid MoonClaw progress"),
+        ),
       )
     },
   )
@@ -344,14 +362,16 @@ fn fetch_events_cmd(
   workspace_id : String,
 ) -> @rabbita.Cmd {
   @http.get(@desk.moonclaw_workspace_url("events", workspace_id)).expect_json(result => {
-    dispatch(LoadedEvents(http_result(result, "Invalid event stream")))
+    dispatch(
+      LoadedEvents(workspace_id, http_result(result, "Invalid event stream")),
+    )
   })
 }
 
 ///|
 fn fetch_town_events_cmd(dispatch : Dispatch[Msg]) -> @rabbita.Cmd {
   @http.get(@desk.town_endpoint_url("events")).expect_json(result => {
-    dispatch(LoadedEvents(http_result(result, "Invalid town event stream")))
+    dispatch(LoadedEvents("", http_result(result, "Invalid town event stream")))
   })
 }
 

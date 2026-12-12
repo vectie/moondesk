@@ -284,6 +284,7 @@ struct Model {
   review_decision_note : String
   review_decision_status : String
   town_messages : Array[TownMessage]
+  runs_generation : Int32
   runs : Array[@desk.DeskRunProjection]
   moonflow_runs : Array[MoonFlowRunProjection]
   moonflow_single_step : MoonFlowSingleStepState?
@@ -379,6 +380,8 @@ enum Msg {
   )
   RequestPreview(String, String)
   LoadedPreview(String, String, Int32, Result[@desk.DeskPreview, String])
+  RequestRuns(String)
+  LoadedRunsAt(Int32, String, Result[Array[@desk.DeskRunProjection], String])
   LoadedRuns(Result[Array[@desk.DeskRunProjection], String])
   LoadedMoonFlowCapability(Result[MoonFlowCapabilityEvidence, String])
   LoadedMoonFlowRuns(Result[Array[MoonFlowRunProjection], String])
@@ -402,8 +405,8 @@ enum Msg {
   LoadedStandingGoals(Result[Array[StandingGoalRecord], String])
   LoadedAnalytics(Result[TownAnalytics, String])
   LoadedTownProgress(Result[TownProgress, String])
-  LoadedMoonclawProgress(Result[MoonclawProgress, String])
-  LoadedEvents(Result[Array[DeskEvent], String])
+  LoadedMoonclawProgress(String, Result[MoonclawProgress, String])
+  LoadedEvents(String, Result[Array[DeskEvent], String])
   LoadedReviewItems(Result[Array[ReviewItem], String])
   LoadedSavedViews(Result[Array[SavedViewRecord], String])
   LoadedPagesSearch(Result[PagesSearchResponse, String])

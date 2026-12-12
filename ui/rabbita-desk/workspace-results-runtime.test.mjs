@@ -103,3 +103,27 @@ test('spreadsheet preview keeps sheet and cell identities and exports quoted val
   assert.equal(sheetCsv(projection), '"3","hello,""world"""')
   assert.equal(sheetCsv(projection, true), '"=1+2","hello,""world"""')
 })
+
+test('two weekly runs using one path resolve by explicit identity in either order, legacy ambiguity stays separate', () => {
+  const ids = ['a','b']
+  const state = { workspace_id: 'book', work: ids.flatMap(run_id => [
+    { type:'run', run_id, title:run_id }, { type:'artifact', run_id, path:'weekly.md' },
+  ]) }
+  const threads = ids.map(run_id => ({id:'thread-'+run_id, chat:[{role:'artifact_ref',content:JSON.stringify({path:'weekly.md',run_id})}]}))
+  for (const order of [threads, [...threads].reverse()]) {
+    const runs = resultBundles(state,order)
+    assert.deepEqual(runs.map(r=>r.conversation_id), ['thread-a','thread-b'])
+  }
+  const legacy = resultBundles(state,[{id:'c',chat:[{role:'artifact_ref',content:'{"path":"weekly.md"}'}]}])
+  assert.deepEqual(legacy.map(r=>r.conversation_id),['','','c'])
+  assert.deepEqual(resultBundles(state,[{...threads[0],workspace_id:'elsewhere'}]).map(r=>r.conversation_id),['',''])
+})
+
+test('replaying a receipt keeps one result and eight failed runs require only one action until recovery', () => {
+  const runs = Array.from({length:8},(_,i)=>({id:String(i),run_id:'r'+i,goal_id:'weekly',decision:'failed',created_at:i+1}))
+  const history = resultBundles({},[],[...runs,...runs])
+  assert.equal(history.length,8)
+  assert.equal(filterResultBundles(history,'attention','').length,1)
+  const recovered = resultBundles({},[],[...runs,{run_id:'r9',goal_id:'weekly',decision:'done',created_at:10}])
+  assert.equal(filterResultBundles(recovered,'attention','').length,0)
+})

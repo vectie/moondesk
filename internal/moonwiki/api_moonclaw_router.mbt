@@ -70,7 +70,9 @@ async fn route_moonclaw_api(
     ["api", "moonclaw", "runs", run_id, "artifacts"] => {
       let endpoint = @desk.moonclaw_run_artifacts_route()
       if desktop_api_route_accepts_read(endpoint, method_) {
-        handle_moonclaw_artifacts(workspace_root, run_id, method_, conn)
+        handle_moonclaw_artifacts(
+          workspace_root, run_id, request_path, method_, conn,
+        )
       } else {
         send_desktop_api_method_not_allowed(conn, method_, endpoint)
       }

@@ -2128,6 +2128,10 @@ async test "wiki server routes cover forward and backward book runs" {
     "main { color: black; }\n",
   )
   @fsx.write_to_file(
+    @pathx.join(moonclaw_jobs_root(book_root), "run-forward-001/run.json"),
+    ({ "run_id": "run-forward-001", "source_workspace": book_root } : Json).stringify(),
+  )
+  @fsx.write_to_file(
     @pathx.join(moonclaw_jobs_root(book_root), "run-forward-001/events.jsonl"),
     "{\"type\":\"review\",\"title\":\"Forward review\",\"message\":\"complete review ready\"}\n",
   )

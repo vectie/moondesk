@@ -28,7 +28,10 @@ fn workspace_features_state_payload(model : Model) -> Json {
     work.push({
       "type": "run",
       "title": run.summary,
-      "detail": run.status + " · " + run.phase,
+      "detail": run.phase,
+      "workspace_id": run.book_id,
+      "created_at": run.updated_at.unwrap_or(run.started_at.unwrap_or("")),
+      "goal_id": run.goal_id.unwrap_or(""),
       "run_id": run.run_id,
       "status": run.status,
       "phase": run.phase,
@@ -39,7 +42,7 @@ fn workspace_features_state_payload(model : Model) -> Json {
         "type": "artifact",
         "title": artifact.title,
         "detail": artifact.path + " · " + run.run_id,
-        "workspace_id": model.selected_workspace_id,
+        "workspace_id": run.book_id,
         "path": artifact.path,
         "run_id": run.run_id,
       })

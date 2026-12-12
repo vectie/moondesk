@@ -492,6 +492,9 @@ fn select_workspace_fresh_action(
         Some(Loading)
       },
       desk_entries_error: "",
+      moonclaw_progress: None,
+      events: [],
+      runs_generation: model.runs_generation + 1,
       runs: [],
       runs_state: if workspace_id == "" {
         Some(FirstUseEmpty)

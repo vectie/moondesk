@@ -209,3 +209,38 @@ test "runs render has stable state hook disclosure and retained artifact action"
     assert_true(markup.contains(runs_state_title(state)))
   }
 }
+
+///|
+test "late runs and progress cannot replace the current book or newer request" {
+  let dispatch : Dispatch[Msg] = fn(_) { @rabbita.none }
+  let base = { ..init_model(), selected_workspace_id: "book-demo", }
+  let (_, first) = update_app_results(dispatch, RequestRuns("book-demo"), base)
+  let (_, second) = update_app_results(
+    dispatch,
+    RequestRuns("book-demo"),
+    first,
+  )
+  let (_, newer) = update_app_results(
+    dispatch,
+    LoadedRunsAt(second.runs_generation, "book-demo", Ok([test_run()])),
+    second,
+  )
+  let (_, old) = update_app_results(
+    dispatch,
+    LoadedRunsAt(first.runs_generation, "book-demo", Ok([])),
+    newer,
+  )
+  let (_, other) = update_app_results(
+    dispatch,
+    LoadedRunsAt(second.runs_generation, "book-other", Err("late")),
+    old,
+  )
+  let (_, progress) = update_app_results(
+    dispatch,
+    LoadedMoonclawProgress("book-other", Err("late")),
+    other,
+  )
+  assert_eq(other.runs_error, "")
+  assert_eq(other.runs.length(), 1)
+  assert_eq(progress.host_status, base.host_status)
+}

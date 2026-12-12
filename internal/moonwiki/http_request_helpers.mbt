@@ -116,6 +116,9 @@ async fn resolve_workspace_path(
     !canonical_path_is_within(canonical_suite_root, canonical_root) {
     return None
   }
+  if special_jobs && @fs.exists(absolute) && !book_job_path_visible(root, clean) {
+    return None
+  }
   let canonical_target = canonical_existing_ancestor(absolute)
   if canonical_path_is_within(canonical_root, canonical_target) {
     Some((absolute, clean))

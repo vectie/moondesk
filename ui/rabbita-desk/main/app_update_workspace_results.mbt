@@ -368,6 +368,16 @@ fn update_workspace_results(
             model.preview_request_path
           },
           preview_status: "loading preview",
+          moonclaw_progress: if selected_workspace_changed {
+            None
+          } else {
+            model.moonclaw_progress
+          },
+          events: if selected_workspace_changed {
+            []
+          } else {
+            model.events
+          },
           runs: if selected_workspace_changed {
             []
           } else {
@@ -598,6 +608,23 @@ fn update_workspace_results(
             )
         }
       }
+    RequestRuns(id) => {
+      if id == "" || id != model.selected_workspace_id {
+        return (@rabbita.none, model)
+      }
+      let generation = model.runs_generation + 1
+      (
+        fetch_runs_at_cmd(dispatch, generation, id),
+        { ..model, runs_generation: generation, },
+      )
+    }
+    LoadedRunsAt(generation, id, result) => {
+      if generation != model.runs_generation ||
+        id != model.selected_workspace_id {
+        return (@rabbita.none, model)
+      }
+      update_workspace_results(dispatch, LoadedRuns(result), model)
+    }
     LoadedRuns(Ok(runs)) =>
       (
         @rabbita.none,

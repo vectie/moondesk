@@ -85,7 +85,8 @@ fn update(
     LoadedEntries(_, _, _, _) => update_app_results(dispatch, msg, model)
     RequestPreview(_, _) => update_app_results(dispatch, msg, model)
     LoadedPreview(_, _, _, _) => update_app_results(dispatch, msg, model)
-    LoadedRuns(_) => update_app_results(dispatch, msg, model)
+    RequestRuns(_) | LoadedRunsAt(_, _, _) | LoadedRuns(_) =>
+      update_app_results(dispatch, msg, model)
     LoadedMoonFlowCapability(_) => update_app_results(dispatch, msg, model)
     LoadedMoonFlowRuns(_) => update_app_results(dispatch, msg, model)
     RequestMoonFlowRuns | LoadedMoonFlowRunsAt(_, _, _) =>
@@ -103,8 +104,8 @@ fn update(
     LoadedStandingGoals(_) => update_app_results(dispatch, msg, model)
     LoadedAnalytics(_) => update_app_results(dispatch, msg, model)
     LoadedTownProgress(_) => update_app_results(dispatch, msg, model)
-    LoadedMoonclawProgress(_) => update_app_results(dispatch, msg, model)
-    LoadedEvents(_) => update_app_results(dispatch, msg, model)
+    LoadedMoonclawProgress(_, _) => update_app_results(dispatch, msg, model)
+    LoadedEvents(_, _) => update_app_results(dispatch, msg, model)
     LoadedReviewItems(_) => update_app_results(dispatch, msg, model)
     LoadedSavedViews(_) => update_app_results(dispatch, msg, model)
     LoadedDaemonLifecycle(_) => update_app_results(dispatch, msg, model)
