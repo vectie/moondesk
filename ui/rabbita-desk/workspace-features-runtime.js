@@ -4377,7 +4377,7 @@ function renderTypedChatFragments() {
       const path = String(value.workspace_path || '')
       const copy = element('div')
       copy.append(
-        element('strong', '', value.label || path.split('/').pop() || 'Source'),
+        userContent(element('strong', '', value.label || path.split('/').pop() || uiText('Source'))),
         element('small', '', [path, typedLocationLabel(value)].filter(Boolean).join(' · ')),
       )
       host.replaceChildren(
@@ -4388,18 +4388,22 @@ function renderTypedChatFragments() {
       const path = String(value.path || value.workspace_path || '')
       const copy = element('div')
       copy.append(
-        element('strong', '', path.split('/').pop() || 'Generated artifact'),
+        userContent(element('strong', '', path.split('/').pop() || uiText('Generated artifact'))),
         element('small', '', value.mime_type || 'Generated file'),
       )
       host.replaceChildren(copy, button('secondary-button', 'Open', 'typed-artifact', [payload], { disabled: !path }))
     } else if (kind === 'background_result') {
       const copy = element('div')
-      copy.append(
-        element('strong', '', value.warning ? 'Background check needs attention' : 'Background check completed'),
-        element('p', '', value.summary || 'The scheduled work completed.'),
-        element('small', '', [value.decision, value.run_id].filter(Boolean).join(' · ')),
-      )
-      const open = element('button','secondary-button',value.path ? 'Open result' : 'View work')
+      copy.append(element('strong', '', uiText(value.warning ? 'Background check needs attention' : 'Background check completed')))
+      if (value.summary) copy.append(userContent(element('p', '', value.summary)))
+      if (value.run_id || value.decision) {
+        const details = element('details')
+        details.append(element('summary', '', uiText('Run details')))
+        if (value.decision) details.append(element('span', '', uiText(value.decision)))
+        if (value.run_id) details.append(userContent(element('small', '', value.run_id)))
+        copy.append(details)
+      }
+      const open = element('button','secondary-button',uiText(value.path ? 'Open result' : 'View work'))
       open.onclick = () => {
         const related = resultBundles(serverState,currentThreads(),[...scheduledReceipts(),value],scheduledWork?.schedules || [])
         const item = related.find(b=>value.goal_id ? b.goal_id === value.goal_id : b.run_id === value.run_id)
@@ -4418,9 +4422,9 @@ function renderTypedChatFragments() {
     } else if (kind === 'automation_suggestion') {
       const facts = element('div', 'wiki-chat-automation-facts')
       facts.append(
-        element('span', '', `Reads · ${value.reads || 'Only the selected workspace material'}`),
-        element('span', '', `Cadence · ${value.cadence || 'As requested'}`),
-        element('span', '', `Notify · ${value.notify_when || 'Only when your attention is required'}`),
+        userContent(element('span', '', uiText('Reads') + ' · ' + (value.reads || uiText('Only the selected workspace material')))),
+        userContent(element('span', '', uiText('Cadence') + ' · ' + (value.cadence || uiText('As requested')))),
+        userContent(element('span', '', uiText('Notify') + ' · ' + (value.notify_when || uiText('Only when your attention is required')))),
       )
       const actions = element('div', 'wiki-chat-reference-actions')
       actions.append(
@@ -4428,8 +4432,8 @@ function renderTypedChatFragments() {
         button('secondary-button', 'Not now', 'typed-automation-dismiss', [payload]),
       )
       host.replaceChildren(
-        element('strong', '', value.title || 'Repeat this work?'),
-        element('p', '', value.summary || 'MoonDesk can run this quietly in the background.'),
+        userContent(element('strong', '', value.title || uiText('Repeat this work?'))),
+        userContent(element('p', '', value.summary || uiText('MoonDesk can run this quietly in the background.'))),
         facts,
         actions,
       )
@@ -4514,11 +4518,11 @@ function enhanceChatMessages(state) {
       } catch {}
     }
     actions.append(
-      button('answer-action', 'Copy', 'copy-answer', [encoded], { label: 'Copy answer as Markdown' }),
-      button('answer-action', 'Use in document', 'use-answer', [encoded]),
-      button('answer-action', 'Pin', 'pin-answer', [encoded], { label: 'Pin answer to synthesis' }),
-      button('answer-action', 'Try another version', 'try-another', [encoded]),
-      button('answer-action', 'Teach this book', 'teach-answer', [encoded]),
+      utilityButton('copy', uiText('Copy answer as Markdown'), 'copy-answer', [encoded]),
+      utilityButton('pin', uiText('Pin answer to synthesis'), 'pin-answer', [encoded]),
+      utilityButton('refresh', uiText('Try another version'), 'try-another', [encoded]),
+      button('answer-action', uiText('Use in document'), 'use-answer', [encoded]),
+      button('answer-action', uiText('Teach this book'), 'teach-answer', [encoded]),
     )
     node.append(actions)
     const citations = sourceEntries({ ...state, chat: [entry] })

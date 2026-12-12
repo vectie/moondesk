@@ -423,3 +423,21 @@ test("ordinary Code assistance source keys have complete catalog parity", () => 
     );
   }
 });
+
+test('Book conversations translate actions and preserve identical names in the report', async () => {
+  const dom = await localizedDOM(`<div class="wiki-chat-message">
+    <span class="wiki-chat-speaker">You</span><p>You</p>
+    <button aria-label="Pin answer to synthesis" title="Copy answer as Markdown"></button>
+    <button>Use in document</button><button>Teach this book</button></div>
+    <aside><strong>Background check completed</strong><p data-i18n-scope="content">Open result</p>
+    <button>Open result</button></aside>`);
+  const { document } = dom.window;
+  assert.equal(document.querySelector('span').textContent,'你');
+  assert.equal(document.querySelector('p').textContent,'You');
+  assert.equal(document.querySelector('button').title,'复制回答为 Markdown');
+  assert.equal(document.querySelector('button').getAttribute('aria-label'),'固定到综合整理');
+  assert.deepEqual([...document.querySelectorAll('button')].map(n=>n.textContent),['','用于文档','教给本书','打开成果']);
+  assert.equal(document.querySelector('strong').textContent,'后台任务已完成');
+  assert.equal(document.querySelector('aside p').textContent,'Open result');
+  dom.window.close();
+});
