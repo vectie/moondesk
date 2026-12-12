@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
 import rabbita from '@rabbita/vite'
 
 function moondeskRabbita() {
@@ -39,6 +40,14 @@ function moondeskMoonbitBrowserShim() {
 }
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      '@moonleaf-view': fileURLToPath(new URL(
+        `./_build/js/${process.env.NODE_ENV === 'production' ? 'release' : 'debug'}/build/vectie/moondesk-rabbita/`,
+        import.meta.url,
+      )).replace(/\/$/, ''),
+    },
+  },
   // The platform build is mounted below /moondesk/; standalone preview keeps /.
   base: process.env.MOONDESK_BASE_PATH || '/',
   build: {

@@ -12,6 +12,11 @@ article { max-width:760px; margin:0 auto; padding:24px 32px 64px; font-size:16px
 p { margin:0 0 14px; white-space:pre-wrap; min-height:1.75em; scroll-margin-top:64px; }
 .word-layout section.docx { box-sizing:border-box; width:auto!important; max-width:760px; min-height:0!important; padding:24px 32px!important; margin:0 auto!important; box-shadow:none!important; }
 .word-layout article { max-width:none; padding:0; font:inherit; }
+.word-layout table { border-collapse:collapse; width:100%; margin:1em 0; }
+.word-layout td { padding:4px 8px; border:1px solid var(--line,#d1d5db); }
+.word-layout td p { margin-bottom:0; }
+.word-layout p[data-marker]::before { content:attr(data-marker); margin-inline-end:.6em; }
+.word-layout ol { border-top:1px solid var(--line,#d1d5db); padding-top:1em; font-size:.9em; }
 .word-layout img, .word-layout svg { max-width:100%; height:auto; }
 .word-layout { overflow-x:auto; position:relative; z-index:0; }
 p[contenteditable] { cursor:text; outline:none; border-radius:2px; }
@@ -41,7 +46,7 @@ export function docxProseText(element) {
   return text
 }
 
-// docx-preview's renderer hook distinguishes generated footnote/endnote
+// The legacy renderer hook distinguishes generated footnote/endnote
 // counters (string children) from authored superscript text (Text nodes).
 // Keep references visible, but never write display counters into Word prose.
 export function docxRenderNode(input, render) {
@@ -69,6 +74,17 @@ export function matchDocxParagraphs(elements, paragraphs) {
   const result=new Map()
   let last=-1
   for (const element of elements) {
+    if (element.hasAttribute('data-word-index')) {
+      // A source-aware projection must not bind an equation or repeated
+      // sentence to the next editable paragraph just because its text matches.
+      const index = Number(element.dataset.wordIndex)
+      const key = normalizedText(docxProseText(element))
+      if (index > last && key && byText.get(key)?.includes(index)) {
+        result.set(index,element)
+        last=index
+      }
+      continue
+    }
     const matches=byText.get(normalizedText(docxProseText(element))) || []
     while (matches.length && matches[0]<=last) matches.shift()
     if (!matches.length) continue
@@ -113,6 +129,7 @@ export function docxDisplayXML(xml) {
 }
 
 function disposeView(view) {
+  view.request?.abort()
   view.root.removeEventListener('keydown',view.onKey)
   view.root.removeEventListener('click',view.onClick)
   for (const url of view.urls || []) URL.revokeObjectURL(url)
@@ -132,27 +149,24 @@ function saveDocument(host,view) {
 }
 
 async function loadWordView(host, view) {
+  view.request?.abort()
+  const request = view.request = new AbortController()
   view.loading=true
   view.article.setAttribute('aria-busy','true')
   const loading=document.createElement('p'); loading.textContent=uiText('Opening document…'); view.article.append(loading)
   try {
-    const [{renderAsync,defaultOptions},{default:JSZip},response]=await Promise.all([
-      import('docx-preview'), import('jszip'), fetch(host.dataset.sourceUrl,{credentials:'same-origin',cache:'no-store'}),
+    const [{readWord,renderWord},response]=await Promise.all([
+      import('./moonleaf-word.js'), fetch(host.dataset.sourceUrl,{credentials:'same-origin',cache:'no-store',signal:request.signal}),
     ])
     if (!response.ok) throw new Error(uiText('Document could not be opened'))
     const bytes=await response.arrayBuffer()
     const body=document.createElement('div'); body.className='word-layout'
-    const styles=document.createElement('div')
-    const archive=await JSZip.loadAsync(bytes)
-    const [xml,styleXML]=await Promise.all([archive.file('word/document.xml').async('string'),archive.file('word/styles.xml')?.async('string') || ''])
-    archive.file('word/document.xml',docxDisplayXML(xml))
-    const displayBytes=await archive.generateAsync({type:'uint8array'})
-    await renderAsync(displayBytes,body,styles,{inWrapper:false,ignoreWidth:true,ignoreHeight:true,ignoreFonts:true,breakPages:false,renderHeaders:false,renderFooters:false,renderAltChunks:false,h:input=>docxRenderNode(input,defaultOptions.h)})
-    if (!host.isConnected || mounted.get(host)!==view) return
+    const scene=await readWord(bytes,request.signal)
+    if (request.signal.aborted || !host.isConnected || mounted.get(host)!==view) return
+    const headings=renderWord(scene,body)
     const paragraphs=JSON.parse(host.querySelector('[data-docx-model]').textContent)
     view.nodes=matchDocxParagraphs([...body.querySelectorAll('article p')],paragraphs)
-    view.headings=docxHeadingTitles(xml,styleXML)
-    view.urls=[...body.querySelectorAll('[src]')].map(node=>node.getAttribute('src')).filter(url=>url?.startsWith('blob:'))
+    view.headings=headings.map(({element,level})=>({index:Number(element.dataset.wordIndex),level,text:docxProseText(element)}))
     for (const [index,element] of view.nodes) element.dataset.paragraph=String(index)
     for (const [index,element] of view.nodes) view.originalTexts.set(index,docxProseText(element))
     for (const paragraph of paragraphs) view.signatures.set(paragraph.index,JSON.stringify(paragraph.runs))
@@ -163,15 +177,16 @@ async function loadWordView(host, view) {
     }
     view.article.style.padding='0'
     view.article.replaceChildren(body)
-    view.root.insertBefore(styles,view.article)
     view.rich=true
   } catch (error) {
+    if (request.signal.aborted) return
     // Keep a readable, editable text view if layout rendering fails. The error
     // is explicit; never present a partial layout as a successful Word render.
     loading.textContent=uiText('Word layout could not be loaded. Showing document text.')
     view.rich=false
   } finally {
-    if (mounted.get(host)===view && host.isConnected) {
+    if (view.request===request && mounted.get(host)===view && host.isConnected) {
+      view.request=null
       view.loading=false; view.model=null
       view.article.removeAttribute('aria-busy')
       enhance(host)
@@ -289,8 +304,8 @@ function enhance(host) {
   // paragraph numbers, for chapter navigation.
   if (leaving) { view.nav?.remove(); view.nav=null }
   if (!view.nav) {
-    const byText=new Map(paragraphs.map(p=>[normalizedText(docxParagraphText(p)),p]))
-    const titles = (view.headings || []).map(heading=>({heading,paragraph:byText.get(normalizedText(heading.text))})).filter(item=>item.paragraph && view.nodes.has(item.paragraph.index))
+    const byIndex=new Map(paragraphs.map(p=>[p.index,p]))
+    const titles = (view.headings || []).map(heading=>({heading,paragraph:byIndex.get(heading.index)})).filter(item=>item.paragraph && view.nodes.has(item.paragraph.index))
     if (titles.length > 1) {
       const nav = document.createElement('label'); nav.className='sections'; nav.append(uiText('Sections'))
       const select = document.createElement('select'); select.setAttribute('aria-label',uiText('Jump to section'))

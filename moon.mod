@@ -14,7 +14,7 @@ import {
   "vectie/lepusa@0.1.7",
   "vectie/moonlib@0.1.24",
   "ivgtr/moonzip@0.2.4",
-  "vectie/moonleaf@0.1.53",
+  "vectie/moonleaf@0.1.54",
 }
 
 name = "vectie/moondesk"

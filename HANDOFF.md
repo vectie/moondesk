@@ -1,5 +1,46 @@
 # MoonDesk handoff notes
 
+## MoonLeaf browser previews, 2026-12-12
+
+The worker API requires the local MoonLeaf 0.1.54 sources. Version 0.1.53
+lacks the display-list entry points. Keep the root and UI manifests aligned
+when publishing the library.
+
+Wiki Word and MoonStem PDF previews now load separate local MoonLeaf workers
+on demand. The November Wiki entry describes the old browser dependencies.
+The new Word reader passes the original archive through MoonLeaf OPC checks.
+Keep title and edit bindings tied to source paragraph index and matching prose.
+Never save the display scene, generated counters or equation markup. Documents
+outside the supported flow layout retain the explicit text fallback.
+
+The PDF worker owns one document, emits one page at a time and expires on
+timeout or editor disposal. Missing outlines use system glyphs with a visible
+notice. A page using unsupported drawing operators can fail. Always preserve
+the original PDF download and the previous successful preview in that case.
+
+Run `npm run test:moonleaf` from `ui/rabbita-desk` after editing either
+MoonBit worker entry or MoonLeaf. Build the UI before `npm run test:bundle`.
+The bundle test exercises both minified workers using local DOCX and XeLaTeX
+fixtures and checks that stale vendor chunks are absent. Keep the generated
+workers on the same release/debug path as the Rabbita app.
+
+With host-provided Chrome and Playwright, `npm run test:moonleaf-browser`
+exercises both built views in an offline browser. Set `NODE_PATH` to the
+directory containing Playwright when it lives outside the app. Keep `TMPDIR`
+inside the test workspace. Screenshots land under `_build/leaf-check`. The
+test isolates the shell bootstrap so it can run without workspace credentials.
+
+Both this repository's `moon.work` and `ui/rabbita-desk/moon.work` select the
+same patched pdflite 0.3.6 module as MoonLeaf 0.1.54. Nested workspaces do
+not propagate that choice. Use the MoonSuite-patched source archive described
+in MoonLeaf's `docs/PDF_TEXT_EXTRACTION.md`. Check the font decoder under the
+two real outer workspaces from this repository root.
+
+```sh
+moon test --target native ../moonleaf/pdf_text
+moon -C ui/rabbita-desk test --target js ../../../moonleaf/pdf_text
+```
+
 Read this with `AGENTS.md` before starting work. Record concrete pitfalls and
 their resolution here; keep task-specific evidence in `docs/`.
 
@@ -65,7 +106,7 @@ versions omit the extension; MoonDesk does not poll MoonGate itself.
 
 ## LaTeX build and preview
 
-MoonDesk compiles saved LaTeX sources through MoonStem. Serve the PDF.js
+MoonDesk compiles saved LaTeX sources through MoonStem. Serve the MoonLeaf PDF
 worker as JavaScript and load the preview on demand.
 
 Set `MOONSTEM_TEXLIVE_ROOT` for projects that need XeLaTeX and Biber. Bundle

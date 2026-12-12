@@ -21,6 +21,10 @@ function control(icon, text, action) {
 }
 
 function setStatus(view, message, error = false) {
+  if (view.failedUrl) {
+    URL.revokeObjectURL(view.failedUrl)
+    view.failedUrl = null
+  }
   view.status.textContent = message
   view.status.toggleAttribute('data-error', error)
 }
@@ -29,8 +33,10 @@ function dispose(view) {
   view.observer.disconnect()
   view.request?.abort()
   view.render?.cancel()
+  void view.loading?.destroy().catch(() => {})
   void view.pdf?.task.destroy().catch(() => {})
   if (view.pdf) URL.revokeObjectURL(view.pdf.url)
+  if (view.failedUrl) URL.revokeObjectURL(view.failedUrl)
   view.panel.replaceChildren()
   view.panel.hidden = true
   if (current === view) current = undefined
@@ -126,6 +132,7 @@ async function renderPage(view, document, number) {
   canvas.setAttribute('role', 'img')
   canvas.setAttribute('aria-label', label('page_number', { count: number, total: document.numPages }))
   const render = page.render({ canvas, viewport, annotationMode: 0 })
+  if (page.systemFonts) canvas.dataset.systemFonts = 'true'
   view.render = render
   try {
     await render.promise
@@ -142,6 +149,8 @@ function showPage(view, canvas, number) {
   view.pageLabel.textContent = label('page_number', { count: number, total: view.pdf.document.numPages })
   view.previous.disabled = number === 1
   view.next.disabled = number === view.pdf.document.numPages
+  const note = canvas.dataset.systemFonts ? label('system_fonts') : ''
+  setStatus(view, [view.pdf.status,note].filter(Boolean).join(' '))
 }
 
 async function turnPage(view, direction) {
@@ -190,7 +199,8 @@ export async function buildMoonStemPreview(surface, restored) {
   view.page.setAttribute('aria-busy', 'true')
   view.diagnostics.hidden = true
   setStatus(view, label(restored ? 'retained' : 'building'))
-  let loadingTask
+  let loadingTask, blob
+  const filename = path.split('/').at(-1).replace(/\.tex$/i, '.pdf')
   try {
     const url = `/api/workspaces/${encodeURIComponent(workspace)}/latex/build?path=${encodeURIComponent(path)}`
     const response = restored || await fetch(url, { method: 'POST', signal: request.signal })
@@ -199,32 +209,47 @@ export async function buildMoonStemPreview(surface, restored) {
       showFailure(view, await response.json().catch(() => null))
       return
     }
-    const blob = await response.blob()
+    blob = await response.blob()
     const { loadPdf } = await import('./moonstem-pdf.js')
     if (!isCurrent(view)) return
     loadingTask = loadPdf(new Uint8Array(await blob.arrayBuffer()))
+    view.loading = loadingTask
     const pdf = await loadingTask.promise
     if (!isCurrent(view)) return
     const number = Math.min(view.pdf?.number ?? 1, pdf.numPages)
     const canvas = await renderPage(view, pdf, number)
     if (!isCurrent(view) || !canvas) return
     const previous = view.pdf
-    view.pdf = { task: loadingTask, document: pdf, url: URL.createObjectURL(blob) }
+    const status = restored ? label('retained') :
+      response.headers.get('x-moondesk-retained') === 'false' ? label('transient') : ''
+    view.pdf = { task: loadingTask, document: pdf, url: URL.createObjectURL(blob), status }
     loadingTask = null
     if (previous) {
       void previous.task.destroy().catch(() => {})
       URL.revokeObjectURL(previous.url)
     }
     view.download.href = view.pdf.url
-    view.download.download = path.split('/').at(-1).replace(/\.tex$/i, '.pdf')
+    view.download.download = filename
     showPage(view, canvas, number)
     view.toolbar.hidden = false
     view.page.hidden = false
-    setStatus(view, restored ? label('retained') : response.headers.get('x-moondesk-retained') === 'false' ? label('transient') : '')
   } catch {
-    if (isCurrent(view)) setStatus(view, label(loadingTask ? 'preview_failed' : 'build_unavailable'), true)
+    if (!isCurrent(view)) return
+    if (!blob) {
+      setStatus(view, label('build_unavailable'), true)
+      return
+    }
+    // Unsupported drawing instructions still leave the original PDF intact.
+    // Keep the old page and its toolbar associated with the previous file.
+    setStatus(view, [label('preview_failed'), view.pdf && label('previous_pdf')].filter(Boolean).join(' '), true)
+    const download = element('a', '', label('download'))
+    view.failedUrl = URL.createObjectURL(blob)
+    download.href = view.failedUrl
+    download.download = filename
+    view.status.append(' ', download)
   } finally {
     void loadingTask?.destroy().catch(() => {})
+    view.loading = null
     if (isCurrent(view)) {
       view.request = null
       view.restoring = false

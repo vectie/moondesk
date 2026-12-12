@@ -6,6 +6,8 @@
     "#test-dom": "./test-dom-harness.mjs"
   },
   "scripts": {
+    "test:moonleaf-browser": "node --test moonleaf-browser-smoke.mjs",
+    "test:moonleaf": "moon build --target js --release docx_view pdf_view && node --test moonleaf-preview.test.mjs wiki-docx-ops.test.mjs wiki-docx-runtime.test.mjs moonstem-preview-runtime.test.mjs",
     "test:i18n": "node --test moonsuite-i18n.test.mjs",
     "test:dom": "node --test test-dom-harness.test.mjs",
     "test:workspace-features": "node --test workspace-features-runtime.test.mjs living-artifacts-runtime.test.mjs",
@@ -24,10 +26,7 @@
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/addon-search": "^0.16.0",
     "@xterm/xterm": "^6.0.0",
-    "docx-preview": "0.4.1",
     "jsqr": "1.4.0",
-    "jszip": "3.10.1",
-    "pdfjs-dist": "6.5.438",
     "typescript": "~6.0.3"
   },
   "devDependencies": {
