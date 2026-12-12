@@ -1,4 +1,5 @@
 import './interface-locale.js'
+import { requestWorkspaceFrame } from './workspace-frame.js'
 import '/styles.css'
 import '/styles/provider-connection.css'
 import '/styles/product-shell.css'
@@ -71,7 +72,7 @@ const startWorkspace = () => {
   void import('./mooncode-calendar-runtime.js')
   void import('./mooncode-media-tools-runtime.js')
   void import('./workspace-motion-runtime.js').then(module => module.installWorkspaceMotion())
-  requestAnimationFrame(() => {
+  requestWorkspaceFrame(window, () => {
     void import('/main.js')
   })
 }

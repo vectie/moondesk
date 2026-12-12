@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
+import { requestWorkspaceFrame } from './workspace-frame.js'
 import { fileEntryLayout, contextKey, normalizeCodeContext, composeCodeContext, addContextToList, navigateTabList, initialWorkbenchLayout, resizePrompt } from './code-workbench-runtime.js'
 
 test('prompt grows, shrinks after clearing, and reflows only when its draft or width changes', () => {
@@ -41,7 +42,8 @@ test('cross-view context opens Code using its identity in a localized shell', ()
   try {
     let opened = 0
     dom.window.document.querySelector('button').onclick = () => opened++
-    dom.window.eval(readFileSync(new URL('./code-workbench-runtime.js', import.meta.url), 'utf8').replaceAll('export ', ''))
+    dom.window.requestWorkspaceFrame = requestWorkspaceFrame
+    dom.window.eval(readFileSync(new URL('./code-workbench-runtime.js', import.meta.url), 'utf8').replace(/^import .*$/gm, '').replaceAll('export ', ''))
     dom.window.dispatchEvent(new dom.window.CustomEvent('moondesk:add-context', { detail: { kind: 'code', label: 'Skills', path: 'Skills', text: 'Keep this exact content' } }))
     assert.equal(opened, 1)
   } finally { dom.window.close() }

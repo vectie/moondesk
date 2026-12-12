@@ -303,6 +303,69 @@ async function testSchedule(browser,host) {
   } finally { await post({action:'delete',id}) }
 }
 
+async function testResumedNavigation(page) {
+  const desk = page.getByTestId('mode-desk').filter({visible:true})
+  const recent = page.locator('.desk-current-work button[title="main.tex"]')
+  const preview = page.locator('.moonstem-preview canvas').first()
+  // Repeat with unchanged recents. Previously Code's keyed session list
+  // reused Desk's list host and left an empty host with a valid cache key.
+  for (let i=0;i<3;i++) {
+    await desk.click()
+    await recent.waitFor()
+    const list = await page.getByTestId('desk-current-work').elementHandle()
+    await recent.click()
+    await preview.waitFor()
+    assert.equal(await list.evaluate(n=>n.isConnected),false)
+    await list.dispose()
+  }
+
+  // Reproduce a suspended native frame after the editor has already mounted.
+  // Locator actionability itself waits for frames, so use the actual DOM
+  // button's click and timer polling only during this fault injection.
+  await page.evaluate(() => {
+    const pending = new Map()
+    const request = window.requestAnimationFrame, cancel = window.cancelAnimationFrame
+    let id = 0
+    window.requestAnimationFrame = fn => { pending.set(--id,fn); return id }
+    window.cancelAnimationFrame = key => { if (!pending.delete(key)) cancel.call(window,key) }
+    window.restoreFrames = () => {
+      window.requestAnimationFrame = request
+      window.cancelAnimationFrame = cancel
+      delete document.hidden
+      document.dispatchEvent(new Event('visibilitychange'))
+      for (const fn of pending.values()) window.requestAnimationFrame(fn)
+      delete window.restoreFrames
+    }
+  })
+  try {
+    // Deliver input before WebKit has reported the resumed window as visible.
+    await page.evaluate(() => {
+      Object.defineProperty(document,'hidden',{configurable:true,value:true})
+      document.dispatchEvent(new Event('visibilitychange'))
+      document.querySelector('.title-bar [data-testid="mode-packs"]').click()
+    })
+    const selected = (mode,activity) => page.waitForFunction(([mode,activity]) =>
+      new URL(location.href).searchParams.get('activity') === activity &&
+      document.querySelector('.title-bar [aria-current="page"]')?.dataset.testid === mode &&
+      !document.querySelector('.moonstem-preview canvas'),
+    [mode,activity],{polling:40,timeout:5000})
+    await selected('mode-packs','packs')
+    await page.evaluate(() => document.querySelector('.title-bar [data-testid="mode-packs"]').focus())
+    await page.keyboard.press('Meta+1')
+    await selected('mode-desk','home')
+    await recent.evaluate(button=>button.click())
+    await page.waitForFunction(() => {
+      const editor = document.querySelector('[data-testid="source-editor-input"]')
+      return new URL(location.href).searchParams.get('activity') === 'code' &&
+        editor?.selectionStart === 15 && editor.selectionEnd === 23 &&
+        document.querySelector('.moonstem-preview canvas')?.width > 0
+    },undefined,{polling:40,timeout:8000})
+  } finally {
+    await page.evaluate(()=>window.restoreFrames())
+  }
+  await preview.waitFor()
+}
+
 async function testCode(browser,host) {
   const url=host+'/api/workspaces/book-weekly/latex/build?path=main.tex'
   const reply=await fetch(url,{method:'POST',headers:{origin:host,'content-type':'application/json'}})
@@ -338,11 +401,12 @@ async function testCode(browser,host) {
     page.locator('.moonstem-preview a[download="main.pdf"]').click()])
   assert.equal(download.suggestedFilename(),'main.pdf')
   assert.deepEqual(await readFile(await download.path()),compiled)
+  await testResumedNavigation(page)
   await page.getByTestId('mode-packs').filter({visible:true}).click()
   await page.waitForURL(url=>url.searchParams.get('activity')==='packs')
   await page.locator('.title-bar [data-testid="mode-packs"][aria-current="page"]:visible').waitFor()
   assert.deepEqual(errors,[])
-  console.log('Verified packaged TeX, retained PDF, restored selection, byte-identical download and navigation to Packs.')
+  console.log('Verified TeX, PDF download, repeated returns and keyboard navigation with frames paused through selection and preview recovery.')
 }
 
 let child, town, browser

@@ -1,3 +1,5 @@
+import { requestWorkspaceFrame } from './workspace-frame.js'
+
 // Presentation state only. Submitted context travels through the ordinary
 // MoonClaw command, so this module never owns conversation or execution state.
 const drafts = new Map()
@@ -480,7 +482,7 @@ function enhance() {
 function scheduleEnhance() {
   if (scheduled) return
   scheduled = true
-  requestAnimationFrame(() => { scheduled = false; enhance() })
+  requestWorkspaceFrame(window, () => { scheduled = false; enhance() })
 }
 
 if (typeof document !== 'undefined') {

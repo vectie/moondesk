@@ -1,5 +1,25 @@
 # MoonDesk handoff notes
 
+## Packaged navigation, 2026-12-13
+
+Rabbita 0.17 coalesces paints behind a single animation frame. In the macOS
+WebView a covered window kept processing messages for over four minutes
+without another paint. PDF controls can still work while the selected tab,
+content and URL wait for that frame. The original incident had no trace.
+With frames withheld, WebKit reproduced that combination on the old bundle.
+
+Use the shared workspace frame scheduler for startup, Rabbita paints and Code
+restoration. A click can arrive before visibility changes, and opening a file
+can require several more paints to restore its selection and PDF. Background
+windows beyond the input grace period have no repeating recovery timer.
+Check the generated Window binding in vite.config.js when upgrading Rabbita.
+
+Key the main content by destination. Reusing Code's session-list node for
+Desk's recent work let the virtual DOM clear its children while the JS cache
+still considered the list current. Run scripts/work_continuity_smoke.mjs
+with the packaged sidecar, assets and TeX tools. It exercises repeated returns
+and checks the URL, active tab, selection and PDF before releasing held frames.
+
 ## MoonLeaf browser previews, 2026-12-12
 
 The worker API requires the local MoonLeaf 0.1.54 sources. Version 0.1.53

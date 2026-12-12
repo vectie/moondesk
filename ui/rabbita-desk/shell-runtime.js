@@ -1,4 +1,5 @@
 import { setUiText } from './ui-locale.js'
+import { requestWorkspaceFrame } from './workspace-frame.js'
 
 function installMoonDeskShellStartup() {
   if (globalThis.__moondeskShellStartupInstalled) return
@@ -527,7 +528,7 @@ function loadSourceEditorRuntime() {
   if (sourceEditorRuntimeLoading || !document.querySelector('[data-testid="source-editor-input"]')) return
   sourceEditorRuntimeLoading = true
   void import('./source-editor-runtime.js').then(module => {
-    module.installSourceEditorRuntime()
+    module.installSourceEditorRuntime(paint => requestWorkspaceFrame(window, paint))
   }).catch(error => {
     sourceEditorRuntimeLoading = false
     console.error('Source editor assistance failed to load', error)

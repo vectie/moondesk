@@ -3,6 +3,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
 import { iconMarkup, setIconButton } from './ui-icons.js'
+import { requestWorkspaceFrame } from './workspace-frame.js'
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8')
 const tick = () => new Promise(resolve => setTimeout(resolve, 0))
@@ -47,7 +48,8 @@ test('preview actions follow the opened page rather than an unsubmitted address'
 test('workbench tabs activate directly and never expose selection actions without a selection', () => {
   const dom = new JSDOM(`<main data-workbench-view="compare" data-workbench-focus="split"><div class="code-workbench-tabs"><button data-workbench-view="source">Files</button><button data-workbench-view="terminal">Terminal</button></div><button data-workbench-action="selection"></button><div class="code-workbench-work"></div></main>`, { url: 'http://localhost/', runScripts: 'outside-only', pretendToBeVisual: true })
   try {
-    dom.window.eval(read('./code-workbench-runtime.js').replace(/^export /gm, '') + '\nwindow.syncTabs = syncPanelTabs')
+    dom.window.requestWorkspaceFrame = requestWorkspaceFrame
+    dom.window.eval(read('./code-workbench-runtime.js').replace(/^import .*$/gm, '').replace(/^export /gm, '') + '\nwindow.syncTabs = syncPanelTabs')
     const surface = dom.window.document.querySelector('main')
     surface.querySelector('button').disabled = true
     dom.window.syncTabs(surface)

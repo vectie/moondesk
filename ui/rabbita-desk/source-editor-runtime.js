@@ -722,7 +722,7 @@ async function runReferencesLookup(element) {
   installResultNavigation(parts, locations)
 }
 
-export function installSourceEditorRuntime() {
+export function installSourceEditorRuntime(scheduleFrame = callback => requestAnimationFrame(callback)) {
   if (installed) return
   installed = true
   document.addEventListener('input', event => {
@@ -851,7 +851,7 @@ export function installSourceEditorRuntime() {
   const scheduleEditorSync = () => {
     if (editorSyncPending) return
     editorSyncPending = true
-    requestAnimationFrame(() => {
+    scheduleFrame(() => {
       editorSyncPending = false
       for (const editor of document.querySelectorAll('[data-testid="source-editor-input"]')) syncEditor(editor)
     })

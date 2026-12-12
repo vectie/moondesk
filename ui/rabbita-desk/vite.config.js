@@ -20,7 +20,8 @@ function moondeskMoonbitBrowserShim() {
     name: 'moondesk-moonbit-browser-shim',
     enforce: 'post',
     transform(code, id) {
-      if (!id.includes('\0rabbita-main-entry') && !code.includes('require("process")')) {
+      const main = id === '\0rabbita:main-entry'
+      if (!main && !code.includes('require("process")')) {
         return null
       }
       let next = code
@@ -34,6 +35,16 @@ function moondeskMoonbitBrowserShim() {
           `return require("process").platform==="win32"`,
           `return typeof navigator!="undefined"&&/Windows/i.test(navigator.userAgent||navigator.platform||"")`,
         )
+      if (main) {
+        // Rabbita 0.17 exposes no scheduler hook. Adapt only its Window FFI
+        // in the generated entry, never window.requestAnimationFrame itself.
+        const binding = /\(self,\s*f\)\s*=>\s*self\.requestAnimationFrame\(f\)/g
+        if (next.match(binding)?.length !== 1) {
+          throw new Error('Check the Rabbita frame binding after upgrading the UI runtime')
+        }
+        next = "import { requestWorkspaceFrame } from '/workspace-frame.js'\n" +
+          next.replace(binding, 'requestWorkspaceFrame')
+      }
       return next === code ? null : { code: next, map: null }
     },
   }
