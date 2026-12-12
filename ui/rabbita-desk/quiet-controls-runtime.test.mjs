@@ -68,6 +68,16 @@ test('switching controls for the same drawer does not dismiss it before activati
     // An attached inspector stays open until an explicit outside click/Escape.
     doc.getElementById('outside').focus()
     assert.equal(dismissed, 0)
+    // An embedded app covers the catalog. The header's Back button lives
+    // outside the drawer and must not dismiss it before focus can return.
+    const catalog = doc.createElement('main')
+    doc.body.append(catalog)
+    catalog.append(doc.querySelector('aside'))
+    catalog.setAttribute('inert','')
+    doc.getElementById('outside').dispatchEvent(new window.Event('pointerdown', { bubbles: true }))
+    doc.getElementById('outside').dispatchEvent(new window.KeyboardEvent('keydown', {key:'Escape',bubbles:true}))
+    assert.equal(dismissed, 0)
+    catalog.removeAttribute('inert')
     doc.getElementById('outside').dispatchEvent(new window.Event('pointerdown', { bubbles: true }))
     assert.equal(dismissed, 1)
   } finally { dom.window.close() }

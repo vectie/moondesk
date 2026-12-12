@@ -172,6 +172,7 @@ async function testPackRecovery(browser,host) {
     await back.click()
     assert.equal(await packs.evaluate(n=>n.inert),false)
     assert.equal(await page.locator('.pack-app-workspace').count(),0)
+    assert.equal(await inspector.getByRole('link',{name:'打开 Review'}).evaluate(n=>n===document.activeElement),true)
     assert.equal(requests,before+1)
     console.log('Verified simulated Pack failure, local retry, identity error, ready, launch and return.')
   } catch(error) {

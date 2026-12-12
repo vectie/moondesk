@@ -86,7 +86,8 @@ export function installQuietControls(doc = document, win = window) {
 
   function popups() {
     return [...doc.querySelectorAll(popupSelector)].filter(panel =>
-      !dismissing.has(panel) && panel.getClientRects().length && (panel.tagName !== 'DETAILS' || panel.open))
+      !dismissing.has(panel) && !panel.closest('[inert]') && panel.getClientRects().length &&
+      (panel.tagName !== 'DETAILS' || panel.open))
   }
   function triggerFor(panel) {
     return panel.dataset.popupTrigger ? doc.querySelector(panel.dataset.popupTrigger) : panel.querySelector(':scope > summary')

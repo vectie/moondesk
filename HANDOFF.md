@@ -14,7 +14,9 @@ their resolution here; keep task-specific evidence in `docs/`.
 - A failed Pack catalog request used to render the successful empty state.
   Keep retry scoped to the catalog. A late response from the previous
   library or request must never replace the current catalog. Cover the
-  catalog with `inert` when an app opens, then return focus on Back.
+  catalog with `inert` when an app opens, then return focus on Back. Exclude
+  inert ancestors from outside-click and Escape handlers too. Otherwise a
+  click on Back destroys the underlying drawer before it can receive focus.
 - The new checks in `scripts/work_continuity_smoke.mjs` cover a two-table
   revision, re-opening the first source after another edit, and simulated
   service recovery. Allow keyboard focus on the first file in the picker.
