@@ -32,7 +32,7 @@ const select = (label, entries) => {
 }
 const stamp = version => new Date(Number(version.created_at)).toLocaleString(uiLocale())
 const tablePath = path => /\.(csv|tsv)$/i.test(path)
-const parse = (data,path) => parseTaskCsv(data, path.endsWith('.tsv') ? '\t' : ',')
+const parse = (data,path) => parseTaskCsv(data, /\.tsv$/i.test(path) ? '\t' : ',')
 
 export function occurrences(text, focus = {}) {
   const found = []
@@ -128,6 +128,72 @@ export async function downloadVersion(workspace, file, version) {
   exportCopy(file.path,data.content)
 }
 
+async function preferenceChange(workspace, data) {
+  const response = await fetch('/api/preferences/agent-memory', {method:'POST',
+    headers:{'content-type':'application/json'},body:JSON.stringify({workspace_id:workspace,expected_revision:0,...data})})
+  const record = await response.json()
+  if (!response.ok || !record.id) throw Error(response.status === 409 ? 'Review the existing rule in Preferences.' : 'Preference could not be saved')
+  return record
+}
+
+// A change is evidence. Only the user's explicit sentence becomes a preference.
+export function revisionRule(host, options, version) {
+  const section = el('details','','version-rule')
+  section.append(el('summary','Use next time'))
+  const form = el('form','','version-rule')
+  const label = el('input')
+  label.required = true
+  label.maxLength = 120
+  label.placeholder = t('Name this rule')
+  label.setAttribute('aria-label',label.placeholder)
+  const rule = el('textarea')
+  rule.placeholder = t('What should future drafts do?')
+  rule.setAttribute('aria-label',rule.placeholder)
+  rule.required = true
+  rule.maxLength = 4000
+  const status = el('p','','status-line')
+  status.setAttribute('role','status')
+  const preview = literal('p','')
+  const submit = el('button','Save for this MoonBook','primary-button')
+  submit.type = 'submit'
+  const update = () => {
+    preview.textContent = label.value && rule.value ? `${label.value.trim()} · ${rule.value.trim()}` : ''
+    submit.disabled = !label.value.trim() || !rule.value.trim()
+  }
+  label.oninput = rule.oninput = update
+  update()
+  form.append(literal('small',`${options.path} · ${stamp(version)}`),label,rule,preview,submit,status)
+  section.append(form)
+  host.append(section)
+  form.onsubmit = async event => {
+    event.preventDefault()
+    if (submit.disabled) return
+    submit.disabled = true
+    status.textContent = t('Saving…')
+    try {
+      const record = await preferenceChange(options.workspace,{
+        kind:'convention',scope:'workspace',enabled:true,label:label.value.trim(),detail:rule.value.trim(),
+        source:{path:options.path,version_id:version.id,digest:version.digest,created_at:version.created_at},
+      })
+      options.preferencesChanged?.()
+      const confirmation = el('div','','version-rule')
+      const undo = action('Undo',async () => {
+        undo.disabled = true
+        try {
+          await preferenceChange(options.workspace,{action:'forget',id:record.id,expected_revision:record.revision})
+          options.preferencesChanged?.()
+          confirmation.replaceChildren(el('p','Rule removed'))
+        } catch (failure) {status.textContent=t(failure.message); undo.disabled = false}
+      })
+      const controls = el('div','','version-bar')
+      controls.append(el('strong','Saved for this MoonBook'),undo)
+      status.textContent = ''
+      confirmation.append(controls,literal('p',record.detail),status)
+      section.replaceWith(confirmation)
+    } catch (failure) { status.textContent = t(failure.message); submit.disabled = false }
+  }
+}
+
 export async function renderVersions(host, options) {
   const {workspace,path,run,task} = options
   const status = el('p','Loading…','status-line')
@@ -148,6 +214,7 @@ export async function renderVersions(host, options) {
   const picker = select('Saved version',choices)
   const matched = run && records.find(v => v.run_id === run)
   if (matched) picker.value = matched.id
+  if (options.version && records.some(v=>v.id===options.version)) picker.value = options.version
   let generation = 0
   const draw = async () => {
     const seq = ++generation
@@ -168,11 +235,14 @@ export async function renderVersions(host, options) {
       compare.append(el('summary','Compare with working copy'),compareLines(text,data.content))
       body.append(compare)
     }
-    const record = selected.version || records.find(v => v.digest === data.digest)
+    const record = selected.version || records.find(v => v.digest === data.digest && v.proof) ||
+      records.find(v => v.digest === data.digest)
     const proof = record?.proof
     if (proof) {
-      const saved = id ? selected : await request(workspace,path,record.id).catch(()=>null)
-      const source = await request(workspace,proof.path).catch(()=>null)
+      const [saved,source] = await Promise.all([
+        id ? selected : request(workspace,path,record.id).catch(()=>null),
+        request(workspace,proof.path).catch(()=>null),
+      ])
       if (seq !== generation) return
       const state = compareProof(proof,source)
       const evidence = el('details','','version-evidence')
@@ -189,6 +259,15 @@ export async function renderVersions(host, options) {
         }
       } else evidence.append(el('p','Source unavailable · not checked'))
       body.append(evidence)
+    }
+    if (options.version && !id) status.textContent = t('The saved revision is unavailable.')
+    if (id && proof?.original && proof.original !== proof.passage) {
+      body.append(compareLines(proof.original,proof.passage))
+    }
+    // A reused rule references exactly the selection on screen, including an older revision.
+    if (record && (id || (!options.version && !run && !options.number)) &&
+        (proof?.original !== proof?.passage || records.some(v=>v.digest !== record.digest))) {
+      revisionRule(body,options,record)
     }
     if (id || !options.editable || !/^(wiki|inbox)\/.*\.(md|markdown)$/i.test(path)) {
       body.append(literal('pre',text))
@@ -217,9 +296,12 @@ export async function renderVersions(host, options) {
       const sourcePath = sourceInput.value.trim()
       try {
         if (!tablePath(sourcePath)) throw Error('Choose a CSV or TSV source.')
-        const source = await request(workspace,sourcePath)
+        const source = await request(workspace,sourcePath).catch(()=>null)
         if (requestId !== lookup) return
-        const csv = parse(source.content,sourcePath)
+        if (typeof source?.content !== 'string') throw Error('Source file unavailable. Check the path.')
+        let csv
+        try { csv = parse(source.content,sourcePath) }
+        catch { throw Error('Check the table format, headers and size (up to 100 rows and 32 columns).') }
         const column = select('Column',csv.headers.map((label,i)=>[i,label]))
         const row = select('Row or sum',[[0,t('Sum of rows')], ...csv.rows.map(item=>[item.number,`#${item.number} · ${item.cells[0]}`])])
         column.value = String(proof?.path === sourcePath ? proof.column : Math.max(0,csv.headers.findIndex((_,i) => columnEvidence(csv,i,0))))
@@ -248,6 +330,9 @@ export async function renderVersions(host, options) {
             save(next,{...evidence,path:sourcePath,digest:source.digest,passage:proposal.value,original:number.line})
           })
           confirm.className = 'primary-button'
+          proposal.oninput = () => { confirm.disabled = !proposal.value.trim() }
+          replaceNumber.addEventListener('click', proposal.oninput)
+          keepBoth.addEventListener('click', proposal.oninput)
           changes.append(literal('strong',`${number.value} → ${evidence.value}`),buttons,proposal,confirm)
         }
         target.onchange = column.onchange = row.onchange = preview
@@ -278,7 +363,7 @@ export async function renderVersions(host, options) {
       bar.replaceChildren(action('View versions',reload),action('Export selected version',()=> exportCopy(path,content),'download'))
       status.textContent = t('Saved version') + ' · ' + stamp(saved.version)
       body.replaceChildren(data.content === content ? literal('pre',content) : compareLines(data.content,content))
-      if (proof && proof.original !== proof.passage) options.onRevision?.(body,saved.version)
+      if (proof && proof.original !== proof.passage) revisionRule(body,options,saved.version)
     } catch (failure) { error(failure) }
     finally { busy = false }
   }

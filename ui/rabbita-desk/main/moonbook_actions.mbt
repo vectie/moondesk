@@ -84,6 +84,9 @@ fn desk_visible_books(model : Model) -> Array[@desk.DeskWorkspace] {
   if model.moonbook_query != "" {
     return matching_moonbooks(model)
   }
+  if model.workspaces.length() <= 5 {
+    return model.workspaces
+  }
   let visible : Array[@desk.DeskWorkspace] = []
   for id in [model.selected_workspace_id] + model.recent_book_ids {
     if id != "" && !visible.any(book => book.id == id) {
@@ -95,7 +98,7 @@ fn desk_visible_books(model : Model) -> Array[@desk.DeskWorkspace] {
       }
     }
   }
-  if model.show_all_books || model.workspaces.length() <= 5 {
+  if model.show_all_books {
     let rest = model.workspaces.filter(book => {
       !visible.any(other => other.id == book.id)
     })

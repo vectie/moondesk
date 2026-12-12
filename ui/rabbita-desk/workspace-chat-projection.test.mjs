@@ -18,6 +18,7 @@ class ChatElement {
   }
 
   querySelector(selector) {
+    if (selector === ':scope > .wiki-chat-markdown') return null
     assert.equal(selector, ':scope > p')
     this.reads += 1
     return { textContent: this.content }
@@ -156,4 +157,16 @@ test('typed fragments keep their existing raw payload and role rules', () => {
       { role: 'assistant', content: ' keep\n ' },
     ])
   })
+})
+test('markdown, raw and plain-text projections use the original content exactly once',()=>{
+  const markdown=new ChatElement('Markdown')
+  markdown.querySelector = selector => {
+    assert.equal(selector,':scope > .wiki-chat-markdown')
+    return {textContent:markdown.content}
+  }
+  const raw=new ChatElement('rendered')
+  raw.dataset.markdownRaw='**authored**'
+  const children=[raw,markdown,new ChatElement('plain')]
+  withChat(children,()=>assert.deepEqual(projectChatFromDom(stateFor(children)).map(i=>i.content),['**authored**','Markdown','plain']))
+  assert.equal(raw.reads,0)
 })

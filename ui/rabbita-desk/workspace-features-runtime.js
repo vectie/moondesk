@@ -1,9 +1,9 @@
 import { workPanelItems, renderTaskDraft, installPackWorkspace, mergeTaskThreads, taskPosition, taskResultPackage, taskArtifacts, taskSources, downloadTaskFile } from './work-journey-runtime.js'
-import { resultBundles, resultTimestamp } from './work-results.js'
+import { hasConversation, resultBundles, resultTimestamp } from './work-results.js'
 import { currentWork, renderCurrentWork, workVisit } from './current-work.js'
 import { renderResearchTab } from './wiki-research-runtime.js'
 import { uiText, uiLocale, userContent } from './ui-locale.js'
-import { iconMarkup } from './ui-icons.js'
+import { iconMarkup, setIconButton } from './ui-icons.js'
 let specialistBuilderPromise = null
 const rootSelector = '[data-testid="workspace-feature-overlays"]'
 const taskDrafts = new Map()
@@ -26,8 +26,9 @@ let versionTarget = null
 let versionFocus = null
 
 function openVersions(target = {}) {
-  versionTarget = target
-  versionFocus = document.activeElement
+  const from = featureState.toolbox_open && ['results','preferences'].includes(featureState.toolbox_tab) ? featureState.toolbox_tab : ''
+  versionTarget = {...target,from}
+  versionFocus = document.activeElement?.shadowRoot?.activeElement || document.activeElement
   localToolView = null
   featureState.selection_toolbar = null
   emit('toolbox-tab', 'versions')
@@ -39,11 +40,11 @@ function renderVersions(state) {
   return renderLocalTool({...state, selected_document:path}, 'versions', () => {
     const host = element('div', 'document-tool-content work-versions')
     host.textContent = uiText('Loading…')
-    const thread = currentThreads().find(t => t.id === state.task_id)
+    const thread = currentThreads().find(t => t.id === (target.task || state.task_id))
     import('./work-version-runtime.js').then(runtime => {
       if (!host.isConnected) return
       runtime.renderVersions(host, {
-        ...target, path, workspace: state.workspace_id, task: state.task_id,
+        ...target, path, workspace: state.workspace_id, task: target.task || state.task_id,
         editable: state.workspace_mode === 'Wiki' && !state.editing_document && !target.run && path === state.selected_document,
         sources: [...taskSources(thread).map(s => s.path), ...(state.task_files || []), ...(state.recent_paths || [])],
         refresh: () => forward('refresh-work-version',state.workspace_id,path),
@@ -1061,17 +1062,21 @@ function flushServerFollowupSave() {
 function loadAgentPreferences() {
   const workspaceId = String(serverState.workspace_id || '').trim()
   if (!workspaceId || featureState.preferences_loaded_for === workspaceId) return
+  const scope = scheduleScope()
+  featureState.preferences = []
   featureState.preference_draft = preferenceDrafts.get(workspaceId) || null
   featureState.preferences_loaded_for = workspaceId
   featureState.preferences_status = 'Loading preferences…'
   fetch(`/api/preferences/agent-memory?workspace_id=${encodeURIComponent(workspaceId)}`)
     .then(response => response.ok ? response.json() : Promise.reject(new Error('load failed')))
     .then(payload => {
+      if (scope !== scheduleScope() || featureState.preferences_loaded_for !== workspaceId) return
       featureState.preferences = Array.isArray(payload.preferences) ? payload.preferences : []
       featureState.preferences_status = ''
       render()
     })
     .catch(() => {
+      if (scope !== scheduleScope()) return
       featureState.preferences_status = 'Preferences could not be loaded'
       render()
     })
@@ -1092,6 +1097,7 @@ function saveAgentPreference(record) {
   })
     .then(async response => {
       const payload = await response.json().catch(() => ({}))
+      if (serverState.workspace_id !== workspaceId) return null
       if (response.status === 409 && payload.preference) {
         featureState.preferences = [
           payload.preference,
@@ -1694,11 +1700,14 @@ function emit(action, first = '', second = '', third = '', fourth = '') {
   }
   switch (action) {
     case 'close-toolbox':
+      featureState.used_rule_ids = []
       if (featureState.toolbox_tab === 'versions') {
         localToolView = null
+        const from = versionTarget?.from
         versionTarget = null
         versionFocus?.focus?.({preventScroll:true})
         versionFocus = null
+        if (from && first === 'back') return emit('toolbox-tab',from)
       }
       featureState.toolbox_open = false
       render()
@@ -3451,6 +3460,7 @@ function renderPreferencesTab() {
     scope.append(option)
   }
   scope.value = draft?.scope || 'workspace'
+  scope.disabled = Boolean(draft?.source)
   const save = element('button', 'primary-button', draft?.id ? 'Save changes' : 'Save preference')
   save.type = 'submit'
   const field = (text, input, className = '') => { const wrapper = element('label', className); wrapper.append(element('span', '', text), input); return wrapper }
@@ -3493,6 +3503,12 @@ function renderPreferencesTab() {
       userContent(element('p', '', item.detail)),
       element('small', '', `${uiText(({ preference: 'Preference', glossary: 'Glossary', name: 'Name & spelling', convention: 'Document convention' })[item.kind] || item.kind)} · ${uiText(item.scope === 'global' ? 'All workspaces' : 'This workspace')}`),
     )
+    if (item.source?.version_id) {
+      const source = userContent(element('button','secondary-button',item.source.path))
+      source.onclick = () => openVersions({path:item.source.path,version:item.source.version_id})
+      copy.append(source)
+    }
+    if (featureState.used_rule_ids?.includes(item.id)) copy.append(element('small','','Included in this request'))
     const actions = element('div', 'agent-preference-actions')
     actions.append(
       utilityButton('edit', 'Edit', 'preference-edit', [item.id]),
@@ -3849,6 +3865,9 @@ function renderToolbox(state) {
   const header = element('header', 'document-toolbox-header')
   const identity = element('div', 'work-panel-title')
   identity.append(element('h2', '', title), userContent(element('span', '', serverState.workspace || 'MoonBook')))
+  if (featureState.toolbox_tab === 'versions' && versionTarget?.from) {
+    identity.prepend(utilityButton('chevron-left', 'Back', 'close-toolbox', ['back']))
+  }
   header.append(
     identity,
     utilityButton('close', 'Close document tools', 'close-toolbox'),
@@ -3909,22 +3928,28 @@ function renderResultsTab(state) {
   if (featureState.result_run) {
     const bundle = featureState.result_run
     const panel = element('div', 'document-tool-content result-work-detail')
-    const back = element('button', 'secondary-button', '← Results')
+    const actions = element('div','result-bundle-actions')
+    const back = setIconButton(element('button'), 'chevron-left',uiText('Back'))
     back.addEventListener('click', () => { featureState.result_run = null; render() })
-    panel.append(back, userContent(element('h3', '', bundle.title)), element('p', 'status-line', uiText(bundle.status)))
+    const heading = element('div','result-work-heading')
+    heading.append(back, userContent(element('h3', '', bundle.title)), element('span','status-line',uiText(bundle.status)))
+    panel.append(heading)
     if (bundle.summary && bundle.summary !== bundle.title) panel.append(userContent(element('p','',bundle.summary)))
-    if (bundle.conversation_id) {
+    if (hasConversation(bundle,currentThreads())) {
       const origin = element('button','secondary-button','Open conversation')
       origin.onclick = () => openCurrentWork({kind:bundle.conversation_kind === 'code' ? 'code':'thread', item:{id:bundle.conversation_id}})
-      panel.append(origin)
+      actions.append(setIconButton(origin,'chat',uiText('Open conversation')))
+    } else if (bundle.conversation_id) {
+      panel.append(element('p','status-line','That conversation is no longer available'))
     }
-    if (bundle.code_session_id) {
+    if (bundle.code_session_id && bundle.code_session_id !== bundle.conversation_id) {
       const run = element('button','secondary-button','Open run')
       run.onclick = () => openCurrentWork({kind:'code',item:{id:bundle.code_session_id}})
-      panel.append(run)
+      actions.append(setIconButton(run,'play',uiText('Open run')))
     }
+    if (bundle.retry_queued) actions.append(element('span','status-line','Queued'))
     if (bundle.can_retry) {
-      const retry = element('button','primary-button','Run now')
+      const retry = element('button','primary-button',bundle.retry_resumes ? 'Resume and run now' : 'Run now')
       const notice = element('p','status-line')
       notice.setAttribute('role','status')
       retry.onclick = async () => {
@@ -3932,14 +3957,19 @@ function renderResultsTab(state) {
         try {
           const response = await fetch('/api/mooncode/schedules',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'run-now',id:bundle.goal_id})})
           if (!response.ok) throw Error()
+          const updated = (await response.json()).schedules?.find(item=>item.id === bundle.goal_id)
+          if (!updated?.enabled || !Number(updated.next_due_at)) throw Error()
           notice.textContent = uiText('Queued')
           bundle.can_retry = false
+          bundle.retry_queued = true
           void loadDocumentAutomationResults()
         } catch { notice.textContent = uiText('Could not start the schedule. Try again.'); retry.disabled=false }
       }
-      panel.append(retry,notice)
+      actions.append(retry,notice)
     }
+    if (actions.childElementCount) panel.append(actions)
     if (bundle.source_paths?.length) {
+      // Inputs open beside the task, while saved output always stays pinned to its run.
       const sources = element('details')
       sources.append(element('summary','','Sources'))
       for (const path of bundle.source_paths) {
@@ -3951,12 +3981,20 @@ function renderResultsTab(state) {
     }
     if (bundle.previous_output) {
       const previous = bundle.previous_output
-      panel.append(element('h4','','Previous successful output'))
+      const label = element('div','result-work-heading')
+      label.append(element('h4','','Previous successful output'))
+      const savedAt = resultTimestamp(previous.created_at)
+      if (savedAt) label.append(element('small','',new Date(savedAt).toLocaleString(uiLocale())))
+      panel.append(label)
       for (const file of previous.artifacts) {
         const output = userContent(element('button','secondary-button',file.path))
-        output.onclick = () => openVersions({path:file.path,run:previous.run_id})
-        if (/\.(md|markdown|tex|csv|tsv)$/i.test(file.path)) panel.append(output)
-        else panel.append(element('p','status-line','No retained copy for this run.'))
+        const version = previous.versions?.find(v => v.path === file.path)
+        if (version) {
+          output.onclick = () => openVersions({path:file.path,run:previous.run_id,version:version.id,task:previous.conversation_id})
+          panel.append(output)
+        } else {
+          panel.append(userContent(element('p','status-line',file.path + ' · ' + uiText('No retained copy for this run.'))))
+        }
       }
     }
     if (bundle.attempts > 1) {
@@ -4333,10 +4371,12 @@ function renderTypedChatFragments() {
       host.replaceChildren(copy,open)
     } else if (kind === 'preference_usage') {
       const count = Math.max(0, Number(value.count) || 0)
-      host.replaceChildren(
-        element('span', '', `Used ${count} ${count === 1 ? 'preference' : 'preferences'}`),
-        button('secondary-button', 'Review', 'toolbox-tab', ['preferences']),
-      )
+      const review = element('button','secondary-button','Review')
+      review.onclick = () => {
+        featureState.used_rule_ids = Array.isArray(value.ids) ? value.ids : []
+        emit('toolbox-tab','preferences')
+      }
+      host.replaceChildren(element('span','',uiText('Preferences included') + ' · ' + count),review)
     } else if (kind === 'automation_suggestion') {
       const facts = element('div', 'wiki-chat-automation-facts')
       facts.append(
@@ -4518,6 +4558,7 @@ function render() {
   if (serverState.workspace_id !== nextServerState.workspace_id || serverState.selected_document !== nextServerState.selected_document ||
       serverState.opened_source !== nextServerState.opened_source || nextServerState.editing_document !== serverState.editing_document) {
     versionTarget = null
+    versionFocus = null
     if (localToolView?.key.includes('"versions"')) localToolView = null
     if (featureState.toolbox_tab === 'versions') featureState.toolbox_open = false
   }
@@ -4540,6 +4581,9 @@ function render() {
     featureState.synthesis_open = false
     featureState.result_run = null
     featureState.schedule_origin = null
+    featureState.used_rule_ids = []
+    featureState.preferences = []
+    featureState.preferences_loaded_for = ''
   }
   serverState = nextServerState
   if (pendingTaskTransition && serverState.navigation_pending) pendingTaskTransition.sawPending = true
@@ -4941,10 +4985,10 @@ function install() {
     if (event.key !== 'Escape') return
     if (capturedLearning?.open) capturedLearning.open = false
     featureState.selection_toolbar = null
-    if (featureState.toolbox_open) featureState.toolbox_open = false
     if (featureState.search_open) featureState.search_open = false
     if (featureState.synthesis_open) featureState.synthesis_open = false
-    render()
+    if (featureState.toolbox_open) emit('close-toolbox','back')
+    else render()
   })
   globalThis.addEventListener('popstate', () => {
     if (capturedLearning && !capturedLearningIsCurrent(capturedLearning)) {

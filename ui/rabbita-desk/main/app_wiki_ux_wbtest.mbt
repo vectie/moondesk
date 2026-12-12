@@ -243,7 +243,8 @@ test "Wiki is a quiet chat and Office viewer without operator navigation" {
     markup,
   )
   assert_true(markup.contains("aria-label=\"Research Structure\""))
-  assert_true(visible.contains("Research"))
+  assert_true(markup.contains("data-icon=\"branch\""))
+  assert_false(visible.contains("Research"))
   assert_false(visible.contains("stage"))
   assert_false(markup.contains("MoonClaw"))
   assert_false(markup.contains("MoonCode"))

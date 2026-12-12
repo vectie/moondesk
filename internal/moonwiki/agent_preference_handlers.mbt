@@ -117,13 +117,28 @@ async fn handle_save_agent_preference(
   let workspace_id = json_string(payload, "workspace_id", default="")
     .trim()
     .to_owned()
-  let id = json_string(payload, "id", default="").trim().to_owned()
+  let label = json_string(payload, "label", default="").trim().to_owned()
+  let scope = json_string(payload, "scope", default="workspace")
+  let kind = json_string(payload, "kind", default="preference")
+  let explicit = json_string(payload, "id", default="").trim().to_owned()
+  let id = if explicit == "" {
+    agent_preference_id(workspace_id, scope, kind, label)
+  } else {
+    explicit
+  }
   let action = json_string(payload, "action", default="upsert")
   let path = agent_preferences_path(workspace_root)
   agent_preference_write_mutex.acquire()
   defer agent_preference_write_mutex.release()
   let records = read_json_array_file(path)
   let previous = agent_preference_previous(records, id)
+  if workspace_id == "" ||
+    (previous is Some(value) && !agent_preference_visible(value, workspace_id)) {
+    send_api_error(
+      conn, method_, 404, "Not Found", "Preference unavailable for this MoonBook",
+    )
+    return
+  }
   let previous_revision = match previous {
     Some(record) => json_int(record, "revision", default=0)
     None => 0
@@ -150,10 +165,7 @@ async fn handle_save_agent_preference(
     send_json(conn, method_, { "forgotten": true, "id": id })
     return
   }
-  let label = json_string(payload, "label", default="").trim().to_owned()
   let detail = json_string(payload, "detail", default="").trim().to_owned()
-  let scope = json_string(payload, "scope", default="workspace")
-  let kind = json_string(payload, "kind", default="preference")
   if workspace_id == "" ||
     label == "" ||
     detail == "" ||
@@ -165,16 +177,31 @@ async fn handle_save_agent_preference(
     )
     return
   }
-  let stable_id = if id == "" {
-    @desk.stable_id(
-      "agent-preference",
-      scope + ":" + workspace_id + ":" + kind + ":" + label,
-    )
+  let old_source = mooncode_output_field(
+    previous.unwrap_or(Json::null()),
+    "source",
+  )
+  let source = if old_source is Object(_) {
+    old_source
   } else {
-    id
+    mooncode_output_field(payload, "source")
+  }
+  if source is Object(_) {
+    let version = mooncode_output_text(source, "version_id")
+    let file = mooncode_output_text(source, "path")
+    guard scope == "workspace" &&
+      version != "" &&
+      find_workspace(workspace_root, workspace_id) is Some(book) &&
+      work_version_read(book.root_path, file, version) is Some(_) else {
+      send_api_error(
+        conn, method_, 400, "Bad Request", "Review the saved revision in this MoonBook",
+      )
+      return
+    }
   }
   let record : Json = {
-    "id": stable_id,
+    "id": id,
+    "source": source,
     "contract": "moondesk.agent_preference.v1",
     "workspace_id": workspace_id,
     "scope": scope,
@@ -185,10 +212,28 @@ async fn handle_save_agent_preference(
     "revision": previous_revision + 1,
     "updated_at": @async.now().to_string(),
   }
-  let next = upsert_record_by_id(records, record)
-  while next.length() > AgentPreferenceMaxRecords {
-    next.pop() |> ignore
+  if previous is None && records.length() >= AgentPreferenceMaxRecords {
+    send_api_error(
+      conn, method_, 400, "Bad Request", "Remove an unused preference before adding another",
+    )
+    return
   }
+  let next = [
+    record,
+    ..records.filter(item => mooncode_output_text(item, "id") != id),
+  ]
   write_preference_records(path, next)
   send_json(conn, method_, record)
+}
+
+///|
+/// Use the full Unicode identity, including the book and convention.
+fn agent_preference_id(
+  book : String,
+  scope : String,
+  kind : String,
+  label : String,
+) -> String {
+  "agent-preference-" +
+  work_digest(ToJson::to_json([book, scope, kind, label]).stringify())
 }

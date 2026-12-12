@@ -54,3 +54,42 @@ test('research counts completed fields and never infers that the document was re
     assert.doesNotMatch(panel.textContent,/[\u4e00-\u9fff]/)
   } finally {delete globalThis.document;delete globalThis.localStorage;dom.window.close()}
 })
+
+test('a rule links to the selected revision, previews its wording and can be withdrawn',async()=>{
+  const dom = new JSDOM('<main></main>')
+  const oldFetch = globalThis.fetch
+  const requests=[]
+  try {
+    globalThis.document=dom.window.document
+    const root=document.querySelector('main')
+    const older={id:'id1',digest:'digest1',created_at:1000}
+    const current={id:'id2',digest:'digest2',created_at:2000}
+    globalThis.fetch=async (url,options)=>({ok:true,json:async()=>{
+      if (options?.body) {
+        const data=JSON.parse(options.body)
+        requests.push(data)
+        return {...data,id:'rule1',revision:1}
+      }
+      if (url.includes('version=id1')) return {content:'prior',version:older}
+      return {content:'updated',digest:current.digest,versions:[current,older]}
+    }})
+    await renderVersions(root,{workspace:'my-book',path:'wiki/weekly.md',version:'id1'})
+    assert.equal(requests.length,0)
+    const form=root.querySelector('form')
+    const name=form.querySelector('input'),detail=form.querySelector('textarea')
+    assert.equal(form.querySelector('button').disabled,true)
+    name.value='Slides'
+    detail.value='Include the result alongside the explanation.'
+    detail.oninput()
+    assert.ok(form.textContent.includes(detail.value))
+    await form.onsubmit({preventDefault(){}})
+    assert.deepEqual(requests[0].source,{path:'wiki/weekly.md',version_id:'id1',digest:'digest1',created_at:1000})
+    assert.equal(requests[0].scope,'workspace')
+    assert.equal(root.querySelector('details.version-rule'),null)
+    await root.querySelector('.version-rule button').onclick()
+    assert.deepEqual(requests[1],{workspace_id:'my-book',id:'rule1',action:'forget',expected_revision:1})
+    assert.match(root.textContent,/Rule removed/)
+    await renderVersions(root,{workspace:'my-book',path:'wiki/weekly.md'})
+    assert.ok(root.querySelector('details.version-rule'))
+  } finally {globalThis.fetch=oldFetch;delete globalThis.document;dom.window.close()}
+})

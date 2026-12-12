@@ -8,6 +8,11 @@ export function resultTimestamp(value) {
   return Date.parse(value || '') || 0
 }
 
+export function hasConversation(bundle, threads = []) {
+  return !!bundle.conversation_id && (bundle.conversation_kind === 'code' ||
+    threads.some(thread => thread.id === bundle.conversation_id))
+}
+
 function add(index, key, value) {
   if (!index.has(key)) index.set(key, new Set())
   index.get(key).add(value)
@@ -122,7 +127,11 @@ export function resultBundles(state = {}, threads = [], background = [], codeSch
     latest.previous_output = history.find(item => item !== latest && !item.attention && item.artifacts.some(file => !runtimeFile(file)) && /done|complete|success|ready/i.test(item.status))
     latest.attempts = history.length
     const schedule = codeSchedules.find(s => s.id === latest.goal_id && s.book_id === state.workspace_id)
-    latest.can_retry = !!schedule && !schedule.pending_command_id && schedule.last_status === 'failed' && schedule.last_command_id === latest.run_id
+    const failed = schedule?.last_status === 'failed' && schedule.last_command_id === latest.run_id
+    latest.retry_queued = failed && !!(schedule.pending_command_id ||
+      (schedule.enabled && Number(schedule.next_due_at) > 0 && Number(schedule.next_due_at) * 1000 <= Date.now()))
+    latest.can_retry = failed && !latest.retry_queued
+    latest.retry_resumes = latest.can_retry && schedule.enabled === false
   }
   return [...bundles.values()].map(bundle => ({
     ...bundle, revision: JSON.stringify([bundle.status, bundle.summary, bundle.artifacts, bundle.created_at]),

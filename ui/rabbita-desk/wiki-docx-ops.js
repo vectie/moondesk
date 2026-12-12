@@ -1,3 +1,5 @@
+import { uiText } from './ui-locale.js'
+
 // Word (.docx) cursor/selection tracking, formatting/comment toolbar, and
 // chat-driven batch edit bridge backed by MoonLeaf's `docx-ops` endpoint.
 
@@ -95,7 +97,7 @@ function toolbarStyles() {
       background: color-mix(in srgb, var(--bg-raised, #ffffff) 94%, transparent);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--font-ui, system-ui);
       font-size: 12px;
       color: #334155;
     }
@@ -227,6 +229,8 @@ export function renderCommentBadges(view) {
 
 export function installDocxOpsToolbar(host, view, reloadView) {
   if (!view?.root || view.opsBar) return
+  const identity = parseDocxSourceInfo(host)
+  if (!identity.workspaceId || !identity.path) return
   const style = document.createElement('style')
   style.textContent = toolbarStyles()
   view.root.appendChild(style)
@@ -237,9 +241,9 @@ export function installDocxOpsToolbar(host, view, reloadView) {
 
   const status = document.createElement('span')
   status.className = 'docx-ops-status'
-  status.textContent = 'Click text to format or ask AI'
+  status.setAttribute('role','status')
 
-  const setStatus = (msg) => { status.textContent = msg }
+  const setStatus = (msg) => { status.textContent = uiText(msg) }
 
   const captureCursor = () => {
     const sel = getShadowSelection(view.root)
@@ -275,8 +279,8 @@ export function installDocxOpsToolbar(host, view, reloadView) {
     const secLabel = section ? ` · ${section}` : ''
     setStatus(
       selectedText
-        ? `¶${paragraphIndex + 1} (${selectedText.length} chars)${secLabel}`
-        : `¶${paragraphIndex + 1} cursor${secLabel}`,
+        ? `¶${paragraphIndex + 1} (${selectedText.length})${secLabel}`
+        : `¶${paragraphIndex + 1}${secLabel}`,
     )
     return cursor
   }
@@ -309,12 +313,12 @@ export function installDocxOpsToolbar(host, view, reloadView) {
     )
     setStatus('Applying…')
     try {
-      let response = await saveOnce(view.baseline)
-      let payload = await response.json().catch(() => ({}))
-      if (response.status === 409 && payload?.current_baseline) {
-        view.baseline = payload.current_baseline
-        response = await saveOnce(view.baseline)
-        payload = await response.json().catch(() => ({}))
+      const response = await saveOnce(view.baseline)
+      const payload = await response.json().catch(() => ({}))
+      if (response.status === 409) {
+        const message = uiText('Document changed. Reopen it before applying edits.')
+        setStatus(message)
+        return {ok:false,error:message}
       }
       if (!response.ok || !payload?.ok) {
         const errMsg = payload?.error || `Save failed (${response.status})`
@@ -366,9 +370,9 @@ export function installDocxOpsToolbar(host, view, reloadView) {
     const btn = document.createElement('button')
     btn.type = 'button'
     btn.className = className
-    btn.textContent = label
-    btn.title = title
-    btn.setAttribute('aria-label', title)
+    btn.textContent = uiText(label)
+    btn.title = uiText(title)
+    btn.setAttribute('aria-label', uiText(title))
     btn.addEventListener('mousedown', (e) => e.preventDefault())
     btn.addEventListener('click', onClick)
     return btn
@@ -389,12 +393,13 @@ export function installDocxOpsToolbar(host, view, reloadView) {
   const hlBtn = mkBtn('', 'Highlight text', () => {
     const item = HIGHLIGHT_COLORS[hlIndex % HIGHLIGHT_COLORS.length]
     hlIndex += 1
+    hlSwatch.style.background = HIGHLIGHT_COLORS[hlIndex % HIGHLIGHT_COLORS.length].swatch
     void formatWithStyle({ highlight: item.id })
   })
   const hlSwatch = document.createElement('span')
   hlSwatch.className = 'docx-ops-swatch'
   hlSwatch.style.background = '#fef08a'
-  hlBtn.append('HL ', hlSwatch)
+  hlBtn.append(hlSwatch)
 
   let shadeIndex = 0
   const shadeBtn = mkBtn('', 'Background shading', () => {
@@ -405,13 +410,14 @@ export function installDocxOpsToolbar(host, view, reloadView) {
     }
     const item = SHADE_COLORS[shadeIndex % SHADE_COLORS.length]
     shadeIndex += 1
+    shadeSwatch.style.background = SHADE_COLORS[shadeIndex % SHADE_COLORS.length].swatch
     const hasRange = cursor.end > cursor.start && cursor.selected_text
     void formatWithStyle(hasRange ? { shade: item.id } : { paragraph_shade: item.id })
   })
   const shadeSwatch = document.createElement('span')
   shadeSwatch.className = 'docx-ops-swatch'
-  shadeSwatch.style.background = '#e8f0fe'
-  shadeBtn.append('Bg ', shadeSwatch)
+  shadeSwatch.style.background = SHADE_COLORS[0].swatch
+  shadeBtn.append(shadeSwatch)
   highlightGroup.append(hlBtn, shadeBtn)
 
   const noteGroup = document.createElement('span')
@@ -422,7 +428,7 @@ export function installDocxOpsToolbar(host, view, reloadView) {
     commentPop = null
   }
   noteGroup.append(
-    mkBtn('💬 Note', 'Add Word comment/note', () => {
+    mkBtn('Comment', 'Add Word comment/note', () => {
       const cursor = captureCursor()
       if (!cursor) {
         setStatus('Place cursor in a paragraph first')
@@ -437,9 +443,8 @@ export function installDocxOpsToolbar(host, view, reloadView) {
       const input = document.createElement('input')
       input.type = 'text'
       input.className = 'docx-ops-comment-input'
-      input.placeholder = cursor.selected_text
-        ? `Comment on "${cursor.selected_text.slice(0, 28)}"…`
-        : `Add note on paragraph ${cursor.paragraph_index + 1}…`
+      input.placeholder = uiText('Add note')
+      input.setAttribute('aria-label',input.placeholder)
       const saveBtn = mkBtn('Add note', 'Save Word comment', async () => {
         const text = input.value.trim()
         if (!text) return
@@ -468,7 +473,7 @@ export function installDocxOpsToolbar(host, view, reloadView) {
   const aiGroup = document.createElement('span')
   aiGroup.className = 'docx-ops-group'
   aiGroup.append(
-    mkBtn('✨ Ask AI', 'Send cursor/selection context to Wiki Chat', () => {
+    mkBtn('Ask', 'Send cursor/selection context to Wiki Chat', () => {
       const cursor = captureCursor()
       if (!cursor) {
         setStatus('Place cursor in a paragraph first')

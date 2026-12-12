@@ -89,7 +89,7 @@ fn render_desk_workspace_sidebar(
       ]),
       if model.selected_workspace_id != "" {
         details(class="workspace-disclosure desk-sidebar-disclosure", [
-          summary([ui_icon("star"), span("Quick Access")]),
+          summary([ui_icon("pin"), span("Quick Access")]),
           render_desk_quick_access(dispatch, model),
         ])
       } else {

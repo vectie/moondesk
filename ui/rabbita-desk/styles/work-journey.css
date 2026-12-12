@@ -145,3 +145,20 @@
 .work-versions summary { cursor: pointer; padding-block: 6px; }
 .work-versions .version-evidence p { padding: 6px 8px; border-inline-start: 2px solid var(--mooncode-accent); }
 .work-versions .primary-button { align-self: flex-end; }
+
+/* Keep one clear recovery action beside the existing result and source links. */
+.result-work-detail {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: var(--space-3); overflow-wrap: anywhere;
+}
+.result-work-detail > * { flex-shrink: 0; max-width: 100%; }
+.result-work-heading { display: flex; align-items: center; width: 100%; gap: var(--space-2); }
+.result-work-heading :is(h3, h4) { flex: 1; min-width: 0; font-size: var(--text-body); margin: 0; }
+.result-work-heading :is(small, .status-line) { color: var(--muted); font-size: var(--text-meta); }
+.result-work-detail .status-line:empty { display: none; }
+.result-work-detail :is(.result-bundle-actions, p, .status-line) { margin: 0; }
+.result-work-detail details { width: 100%; border-top: 1px solid var(--line); }
+.result-work-detail summary { cursor: pointer; padding-top: var(--space-2); line-height: 1.6; }
+.result-work-detail details > :is(p,button) { display: block; margin-top: var(--space-2); max-width: 100%; }
+.result-work-detail details p { font-variant-numeric: tabular-nums; color: var(--muted); }
+.result-work-detail button { white-space: normal; overflow-wrap: anywhere; text-align: start; }

@@ -1,4 +1,4 @@
-import { resultBundles, filterResultBundles, resultTimestamp, runtimeFile } from './work-results.js'
+import { hasConversation, resultBundles, filterResultBundles, resultTimestamp, runtimeFile } from './work-results.js'
 import { taskScheduleBindings, linkedScheduleResults } from './task-schedule-runtime.js'
 import { setIconButton } from './ui-icons.js'
 import { uiText, uiLocale, userContent } from './ui-locale.js'
@@ -166,8 +166,9 @@ function renderResultInbox(state, options = {}) {
       for (const file of bundle.artifacts) runFileAction(runtimeFile(file) ? internal : row, file, bundle, options, mark)
       if (internal.childElementCount > 1) row.append(internal)
       const actions = el('div', 'result-bundle-actions')
-      if (options.schedule && bundle.conversation_id) actions.append(action('Schedule…', () => options.schedule(bundle)))
-      if (bundle.conversation_id) actions.append(action('Open conversation', () => {
+      const linked = hasConversation(bundle,options.threads)
+      if (options.schedule && linked) actions.append(action('Schedule…', () => options.schedule(bundle)))
+      if (linked) actions.append(action('Open conversation', () => {
         mark(bundle)
         if (bundle.conversation_kind === 'code') {
           options.openCodeSession?.(bundle.conversation_id)

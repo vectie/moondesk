@@ -104,10 +104,10 @@ export function renderTaskSchedules(origin, { el, onEdit, onOpenRun, onChanged, 
       for (const [icon, label, callback] of [
         ['edit', 'Edit schedule', () => onEdit(schedule, bindings[schedule.id])],
         [schedule.enabled ? 'paused' : 'play', schedule.enabled ? 'Pause schedule' : 'Resume schedule', () => mutate(schedule, schedule.enabled ? 'pause' : 'resume')],
-        ['refresh', 'Run now', () => mutate(schedule, 'run-now')],
+        ['refresh', schedule.enabled ? 'Run now' : 'Resume and run now', () => mutate(schedule, 'run-now')],
         ['trash', 'Remove schedule', () => mutate(schedule, 'delete')],
       ]) {
-        const button = el('button', 'moon-icon-button'); button.type = 'button'; button.title = label; button.setAttribute('aria-label', label); button.disabled = view.busy
+        const button = el('button', 'moon-icon-button'); button.type = 'button'; button.title = label; button.setAttribute('aria-label', label); button.disabled = view.busy || (icon === 'refresh' && !!schedule.pending_command_id)
         const glyph = el('span', 'moon-icon'); glyph.dataset.icon = icon; glyph.setAttribute('aria-hidden', 'true'); button.append(glyph); button.onclick = callback; actions.append(button)
       }
       if (schedule.last_command_id && schedule.session_id && onOpenRun) { const run = el('button', 'secondary-button', 'Open last run'); run.type = 'button'; run.onclick = () => onOpenRun(schedule.session_id); actions.append(run) }
@@ -142,7 +142,7 @@ export function linkedScheduleResults(schedules, bindings, workspaceId, conversa
       goal_id: schedule.id, run_id: schedule.last_command_id,
       conversation_id: binding.conversationId, code_session_id: schedule.session_id,
       conversation_kind: binding.kind || '',
-      decision: schedule.last_status, summary: `${binding.title} · ${schedule.last_status}`,
+      decision: schedule.last_status, title: binding.title, summary: binding.title, source_paths: binding.sourcePaths || [],
       path: schedule.last_status === 'done' ? binding.outputPaths?.[0] || '' : '', document_path: binding.outputPaths?.[0] || '',
       output_paths: schedule.last_status === 'done' ? binding.outputPaths || [] : [], warning: schedule.last_status === 'failed',
       created_at: new Date(Number(schedule.last_finished_at) * 1000).toISOString(),

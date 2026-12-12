@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { hasConversation } from './work-results.js'
 import { resultTimestamp, resultBundles, filterResultBundles } from './workspace-results-runtime.js'
 import { localDateTime, zonedInputSeconds, scheduleOccurrences, scheduleDraftPayload } from './mooncode-calendar-runtime.js'
 import { roomMessages, reactionCounts } from './workspace-room-runtime.js'
@@ -140,4 +141,16 @@ test('the latest failure opens one decision with exact previous bytes and an own
   assert.equal(attention.previous_output.versions[0].id,'old')
   assert.equal(attention.attempts,9)
   assert.equal(filterResultBundles(resultBundles(state,[],[...failed,{...good,created_at:51}]),'attention','').length,0)
+})
+test('only actionable links appear and retries distinguish paused, due and pending runs',()=>{
+  const state={workspace_id:'book'}
+  const schedule={id:'weekly',book_id:'book',session_id:'session',last_command_id:'a',last_status:'failed',last_finished_at:100,next_due_at:101}
+  const latest = fields=>resultBundles(state,[],[],[{...schedule,...fields}])[0]
+  assert.equal(latest({enabled:false}).retry_resumes,true)
+  assert.equal(latest({enabled:true}).can_retry,false)
+  assert.equal(latest({enabled:true,next_due_at:4000000000}).can_retry,true)
+  assert.equal(latest({pending_command_id:'b'}).retry_queued,true)
+  assert.equal(hasConversation(latest({})),true)
+  assert.equal(hasConversation({conversation_id:'gone'},[]),false)
+  assert.equal(hasConversation({conversation_id:'known'},[{id:'known'}]),true)
 })

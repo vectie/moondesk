@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 
 const source = await readFile(new URL('./main/agent_import_commands.mbt', import.meta.url), 'utf8')
-const extern = source.split('extern "js" fn browser_pick_agent_package() -> @js.Promise =')[1]?.split('\n///|')[0]
+const extern = source.split('extern "js" fn browser_pick_agent_package() -> @js.Promise[@js.Value] =')[1]?.split('\n///|')[0]
 assert.ok(extern, 'package picker extern is present')
 const pickerSource = extern.split('\n').filter(line => /^\s*#\|/.test(line)).map(line => line.replace(/^\s*#\| ?/, '')).join('\n')
 
@@ -99,7 +99,7 @@ test('package picker ignores duplicate change and delayed focus events', async (
 })
 
 const bindingFile = await readFile(new URL('./main/agent_import_binding_picker.mbt', import.meta.url), 'utf8')
-const bindingExtern = bindingFile.split('extern "js" fn browser_pick_agent_binding() -> @js.Promise =')[1]
+const bindingExtern = bindingFile.split('extern "js" fn browser_pick_agent_binding() -> @js.Promise[@js.Value] =')[1]
 assert.ok(bindingExtern, 'binding picker extern is present')
 const bindingSource = bindingExtern.split('\n').filter(line => /^\s*#\|/.test(line)).map(line => line.replace(/^\s*#\| ?/, '')).join('\n')
 
