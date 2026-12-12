@@ -41,14 +41,19 @@ fn render_work_book_switcher(
             span(
               attrs=@html.Attrs::build().data_set(
                 "i18n-scope",
-                if model.selected_workspace_id == "" &&
-                  model.workspace_root_path == "" {
+                if model.workspace_root_path == "" &&
+                  !has_workspace(model.workspaces, model.selected_workspace_id) {
                   "interface"
                 } else {
                   "content"
                 },
               ),
-              workspace_name(model),
+              if requested_workspace_unavailable(model) &&
+                requested_selection_loading(model) {
+                interface_label("work.opening_book", "Opening MoonBook…")
+              } else {
+                workspace_name(model)
+              },
             ),
             ui_icon("chevron-down"),
           ],

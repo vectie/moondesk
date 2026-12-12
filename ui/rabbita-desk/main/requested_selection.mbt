@@ -130,6 +130,22 @@ fn render_requested_selection(
       session,
       model.requested_workspace_id,
     )
+  if loading && !mismatch {
+    return section(
+      class="mooncode-empty requested-selection",
+      attrs=@html.Attrs::build()
+        .data_set("testid", "requested-selection")
+        .role("status")
+        .aria_live("polite"),
+      [
+        h2(
+          interface_label(
+            "work.loading_selection", "Loading the requested work",
+          ),
+        ),
+      ],
+    )
+  }
   section(
     class="mooncode-empty requested-selection",
     attrs=@html.Attrs::build()
@@ -140,8 +156,6 @@ fn render_requested_selection(
       h2(
         if mismatch {
           "The requested chat belongs to another MoonBook"
-        } else if loading {
-          "Loading the requested work"
         } else {
           "The requested work is unavailable"
         },
@@ -159,13 +173,7 @@ fn render_requested_selection(
       } else {
         @html.nothing
       },
-      p(
-        if loading {
-          "Checking the exact destination from your link. You can choose another destination while it loads."
-        } else {
-          "Your selection has been kept. Retry, select another MoonBook or chat, or start a new chat."
-        },
-      ),
+      p("Retry or choose another MoonBook or chat."),
       if model.mooncode_sessions_error != "" {
         p(model.mooncode_sessions_error)
       } else if model.workspace_catalog_error != "" {

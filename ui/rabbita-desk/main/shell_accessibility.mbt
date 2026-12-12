@@ -19,7 +19,10 @@ fn render_skip_to_main() -> @rabbita.Html {
 ///|
 fn destination_announcement(model : Model) -> String {
   let destination = workspace_mode_label(model.workspace_mode)
-  if model.selected_workspace_id == "" {
+  if requested_workspace_unavailable(model) &&
+    requested_selection_loading(model) {
+    interface_label("work.opening_book", "Opening MoonBook…")
+  } else if model.selected_workspace_id == "" {
     "\{destination} destination. No book selected."
   } else {
     "\{destination} destination. Selected book: \{workspace_name(model)}."

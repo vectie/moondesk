@@ -1,4 +1,11 @@
 {
+  "work.opening_book": "Opening MoonBook…",
+  "work.loading_selection": "Loading the requested work",
+  "work.unavailable_selection": "The requested work is unavailable",
+  "work.wrong_selection": "The requested chat belongs to another MoonBook",
+  "work.retry_selection": "Retry or choose another MoonBook or chat.",
+  "work.chat_reference": "Chat: {id}",
+  "work.book_reference": "MoonBook: {id}",
   "chat.you": "You",
   "chat.teach_this_book": "Teach this book",
   "chat.try_another_version": "Try another version",

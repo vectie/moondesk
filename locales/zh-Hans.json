@@ -1,4 +1,11 @@
 {
+  "work.opening_book": "正在打开知识库…",
+  "work.loading_selection": "正在恢复工作…",
+  "work.unavailable_selection": "暂时无法打开这项工作",
+  "work.wrong_selection": "此对话属于另一本知识库",
+  "work.retry_selection": "请重试，或选择其他知识库或对话。",
+  "work.chat_reference": "对话编号：{id}",
+  "work.book_reference": "知识库编号：{id}",
   "chat.you": "你",
   "chat.teach_this_book": "教给本书",
   "chat.try_another_version": "尝试另一版",

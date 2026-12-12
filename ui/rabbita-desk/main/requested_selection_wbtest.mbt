@@ -145,7 +145,11 @@ test "requested missing session cannot silently create a different chat" {
 
 ///|
 test "requested missing session shows recovery instead of a new chat invitation" {
-  let model = requested_selection_test_model()
+  let model = {
+    ..requested_selection_test_model(),
+    workspace_catalog_state: Some(RecoverableError),
+    mooncode_selected_session_loading: false,
+  }
   let markup = render_test_dom(
     component_of_html(render_mooncode_center(code_mode_test_dispatch, model)),
   )
@@ -463,7 +467,7 @@ test "requested selection leaves ordinary no-target default selection intact" {
 }
 
 ///|
-test "requested missing workspace renders recoverable Desk state" {
+test "requested workspace keeps its identity without offering retry during loading" {
   let model = {
     ..requested_selection_test_model(),
     selected_mooncode_session_id: "",
@@ -473,8 +477,15 @@ test "requested missing workspace renders recoverable Desk state" {
     component_of_html(render_app(code_mode_test_dispatch, model)),
   )
   assert_true(markup.contains("data-testid=\"requested-selection\""))
-  assert_true(markup.contains("book-requested"))
+  assert_eq(model.requested_workspace_id, "book-requested")
   assert_true(markup.contains("Loading the requested work"))
+  let status = render_test_dom(
+    component_of_html(
+      render_requested_selection(code_mode_test_dispatch, model),
+    ),
+  )
+  assert_false(status.contains("book-requested"))
+  assert_false(status.contains("Retry"))
 }
 
 ///|
