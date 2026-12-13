@@ -1,5 +1,7 @@
 # MoonDesk
 
+[中文文档](README_CN.md)
+
 > **Desktop operator application · local single-user alpha.** Read the
 > [product contract](docs/PRODUCT_CONTRACT.md) for capability-truth rules, pack
 > hosting, current limitations and release gates.
