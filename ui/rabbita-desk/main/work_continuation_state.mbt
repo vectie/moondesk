@@ -266,17 +266,109 @@ fn work_continuation_key(target : WorkHandoffTarget) -> String {
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_read_saved(key : String) -> String =
-  #| key => { try { return globalThis.localStorage?.getItem(key) || 'null'; } catch (_) { return 'null'; } }
+fn work_continuation_read_saved(key : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_key : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          return Some(
+            @bridge.alternative(
+              @bridge.method_if(
+                @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                "getItem",
+                [v_key],
+              ),
+              () => @bridge.value("null"),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("null")
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(key)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_write(
+fn work_continuation_write(
   key : String,
   body : String,
   possible : Bool,
-) -> Bool =
-  #| (key, body, possible) => { try { if (!globalThis.localStorage) return false; const mark=possible?'possible':'not_sent'; globalThis.localStorage.setItem(key, body); globalThis.localStorage.setItem(key+':dispatch',mark); return globalThis.localStorage.getItem(key) === body && globalThis.localStorage.getItem(key+':dispatch') === mark; } catch (_) { return false; } }
+) -> Bool {
+  @bridge.invoke(
+    @bridge.value((
+      v_key : @bridge.V,
+      v_body : @bridge.V,
+      v_possible : @bridge.V,
+    ) => {
+      match
+        @bridge.attempt(() => {
+          if @bridge.truth(
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                ),
+              ),
+            ) {
+            return Some(@bridge.value(false))
+          }
+          let v_mark : @bridge.V = if @bridge.truth(v_possible) {
+            @bridge.value("possible")
+          } else {
+            @bridge.value("not_sent")
+          }
+          @bridge.call(
+            @bridge.get(@bridge.global("globalThis"), "localStorage"),
+            "setItem",
+            [v_key, v_body],
+          )
+          |> ignore
+          @bridge.call(
+            @bridge.get(@bridge.global("globalThis"), "localStorage"),
+            "setItem",
+            [@bridge.add(v_key, @bridge.value(":dispatch")), v_mark],
+          )
+          |> ignore
+          return Some(
+            @bridge.and_then(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.call(
+                    @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                    "getItem",
+                    [v_key],
+                  ),
+                  v_body,
+                ),
+              ),
+              () => {
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.call(
+                      @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                      "getItem",
+                      [@bridge.add(v_key, @bridge.value(":dispatch"))],
+                    ),
+                    v_mark,
+                  ),
+                )
+              },
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value(false)
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(key), @bridge.value(body), @bridge.value(possible)],
+  ).cast()
+}
 
 ///|
 fn work_continuation_store(key : String, body : String) -> Bool {
@@ -285,31 +377,211 @@ fn work_continuation_store(key : String, body : String) -> Bool {
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_dispatch_possible(key : String) -> Bool =
-  #| key => { try { return globalThis.localStorage?.getItem(key+':dispatch') !== 'not_sent'; } catch (_) { return true; } }
+fn work_continuation_dispatch_possible(key : String) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_key : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          return Some(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.method_if(
+                  @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                  "getItem",
+                  [@bridge.add(v_key, @bridge.value(":dispatch"))],
+                ),
+                @bridge.value("not_sent"),
+              ),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value(true)
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(key)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_forget(key : String) =
-  #| key => { try { globalThis.localStorage?.removeItem(key); globalThis.localStorage?.removeItem(key+':dispatch'); } catch (_) {} }
+fn work_continuation_forget(key : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_key : @bridge.V) => {
+        match
+          @bridge.attempt(() => {
+            @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "localStorage"),
+              "removeItem",
+              [v_key],
+            )
+            |> ignore
+            @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "localStorage"),
+              "removeItem",
+              [@bridge.add(v_key, @bridge.value(":dispatch"))],
+            )
+            |> ignore
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(key)],
+    ),
+  )
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_nonce() -> String =
-  #| () => 'followup-' + (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2))
+fn work_continuation_nonce() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.add(
+        @bridge.value("followup-"),
+        if @bridge.truth(
+            @bridge.get(
+              @bridge.get(@bridge.global("globalThis"), "crypto"),
+              "randomUUID",
+            ),
+          ) {
+          @bridge.call(
+            @bridge.get(@bridge.global("globalThis"), "crypto"),
+            "randomUUID",
+            [],
+          )
+        } else {
+          @bridge.add(
+            @bridge.add(
+              @bridge.call(@bridge.global("Date"), "now", []),
+              @bridge.value("-"),
+            ),
+            @bridge.call(
+              @bridge.call(
+                @bridge.call(@bridge.global("Math"), "random", []),
+                "toString",
+                [@bridge.value(36)],
+              ),
+              "slice",
+              [@bridge.value(2)],
+            ),
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_read_url(base : String, id : String) -> String =
-  #| (base, id) => id ? base + '&continuation_id=' + encodeURIComponent(id) : base
+fn work_continuation_read_url(base : String, id : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_base : @bridge.V, v_id : @bridge.V) => {
+      if @bridge.truth(v_id) {
+        @bridge.add(
+          @bridge.add(v_base, @bridge.value("&continuation_id=")),
+          @bridge.invoke(@bridge.global("encodeURIComponent"), [v_id]),
+        )
+      } else {
+        v_base
+      }
+    }),
+    [@bridge.value(base), @bridge.value(id)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_return_url(
+fn work_continuation_return_url(
   back : String,
   task : String,
   run : String,
   id : String,
   command : String,
-) -> String =
-  #| (back, task, run, id, command) => { try { const url = new URL(back); if (!['http:','https:'].includes(url.protocol) || url.username || url.password || url.searchParams.get('task') !== task) return ''; url.searchParams.set('continuation_id',id); url.searchParams.set('continuation_command',command); url.searchParams.set('source_run',run); return url.href; } catch (_) { return ''; } }
+) -> String {
+  @bridge.invoke(
+    @bridge.value((
+      v_back : @bridge.V,
+      v_task : @bridge.V,
+      v_run : @bridge.V,
+      v_id : @bridge.V,
+      v_command : @bridge.V,
+    ) => {
+      match
+        @bridge.attempt(() => {
+          let v_url : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+            v_back,
+          ])
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.call(
+                          @bridge.list([
+                            @bridge.value("http:"),
+                            @bridge.value("https:"),
+                          ]),
+                          "includes",
+                          [@bridge.get(v_url, "protocol")],
+                        ),
+                      ),
+                    ),
+                    () => @bridge.get(v_url, "username"),
+                  ),
+                  () => @bridge.get(v_url, "password"),
+                ),
+                () => {
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.call(@bridge.get(v_url, "searchParams"), "get", [
+                        @bridge.value("task"),
+                      ]),
+                      v_task,
+                    ),
+                  )
+                },
+              ),
+            ) {
+            return Some(@bridge.value(""))
+          }
+          @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+            @bridge.value("continuation_id"),
+            v_id,
+          ])
+          |> ignore
+          @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+            @bridge.value("continuation_command"),
+            v_command,
+          ])
+          |> ignore
+          @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+            @bridge.value("source_run"),
+            v_run,
+          ])
+          |> ignore
+          return Some(@bridge.get(v_url, "href"))
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("")
+      }
+      @bridge.missing
+    }),
+    [
+      @bridge.value(back),
+      @bridge.value(task),
+      @bridge.value(run),
+      @bridge.value(id),
+      @bridge.value(command),
+    ],
+  ).cast()
+}

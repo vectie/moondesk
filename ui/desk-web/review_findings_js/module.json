@@ -1,0 +1,17 @@
+{
+  "name": "review_findings_js",
+  "path": "ui/rabbita-desk/review-findings.js",
+  "imports": [],
+  "exports": [
+    "readReviewFindings",
+    "saveReviewFindings",
+    "linkSubmittedFindings",
+    "reconcileReviewFinding"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

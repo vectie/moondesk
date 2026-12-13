@@ -1,0 +1,17 @@
+{
+  "name": "mooncode_browser_evidence_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-browser-evidence-runtime.js",
+  "imports": [],
+  "exports": [
+    "moonCodeBrowserEvidenceRequestId",
+    "moonCodeBrowserEvidencePayload",
+    "applyMoonCodeBrowserEvidenceStatus",
+    "installMoonCodeBrowserEvidence"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

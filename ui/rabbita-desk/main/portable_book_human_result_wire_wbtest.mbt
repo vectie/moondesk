@@ -1,11 +1,52 @@
 ///|
 #cfg(target="js")
-extern "js" fn portable_human_wire_encode(text : String) -> String =
-  #| text => {
-  #|   const bytes = new TextEncoder().encode(text); let binary = '';
-  #|   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-  #|   return btoa(binary);
-  #| }
+fn portable_human_wire_encode(text : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_text : @bridge.V) => {
+      let v_bytes : @bridge.V = @bridge.call(
+        @bridge.construct(@bridge.global("TextEncoder"), []),
+        "encode",
+        [v_text],
+      )
+      let mut v_binary : @bridge.V = @bridge.value("")
+      {
+        let mut v_i : @bridge.V = @bridge.value(0)
+        while @bridge.truth(
+                @bridge.value(
+                  @bridge.compare(v_i, @bridge.get(v_bytes, "length"), "<"),
+                ),
+              ) {
+          ({
+            v_binary = @bridge.add(
+              v_binary,
+              @bridge.call(
+                @bridge.global("String"),
+                "fromCharCode",
+                @bridge.spread([
+                  @bridge.call(@bridge.global("Array"), "from", [
+                    @bridge.call(v_bytes, "subarray", [
+                      v_i,
+                      @bridge.add(v_i, @bridge.value(8192)),
+                    ]),
+                  ]),
+                ]),
+              ),
+            )
+            v_binary
+          })
+          |> ignore
+          ({
+            v_i = @bridge.add(v_i, @bridge.value(8192))
+            v_i
+          })
+          |> ignore
+        }
+      }
+      return @bridge.invoke(@bridge.global("btoa"), [v_binary])
+    }),
+    [@bridge.value(text)],
+  ).cast()
+}
 
 ///|
 fn portable_human_wire_fixture() -> Json {
@@ -198,28 +239,232 @@ async fn portable_human_check_invalid_bytes() -> Unit {
 /// Test-only fixture builder uses the same standard browser crypto API to
 /// create boundary-size bytes; the product still independently checks them.
 #cfg(target="js")
-extern "js" fn portable_human_boundary_fixture(
+fn portable_human_boundary_fixture(
   wire : String,
   mode : String,
-) -> @js.Promise[@js.Value] =
-  #| async (wire, mode) => {
-  #|   const source = JSON.parse(wire);
-  #|   const encode = bytes => { let b = ''; for (let i = 0; i < bytes.length; i += 8192) b += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(b); };
-  #|   if (mode === 'body-max' || mode === 'body-over' || mode === 'unicode') {
-  #|     const text = mode === 'unicode' ? '\ufeff完整文本\r\n<script>&"' : 'x'.repeat(mode === 'body-max' ? 262144 : 262145);
-  #|     const bytes = new TextEncoder().encode(text);
-  #|     source.content.size_bytes = bytes.length;
-  #|     source.content.data = encode(bytes);
-  #|     source.content.sha256 = 'sha256:' + Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
-  #|   }
-  #|   if (mode === 'id-over') source.task.record_id = 'a'.repeat(129);
-  #|   if (mode === 'evidence-max') source.revision.output_evidence_id = '文'.repeat(1365) + 'a';
-  #|   if (mode === 'evidence-over') source.revision.output_evidence_id = '文'.repeat(1366);
-  #|   if (mode === 'version-max') source.task.record_version = '2147483647';
-  #|   let text = JSON.stringify(source);
-  #|   if (mode === 'raw-max' || mode === 'raw-over') text += ' '.repeat((mode === 'raw-max' ? 524288 : 524289) - text.length);
-  #|   return encode(new TextEncoder().encode(text));
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((v_wire : @bridge.V, v_mode : @bridge.V) => {
+      @bridge.promise(() => {
+        let v_text : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_source : @bridge.V = @bridge.checked_call(
+          @bridge.global("JSON"),
+          "parse",
+          [v_wire],
+        )
+        let v_encode : @bridge.V = @bridge.value((v_bytes : @bridge.V) => {
+          let mut v_b : @bridge.V = @bridge.value("")
+          {
+            let mut v_i : @bridge.V = @bridge.value(0)
+            while @bridge.truth(
+                    @bridge.value(
+                      @bridge.compare(v_i, @bridge.get(v_bytes, "length"), "<"),
+                    ),
+                  ) {
+              ({
+                v_b = @bridge.add(
+                  v_b,
+                  @bridge.call(
+                    @bridge.global("String"),
+                    "fromCharCode",
+                    @bridge.spread([
+                      @bridge.call(@bridge.global("Array"), "from", [
+                        @bridge.call(v_bytes, "subarray", [
+                          v_i,
+                          @bridge.add(v_i, @bridge.value(8192)),
+                        ]),
+                      ]),
+                    ]),
+                  ),
+                )
+                v_b
+              })
+              |> ignore
+              ({
+                v_i = @bridge.add(v_i, @bridge.value(8192))
+                v_i
+              })
+              |> ignore
+            }
+          }
+          return @bridge.invoke(@bridge.global("btoa"), [v_b])
+        })
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.alternative(
+                @bridge.value(@bridge.equal(v_mode, @bridge.value("body-max"))),
+                () => {
+                  @bridge.value(
+                    @bridge.equal(v_mode, @bridge.value("body-over")),
+                  )
+                },
+              ),
+              () => {
+                @bridge.value(@bridge.equal(v_mode, @bridge.value("unicode")))
+              },
+            ),
+          ) {
+          let v_text : @bridge.V = if @bridge.truth(
+              @bridge.value(@bridge.equal(v_mode, @bridge.value("unicode"))),
+            ) {
+            @bridge.value("﻿完整文本\r\n<script>&\"")
+          } else {
+            @bridge.checked_call(@bridge.value("x"), "repeat", [
+              if @bridge.truth(
+                  @bridge.value(
+                    @bridge.equal(v_mode, @bridge.value("body-max")),
+                  ),
+                ) {
+                @bridge.value(262144)
+              } else {
+                @bridge.value(262145)
+              },
+            ])
+          }
+          let v_bytes : @bridge.V = @bridge.checked_call(
+            @bridge.checked_construct(@bridge.global("TextEncoder"), []),
+            "encode",
+            [v_text],
+          )
+          @bridge.put(
+            @bridge.get(v_source, "content"),
+            "size_bytes",
+            @bridge.get(v_bytes, "length"),
+          )
+          |> ignore
+          @bridge.put(
+            @bridge.get(v_source, "content"),
+            "data",
+            @bridge.checked_invoke(v_encode, [v_bytes]),
+          )
+          |> ignore
+          @bridge.put(
+            @bridge.get(v_source, "content"),
+            "sha256",
+            @bridge.add(
+              @bridge.value("sha256:"),
+              @bridge.checked_call(
+                @bridge.checked_call(@bridge.global("Array"), "from", [
+                  @bridge.checked_construct(@bridge.global("Uint8Array"), [
+                    @bridge.resolve(
+                      @bridge.checked_call(
+                        @bridge.get(@bridge.global("crypto"), "subtle"),
+                        "digest",
+                        [@bridge.value("SHA-256"), v_bytes],
+                      ),
+                    ),
+                  ]),
+                  @bridge.value((v_b : @bridge.V) => {
+                    @bridge.call(
+                      @bridge.call(v_b, "toString", [@bridge.value(16)]),
+                      "padStart",
+                      [@bridge.value(2), @bridge.value("0")],
+                    )
+                  }),
+                ]),
+                "join",
+                [@bridge.value("")],
+              ),
+            ),
+          )
+          |> ignore
+        }
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_mode, @bridge.value("id-over"))),
+          ) {
+          @bridge.put(
+            @bridge.get(v_source, "task"),
+            "record_id",
+            @bridge.checked_call(@bridge.value("a"), "repeat", [
+              @bridge.value(129),
+            ]),
+          )
+          |> ignore
+        }
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_mode, @bridge.value("evidence-max"))),
+          ) {
+          @bridge.put(
+            @bridge.get(v_source, "revision"),
+            "output_evidence_id",
+            @bridge.add(
+              @bridge.checked_call(@bridge.value("文"), "repeat", [
+                @bridge.value(1365),
+              ]),
+              @bridge.value("a"),
+            ),
+          )
+          |> ignore
+        }
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_mode, @bridge.value("evidence-over"))),
+          ) {
+          @bridge.put(
+            @bridge.get(v_source, "revision"),
+            "output_evidence_id",
+            @bridge.checked_call(@bridge.value("文"), "repeat", [
+              @bridge.value(1366),
+            ]),
+          )
+          |> ignore
+        }
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_mode, @bridge.value("version-max"))),
+          ) {
+          @bridge.put(
+            @bridge.get(v_source, "task"),
+            "record_version",
+            @bridge.value("2147483647"),
+          )
+          |> ignore
+        }
+        v_text.val = @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+          v_source,
+        ])
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.value(@bridge.equal(v_mode, @bridge.value("raw-max"))),
+              () => {
+                @bridge.value(@bridge.equal(v_mode, @bridge.value("raw-over")))
+              },
+            ),
+          ) {
+          ({
+            v_text.val = @bridge.add(
+              v_text.val,
+              @bridge.checked_call(@bridge.value(" "), "repeat", [
+                @bridge.value(
+                  @bridge.number(
+                    if @bridge.truth(
+                        @bridge.value(
+                          @bridge.equal(v_mode, @bridge.value("raw-max")),
+                        ),
+                      ) {
+                      @bridge.value(524288)
+                    } else {
+                      @bridge.value(524289)
+                    },
+                  ) -
+                  @bridge.number(@bridge.get(v_text.val, "length")),
+                ),
+              ]),
+            )
+            v_text.val
+          })
+          |> ignore
+        }
+        return @bridge.checked_invoke(v_encode, [
+          @bridge.checked_call(
+            @bridge.checked_construct(@bridge.global("TextEncoder"), []),
+            "encode",
+            [v_text.val],
+          ),
+        ])
+      })
+    }),
+    [@bridge.value(wire), @bridge.value(mode)],
+  ).cast()
+}
 
 ///|
 async fn portable_human_check_byte_boundaries() -> Unit {
@@ -254,13 +499,96 @@ async fn portable_human_check_byte_boundaries() -> Unit {
 /// Opt-in source evidence from the real MoonProj export handler. Node and
 /// filesystem access are confined to this test-only fixture reader.
 #cfg(target="js")
-extern "js" fn portable_human_producer_fixture(name : String) -> String =
-  #| name => {
-  #|   if (typeof process === 'undefined' || !process.env.MOONDESK_HUMAN_RESULT_FIXTURES) return '';
-  #|   if (!['unicode', 'unicode-v2', 'empty', 'max'].includes(name)) throw new Error('Unknown fixture');
-  #|   const fs = process.getBuiltinModule('fs'), root = process.env.MOONDESK_HUMAN_RESULT_FIXTURES;
-  #|   return JSON.stringify({ raw_base64: fs.readFileSync(root + '/' + name + '.json').toString('base64'), body_text: fs.readFileSync(root + '/' + name + '.body.txt').toString('utf8') });
-  #| }
+fn portable_human_producer_fixture(name : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_name : @bridge.V) => {
+      if @bridge.truth(
+          @bridge.alternative(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.value(@bridge.kind(@bridge.global("process"))),
+                @bridge.value("undefined"),
+              ),
+            ),
+            () => {
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.get(
+                    @bridge.get(@bridge.global("process"), "env"),
+                    "MOONDESK_HUMAN_RESULT_FIXTURES",
+                  ),
+                ),
+              )
+            },
+          ),
+        ) {
+        return @bridge.value("")
+      }
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.call(
+                @bridge.list([
+                  @bridge.value("unicode"),
+                  @bridge.value("unicode-v2"),
+                  @bridge.value("empty"),
+                  @bridge.value("max"),
+                ]),
+                "includes",
+                [v_name],
+              ),
+            ),
+          ),
+        ) {
+        return @bridge.throw_error(
+          @bridge.construct(@bridge.global("Error"), [
+            @bridge.value("Unknown fixture"),
+          ]),
+        )
+      }
+      let v_fs : @bridge.V = @bridge.call(
+        @bridge.global("process"),
+        "getBuiltinModule",
+        [@bridge.value("fs")],
+      )
+      let v_root : @bridge.V = @bridge.get(
+        @bridge.get(@bridge.global("process"), "env"),
+        "MOONDESK_HUMAN_RESULT_FIXTURES",
+      )
+      return @bridge.call(@bridge.global("JSON"), "stringify", [
+        @bridge.object([
+          (
+            "raw_base64",
+            @bridge.call(
+              @bridge.call(v_fs, "readFileSync", [
+                @bridge.add(
+                  @bridge.add(@bridge.add(v_root, @bridge.value("/")), v_name),
+                  @bridge.value(".json"),
+                ),
+              ]),
+              "toString",
+              [@bridge.value("base64")],
+            ),
+          ),
+          (
+            "body_text",
+            @bridge.call(
+              @bridge.call(v_fs, "readFileSync", [
+                @bridge.add(
+                  @bridge.add(@bridge.add(v_root, @bridge.value("/")), v_name),
+                  @bridge.value(".body.txt"),
+                ),
+              ]),
+              "toString",
+              [@bridge.value("utf8")],
+            ),
+          ),
+        ]),
+      ])
+    }),
+    [@bridge.value(name)],
+  ).cast()
+}
 
 ///|
 async fn portable_human_check_actual_producer() -> Unit {

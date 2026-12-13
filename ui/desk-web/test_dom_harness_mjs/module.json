@@ -1,0 +1,21 @@
+{
+  "name": "test_dom_harness_mjs",
+  "path": "ui/rabbita-desk/test-dom-harness.mjs",
+  "imports": [
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    }
+  ],
+  "exports": [
+    "renderWithDOM"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

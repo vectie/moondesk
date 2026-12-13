@@ -1,0 +1,29 @@
+{
+  "name": "code_workbench_runtime_js",
+  "path": "ui/rabbita-desk/code-workbench-runtime.js",
+  "imports": [
+    {
+      "source": "./workspace-frame.js",
+      "items": {
+        "requestWorkspaceFrame": "requestWorkspaceFrame"
+      }
+    }
+  ],
+  "exports": [
+    "initialWorkbenchLayout",
+    "fileEntryLayout",
+    "navigateTabList",
+    "contextKey",
+    "normalizeCodeContext",
+    "composeCodeContext",
+    "addContextToList",
+    "resizePrompt"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}

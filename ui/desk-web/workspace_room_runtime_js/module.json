@@ -1,0 +1,32 @@
+{
+  "name": "workspace_room_runtime_js",
+  "path": "ui/rabbita-desk/workspace-room-runtime.js",
+  "imports": [
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText",
+        "uiLocale": "uiLocale",
+        "userContent": "userContent"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup"
+      }
+    }
+  ],
+  "exports": [
+    "renderWorkspaceRoom",
+    "roomMessages",
+    "reactionCounts"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}

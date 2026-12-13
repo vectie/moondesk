@@ -1,0 +1,14 @@
+{
+  "name": "mooncode_terminal_evidence_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-terminal-evidence-runtime.js",
+  "imports": [],
+  "exports": [
+    "projectCommandEvidence"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

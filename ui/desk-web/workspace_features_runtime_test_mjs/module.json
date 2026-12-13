@@ -1,0 +1,62 @@
+{
+  "name": "workspace_features_runtime_test_mjs",
+  "path": "ui/rabbita-desk/workspace-features-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "./test-realms.mjs",
+      "items": {
+        "instantiate": "instantiate"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./workspace-features-runtime.js",
+      "items": {
+        "boundedText": "boundedText",
+        "changeCategory": "changeCategory",
+        "chatProjectionFingerprint": "chatProjectionFingerprint",
+        "historyChanges": "historyChanges",
+        "learningProposalCounts": "learningProposalCounts",
+        "learningBookState": "learningBookState",
+        "learningRequestMatches": "learningRequestMatches",
+        "learningProposalTransition": "learningProposalTransition",
+        "mergeFollowupQueues": "mergeFollowupQueues",
+        "modeLabel": "modeLabel",
+        "officeReviewChanges": "officeReviewChanges",
+        "reviewPackageFromState": "reviewPackageFromState",
+        "reviewPackageHtml": "reviewPackageHtml",
+        "reviewRoomProjection": "reviewRoomProjection",
+        "typedLocationLabel": "typedLocationLabel",
+        "shouldAutoSendFollowup": "shouldAutoSendFollowup",
+        "shouldRestoreDocumentThread": "shouldRestoreDocumentThread",
+        "sourceSubscriptionCounts": "sourceSubscriptionCounts",
+        "sourceSubscriptionTransition": "sourceSubscriptionTransition",
+        "taskRecipeMissingFields": "taskRecipeMissingFields"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

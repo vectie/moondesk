@@ -1,0 +1,49 @@
+{
+  "name": "specialist_task_results_test_mjs",
+  "path": "ui/rabbita-desk/specialist-task-results.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./specialist-builder.js",
+      "items": {
+        "createSpecialistController": "createSpecialistController"
+      }
+    },
+    {
+      "source": "./specialist-task-results.js",
+      "items": {
+        "appendTaskObservation": "appendTaskObservation"
+      }
+    },
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv"
+      }
+    },
+    {
+      "source": "./specialist-portable.js",
+      "items": {
+        "downloadCreator": "downloadCreator"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

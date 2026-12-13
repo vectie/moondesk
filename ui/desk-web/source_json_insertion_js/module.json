@@ -1,0 +1,23 @@
+{
+  "name": "source_json_insertion_js",
+  "path": "ui/rabbita-desk/source-json-insertion.js",
+  "imports": [
+    {
+      "source": "./source-json-values.js",
+      "items": {
+        "parseJsonDocument": "parseJsonDocument",
+        "resolveJsonPointer": "resolveJsonPointer"
+      }
+    }
+  ],
+  "exports": [
+    "prepareJsonInsertion",
+    "applyJsonInsertion"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

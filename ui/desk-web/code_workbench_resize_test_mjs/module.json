@@ -1,0 +1,39 @@
+{
+  "name": "code_workbench_resize_test_mjs",
+  "path": "ui/rabbita-desk/code-workbench-resize.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./code-workbench-resize.js",
+      "items": {
+        "chatColumn": "chatColumn",
+        "columnSizes": "columnSizes",
+        "createWorkbenchResizing": "createWorkbenchResizing"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

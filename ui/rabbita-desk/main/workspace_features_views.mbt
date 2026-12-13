@@ -218,24 +218,64 @@ fn render_workspace_feature_overlays(
 
 ///|
 #cfg(target="js")
-extern "js" fn workspace_features_bind_dispatch(
+fn workspace_features_bind_dispatch(
   handler : (String, String, String, String, String) -> Unit,
-) =
-  #| (handler) => {
-  #|   globalThis.__moondeskWorkspaceFeaturesDispatch = (...args) => {
-  #|     // Workspace enhancements react to Rabbita-owned DOM mutations. Hand
-  #|     // control back on the next microtask so a message cannot re-enter an
-  #|     // in-progress render and be overwritten by that render's old model.
-  #|     globalThis.queueMicrotask(() => {
-  #|       try {
-  #|         handler(...args);
-  #|       } catch (error) {
-  #|         globalThis.setTimeout(() => { throw error; }, 0);
-  #|       }
-  #|     });
-  #|   };
-  #|   globalThis.dispatchEvent(new CustomEvent('moondesk-workspace-features-ready'));
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_handler : @bridge.V) => {
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moondeskWorkspaceFeaturesDispatch",
+          @bridge.variadic(
+            @bridge.value((v_args : @bridge.V) => {
+              @bridge.call(@bridge.global("globalThis"), "queueMicrotask", [
+                @bridge.value(() => {
+                  match
+                    @bridge.attempt(() => {
+                      @bridge.invoke(
+                        v_handler,
+                        @bridge.spread([
+                          @bridge.call(@bridge.global("Array"), "from", [v_args]),
+                        ]),
+                      )
+                      |> ignore
+                      None
+                    }) {
+                    Ok(Some(result)) => return result
+                    Ok(None) => ()
+                    Err(failure) => {
+                      let v_error : @bridge.V = failure
+                      @bridge.call(@bridge.global("globalThis"), "setTimeout", [
+                        @bridge.value(() => {
+                          return @bridge.throw_error(v_error)
+                        }),
+                        @bridge.value(0),
+                      ])
+                      |> ignore
+                    }
+                  }
+                  @bridge.missing
+                }),
+              ])
+              |> ignore
+              @bridge.missing
+            }),
+          ),
+        )
+        |> ignore
+        @bridge.call(@bridge.global("globalThis"), "dispatchEvent", [
+          @bridge.construct(@bridge.global("CustomEvent"), [
+            @bridge.value("moondesk-workspace-features-ready"),
+          ]),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(handler)],
+    ),
+  )
+}
 
 ///|
 fn workspace_features_action(

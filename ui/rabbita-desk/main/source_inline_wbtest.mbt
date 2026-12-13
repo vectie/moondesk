@@ -1,14 +1,34 @@
 ///|
-extern "js" fn inline_mock_backward(
-  text : String,
-  start : Int32,
-  end : Int32,
-) -> @js.Value =
-  #| (text, start, end) => {
-  #|   const previous = globalThis.document;
-  #|   globalThis.document = { querySelector: () => ({ value: text, selectionStart: start, selectionEnd: end, selectionDirection: 'backward' }) };
-  #|   return previous;
-  #| }
+fn inline_mock_backward(text : String, start : Int32, end : Int32) -> @js.Value {
+  @bridge.invoke(
+    @bridge.value((v_text : @bridge.V, v_start : @bridge.V, v_end : @bridge.V) => {
+      let v_previous : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "document",
+      )
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "document",
+        @bridge.object([
+          (
+            "querySelector",
+            @bridge.value(() => {
+              @bridge.object([
+                ("value", v_text),
+                ("selectionStart", v_start),
+                ("selectionEnd", v_end),
+                ("selectionDirection", @bridge.value("backward")),
+              ])
+            }),
+          ),
+        ]),
+      )
+      |> ignore
+      return v_previous
+    }),
+    [@bridge.value(text), @bridge.value(start), @bridge.value(end)],
+  ).cast()
+}
 
 ///|
 test "inline toolbar captures actual backward UTF16 selection with one undo step" {

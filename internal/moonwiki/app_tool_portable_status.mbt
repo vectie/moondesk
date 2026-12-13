@@ -132,7 +132,7 @@ async fn app_tool_portable_status(
     "api_runtime_path": app_tool_portable_api_runtime_relative_path(),
     "standalone_runtime": "served-static-bundle",
     "served_url_hint": "http://127.0.0.1:8765/index.html",
-    "run_hint": "cd portable/app-tool && python3 ./serve.py",
+    "run_hint": "cd portable/app-tool && moon run serve.mbtx",
     "operatable_without_moondesk_api": standalone_launchable,
     "standalone_launchable": standalone_launchable,
     "auto_open_allowed": standalone_launchable,

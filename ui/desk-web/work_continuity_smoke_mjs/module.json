@@ -1,0 +1,81 @@
+{
+  "name": "work_continuity_smoke_mjs",
+  "path": "scripts/work_continuity_smoke.mjs",
+  "imports": [
+    {
+      "source": "./work_continuity_probes.mjs",
+      "items": {
+        "probes": "*"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:child_process",
+      "items": {
+        "spawn": "spawn"
+      }
+    },
+    {
+      "source": "node:events",
+      "items": {
+        "once": "once"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "access": "access",
+        "mkdir": "mkdir",
+        "mkdtemp": "mkdtemp",
+        "readFile": "readFile",
+        "realpath": "realpath",
+        "rm": "rm",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "node:net",
+      "items": {
+        "createServer": "createServer"
+      }
+    },
+    {
+      "source": "node:os",
+      "items": {
+        "tmpdir": "tmpdir"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "dirname": "dirname",
+        "join": "join",
+        "resolve": "resolve"
+      }
+    },
+    {
+      "source": "node:timers/promises",
+      "items": {
+        "delay": "setTimeout"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "createRequire": "createRequire"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

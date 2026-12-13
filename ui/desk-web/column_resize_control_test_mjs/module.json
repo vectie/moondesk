@@ -1,0 +1,37 @@
+{
+  "name": "column_resize_control_test_mjs",
+  "path": "ui/rabbita-desk/column-resize-control.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./column-resize-control.js",
+      "items": {
+        "createColumnResizeControl": "createColumnResizeControl"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

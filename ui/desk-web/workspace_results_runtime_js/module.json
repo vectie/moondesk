@@ -1,0 +1,49 @@
+{
+  "name": "workspace_results_runtime_js",
+  "path": "ui/rabbita-desk/workspace-results-runtime.js",
+  "imports": [
+    {
+      "source": "./work-results.js",
+      "items": {
+        "hasConversation": "hasConversation",
+        "resultBundles": "resultBundles",
+        "filterResultBundles": "filterResultBundles",
+        "resultTimestamp": "resultTimestamp",
+        "runtimeFile": "runtimeFile"
+      }
+    },
+    {
+      "source": "./task-schedule-runtime.js",
+      "items": {
+        "taskScheduleBindings": "taskScheduleBindings",
+        "linkedScheduleResults": "linkedScheduleResults"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "setIconButton": "setIconButton"
+      }
+    },
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText",
+        "uiLocale": "uiLocale",
+        "userContent": "userContent"
+      }
+    }
+  ],
+  "exports": [
+    "resultTimestamp",
+    "resultBundles",
+    "filterResultBundles",
+    "renderResultInbox"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

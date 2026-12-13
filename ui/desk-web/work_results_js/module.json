@@ -1,0 +1,19 @@
+{
+  "name": "work_results_js",
+  "path": "ui/rabbita-desk/work-results.js",
+  "imports": [],
+  "exports": [
+    "resultTimestamp",
+    "hasConversation",
+    "runtimeFile",
+    "resultBundles",
+    "pendingResults",
+    "filterResultBundles"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

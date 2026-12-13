@@ -1,0 +1,24 @@
+{
+  "name": "moonleaf_word_js",
+  "path": "ui/rabbita-desk/moonleaf-word.js",
+  "imports": [
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText"
+      }
+    }
+  ],
+  "exports": [
+    "readWord",
+    "renderWord"
+  ],
+  "deferred": [],
+  "workers": [
+    "./moonleaf-word-worker.js"
+  ],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

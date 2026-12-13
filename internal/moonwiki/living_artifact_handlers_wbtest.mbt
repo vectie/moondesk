@@ -89,7 +89,11 @@ test "living artifact commands are immutable and revisioned" {
 test "living artifact shell uses a typed parent bridge without direct network" {
   let shell = living_artifact_shell("artifact-one")
   assert_true(shell.contains("moondesk.living-artifact-message.v1"))
-  assert_true(shell.contains("parent.postMessage"))
+  assert_true(shell.contains("\"parent\""))
+  assert_true(shell.contains("\"postMessage\""))
+  assert_false(shell.contains("\"fetch\""))
+  assert_false(shell.contains("__MOONDESK_ARTIFACT_ID__"))
+  assert_eq(living_artifact_shell("</script>").split("</script>").count(), 2)
   assert_false(shell.contains("fetch("))
   assert_false(shell.contains("localStorage"))
 }
@@ -125,7 +129,7 @@ async test "living artifacts persist state and an isolated workspace page" {
     json_string(artifact, "path", default=""),
   )
   assert_true(@fsx.exists(artifact_path))
-  assert_true(@fsx.read_file(artifact_path).contains("parent.postMessage"))
+  assert_true(@fsx.read_file(artifact_path).contains("\"postMessage\""))
   let records = read_json_array_file(living_artifacts_path(root))
   assert_eq(records.length(), 1)
 }

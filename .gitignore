@@ -10,3 +10,9 @@ node_modules/
 /_integration/
 # Suite-local daemon runtime state; keep generated process artifacts isolated.
 .moonsuite/
+
+/internal/moonwiki/portable_host.generated.mbt
+/internal/moonwiki/portable_runtime.generated.mbt
+/internal/moonwiki/desk_preview.generated.mbt
+/internal/moonwiki/desk_living.generated.mbt
+/internal/moonwiki/desk_login.generated.mbt

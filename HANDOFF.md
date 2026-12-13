@@ -1,5 +1,23 @@
 # MoonDesk handoff notes
 
+## MoonBit web and utility sources, 2026-12-13
+
+The web app and Node commands keep their launch paths. Edit the packages and
+entry descriptors under `ui/desk-web`. See its README for regeneration, offline
+tests and the separate desktop smoke driver. A Vite config must expose the
+literal `import.meta.url` property to the config bundler or MoonLeaf Workers
+resolve under `node_modules/.vite-temp`. Playwright serializes callbacks to a
+different realm, so keep all their dependencies inside each generated probe.
+Use checked host calls when asynchronous handlers need to catch exceptions.
+
+Keep editor navigation in `source_editor_runtime_js/navigation.mbt`.
+Combining that code with the formatted main module exceeds the existing
+120,000-character source-outline limit. The offline page tests cover browser
+message source checks, login result handling and living-artifact rendering.
+For desktop smoke checks use a fresh browser profile for each scenario.
+The isolated empty-library overlap and Markdown editor route timeout were
+also observed with the preceding build and driver.
+
 ## Packaged navigation, 2026-12-13
 
 Rabbita 0.17 coalesces paints behind a single animation frame. In the macOS
@@ -135,14 +153,90 @@ the Book path, prompt or session. Keep the link outside folded work details,
 hide completed/cancelled state, and preserve Stop and Retry. Old MoonClaw
 versions omit the extension; MoonDesk does not poll MoonGate itself.
 
-## LaTeX build and preview
+## MoonStem LaTeX build and preview, 2026-12-02
 
-MoonDesk compiles saved LaTeX sources through MoonStem. Serve the MoonLeaf PDF
-worker as JavaScript and load the preview on demand.
+MoonDesk calls the sibling MoonStem helper through `internal/trusted_host_process`.
+Use `MOONSTEM_BIN` for the executable printed by `moon build --target native
+--release cmd/main` in MoonStem. Use `MOONSTEM_TECTONIC` when the Tectonic
+executable lives outside the usual installation paths. The source editor
+builds the saved main `.tex` file and keeps the last PDF visible on a failed
+rebuild. The helper and browser viewer load only on demand.
 
-Set `MOONSTEM_TEXLIVE_ROOT` for projects that need XeLaTeX and Biber. Bundle
-Biber for the target architecture so its bootstrap runs inside the compiler
-sandbox. Preserve compiler file-and-line diagnostics for source navigation.
+The macOS sandbox must permit reading the literal root directory `/` for
+dyld startup. A `subpath` rule there would expose the host filesystem. The
+sandbox also needs access to macOS DNS and trust services for first-time
+Tectonic downloads. Cold formats take substantially longer than cached
+builds. The PDF.js worker ships as `.mjs` and must be served as JavaScript by
+the native asset server.
+
+Verified a cold-cache two-page build with an included chapter. Chromium and
+WebKit both render and download the PDF from the native server. The build
+error test checks line navigation and preservation of the last successful
+preview. A local copy of the APA7 research plan compiled to 25 pages after
+retrying a transient HTTP 500 from the TeX package mirror.
+
+## Installed MoonStem on the local Mac, 2026-12-02
+
+Rebuilt the arm64 release sidecar and Rabbita assets and installed them in
+`/Applications/MoonDesk.app`. The local bundle carries MoonStem and Tectonic
+0.17.0 in `Contents/MacOS`. The launcher sets `MOONSTEM_BIN` and
+`MOONSTEM_TECTONIC` relative to the bundle. The existing Lepusa manifest and
+live workspace configuration were preserved. The former bundle is retained at
+`~/.local/share/moondesk-moonstem-20261202.VI9joB/MoonDesk-before-MoonStem.bundle`.
+
+The rebuilt app and rollback both pass strict deep signature verification.
+In the installed WKWebView on macOS 26.2, Build PDF displayed both pages of a
+two-file document and the preview switched to actual size. The installed
+assets and sidecar also passed the browser preview on port 4201. The app was
+then relaunched on the usual live workspace. Port 4199 is a separate process.
+This checks the local macOS 26.2 install. The rebuilt sidecar still imports
+`posix_spawn_file_actions_addchdir_np`, despite a minimum-version header of
+15.0, so the earlier macOS 15 deployment caveat still applies.
+
+## Downloads LaTeX audit, 2026-12-02
+
+The installed MoonStem helper built the Chinese résumé. The eight APA7 drafts
+and the report required XeLaTeX plus Biber. Tectonic returned an opaque
+`No such file or directory` for several Biber documents, so treat that
+diagnostic as a possible missing bibliography backend. On this Mac the
+packaged Biber could run separately against a verified local bibliography,
+while its bootstrap failed under the XeLaTeX sandbox. The audit ran Biber
+with `--noconf` between the two confined XeLaTeX builds.
+
+The durable audit directory is
+`~/.local/share/moonstem-downloads-20261202.W3ZPEZ`. Working copies contain
+the source and font fixes. All 10 PDFs passed page-count and text extraction
+checks. Nine generated bibliographies with zero undefined citations. The
+originals in Downloads and the installed app were left in place.
+
+## Installed XeLaTeX and Biber, 2026-12-02
+
+The local arm64 MoonDesk bundle includes TeX Live 2026, with its launcher
+setting `MOONSTEM_TEXLIVE_ROOT` relative to the bundle. A universal Biber
+binary tries to invoke `lipo` during its PAR bootstrap, which fails in
+MoonStem's compiler sandbox. Package its upstream arm64 slice on this Mac.
+It runs inside the existing sandbox. Keep XeLaTeX's file-and-line diagnostics
+visible in latexmk output so compile errors can still link to source.
+
+In the installed WKWebView, Build PDF rendered all ten repaired Downloads
+working copies: APA7 copies 1–8 had 11, 10, 10, 11, 9, 14, 11, and 8 pages.
+The report had 17 pages and the Chinese résumé had one. The browser smoke
+test also rendered report pages 1 and 2. The originals in Downloads were
+untouched. The verification workspace and prior signed bundle are under
+`~/.local/share/moondesk-biber-20261202.iwWNna`. The local sidecar targets
+macOS 26.0 and was verified on macOS 26.2.
+
+### Imported MoonStem projects in the live workspace
+
+The ten verified copies are now separate MoonBooks under the installed app's
+live `books` directory. They use IDs `moonstem-apa7-1` through `moonstem-apa7-8`,
+`moonstem-report`, and `moonstem-chinese-resume`. Each import copied the project
+tree with a `book.json` manifest. After importing through `/api/workspaces/import`,
+refresh the MoonBook list in an already-open Desk window to see the new entries.
+The main files are `shortsample.tex`, `main.tex`, and `resume.tex`, respectively.
+All ten main files matched the verified sources over the live app's file API,
+and all ten builds from their individual MoonBook roots matched the audit page
+counts.
 
 ## Pure-UI audit fixes: MoonGate links, storage guards & Code title clamping — 2026-11-25
 
@@ -1674,3 +1768,27 @@ under `/Users/jiaanguo`. Previous local generated assets are retained in
 the installed sidecar/resources over SSH, not remote native-window automation.
 Final screenshots: `/tmp/moondesk-layout-cleanup-final.jpg` and
 `/tmp/moondesk-packs-clean.jpg`. No commit/push/release was requested this round.
+
+## Portable exports and offline packaging · 2026-12-13
+
+The app-tool exporter now embeds the local MoonBit server and compiles the
+offline fetch runtime from ui/portable-runtime during the native build.
+Include any new browser source files in the pre-build inputs in
+internal/moonwiki/moon.pkg so incremental native builds pick them up.
+Run the browser check in ui/portable-runtime with
+`moon run verify.mbtx -- CHROME FRESH_ABSOLUTE_DIRECTORY`.
+An export needs the MoonBit toolchain and moonbitlang/async 0.22.11 for
+the bundled launcher. Any static HTTP host also works.
+
+The desk API smoke test now sends the matching loopback Origin on writes.
+Missing Origin on POST returns HTTP 403. Keep the production origin check
+enabled. Fixture uploads use a stored ZIP created with the system zip tool.
+See deploy/README.md for the offline image builder and verification steps.
+
+## Standalone artifact files · 2026-12-13
+
+Pass the separately compiled editor through the linker's bindings. A marker
+inside interpolated HTML can compile to a JavaScript template literal, which
+changes the escaping rules. Escape every less-than character in saved state
+with replace_all. The host-pages reopen test verifies repeated script delimiters,
+checkbox state, source labels and user edits.

@@ -1,22 +1,107 @@
 ///|
-extern "js" fn source_literal_live_origin() -> String =
-  #| () => globalThis.process?.env?.MOONDESK_LITERAL_HOST_ORIGIN || ''
+fn source_literal_live_origin() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.alternative(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "process"),
+            "env",
+          ),
+          "MOONDESK_LITERAL_HOST_ORIGIN",
+        ),
+        () => @bridge.value(""),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn source_literal_live_workspace() -> String =
-  #| () => globalThis.process?.env?.MOONDESK_LITERAL_WORKSPACE || ''
+fn source_literal_live_workspace() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.alternative(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "process"),
+            "env",
+          ),
+          "MOONDESK_LITERAL_WORKSPACE",
+        ),
+        () => @bridge.value(""),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn source_literal_live_fetch(origin : String) -> @js.Value =
-  #| origin => {
-  #|   const previous = globalThis.fetch;
-  #|   globalThis.fetch = (url, options = {}) => previous(new URL(url, origin), { ...options, headers: { ...options.headers, Origin: origin } });
-  #|   return previous;
-  #| }
+fn source_literal_live_fetch(origin : String) -> @js.Value {
+  @bridge.invoke(
+    @bridge.value((v_origin : @bridge.V) => {
+      let v_previous : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "fetch",
+      )
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "fetch",
+        @bridge.value((v_url : @bridge.V, arg_1 : @bridge.V) => {
+          let v_options : @bridge.V = @bridge.defaulted(arg_1, () => {
+            @bridge.object([])
+          })
+          @bridge.invoke(v_previous, [
+            @bridge.construct(@bridge.global("URL"), [v_url, v_origin]),
+            {
+              let object_124 = @bridge.object([])
+              @bridge.call(@bridge.global("Object"), "assign", [
+                object_124, v_options,
+              ])
+              |> ignore
+              @bridge.put(
+                object_124,
+                "headers",
+                {
+                  let object_147 = @bridge.object([])
+                  @bridge.call(@bridge.global("Object"), "assign", [
+                    object_147,
+                    @bridge.get(v_options, "headers"),
+                  ])
+                  |> ignore
+                  @bridge.put(object_147, "Origin", v_origin) |> ignore
+                  object_147
+                },
+              )
+              |> ignore
+              object_124
+            },
+          ])
+        }),
+      )
+      |> ignore
+      return v_previous
+    }),
+    [@bridge.value(origin)],
+  ).cast()
+}
 
 ///|
-extern "js" fn source_literal_live_tick() -> @js.Promise[@js.Value] =
-  #| () => new Promise(resolve => setTimeout(resolve, 20))
+fn source_literal_live_tick() -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.construct(@bridge.global("Promise"), [
+        @bridge.value((v_resolve : @bridge.V) => {
+          @bridge.invoke(@bridge.global("setTimeout"), [
+            v_resolve,
+            @bridge.value(20),
+          ])
+        }),
+      ])
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn source_literal_live_send(cell : Ref[Model], action : SourcePaneMsg) -> Unit {

@@ -1,43 +1,8 @@
 ///|
 #cfg(target="js")
-extern "js" fn browser_pick_agent_package() -> @js.Promise[@js.Value] =
-  #| async () => {
-  #|   const input = document.createElement('input');
-  #|   input.type = 'file'; input.accept = '.moonbook-agent'; input.hidden = true;
-  #|   document.body.appendChild(input);
-  #|   let focusListener;
-  #|   try {
-  #|     const files = await new Promise(resolve => {
-  #|       let settled = false;
-  #|       const finish = value => { if (!settled) { settled = true; resolve(value); } };
-  #|       input.onchange = () => finish(Array.from(input.files || []));
-  #|       input.oncancel = () => finish([]);
-  #|       focusListener = () => setTimeout(() => finish(Array.from(input.files || [])), 300);
-  #|       window.addEventListener('focus', focusListener, { once: true });
-  #|       input.click();
-  #|     });
-  #|     const file = files[0];
-  #|     if (!file) return JSON.stringify({ ok: true, files: [] });
-  #|     if (!file.name.endsWith('.moonbook-agent')) throw new Error('Choose a .moonbook-agent package.');
-  #|     if (file.size <= 0 || file.size > 64 * 1024 * 1024) throw new Error('Package must be between 1 byte and 64 MiB.');
-  #|     const content = await new Promise((resolve, reject) => {
-  #|       const reader = new FileReader();
-  #|       reader.onerror = () => reject(new Error('Could not read the package.'));
-  #|       reader.onload = () => resolve(String(reader.result || ''));
-  #|       reader.readAsDataURL(file);
-  #|     });
-  #|     return JSON.stringify({ ok: true, files: [{
-  #|       id: `agent-package:${file.name}:${file.size}:${file.lastModified}`,
-  #|       name: file.name, relative_path: '', media_type: 'application/octet-stream',
-  #|       content, source: 'agent-package-picker'
-  #|     }] });
-  #|   } catch (error) {
-  #|     return JSON.stringify({ ok: false, files: [], error: String(error?.message || error) });
-  #|   } finally {
-  #|     if (focusListener) window.removeEventListener('focus', focusListener);
-  #|     input.remove();
-  #|   }
-  #| }
+fn browser_pick_agent_package() -> @js.Promise[@js.Value] {
+  @pickers.browser_pick_agent_package(@bridge.global("globalThis")).cast()
+}
 
 ///|
 fn agent_import_url(library : String, id : String) -> String {

@@ -1,0 +1,50 @@
+{
+  "name": "quiet_controls_runtime_test_mjs",
+  "path": "ui/rabbita-desk/quiet-controls-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "./test-realms.mjs",
+      "items": {
+        "instantiate": "instantiate"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./quiet-controls-runtime.js",
+      "items": {
+        "tooltipPosition": "tooltipPosition",
+        "dismissPopup": "dismissPopup"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

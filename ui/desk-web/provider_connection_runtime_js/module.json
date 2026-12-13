@@ -1,0 +1,31 @@
+{
+  "name": "provider_connection_runtime_js",
+  "path": "ui/rabbita-desk/provider-connection-runtime.js",
+  "imports": [
+    {
+      "source": "jsqr",
+      "items": {
+        "jsQR": "default"
+      }
+    },
+    {
+      "source": "./provider-handoff-runtime.js",
+      "items": {
+        "connectedWorkspaceUrl": "connectedWorkspaceUrl"
+      }
+    }
+  ],
+  "exports": [
+    "parseProviderConnection",
+    "providerConnectionRequest",
+    "decodeProviderConnection",
+    "connectionPreview",
+    "openProviderConnection"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

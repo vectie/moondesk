@@ -1,0 +1,56 @@
+{
+  "name": "workbench_panels_test_mjs",
+  "path": "ui/rabbita-desk/workbench-panels.test.mjs",
+  "imports": [
+    {
+      "source": "./test-realms.mjs",
+      "items": {
+        "instantiate": "instantiate"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup",
+        "setIconButton": "setIconButton"
+      }
+    },
+    {
+      "source": "./workspace-frame.js",
+      "items": {
+        "requestWorkspaceFrame": "requestWorkspaceFrame"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

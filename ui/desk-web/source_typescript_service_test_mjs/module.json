@@ -1,0 +1,44 @@
+{
+  "name": "source_typescript_service_test_mjs",
+  "path": "ui/rabbita-desk/source-typescript-service.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./source-typescript-service.js",
+      "items": {
+        "createOpenBufferTypeScriptService": "createOpenBufferTypeScriptService"
+      }
+    },
+    {
+      "source": "./source-position-memory.js",
+      "items": {
+        "SourcePositionMemory": "SourcePositionMemory",
+        "boundedEditorPosition": "boundedEditorPosition"
+      }
+    },
+    {
+      "source": "./source-navigation.js",
+      "items": {
+        "SourceNavigation": "SourceNavigation"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

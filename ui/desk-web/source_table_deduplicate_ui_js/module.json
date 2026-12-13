@@ -1,0 +1,30 @@
+{
+  "name": "source_table_deduplicate_ui_js",
+  "path": "ui/rabbita-desk/source-table-deduplicate-ui.js",
+  "imports": [
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv"
+      }
+    },
+    {
+      "source": "./source-table-deduplicate.js",
+      "items": {
+        "prepareDuplicateKeys": "prepareDuplicateKeys",
+        "applyDuplicateKeys": "applyDuplicateKeys"
+      }
+    }
+  ],
+  "exports": [
+    "syncTableDeduplicate",
+    "changeTableDeduplicate",
+    "actTableDeduplicate"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

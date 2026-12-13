@@ -198,31 +198,284 @@ fn work_continuation_draft_status(state : WorkContinuationState) -> String {
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_draft_read(key : String) -> String =
-  #| key => { try { const storage = globalThis.localStorage; if (!storage) return 'unavailable'; const raw = storage.getItem(key); return raw === null ? 'missing' : (typeof raw === 'string' && raw.length <= 655360 ? raw : 'invalid'); } catch (_) { return 'unavailable'; } }
+fn work_continuation_draft_read(key : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_key : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          let v_storage : @bridge.V = @bridge.get(
+            @bridge.global("globalThis"),
+            "localStorage",
+          )
+          if @bridge.truth(@bridge.value(!@bridge.truth(v_storage))) {
+            return Some(@bridge.value("unavailable"))
+          }
+          let v_raw : @bridge.V = @bridge.call(v_storage, "getItem", [v_key])
+          return Some(
+            if @bridge.truth(
+                @bridge.value(@bridge.equal(v_raw, @bridge.null_value)),
+              ) {
+              @bridge.value("missing")
+            } else if @bridge.truth(
+                @bridge.and_then(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.value(@bridge.kind(v_raw)),
+                      @bridge.value("string"),
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      @bridge.compare(
+                        @bridge.get(v_raw, "length"),
+                        @bridge.value(655360),
+                        "<=",
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              v_raw
+            } else {
+              @bridge.value("invalid")
+            },
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("unavailable")
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(key)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_draft_write(
-  key : String,
-  body : String,
-) -> Bool =
-  #| (key, body) => { try { const storage = globalThis.localStorage; if (!storage || body.length > 655360) return false; if (body === '') { if (storage.getItem(key) === null) return true; storage.removeItem(key); return storage.getItem(key) === null; } if (storage.getItem(key) === body) return true; storage.setItem(key, body); return storage.getItem(key) === body; } catch (_) { return false; } }
+fn work_continuation_draft_write(key : String, body : String) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_key : @bridge.V, v_body : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          let v_storage : @bridge.V = @bridge.get(
+            @bridge.global("globalThis"),
+            "localStorage",
+          )
+          if @bridge.truth(
+              @bridge.alternative(@bridge.value(!@bridge.truth(v_storage)), () => {
+                @bridge.value(
+                  @bridge.compare(
+                    @bridge.get(v_body, "length"),
+                    @bridge.value(655360),
+                    ">",
+                  ),
+                )
+              }),
+            ) {
+            return Some(@bridge.value(false))
+          }
+          if @bridge.truth(
+              @bridge.value(@bridge.equal(v_body, @bridge.value(""))),
+            ) {
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.call(v_storage, "getItem", [v_key]),
+                    @bridge.null_value,
+                  ),
+                ),
+              ) {
+              return Some(@bridge.value(true))
+            }
+            @bridge.call(v_storage, "removeItem", [v_key]) |> ignore
+            return Some(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.call(v_storage, "getItem", [v_key]),
+                  @bridge.null_value,
+                ),
+              ),
+            )
+          }
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.call(v_storage, "getItem", [v_key]),
+                  v_body,
+                ),
+              ),
+            ) {
+            return Some(@bridge.value(true))
+          }
+          @bridge.call(v_storage, "setItem", [v_key, v_body]) |> ignore
+          return Some(
+            @bridge.value(
+              @bridge.equal(@bridge.call(v_storage, "getItem", [v_key]), v_body),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value(false)
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(key), @bridge.value(body)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_draft_remove_matching(
+fn work_continuation_draft_remove_matching(
   key : String,
   expected : String,
-) -> Bool =
-  #| (key, expected) => { try { const storage = globalThis.localStorage; if (!storage) return false; const saved = storage.getItem(key); if (saved === null || saved !== expected) return true; storage.removeItem(key); return storage.getItem(key) === null; } catch (_) { return false; } }
+) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_key : @bridge.V, v_expected : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          let v_storage : @bridge.V = @bridge.get(
+            @bridge.global("globalThis"),
+            "localStorage",
+          )
+          if @bridge.truth(@bridge.value(!@bridge.truth(v_storage))) {
+            return Some(@bridge.value(false))
+          }
+          let v_saved : @bridge.V = @bridge.call(v_storage, "getItem", [v_key])
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.value(@bridge.equal(v_saved, @bridge.null_value)),
+                () => @bridge.value(!@bridge.equal(v_saved, v_expected)),
+              ),
+            ) {
+            return Some(@bridge.value(true))
+          }
+          @bridge.call(v_storage, "removeItem", [v_key]) |> ignore
+          return Some(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.call(v_storage, "getItem", [v_key]),
+                @bridge.null_value,
+              ),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value(false)
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(key), @bridge.value(expected)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_draft_confirm_leave() -> Bool =
-  #| () => typeof globalThis.confirm === 'function' && globalThis.confirm('Your follow-up draft is not saved. Cancel to keep it open and retry saving or copy your text. Leave without saving?')
+fn work_continuation_draft_confirm_leave() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.and_then(
+        @bridge.value(
+          @bridge.equal(
+            @bridge.value(
+              @bridge.kind(@bridge.get(@bridge.global("globalThis"), "confirm")),
+            ),
+            @bridge.value("function"),
+          ),
+        ),
+        () => {
+          @bridge.call(@bridge.global("globalThis"), "confirm", [
+            @bridge.value(
+              "Your follow-up draft is not saved. Cancel to keep it open and retry saving or copy your text. Leave without saving?",
+            ),
+          ])
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_draft_unload_guard(unsaved : Bool) =
-  #| unsaved => { const key = '__moondeskUnsentFollowupUnload'; if (!globalThis.addEventListener || !globalThis.removeEventListener || Boolean(globalThis[key]) === unsaved) return; if (globalThis[key]) { globalThis.removeEventListener('beforeunload', globalThis[key]); delete globalThis[key]; } if (unsaved) { const handler = event => { event.preventDefault(); event.returnValue = ''; }; globalThis[key] = handler; globalThis.addEventListener('beforeunload', handler); } }
+fn work_continuation_draft_unload_guard(unsaved : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_unsaved : @bridge.V) => {
+        let v_key : @bridge.V = @bridge.value("__moondeskUnsentFollowupUnload")
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.alternative(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "addEventListener",
+                    ),
+                  ),
+                ),
+                () => {
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.get(
+                        @bridge.global("globalThis"),
+                        "removeEventListener",
+                      ),
+                    ),
+                  )
+                },
+              ),
+              () => {
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.invoke(@bridge.global("Boolean"), [
+                      @bridge.get(
+                        @bridge.global("globalThis"),
+                        @bridge.text(v_key),
+                      ),
+                    ]),
+                    v_unsaved,
+                  ),
+                )
+              },
+            ),
+          ) {
+          return @bridge.missing
+        }
+        if @bridge.truth(
+            @bridge.get(@bridge.global("globalThis"), @bridge.text(v_key)),
+          ) {
+          @bridge.call(@bridge.global("globalThis"), "removeEventListener", [
+            @bridge.value("beforeunload"),
+            @bridge.get(@bridge.global("globalThis"), @bridge.text(v_key)),
+          ])
+          |> ignore
+          @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_key))
+          |> ignore
+        }
+        if @bridge.truth(v_unsaved) {
+          let v_handler : @bridge.V = @bridge.value((v_event : @bridge.V) => {
+            @bridge.call(v_event, "preventDefault", []) |> ignore
+            @bridge.put(v_event, "returnValue", @bridge.value("")) |> ignore
+            @bridge.missing
+          })
+          @bridge.put(
+            @bridge.global("globalThis"),
+            @bridge.text(v_key),
+            v_handler,
+          )
+          |> ignore
+          @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+            @bridge.value("beforeunload"),
+            v_handler,
+          ])
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(unsaved)],
+    ),
+  )
+}

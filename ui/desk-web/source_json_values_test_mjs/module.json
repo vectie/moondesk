@@ -1,0 +1,40 @@
+{
+  "name": "source_json_values_test_mjs",
+  "path": "ui/rabbita-desk/source-json-values.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "./source-json-values.js",
+      "items": {
+        "parseJsonDocument": "parseJsonDocument",
+        "resolveJsonPointer": "resolveJsonPointer",
+        "jsonChildPointers": "jsonChildPointers",
+        "JSON_VALUE_LIMITS": "JSON_VALUE_LIMITS"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

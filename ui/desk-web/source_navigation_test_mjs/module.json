@@ -1,0 +1,32 @@
+{
+  "name": "source_navigation_test_mjs",
+  "path": "ui/rabbita-desk/source-navigation.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./source-navigation.js",
+      "items": {
+        "SourceNavigation": "SourceNavigation",
+        "parseSourceLocation": "parseSourceLocation"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

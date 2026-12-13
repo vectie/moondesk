@@ -1,0 +1,14 @@
+{
+  "name": "source_code_outline_js",
+  "path": "ui/rabbita-desk/source-code-outline.js",
+  "imports": [],
+  "exports": [
+    "codeOutline"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

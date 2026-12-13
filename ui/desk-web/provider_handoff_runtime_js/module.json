@@ -1,0 +1,18 @@
+{
+  "name": "provider_handoff_runtime_js",
+  "path": "ui/rabbita-desk/provider-handoff-runtime.js",
+  "imports": [],
+  "exports": [
+    "parseProviderHandoff",
+    "providerHandoffRequest",
+    "connectedWorkspaceUrl",
+    "providerHandoffSteps",
+    "providerHandoffPercent"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

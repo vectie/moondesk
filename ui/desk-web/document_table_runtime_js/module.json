@@ -1,0 +1,17 @@
+{
+  "name": "document_table_runtime_js",
+  "path": "ui/rabbita-desk/document-table-runtime.js",
+  "imports": [],
+  "exports": [
+    "cellCoordinates",
+    "sheetProjection",
+    "sheetCsv",
+    "enhanceSpreadsheetPreview"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

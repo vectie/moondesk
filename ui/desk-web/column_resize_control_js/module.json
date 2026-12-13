@@ -1,0 +1,21 @@
+{
+  "name": "column_resize_control_js",
+  "path": "ui/rabbita-desk/column-resize-control.js",
+  "imports": [
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText"
+      }
+    }
+  ],
+  "exports": [
+    "createColumnResizeControl"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

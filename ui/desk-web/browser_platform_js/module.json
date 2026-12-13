@@ -1,0 +1,14 @@
+{
+  "name": "browser_platform_js",
+  "path": "ui/rabbita-desk/browser-platform.js",
+  "imports": [],
+  "exports": [
+    "moonDeskBrowserWindows"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "meta": false,
+  "tla": false
+}

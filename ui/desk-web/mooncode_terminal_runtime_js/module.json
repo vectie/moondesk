@@ -1,0 +1,56 @@
+{
+  "name": "mooncode_terminal_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-terminal-runtime.js",
+  "imports": [
+    {
+      "source": "@xterm/xterm",
+      "items": {
+        "Terminal": "Terminal"
+      }
+    },
+    {
+      "source": "@xterm/addon-fit",
+      "items": {
+        "FitAddon": "FitAddon"
+      }
+    },
+    {
+      "source": "@xterm/addon-search",
+      "items": {
+        "SearchAddon": "SearchAddon"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup",
+        "setIconButton": "setIconButton"
+      }
+    },
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText",
+        "setUiText": "setUiText"
+      }
+    },
+    {
+      "source": "@xterm/xterm/css/xterm.css",
+      "items": {}
+    },
+    {
+      "source": "./styles/mooncode-terminal.css",
+      "items": {}
+    }
+  ],
+  "exports": [
+    "installMoonCodeTerminal"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}

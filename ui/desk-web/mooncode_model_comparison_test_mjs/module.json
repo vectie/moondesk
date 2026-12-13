@@ -1,0 +1,32 @@
+{
+  "name": "mooncode_model_comparison_test_mjs",
+  "path": "ui/rabbita-desk/mooncode-model-comparison.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./mooncode-compare-evidence-runtime.js",
+      "items": {
+        "configureComparisonBranches": "configureComparisonBranches",
+        "comparisonAnswerProjection": "comparisonAnswerProjection"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,0 +1,37 @@
+{
+  "name": "mooncode_media_tools_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-media-tools-runtime.js",
+  "imports": [
+    {
+      "source": "./styles/mooncode-media-tools.css",
+      "items": {}
+    },
+    {
+      "source": "./styles/mooncode-media-clean.css",
+      "items": {}
+    },
+    {
+      "source": "./mooncode-realtime-client.js",
+      "items": {
+        "MoonCodeRealtimeClient": "MoonCodeRealtimeClient"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup",
+        "setIconButton": "setIconButton"
+      }
+    }
+  ],
+  "exports": [
+    "installMoonCodeMediaTools"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}

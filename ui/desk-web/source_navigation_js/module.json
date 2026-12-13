@@ -1,0 +1,16 @@
+{
+  "name": "source_navigation_js",
+  "path": "ui/rabbita-desk/source-navigation.js",
+  "imports": [],
+  "exports": [
+    "sourceOffset",
+    "parseSourceLocation",
+    "SourceNavigation"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

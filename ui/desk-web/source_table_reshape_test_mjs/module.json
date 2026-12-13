@@ -1,0 +1,38 @@
+{
+  "name": "source_table_reshape_test_mjs",
+  "path": "ui/rabbita-desk/source-table-reshape.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./source-table-reshape.js",
+      "items": {
+        "prepareTableReshape": "prepareTableReshape",
+        "applyTableReshape": "applyTableReshape"
+      }
+    },
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,0 +1,46 @@
+{
+  "name": "phase9_release_smoke_mjs",
+  "path": "scripts/phase9_release_smoke.mjs",
+  "imports": [
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "mkdir": "mkdir",
+        "readFile": "readFile",
+        "rm": "rm",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:child_process",
+      "items": {
+        "spawnSync": "spawnSync"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

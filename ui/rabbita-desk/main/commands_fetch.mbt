@@ -245,43 +245,168 @@ struct MoonFlowBrowserResponse {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_import_selected_moonflow(
+fn browser_import_selected_moonflow(
   url : String,
   workspace_id : String,
-) -> @js.Promise[@js.Value] =
-  #| async (url, workspaceId) => {
-  #|   const controller = new AbortController();
-  #|   const timeout = setTimeout(() => controller.abort(), 30000);
-  #|   try {
-  #|     const response = await fetch(url, {
-  #|       method: 'POST',
-  #|       headers: { 'content-type': 'application/json' },
-  #|       body: JSON.stringify({ workspace_id: workspaceId }),
-  #|       signal: controller.signal,
-  #|     });
-  #|     const body = await response.text();
-  #|     let payload = null;
-  #|     try { payload = JSON.parse(body); } catch {}
-  #|     if (response.ok && payload?.ok === true) {
-  #|       setTimeout(() => {
-  #|         const flow = document.querySelector('[data-testid="mode-flow"]');
-  #|         if (flow instanceof HTMLButtonElement) flow.click();
-  #|       }, 0);
-  #|     }
-  #|     return JSON.stringify({
-  #|       ok: response.ok,
-  #|       body,
-  #|       error: response.ok ? '' : `MoonFlow request failed with HTTP ${response.status}`,
-  #|     });
-  #|   } catch (error) {
-  #|     const message = error?.name === 'AbortError'
-  #|       ? 'MoonFlow preparation exceeded 30 seconds'
-  #|       : `Could not prepare MoonFlow: ${String(error)}`;
-  #|     return JSON.stringify({ ok: false, body: '', error: message });
-  #|   } finally {
-  #|     clearTimeout(timeout);
-  #|   }
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((v_url : @bridge.V, v_workspace_id : @bridge.V) => {
+      @bridge.promise(() => {
+        let v_controller : @bridge.V = @bridge.checked_construct(
+          @bridge.global("AbortController"),
+          [],
+        )
+        let v_timeout : @bridge.V = @bridge.checked_invoke(
+          @bridge.global("setTimeout"),
+          [
+            @bridge.value(() => @bridge.call(v_controller, "abort", [])),
+            @bridge.value(30000),
+          ],
+        )
+        {
+          defer @bridge.checked_invoke(@bridge.global("clearTimeout"), [
+              v_timeout,
+            ])
+            |> ignore
+          match
+            @bridge.attempt_async(() => {
+              let v_body : Ref[@bridge.V] = Ref(@bridge.missing)
+              let v_response : @bridge.V = @bridge.resolve(
+                @bridge.checked_invoke(@bridge.global("fetch"), [
+                  v_url,
+                  @bridge.object([
+                    ("method", @bridge.value("POST")),
+                    (
+                      "headers",
+                      @bridge.object([
+                        ("content-type", @bridge.value("application/json")),
+                      ]),
+                    ),
+                    (
+                      "body",
+                      @bridge.checked_call(
+                        @bridge.global("JSON"),
+                        "stringify",
+                        [@bridge.object([("workspace_id", v_workspace_id)])],
+                      ),
+                    ),
+                    ("signal", @bridge.get(v_controller, "signal")),
+                  ]),
+                ]),
+              )
+              v_body.val = @bridge.resolve(
+                @bridge.checked_call(v_response, "text", []),
+              )
+              let mut v_payload : @bridge.V = @bridge.null_value
+              match
+                @bridge.attempt(() => {
+                  ({
+                    v_payload = @bridge.call(@bridge.global("JSON"), "parse", [
+                      v_body.val,
+                    ])
+                    v_payload
+                  })
+                  |> ignore
+                  None
+                }) {
+                Ok(Some(result)) => return Some(result)
+                Ok(None) => ()
+                Err(_) => ()
+              }
+              if @bridge.truth(
+                  @bridge.and_then(@bridge.get(v_response, "ok"), () => {
+                    @bridge.value(
+                      @bridge.equal(
+                        @bridge.get(v_payload, "ok"),
+                        @bridge.value(true),
+                      ),
+                    )
+                  }),
+                ) {
+                @bridge.checked_invoke(@bridge.global("setTimeout"), [
+                  @bridge.value(() => {
+                    let v_flow : @bridge.V = @bridge.call(
+                      @bridge.global("document"),
+                      "querySelector",
+                      [@bridge.value("[data-testid=\"mode-flow\"]")],
+                    )
+                    if @bridge.truth(
+                        @bridge.call(
+                          @bridge.get(
+                            @bridge.global("HTMLButtonElement"),
+                            "prototype",
+                          ),
+                          "isPrototypeOf",
+                          [v_flow],
+                        ),
+                      ) {
+                      @bridge.call(v_flow, "click", []) |> ignore
+                    }
+                    @bridge.missing
+                  }),
+                  @bridge.value(0),
+                ])
+                |> ignore
+              }
+              return Some(
+                @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                  @bridge.object([
+                    ("ok", @bridge.get(v_response, "ok")),
+                    ("body", v_body.val),
+                    (
+                      "error",
+                      if @bridge.truth(@bridge.get(v_response, "ok")) {
+                        @bridge.value("")
+                      } else {
+                        @bridge.value(
+                          "MoonFlow request failed with HTTP " +
+                          @bridge.text(@bridge.get(v_response, "status")) +
+                          "",
+                        )
+                      },
+                    ),
+                  ]),
+                ]),
+              )
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(failure) => {
+              let v_error : @bridge.V = failure
+              let v_message : @bridge.V = if @bridge.truth(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(v_error, "name"),
+                      @bridge.value("AbortError"),
+                    ),
+                  ),
+                ) {
+                @bridge.value("MoonFlow preparation exceeded 30 seconds")
+              } else {
+                @bridge.value(
+                  "Could not prepare MoonFlow: " +
+                  @bridge.text(
+                    @bridge.checked_invoke(@bridge.global("String"), [v_error]),
+                  ) +
+                  "",
+                )
+              }
+              return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  ("ok", @bridge.value(false)),
+                  ("body", @bridge.value("")),
+                  ("error", v_message),
+                ]),
+              ])
+            }
+          }
+        }
+        @bridge.missing
+      })
+    }),
+    [@bridge.value(url), @bridge.value(workspace_id)],
+  ).cast()
+}
 
 ///|
 fn import_selected_moonflow_cmd(

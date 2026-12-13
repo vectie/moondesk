@@ -1,0 +1,32 @@
+{
+  "name": "wiki_docx_ops_test_mjs",
+  "path": "ui/rabbita-desk/wiki-docx-ops.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./wiki-docx-ops.js",
+      "items": {
+        "extractDocxOpsFromText": "extractDocxOpsFromText",
+        "parseDocxSourceInfo": "parseDocxSourceInfo"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

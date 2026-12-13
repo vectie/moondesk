@@ -1,0 +1,31 @@
+{
+  "name": "review_workflow_runtime_js",
+  "path": "ui/rabbita-desk/review-workflow-runtime.js",
+  "imports": [
+    {
+      "source": "./review-findings.js",
+      "items": {
+        "readReviewFindings": "readReviewFindings",
+        "saveReviewFindings": "saveReviewFindings",
+        "linkSubmittedFindings": "linkSubmittedFindings",
+        "reconcileReviewFinding": "reconcileReviewFinding"
+      }
+    }
+  ],
+  "exports": [
+    "reviewDiffSections",
+    "reviewFindingPrompt",
+    "reviewDiffPairs",
+    "reviewJsonChanges",
+    "reviewChangedTokens",
+    "reviewAgentPrompt",
+    "enhanceReviewWorkflow",
+    "installReviewWorkflow"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

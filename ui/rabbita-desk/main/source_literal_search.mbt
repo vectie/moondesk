@@ -188,22 +188,106 @@ fn update_source_literal(
 }
 
 ///|
-extern "js" fn browser_source_selection_coordinate(
-  end : Bool,
-  column : Bool,
-) -> Int32 =
-  #| (end, column) => {
-  #|   if (typeof document === 'undefined') return -1;
-  #|   const editor = document.querySelector('[data-testid="source-editor-input"]');
-  #|   if (!editor || typeof editor.selectionStart !== 'number') return -1;
-  #|   const before = editor.value.slice(0, end ? editor.selectionEnd : editor.selectionStart);
-  #|   const lines = before.split('\n');
-  #|   return column ? lines[lines.length - 1].length : lines.length - 1;
-  #| }
+fn browser_source_selection_coordinate(end : Bool, column : Bool) -> Int32 {
+  @bridge.invoke(
+    @bridge.value((v_end : @bridge.V, v_column : @bridge.V) => {
+      if @bridge.truth(
+          @bridge.value(
+            @bridge.equal(
+              @bridge.value(@bridge.kind(@bridge.global("document"))),
+              @bridge.value("undefined"),
+            ),
+          ),
+        ) {
+        return @bridge.value(-@bridge.number(@bridge.value(1)))
+      }
+      let v_editor : @bridge.V = @bridge.call(
+        @bridge.global("document"),
+        "querySelector",
+        [@bridge.value("[data-testid=\"source-editor-input\"]")],
+      )
+      if @bridge.truth(
+          @bridge.alternative(@bridge.value(!@bridge.truth(v_editor)), () => {
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.value(
+                  @bridge.kind(@bridge.get(v_editor, "selectionStart")),
+                ),
+                @bridge.value("number"),
+              ),
+            )
+          }),
+        ) {
+        return @bridge.value(-@bridge.number(@bridge.value(1)))
+      }
+      let v_before : @bridge.V = @bridge.call(
+        @bridge.get(v_editor, "value"),
+        "slice",
+        [
+          @bridge.value(0),
+          if @bridge.truth(v_end) {
+            @bridge.get(v_editor, "selectionEnd")
+          } else {
+            @bridge.get(v_editor, "selectionStart")
+          },
+        ],
+      )
+      let v_lines : @bridge.V = @bridge.call(v_before, "split", [
+        @bridge.value("\n"),
+      ])
+      return if @bridge.truth(v_column) {
+        @bridge.get(
+          @bridge.get(
+            v_lines,
+            @bridge.text(
+              @bridge.value(
+                @bridge.number(@bridge.get(v_lines, "length")) -
+                @bridge.number(@bridge.value(1)),
+              ),
+            ),
+          ),
+          "length",
+        )
+      } else {
+        @bridge.value(
+          @bridge.number(@bridge.get(v_lines, "length")) -
+          @bridge.number(@bridge.value(1)),
+        )
+      }
+    }),
+    [@bridge.value(end), @bridge.value(column)],
+  ).cast()
+}
 
 ///|
-extern "js" fn browser_source_selection_backwards() -> Bool =
-  #| () => typeof document !== 'undefined' && document.querySelector('[data-testid="source-editor-input"]')?.selectionDirection === 'backward'
+fn browser_source_selection_backwards() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.and_then(
+        @bridge.value(
+          !@bridge.equal(
+            @bridge.value(@bridge.kind(@bridge.global("document"))),
+            @bridge.value("undefined"),
+          ),
+        ),
+        () => {
+          @bridge.value(
+            @bridge.equal(
+              @bridge.get(
+                @bridge.call(@bridge.global("document"), "querySelector", [
+                  @bridge.value("[data-testid=\"source-editor-input\"]"),
+                ]),
+                "selectionDirection",
+              ),
+              @bridge.value("backward"),
+            ),
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn source_literal_capture_selection(state : SourcePaneState) -> SourcePaneState {
@@ -234,23 +318,122 @@ fn source_literal_capture_selection(state : SourcePaneState) -> SourcePaneState 
 }
 
 ///|
-extern "js" fn browser_source_select_literal(
+fn browser_source_select_literal(
   sl : Int32,
   sc : Int32,
   el : Int32,
   ec : Int32,
-) =
-  #| (sl, sc, el, ec) => {
-  #|   if (typeof document === 'undefined') return;
-  #|   const editor = document.querySelector('[data-testid="source-editor-input"]');
-  #|   if (!editor || typeof editor.setSelectionRange !== 'function') return;
-  #|   const lines = editor.value.split('\n');
-  #|   const offset = (line, column) => lines.slice(0, line).reduce((n, s) => n + s.length + 1, 0) + column;
-  #|   editor.focus();
-  #|   const start = offset(sl, sc), end = offset(el, ec);
-  #|   editor.setSelectionRange(Math.min(start, end), Math.max(start, end), start > end ? 'backward' : 'forward');
-  #|   editor.scrollTop = sl * (parseFloat(globalThis.getComputedStyle?.(editor)?.lineHeight) || 20);
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_sl : @bridge.V,
+        v_sc : @bridge.V,
+        v_el : @bridge.V,
+        v_ec : @bridge.V,
+      ) => {
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.value(@bridge.kind(@bridge.global("document"))),
+                @bridge.value("undefined"),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_editor : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"source-editor-input\"]")],
+        )
+        if @bridge.truth(
+            @bridge.alternative(@bridge.value(!@bridge.truth(v_editor)), () => {
+              @bridge.value(
+                !@bridge.equal(
+                  @bridge.value(
+                    @bridge.kind(@bridge.get(v_editor, "setSelectionRange")),
+                  ),
+                  @bridge.value("function"),
+                ),
+              )
+            }),
+          ) {
+          return @bridge.missing
+        }
+        let v_lines : @bridge.V = @bridge.call(
+          @bridge.get(v_editor, "value"),
+          "split",
+          [@bridge.value("\n")],
+        )
+        let v_offset : @bridge.V = @bridge.value((
+          v_line : @bridge.V,
+          v_column : @bridge.V,
+        ) => {
+          @bridge.add(
+            @bridge.call(
+              @bridge.call(v_lines, "slice", [@bridge.value(0), v_line]),
+              "reduce",
+              [
+                @bridge.value((v_n : @bridge.V, v_s : @bridge.V) => {
+                  @bridge.add(
+                    @bridge.add(v_n, @bridge.get(v_s, "length")),
+                    @bridge.value(1),
+                  )
+                }),
+                @bridge.value(0),
+              ],
+            ),
+            v_column,
+          )
+        })
+        @bridge.call(v_editor, "focus", []) |> ignore
+        let v_start : @bridge.V = @bridge.invoke(v_offset, [v_sl, v_sc])
+        let v_end : @bridge.V = @bridge.invoke(v_offset, [v_el, v_ec])
+        @bridge.call(v_editor, "setSelectionRange", [
+          @bridge.call(@bridge.global("Math"), "min", [v_start, v_end]),
+          @bridge.call(@bridge.global("Math"), "max", [v_start, v_end]),
+          if @bridge.truth(@bridge.value(@bridge.compare(v_start, v_end, ">"))) {
+            @bridge.value("backward")
+          } else {
+            @bridge.value("forward")
+          },
+        ])
+        |> ignore
+        @bridge.put(
+          v_editor,
+          "scrollTop",
+          @bridge.value(
+            @bridge.number(v_sl) *
+            @bridge.number(
+              @bridge.alternative(
+                @bridge.invoke(@bridge.global("parseFloat"), [
+                  @bridge.get(
+                    @bridge.method_if(
+                      @bridge.global("globalThis"),
+                      "getComputedStyle",
+                      [v_editor],
+                    ),
+                    "lineHeight",
+                  ),
+                ]),
+                () => @bridge.value(20),
+              ),
+            ),
+          ),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(sl),
+        @bridge.value(sc),
+        @bridge.value(el),
+        @bridge.value(ec),
+      ],
+    ),
+  )
+}
 
 ///|
 fn source_literal_selection_cmd(state : SourcePaneState) -> @rabbita.Cmd {

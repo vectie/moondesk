@@ -1,0 +1,67 @@
+{
+  "name": "bundle_split_test_mjs",
+  "path": "ui/rabbita-desk/bundle-split.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert",
+      "items": {
+        "assert": "strict"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync",
+        "readdirSync": "readdirSync",
+        "statSync": "statSync"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "test"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:zlib",
+      "items": {
+        "gzipSync": "gzipSync"
+      }
+    },
+    {
+      "source": "./moonleaf-word.js",
+      "items": {
+        "readWord": "readWord"
+      }
+    },
+    {
+      "source": "./moonstem-pdf.js",
+      "items": {
+        "loadPdf": "loadPdf"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [
+    "terser",
+    "./vite.config.js",
+    "node:vm"
+  ],
+  "workers": [],
+  "dynamic": true,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

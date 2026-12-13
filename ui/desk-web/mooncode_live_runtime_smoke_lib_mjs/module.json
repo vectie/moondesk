@@ -1,0 +1,52 @@
+{
+  "name": "mooncode_live_runtime_smoke_lib_mjs",
+  "path": "scripts/mooncode_live_runtime_smoke_lib.mjs",
+  "imports": [
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:child_process",
+      "items": {
+        "spawn": "spawn"
+      }
+    }
+  ],
+  "exports": [
+    "repoRoot",
+    "workspaceRoot",
+    "moonBin",
+    "moonclawBin",
+    "moonclawRoot",
+    "uiDist",
+    "host",
+    "suiteRoot",
+    "assert",
+    "acceptedCommandId",
+    "sleep",
+    "suitePath",
+    "logPath",
+    "processStillRunning",
+    "waitFor",
+    "requestJson",
+    "fetchCanonicalSession",
+    "startMoonClaw",
+    "startMoondesk",
+    "cleanupProcesses"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

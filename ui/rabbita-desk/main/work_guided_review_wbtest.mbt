@@ -1,19 +1,78 @@
 ///|
-extern "js" fn guided_desk_before(
-  html : String,
-  left : String,
-  right : String,
-) -> Bool =
-  #| (html, left, right) => html.indexOf(left) >= 0 && html.indexOf(right) > html.indexOf(left)
+fn guided_desk_before(html : String, left : String, right : String) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_html : @bridge.V, v_left : @bridge.V, v_right : @bridge.V) => {
+      @bridge.and_then(
+        @bridge.value(
+          @bridge.compare(
+            @bridge.call(v_html, "indexOf", [v_left]),
+            @bridge.value(0),
+            ">=",
+          ),
+        ),
+        () => {
+          @bridge.value(
+            @bridge.compare(
+              @bridge.call(v_html, "indexOf", [v_right]),
+              @bridge.call(v_html, "indexOf", [v_left]),
+              ">",
+            ),
+          )
+        },
+      )
+    }),
+    [@bridge.value(html), @bridge.value(left), @bridge.value(right)],
+  ).cast()
+}
 
 ///|
-extern "js" fn guided_desk_visible(html : String, text : String) -> Bool =
-  #| (html, text) => {
-  #|   const end = html.indexOf(text); if (end < 0) return false;
-  #|   let depth = 0;
-  #|   for (const tag of html.slice(0, end).match(/<\/?details\b[^>]*>/g) || []) depth += tag.startsWith('</') ? -1 : 1;
-  #|   return depth === 0;
-  #| }
+fn guided_desk_visible(html : String, text : String) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_html : @bridge.V, v_text : @bridge.V) => {
+      let v_end : @bridge.V = @bridge.call(v_html, "indexOf", [v_text])
+      if @bridge.truth(
+          @bridge.value(@bridge.compare(v_end, @bridge.value(0), "<")),
+        ) {
+        return @bridge.value(false)
+      }
+      let mut v_depth : @bridge.V = @bridge.value(0)
+      for
+        item_98 in @bridge.entries(
+          @bridge.alternative(
+            @bridge.call(
+              @bridge.call(v_html, "slice", [@bridge.value(0), v_end]),
+              "match",
+              [
+                @bridge.construct(@bridge.global("RegExp"), [
+                  @bridge.value("<\\/?details\\b[^>]*>"),
+                  @bridge.value("g"),
+                ]),
+              ],
+            ),
+            () => @bridge.list([]),
+          ),
+        ) {
+        let v_tag : @bridge.V = item_98
+        ({
+          v_depth = @bridge.add(
+            v_depth,
+            if @bridge.truth(
+                @bridge.call(v_tag, "startsWith", [@bridge.value("</")]),
+              ) {
+              @bridge.value(-@bridge.number(@bridge.value(1)))
+            } else {
+              @bridge.value(1)
+            },
+          )
+          v_depth
+        })
+        |> ignore
+      }
+      return @bridge.value(@bridge.equal(v_depth, @bridge.value(0)))
+    }),
+    [@bridge.value(html), @bridge.value(text)],
+  ).cast()
+}
 
 ///|
 fn guided_desk_markup(model : Model) -> String {

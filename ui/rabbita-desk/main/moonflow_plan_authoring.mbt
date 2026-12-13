@@ -51,12 +51,82 @@ fn moonflow_plan_storage_key(workspace_id : String, source : Json) -> String {
 }
 
 ///|
-extern "js" fn moonflow_plan_save_matching(
+fn moonflow_plan_save_matching(
   key : String,
   expected : String,
   next : String,
-) -> Bool =
-  #| (key, expected, next) => { try { const s=globalThis.localStorage;if(!s || next.length>655360 || key.length>655360)return false;const old=s.getItem(key);if(old!==next && (old===null?'missing':old)!==expected)return false;s.setItem(key,next);return s.getItem(key)===next; }catch(_){return false;} }
+) -> Bool {
+  @bridge.invoke(
+    @bridge.value((
+      v_key : @bridge.V,
+      v_expected : @bridge.V,
+      v_next : @bridge.V,
+    ) => {
+      match
+        @bridge.attempt(() => {
+          let v_s : @bridge.V = @bridge.get(
+            @bridge.global("globalThis"),
+            "localStorage",
+          )
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.alternative(@bridge.value(!@bridge.truth(v_s)), () => {
+                  @bridge.value(
+                    @bridge.compare(
+                      @bridge.get(v_next, "length"),
+                      @bridge.value(655360),
+                      ">",
+                    ),
+                  )
+                }),
+                () => {
+                  @bridge.value(
+                    @bridge.compare(
+                      @bridge.get(v_key, "length"),
+                      @bridge.value(655360),
+                      ">",
+                    ),
+                  )
+                },
+              ),
+            ) {
+            return Some(@bridge.value(false))
+          }
+          let v_old : @bridge.V = @bridge.call(v_s, "getItem", [v_key])
+          if @bridge.truth(
+              @bridge.and_then(@bridge.value(!@bridge.equal(v_old, v_next)), () => {
+                @bridge.value(
+                  !@bridge.equal(
+                    if @bridge.truth(
+                        @bridge.value(@bridge.equal(v_old, @bridge.null_value)),
+                      ) {
+                      @bridge.value("missing")
+                    } else {
+                      v_old
+                    },
+                    v_expected,
+                  ),
+                )
+              }),
+            ) {
+            return Some(@bridge.value(false))
+          }
+          @bridge.call(v_s, "setItem", [v_key, v_next]) |> ignore
+          return Some(
+            @bridge.value(
+              @bridge.equal(@bridge.call(v_s, "getItem", [v_key]), v_next),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value(false)
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(key), @bridge.value(expected), @bridge.value(next)],
+  ).cast()
+}
 
 ///|
 fn moonflow_plan_reopen(

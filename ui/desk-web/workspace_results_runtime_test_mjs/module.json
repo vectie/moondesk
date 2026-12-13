@@ -1,0 +1,82 @@
+{
+  "name": "workspace_results_runtime_test_mjs",
+  "path": "ui/rabbita-desk/workspace-results-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./work-results.js",
+      "items": {
+        "hasConversation": "hasConversation"
+      }
+    },
+    {
+      "source": "./workspace-results-runtime.js",
+      "items": {
+        "resultTimestamp": "resultTimestamp",
+        "resultBundles": "resultBundles",
+        "filterResultBundles": "filterResultBundles"
+      }
+    },
+    {
+      "source": "./mooncode-calendar-runtime.js",
+      "items": {
+        "localDateTime": "localDateTime",
+        "zonedInputSeconds": "zonedInputSeconds",
+        "scheduleOccurrences": "scheduleOccurrences",
+        "scheduleDraftPayload": "scheduleDraftPayload"
+      }
+    },
+    {
+      "source": "./workspace-room-runtime.js",
+      "items": {
+        "roomMessages": "roomMessages",
+        "reactionCounts": "reactionCounts"
+      }
+    },
+    {
+      "source": "./document-editing-runtime.js",
+      "items": {
+        "formatMarkdownSelection": "formatMarkdownSelection"
+      }
+    },
+    {
+      "source": "./workspace-artifact-export.js",
+      "items": {
+        "standaloneArtifactHtml": "standaloneArtifactHtml"
+      }
+    },
+    {
+      "source": "./book-calendar-runtime.js",
+      "items": {
+        "calendarEventIcs": "calendarEventIcs",
+        "bookCalendarOccurrences": "bookCalendarOccurrences"
+      }
+    },
+    {
+      "source": "./document-table-runtime.js",
+      "items": {
+        "cellCoordinates": "cellCoordinates",
+        "sheetProjection": "sheetProjection",
+        "sheetCsv": "sheetCsv"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

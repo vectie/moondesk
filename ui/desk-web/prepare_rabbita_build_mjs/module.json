@@ -1,0 +1,25 @@
+{
+  "name": "prepare_rabbita_build_mjs",
+  "path": "ui/rabbita-desk/prepare-rabbita-build.mjs",
+  "imports": [
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

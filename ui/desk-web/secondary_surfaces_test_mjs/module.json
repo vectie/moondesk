@@ -1,0 +1,72 @@
+{
+  "name": "secondary_surfaces_test_mjs",
+  "path": "ui/rabbita-desk/secondary-surfaces.test.mjs",
+  "imports": [
+    {
+      "source": "./test-realms.mjs",
+      "items": {
+        "instantiate": "instantiate"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./mooncode-calendar-runtime.js",
+      "items": {
+        "localDateTime": "localDateTime",
+        "zonedInputSeconds": "zonedInputSeconds",
+        "scheduleOccurrences": "scheduleOccurrences"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup",
+        "setIconButton": "setIconButton"
+      }
+    },
+    {
+      "source": "./mooncode-knowledge-runtime.js",
+      "items": {
+        "renderKnowledge": "renderKnowledge",
+        "syncKnowledgeActions": "syncKnowledgeActions",
+        "captureKnowledgeDraft": "captureKnowledgeDraft"
+      }
+    },
+    {
+      "source": "./mooncode-setup-runtime.js",
+      "items": {
+        "syncSetupActions": "syncSetupActions"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

@@ -1,0 +1,22 @@
+{
+  "name": "specialist_task_refinement_js",
+  "path": "ui/rabbita-desk/specialist-task-refinement.js",
+  "imports": [
+    {
+      "source": "./specialist-task-files.js",
+      "items": {
+        "withTaskFiles": "withTaskFiles"
+      }
+    }
+  ],
+  "exports": [
+    "beginTaskRefinement",
+    "refinedTaskBrief"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

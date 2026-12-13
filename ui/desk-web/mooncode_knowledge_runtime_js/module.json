@@ -1,0 +1,18 @@
+{
+  "name": "mooncode_knowledge_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-knowledge-runtime.js",
+  "imports": [],
+  "exports": [
+    "renderKnowledgeEmbeddingSettings",
+    "captureKnowledgeDraft",
+    "renderKnowledge",
+    "syncKnowledgeActions",
+    "knowledgeAction"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

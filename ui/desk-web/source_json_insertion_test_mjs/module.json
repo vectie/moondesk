@@ -1,0 +1,32 @@
+{
+  "name": "source_json_insertion_test_mjs",
+  "path": "ui/rabbita-desk/source-json-insertion.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./source-json-insertion.js",
+      "items": {
+        "prepareJsonInsertion": "prepareJsonInsertion",
+        "applyJsonInsertion": "applyJsonInsertion"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

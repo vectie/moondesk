@@ -70,12 +70,66 @@ fn continuation_desk_response(operation : Json, record : Json) -> Json {
 }
 
 ///|
-extern "js" fn continuation_desk_storage_setup() -> @js.Value =
-  #| () => { const previous = globalThis.localStorage; const data = new Map(); globalThis.localStorage = {getItem:key=>data.get(key)||null,setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)}; return previous; }
+fn continuation_desk_storage_setup() -> @js.Value {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_previous : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "localStorage",
+      )
+      let v_data : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "localStorage",
+        @bridge.object([
+          (
+            "getItem",
+            @bridge.value((v_key : @bridge.V) => {
+              @bridge.alternative(@bridge.call(v_data, "get", [v_key]), () => {
+                @bridge.null_value
+              })
+            }),
+          ),
+          (
+            "setItem",
+            @bridge.value((v_key : @bridge.V, v_value : @bridge.V) => {
+              @bridge.call(v_data, "set", [v_key, v_value])
+            }),
+          ),
+          (
+            "removeItem",
+            @bridge.value((v_key : @bridge.V) => {
+              @bridge.call(v_data, "delete", [v_key])
+            }),
+          ),
+        ]),
+      )
+      |> ignore
+      return v_previous
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn continuation_desk_storage_cleanup(previous : @js.Value) =
-  #| previous => { if (previous === undefined) delete globalThis.localStorage; else globalThis.localStorage = previous; }
+fn continuation_desk_storage_cleanup(previous : @js.Value) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_previous : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_previous, @bridge.missing)),
+          ) {
+          @bridge.remove(@bridge.global("globalThis"), "localStorage") |> ignore
+        } else {
+          @bridge.put(@bridge.global("globalThis"), "localStorage", v_previous)
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(previous)],
+    ),
+  )
+}
 
 ///|
 test "fresh followup has immutable exact instruction lineage and no copied executable state" {

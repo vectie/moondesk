@@ -1,0 +1,51 @@
+{
+  "name": "specialist_builder_dom_test_mjs",
+  "path": "ui/rabbita-desk/specialist-builder-dom.test.mjs",
+  "imports": [
+    {
+      "source": "./vite.config.js",
+      "items": {
+        "config": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "./specialist-builder.js",
+      "items": {
+        "mountSpecialistBuilder": "mountSpecialistBuilder",
+        "specialistStorageKeyFor": "specialistStorageKeyFor"
+      }
+    },
+    {
+      "source": "./specialist-composition.js",
+      "items": {
+        "compositionContract": "compositionContract",
+        "compositionSelections": "compositionSelections"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

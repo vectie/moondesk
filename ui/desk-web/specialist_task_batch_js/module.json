@@ -1,0 +1,39 @@
+{
+  "name": "specialist_task_batch_js",
+  "path": "ui/rabbita-desk/specialist-task-batch.js",
+  "imports": [
+    {
+      "source": "./specialist-portable.js",
+      "items": {
+        "exportCreator": "exportCreator",
+        "parseCreator": "parseCreator",
+        "portableContract": "portableContract"
+      }
+    },
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv",
+        "inspectTaskCsv": "inspectTaskCsv"
+      }
+    },
+    {
+      "source": "./specialist-task-form.js",
+      "items": {
+        "taskInputKeys": "taskInputKeys"
+      }
+    }
+  ],
+  "exports": [
+    "taskBatchContract",
+    "taskBatchByteLimit",
+    "parseTaskBatch",
+    "exportTaskBatch"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

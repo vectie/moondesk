@@ -1,0 +1,32 @@
+{
+  "name": "mooncode_suggestions_model_test_mjs",
+  "path": "ui/rabbita-desk/mooncode-suggestions-model.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./mooncode-suggestions-model.js",
+      "items": {
+        "conversationSuggestions": "conversationSuggestions",
+        "suggestionSignature": "suggestionSignature"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

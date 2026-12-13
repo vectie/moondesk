@@ -417,22 +417,99 @@ fn mooncode_context_title(model : Model, session : MoonCodeSession?) -> String {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_mooncode_relative_time(value : String) -> String =
-  #| (value) => {
-  #|   const timestamp = Date.parse(value);
-  #|   if (!Number.isFinite(timestamp)) return "Ready";
-  #|   const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
-  #|   if (seconds < 60) return "now";
-  #|   const minutes = Math.floor(seconds / 60);
-  #|   if (minutes < 60) return `${minutes}m`;
-  #|   const hours = Math.floor(minutes / 60);
-  #|   if (hours < 24) return `${hours}h`;
-  #|   const days = Math.floor(hours / 24);
-  #|   if (days < 7) return `${days}d`;
-  #|   const weeks = Math.floor(days / 7);
-  #|   if (weeks < 5) return `${weeks}w`;
-  #|   return `${Math.floor(days / 30)}mo`;
-  #| }
+fn browser_mooncode_relative_time(value : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_value : @bridge.V) => {
+      let v_timestamp : @bridge.V = @bridge.call(
+        @bridge.global("Date"),
+        "parse",
+        [v_value],
+      )
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.call(@bridge.global("Number"), "isFinite", [v_timestamp]),
+            ),
+          ),
+        ) {
+        return @bridge.value("Ready")
+      }
+      let v_seconds : @bridge.V = @bridge.call(@bridge.global("Math"), "max", [
+        @bridge.value(0),
+        @bridge.call(@bridge.global("Math"), "floor", [
+          @bridge.value(
+            @bridge.number(
+              @bridge.value(
+                @bridge.number(@bridge.call(@bridge.global("Date"), "now", [])) -
+                @bridge.number(v_timestamp),
+              ),
+            ) /
+            @bridge.number(@bridge.value(1000)),
+          ),
+        ]),
+      ])
+      if @bridge.truth(
+          @bridge.value(@bridge.compare(v_seconds, @bridge.value(60), "<")),
+        ) {
+        return @bridge.value("now")
+      }
+      let v_minutes : @bridge.V = @bridge.call(
+        @bridge.global("Math"),
+        "floor",
+        [
+          @bridge.value(
+            @bridge.number(v_seconds) / @bridge.number(@bridge.value(60)),
+          ),
+        ],
+      )
+      if @bridge.truth(
+          @bridge.value(@bridge.compare(v_minutes, @bridge.value(60), "<")),
+        ) {
+        return @bridge.value("" + @bridge.text(v_minutes) + "m")
+      }
+      let v_hours : @bridge.V = @bridge.call(@bridge.global("Math"), "floor", [
+        @bridge.value(
+          @bridge.number(v_minutes) / @bridge.number(@bridge.value(60)),
+        ),
+      ])
+      if @bridge.truth(
+          @bridge.value(@bridge.compare(v_hours, @bridge.value(24), "<")),
+        ) {
+        return @bridge.value("" + @bridge.text(v_hours) + "h")
+      }
+      let v_days : @bridge.V = @bridge.call(@bridge.global("Math"), "floor", [
+        @bridge.value(
+          @bridge.number(v_hours) / @bridge.number(@bridge.value(24)),
+        ),
+      ])
+      if @bridge.truth(
+          @bridge.value(@bridge.compare(v_days, @bridge.value(7), "<")),
+        ) {
+        return @bridge.value("" + @bridge.text(v_days) + "d")
+      }
+      let v_weeks : @bridge.V = @bridge.call(@bridge.global("Math"), "floor", [
+        @bridge.value(@bridge.number(v_days) / @bridge.number(@bridge.value(7))),
+      ])
+      if @bridge.truth(
+          @bridge.value(@bridge.compare(v_weeks, @bridge.value(5), "<")),
+        ) {
+        return @bridge.value("" + @bridge.text(v_weeks) + "w")
+      }
+      return @bridge.value(
+        "" +
+        @bridge.text(
+          @bridge.call(@bridge.global("Math"), "floor", [
+            @bridge.value(
+              @bridge.number(v_days) / @bridge.number(@bridge.value(30)),
+            ),
+          ]),
+        ) +
+        "mo",
+      )
+    }),
+    [@bridge.value(value)],
+  ).cast()
+}
 
 ///|
 fn mooncode_center_class(model : Model) -> String {

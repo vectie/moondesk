@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/desk-browser-smoke/page"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn dispatch(@js.Value, @js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,46 @@
+{
+  "name": "specialist_task_explorer_test_mjs",
+  "path": "ui/rabbita-desk/specialist-task-explorer.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./specialist-task-explorer.js",
+      "items": {
+        "defaultTaskExploration": "defaultTaskExploration",
+        "validateTaskExploration": "validateTaskExploration",
+        "exploreTaskRows": "exploreTaskRows"
+      }
+    },
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv",
+        "inspectTaskCsv": "inspectTaskCsv"
+      }
+    },
+    {
+      "source": "./specialist-task-results.js",
+      "items": {
+        "captureTaskObservation": "captureTaskObservation"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

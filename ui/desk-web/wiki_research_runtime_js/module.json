@@ -1,0 +1,22 @@
+{
+  "name": "wiki_research_runtime_js",
+  "path": "ui/rabbita-desk/wiki-research-runtime.js",
+  "imports": [
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText",
+        "uiLocale": "uiLocale"
+      }
+    }
+  ],
+  "exports": [
+    "renderResearchTab"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

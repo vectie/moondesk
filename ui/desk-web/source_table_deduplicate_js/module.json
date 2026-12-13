@@ -1,0 +1,22 @@
+{
+  "name": "source_table_deduplicate_js",
+  "path": "ui/rabbita-desk/source-table-deduplicate.js",
+  "imports": [
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv"
+      }
+    }
+  ],
+  "exports": [
+    "prepareDuplicateKeys",
+    "applyDuplicateKeys"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -259,14 +259,22 @@ fn living_artifact_apply_command(
 
 ///|
 fn living_artifact_shell(artifact_id : String) -> String {
-  let id = ToJson::to_json(artifact_id).stringify()
+  let id = ToJson::to_json(artifact_id)
+    .stringify()
+    .replace_all(old="<", new="\\u003c")
+    .replace_all(old=">", new="\\u003e")
+    .replace_all(old="&", new="\\u0026")
+  let runtime = desk_living_source.replace_all(
+    old="\"__MOONDESK_ARTIFACT_ID__\"",
+    new=id,
+  )
   let shell =
     $|<!doctype html>
     $|<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     $|<title>Living artifact</title><style>
     $|:root{font-family:Inter,system-ui,sans-serif;color:#24364a;background:#f5f7fa}*{box-sizing:border-box}body{margin:0;padding:28px}main{max-width:900px;margin:auto}.eyebrow{color:#64748b;font-size:11px;font-weight:800;text-transform:uppercase}h1{margin:5px 0 4px;font-size:28px}p{color:#64748b}.toolbar,form,.item{display:flex;gap:8px;align-items:center}.toolbar{justify-content:space-between;margin:20px 0}form{margin:16px 0}input{min-height:38px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}form input:first-child{flex:1}button{min-height:38px;padding:8px 12px;border:0;border-radius:8px;background:#315f91;color:#fff;cursor:pointer}.items{display:grid;gap:8px}.item{padding:12px;border:1px solid #dbe3ec;border-radius:10px;background:#fff}.item.done{opacity:.6}.item label{min-width:0;flex:1}.item strong{display:block}.item small{color:#7b8795}.item .value{width:min(280px,38vw)}.empty{padding:28px;border:1px dashed #cbd5e1;border-radius:10px;text-align:center}.status{font-size:12px;color:#64748b}@media(max-width:650px){body{padding:16px}.item,form{align-items:stretch;flex-direction:column}.item .value{width:100%}}
     $|</style></head><body><main><div class="eyebrow" id="kind">Living artifact</div><h1 id="title">Loading…</h1><p id="purpose"></p><div class="toolbar"><span class="status" id="status">Connecting to MoonDesk…</span><span class="status" id="count"></span></div><form id="add"><input name="label" required maxlength="500" placeholder="Add an item"><input name="value" maxlength="4000" placeholder="Value or note"><button>Add</button></form><div class="items" id="items"></div></main><script>
-    $|const artifactId=\{id};const contract='moondesk.living-artifact-message.v1';let state=null;const send=(type,detail={})=>parent.postMessage({contract,type,artifact_id:artifactId,...detail},'*');const esc=value=>String(value??'');function render(){if(!state)return;document.title=state.title;document.querySelector('#kind').textContent=String(state.kind||'living artifact').replace('-', ' ');document.querySelector('#title').textContent=state.title;document.querySelector('#purpose').textContent=state.purpose||'';document.querySelector('#status').textContent='Saved in this MoonBook';const items=Array.isArray(state.items)?state.items:[];document.querySelector('#count').textContent=`${items.length} item${items.length===1?'':'s'}`;const root=document.querySelector('#items');root.replaceChildren();if(!items.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Add the first item to make this artifact useful.';root.append(empty);return}for(const item of items){const row=document.createElement('div');row.className=`item${item.done?' done':''}`;const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=Boolean(item.done);toggle.addEventListener('change',()=>send('command',{command:'toggle-item',item_id:item.id}));const label=document.createElement('label');const strong=document.createElement('strong');strong.textContent=esc(item.label);const source=document.createElement('small');source.textContent=item.source?`Source: ${esc(item.source)}`:'';label.append(strong,source);const value=document.createElement('input');value.className='value';value.value=esc(item.value);value.placeholder='Value or note';value.maxLength=4000;value.addEventListener('change',()=>send('command',{command:'set-value',item_id:item.id,value:value.value}));row.append(toggle,label,value);root.append(row)}}window.addEventListener('message',event=>{const value=event.data||{};if(value.contract!=='moondesk.living-artifact-host.v1'||value.artifact_id!==artifactId)return;state=value.artifact;render()});document.querySelector('#add').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);send('command',{command:'add-item',label:data.get('label'),value:data.get('value')});event.currentTarget.reset()});send('ready');
+    $|\{runtime}
     $|</script></body></html>
   shell
 }

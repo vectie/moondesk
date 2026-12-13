@@ -1,0 +1,12 @@
+{
+  "name": "bakeoff_gallery_js",
+  "path": "docs/design/moonflow-skill-bakeoff-20261208/gallery.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

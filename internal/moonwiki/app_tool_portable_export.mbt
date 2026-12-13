@@ -160,7 +160,7 @@ async fn export_app_tool_portable_bundle(
     "api_dependency_warnings": json_from_string_array(api_dependency_warnings),
     "standalone_runtime": "served-static-bundle",
     "served_url_hint": "http://127.0.0.1:8765/index.html",
-    "run_hint": "cd portable/app-tool && python3 ./serve.py",
+    "run_hint": "cd portable/app-tool && moon run serve.mbtx",
     "operatable_without_moondesk_api": standalone_launchable,
     "standalone_launchable": standalone_launchable,
     "auto_open_allowed": standalone_launchable,

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(mktemp -d "${TMPDIR:-/tmp}/moondesk-desk-smoke.XXXXXX")"
-NORMALIZED_ROOT="$(python3 -c 'import os, sys; print(os.path.normpath(sys.argv[1]))' "${ROOT}")"
+NORMALIZED_ROOT="$(moon run scripts/desk_smoke_fixture.mbtx -- normalize "${ROOT}")"
 PORT="${PORT:-$((4300 + RANDOM % 1000))}"
 SOURCE_PORT="${SOURCE_PORT:-$((6500 + RANDOM % 1000))}"
 HOST="127.0.0.1"
@@ -28,8 +28,8 @@ UPLOAD_ARCHIVE_SOURCE="${ROOT}/external-upload-archive-source"
 UPLOAD_ARCHIVE_PATH="${ROOT}/external-upload-archive-source.zip"
 SOURCE_ROOT="${ROOT}/source-checkout"
 DEDICATED_ROOT="${ROOT}/dedicated-workspace"
-NORMALIZED_SOURCE_ROOT="$(python3 -c 'import os, sys; print(os.path.normpath(sys.argv[1]))' "${SOURCE_ROOT}")"
-NORMALIZED_DEDICATED_ROOT="$(python3 -c 'import os, sys; print(os.path.normpath(sys.argv[1]))' "${DEDICATED_ROOT}")"
+NORMALIZED_SOURCE_ROOT="$(moon run scripts/desk_smoke_fixture.mbtx -- normalize "${SOURCE_ROOT}")"
+NORMALIZED_DEDICATED_ROOT="$(moon run scripts/desk_smoke_fixture.mbtx -- normalize "${DEDICATED_ROOT}")"
 LOG="${ROOT}/server.log"
 SOURCE_LOG="${ROOT}/source-root-server.log"
 PID=""
@@ -105,23 +105,11 @@ printf '# Archived Desk Smoke\n\nimported from zip\n' >"${ARCHIVE_SOURCE}/wiki/i
 printf 'archive evidence\n' >"${ARCHIVE_SOURCE}/raw/evidence.txt"
 printf 'skip dependency cache\n' >"${ARCHIVE_SOURCE}/node_modules/cache/file.txt"
 printf 'skip mac metadata\n' >"${ARCHIVE_SOURCE}/__MACOSX/._book.json"
-python3 -c 'import pathlib, sys, zipfile
-source = pathlib.Path(sys.argv[1])
-archive_path = pathlib.Path(sys.argv[2])
-with zipfile.ZipFile(archive_path, "w") as archive:
-    for path in sorted(source.rglob("*")):
-        archive.write(path, pathlib.Path(source.name) / path.relative_to(source))
-' "${ARCHIVE_SOURCE}" "${ARCHIVE_PATH}"
+moon run scripts/desk_smoke_fixture.mbtx -- zip "${ARCHIVE_SOURCE}" "${ARCHIVE_PATH}"
 printf '{"id":"uploaded-desk-smoke","name":"Uploaded Desk Smoke"}\n' >"${UPLOAD_ARCHIVE_SOURCE}/book.json"
 printf '# Uploaded Desk Smoke\n\nimported from picked archive\n' >"${UPLOAD_ARCHIVE_SOURCE}/wiki/index.md"
 printf 'uploaded archive evidence\n' >"${UPLOAD_ARCHIVE_SOURCE}/raw/evidence.txt"
-python3 -c 'import pathlib, sys, zipfile
-source = pathlib.Path(sys.argv[1])
-archive_path = pathlib.Path(sys.argv[2])
-with zipfile.ZipFile(archive_path, "w") as archive:
-    for path in sorted(source.rglob("*")):
-        archive.write(path, pathlib.Path(source.name) / path.relative_to(source))
-' "${UPLOAD_ARCHIVE_SOURCE}" "${UPLOAD_ARCHIVE_PATH}"
+moon run scripts/desk_smoke_fixture.mbtx -- zip "${UPLOAD_ARCHIVE_SOURCE}" "${UPLOAD_ARCHIVE_PATH}"
 printf '# Desk Smoke\n\nhello explorer\n' >"${BOOK_ROOT}/wiki/index.md"
 printf 'alpha note\n' >"${BOOK_ROOT}/wiki/notes/alpha.md"
 printf 'evidence smoke\n' >"${BOOK_ROOT}/raw/nested/evidence.txt"
@@ -170,7 +158,7 @@ if [[ ! -e "${DEDICATED_ROOT}/.moonsuite" || ! -e "${DEDICATED_ROOT}/books" ]]; 
   echo "dedicated MoonSuite root was not prepared" >&2
   exit 1
 fi
-source_created_book="$(curl -fsS -H 'content-type: application/json' --data '{"name":"Source Selected Book","book_id":"source-selected-book"}' "${SOURCE_BASE}/api/workspaces")"
+source_created_book="$(curl -fsS -H "Origin: ${SOURCE_BASE}" -H 'content-type: application/json' --data '{"name":"Source Selected Book","book_id":"source-selected-book"}' "${SOURCE_BASE}/api/workspaces")"
 if [[ "${source_created_book}" != *'"book_id": "source-selected-book"'* ]]; then
   echo "source-root launch did not create selected-root MoonBook" >&2
   echo "${source_created_book}" >&2
@@ -226,7 +214,7 @@ post_json() {
   local body="${ROOT}/response.body"
   local status
   status="$(curl -sS -o "${body}" -w "%{http_code}" \
-    -H 'content-type: application/json' \
+    -H "Origin: ${BASE}" -H 'content-type: application/json' \
     --data "${json}" \
     "${url}")"
   if [[ "${status}" != "${expected}" ]]; then
@@ -329,14 +317,7 @@ fi
 workspaces_after_archive="$(request 200 "${BASE}/api/workspaces")"
 assert_contains "${workspaces_after_archive}" "book-archived-desk-smoke"
 
-upload_archive_payload="$(python3 -c 'import base64, json, pathlib, sys
-data = base64.b64encode(pathlib.Path(sys.argv[1]).read_bytes()).decode()
-print(json.dumps({
-    "filename": "uploaded-desk-smoke.zip",
-    "content_type": "application/zip",
-    "data_url": "data:application/zip;base64," + data,
-}))
-' "${UPLOAD_ARCHIVE_PATH}")"
+upload_archive_payload="$(moon run scripts/desk_smoke_fixture.mbtx -- archive "${UPLOAD_ARCHIVE_PATH}")"
 uploaded_book="$(post_json 200 "${BASE}/api/workspaces/import" "${upload_archive_payload}")"
 assert_contains "${uploaded_book}" '"book_id": "uploaded-desk-smoke"'
 assert_contains "${uploaded_book}" '"path": "wiki/index.md"'
@@ -347,36 +328,7 @@ fi
 workspaces_after_uploaded_archive="$(request 200 "${BASE}/api/workspaces")"
 assert_contains "${workspaces_after_uploaded_archive}" "book-uploaded-desk-smoke"
 
-uploaded_folder_payload="$(python3 -c 'import json
-print(json.dumps({
-    "files": [
-        {
-            "filename": "book.json",
-            "relative_path": "Uploaded Folder Desk/book.json",
-            "content": "{\"id\":\"uploaded-folder-desk\",\"name\":\"Uploaded Folder Desk\"}\n",
-            "content_type": "application/json",
-        },
-        {
-            "filename": "index.md",
-            "relative_path": "Uploaded Folder Desk/wiki/index.md",
-            "content": "# Uploaded Folder Desk\n\nimported from folder picker\n",
-            "content_type": "text/markdown",
-        },
-        {
-            "filename": "evidence.txt",
-            "relative_path": "Uploaded Folder Desk/raw/evidence.txt",
-            "content": "uploaded folder evidence\n",
-            "content_type": "text/plain",
-        },
-        {
-            "filename": "config",
-            "relative_path": "Uploaded Folder Desk/.git/config",
-            "content": "skip\n",
-            "content_type": "text/plain",
-        },
-    ]
-}))
-')"
+uploaded_folder_payload="$(moon run scripts/desk_smoke_fixture.mbtx -- folder)"
 uploaded_folder_book="$(post_json 200 "${BASE}/api/workspaces/import" "${uploaded_folder_payload}")"
 assert_contains "${uploaded_folder_book}" '"book_id": "uploaded-folder-desk"'
 if [[ "$(cat "${ROOT}/books/uploaded-folder-desk/raw/evidence.txt")" != "uploaded folder evidence" ]]; then
@@ -501,7 +453,7 @@ generated_import_error="$(post_json 400 "${BASE}/api/workspaces/${WORKSPACE_ID}/
 assert_contains "${generated_import_error}" "Desk cannot import into generated or system paths"
 trashed_note_entry="$(post_json 200 "${BASE}/api/workspaces/${WORKSPACE_ID}/trash" '{"path":"wiki/smoke-archive/renamed-daily.md"}')"
 assert_contains "${trashed_note_entry}" '"path": "wiki/smoke-archive/renamed-daily.md"'
-trash_path="$(printf '%s' "${trashed_note_entry}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["trash_path"])')"
+trash_path="$(moon run scripts/desk_smoke_fixture.mbtx -- trash-path "${trashed_note_entry}")"
 trash_absolute="${ROOT}/${trash_path}"
 nested_book_trash_absolute="${BOOK_ROOT}/${trash_path}"
 if [[ ! "${trash_path}" == .moonsuite/products/moondesk/trash/files/* ]]; then

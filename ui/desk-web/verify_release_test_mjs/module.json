@@ -1,0 +1,72 @@
+{
+  "name": "verify_release_test_mjs",
+  "path": "scripts/verify_release.test.mjs",
+  "imports": [
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "mkdtemp": "mkdtemp",
+        "mkdir": "mkdir",
+        "readFile": "readFile",
+        "rm": "rm",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "node:os",
+      "items": {
+        "tmpdir": "tmpdir"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    },
+    {
+      "source": "node:child_process",
+      "items": {
+        "spawnSync": "spawnSync"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./verify_release.mjs",
+      "items": {
+        "verifyRelease": "verifyRelease",
+        "writeReleaseChecksums": "writeReleaseChecksums"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

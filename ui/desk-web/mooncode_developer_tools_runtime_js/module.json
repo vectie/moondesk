@@ -1,0 +1,32 @@
+{
+  "name": "mooncode_developer_tools_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-developer-tools-runtime.js",
+  "imports": [
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup"
+      }
+    }
+  ],
+  "exports": [
+    "normalizeDeveloperBrowserUrl",
+    "moonCodeCommandRequest",
+    "moonCodeToolStateOpens",
+    "composerSettingsSummary",
+    "installComposerControls",
+    "installMoonCodeDeveloperTools"
+  ],
+  "deferred": [
+    "./mooncode-compare-runtime.js",
+    "./mooncode-terminal-evidence-runtime.js",
+    "./mooncode-terminal-runtime.js",
+    "./mooncode-browser-evidence-runtime.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}

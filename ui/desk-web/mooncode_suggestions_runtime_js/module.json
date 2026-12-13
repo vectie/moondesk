@@ -1,0 +1,38 @@
+{
+  "name": "mooncode_suggestions_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-suggestions-runtime.js",
+  "imports": [
+    {
+      "source": "./mooncode-suggestions-model.js",
+      "items": {
+        "conversationSuggestions": "conversationSuggestions",
+        "suggestionSignature": "suggestionSignature"
+      }
+    },
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "setIconButton": "setIconButton"
+      }
+    },
+    {
+      "source": "./styles/mooncode-suggestions.css",
+      "items": {}
+    }
+  ],
+  "exports": [
+    "installMoonCodeSuggestions"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

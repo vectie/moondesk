@@ -1,0 +1,63 @@
+{
+  "name": "benchmark_moonclaw_moongate_route_mjs",
+  "path": "scripts/benchmark_moonclaw_moongate_route.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "mkdtempSync": "mkdtempSync",
+        "mkdirSync": "mkdirSync",
+        "writeFileSync": "writeFileSync",
+        "readFileSync": "readFileSync",
+        "rmSync": "rmSync",
+        "existsSync": "existsSync",
+        "realpathSync": "realpathSync"
+      }
+    },
+    {
+      "source": "node:http",
+      "items": {
+        "createServer": "createServer"
+      }
+    },
+    {
+      "source": "node:child_process",
+      "items": {
+        "spawn": "spawn"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "dirname": "dirname",
+        "join": "join",
+        "resolve": "resolve"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    },
+    {
+      "source": "node:perf_hooks",
+      "items": {
+        "performance": "performance"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

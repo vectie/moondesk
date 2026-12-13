@@ -1,0 +1,57 @@
+{
+  "name": "work_journey_runtime_test_mjs",
+  "path": "ui/rabbita-desk/work-journey-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./work-journey-runtime.js",
+      "items": {
+        "workPanelItems": "workPanelItems",
+        "taskDraft": "taskDraft",
+        "codingTaskPresets": "codingTaskPresets",
+        "mergeTaskThreads": "mergeTaskThreads",
+        "taskPosition": "taskPosition",
+        "taskArtifacts": "taskArtifacts",
+        "taskResultPackage": "taskResultPackage",
+        "renderTaskDraft": "renderTaskDraft"
+      }
+    },
+    {
+      "source": "./task-schedule-runtime.js",
+      "items": {
+        "taskSchedulePayload": "taskSchedulePayload",
+        "linkedScheduleResults": "linkedScheduleResults"
+      }
+    },
+    {
+      "source": "./work-journey-runtime.js",
+      "items": {
+        "installPackWorkspace": "installPackWorkspace"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

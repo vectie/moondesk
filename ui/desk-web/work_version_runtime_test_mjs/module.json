@@ -1,0 +1,52 @@
+{
+  "name": "work_version_runtime_test_mjs",
+  "path": "ui/rabbita-desk/work-version-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./work-version-runtime.js",
+      "items": {
+        "compareProof": "compareProof",
+        "columnEvidence": "columnEvidence",
+        "occurrences": "occurrences",
+        "renderVersions": "renderVersions"
+      }
+    },
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv"
+      }
+    },
+    {
+      "source": "./wiki-research-runtime.js",
+      "items": {
+        "renderResearchTab": "renderResearchTab"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

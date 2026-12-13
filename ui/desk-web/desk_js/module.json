@@ -1,0 +1,12 @@
+{
+  "name": "desk_js",
+  "path": "docs/design/work-continuity/desk.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

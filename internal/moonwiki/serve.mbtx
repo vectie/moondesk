@@ -1,0 +1,163 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/http",
+  "moonbitlang/async@0.22.11/socket",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+fn content_type(path : String) -> String {
+  let extension = path
+    .split(".")
+    .to_array()
+    .last()
+    .unwrap()
+    .to_lower()
+    .to_owned()
+  match extension {
+    "html" | "htm" => "text/html; charset=utf-8"
+    "js" | "mjs" => "text/javascript; charset=utf-8"
+    "css" => "text/css; charset=utf-8"
+    "json" | "map" => "application/json"
+    "wasm" => "application/wasm"
+    "txt" | "log" => "text/plain; charset=utf-8"
+    "xml" => "application/xml"
+    "csv" => "text/csv; charset=utf-8"
+    "md" => "text/markdown; charset=utf-8"
+    "svg" => "image/svg+xml"
+    "jpg" | "jpeg" => "image/jpeg"
+    "ico" => "image/x-icon"
+    "png" | "webp" | "gif" | "avif" => "image/" + extension
+    "woff" | "woff2" | "ttf" | "otf" => "font/" + extension
+    "wav" | "ogg" => "audio/" + extension
+    "mp3" => "audio/mpeg"
+    "mp4" | "webm" => "video/" + extension
+    "pdf" => "application/pdf"
+    "webmanifest" => "application/manifest+json"
+    "glb" => "model/gltf-binary"
+    "gltf" => "model/gltf+json"
+    _ => "application/octet-stream"
+  }
+}
+
+///|
+fn decode(component : StringView) -> String raise {
+  let bytes : Array[Byte] = []
+  let pieces = component.split("%")
+  if pieces.next() is Some(first) {
+    for b in @utf8.encode(first) {
+      bytes.push(b)
+    }
+  }
+  for part in pieces {
+    guard part.length() >= 2 &&
+      part[:2].to_owned().all(c => c is ('0'..<='9' | 'a'..<='f' | 'A'..<='F')) else {
+      fail("Invalid URL encoding")
+    }
+    bytes.push(@string.parse_int(part[:2], radix=16).to_byte())
+    for b in @utf8.encode(part[2:]) {
+      bytes.push(b)
+    }
+  }
+  @utf8.decode(Bytes::from_array(bytes))
+}
+
+///|
+async fn resolve(url : String) -> String? {
+  let raw = url.split("?").next().unwrap()
+  guard raw.has_prefix("/") else { return None }
+  let mut path = "."
+  for segment in raw.split("/") {
+    if segment == "" {
+      continue
+    }
+    let name = decode(segment) catch { _ => return None }
+    guard name != "." &&
+      name != ".." &&
+      !name.contains("/") &&
+      !name.contains("\\") &&
+      !name.contains(":") &&
+      !name.contains("\u{0}") &&
+      name != "_build" &&
+      name != ".git" &&
+      name != ".mooncakes" else {
+      return None
+    }
+    path = path + "/" + name
+    match (@fs.kind(path, follow_symlink=false) catch { _ => return None }) {
+      Regular | Directory => ()
+      _ => return None
+    }
+  }
+  if @fs.kind(path, follow_symlink=false) == Directory {
+    path = path + "/index.html"
+  }
+  guard @fs.kind(path, follow_symlink=false) == Regular else { return None }
+  Some(path)
+}
+
+///|
+async fn listen(port : Int32) -> @http.Server {
+  @http.Server::Server(
+    @socket.Addr::parse("127.0.0.1:\{port}"),
+    reuse_addr=true,
+    headers={ "Cache-Control": "no-store" },
+  )
+}
+
+///|
+async fn main {
+  guard @fs.exists("./index.html") && @fs.exists("./serve.mbtx") else {
+    fail("Run the launcher from the exported app-tool directory")
+  }
+  let port = @string.parse_int(
+    @env.get_env_var("MOONDESK_APP_TOOL_PORT").unwrap_or(
+      @env.args().get(1).unwrap_or("8765"),
+    ),
+  )
+  guard port >= 0 && port <= 65535 else { fail("Invalid local port") }
+  let server = listen(port) catch {
+    e => if port == 0 { raise e } else { listen(0) }
+  }
+  defer server.close()
+  let url = "http://127.0.0.1:\{server.addr.port()}/index.html"
+  @stdio.stdout.write(url + "\n")
+  if @env.get_env_var("MOONDESK_APP_TOOL_NO_OPEN") != Some("1") {
+    for cmd in ["open", "xdg-open", "explorer.exe"] {
+      let code = @shell.Cmd(cmd, [url], stdout=Discard, stderr=Discard).status() catch {
+        _ => continue
+      }
+      if code == 0 {
+        break
+      }
+    }
+  }
+  server.run_forever(
+    (request, _, conn) => {
+      if !(request.meth is (Get | Head)) {
+        conn.send_response(405, "Method Not Allowed", extra_headers={
+          "Allow": "GET, HEAD",
+        })
+      } else if (resolve(request.path) catch { _ => None }) is Some(path) {
+        let file = @fs.open(path, mode=ReadOnly)
+        defer file.close()
+        conn.send_response(200, "OK", extra_headers={
+          "Content-Type": content_type(path),
+        })
+        if request.meth is Get {
+          conn.write_reader(file)
+        }
+      } else {
+        conn.send_response(404, "Not Found")
+      }
+      conn.end_response()
+    },
+    allow_failure=true,
+  )
+}

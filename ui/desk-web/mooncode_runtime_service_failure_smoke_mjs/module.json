@@ -1,0 +1,38 @@
+{
+  "name": "mooncode_runtime_service_failure_smoke_mjs",
+  "path": "scripts/mooncode_runtime_service_failure_smoke.mjs",
+  "imports": [
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "./mooncode_live_runtime_smoke_lib.mjs",
+      "items": {
+        "acceptedCommandId": "acceptedCommandId",
+        "assert": "assert",
+        "cleanupProcesses": "cleanupProcesses",
+        "fetchCanonicalSession": "fetchCanonicalSession",
+        "requestJson": "requestJson",
+        "startMoondesk": "startMoondesk",
+        "suiteRoot": "suiteRoot",
+        "waitFor": "waitFor"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": false
+}

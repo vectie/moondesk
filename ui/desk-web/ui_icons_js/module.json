@@ -1,0 +1,17 @@
+{
+  "name": "ui_icons_js",
+  "path": "ui/rabbita-desk/ui-icons.js",
+  "imports": [],
+  "exports": [
+    "ICON_NAMES",
+    "iconMarkup",
+    "setIconButton",
+    "statusIconName"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

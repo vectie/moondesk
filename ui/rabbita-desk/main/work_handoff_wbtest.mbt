@@ -363,13 +363,49 @@ test "file inspection permits workspace relative context and rejects outside pat
 }
 
 ///|
-extern "js" fn handoff_install_history(query : String) -> @js.Value =
-  #| query => {
-  #|   const previous = [globalThis.location, globalThis.history];
-  #|   globalThis.location = new URL('https://desk.example/' + query);
-  #|   globalThis.history = {replaceState: (_state, _title, url) => {globalThis.location = new URL(url);}};
-  #|   return previous;
-  #| }
+fn handoff_install_history(query : String) -> @js.Value {
+  @bridge.invoke(
+    @bridge.value((v_query : @bridge.V) => {
+      let v_previous : @bridge.V = @bridge.list([
+        @bridge.get(@bridge.global("globalThis"), "location"),
+        @bridge.get(@bridge.global("globalThis"), "history"),
+      ])
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "location",
+        @bridge.construct(@bridge.global("URL"), [
+          @bridge.add(@bridge.value("https://desk.example/"), v_query),
+        ]),
+      )
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "history",
+        @bridge.object([
+          (
+            "replaceState",
+            @bridge.value((
+              _v__state : @bridge.V,
+              _v__title : @bridge.V,
+              v_url : @bridge.V,
+            ) => {
+              @bridge.put(
+                @bridge.global("globalThis"),
+                "location",
+                @bridge.construct(@bridge.global("URL"), [v_url]),
+              )
+              |> ignore
+              @bridge.missing
+            }),
+          ),
+        ]),
+      )
+      |> ignore
+      return v_previous
+    }),
+    [@bridge.value(query)],
+  ).cast()
+}
 
 ///|
 test "canonicalization effect preserves exact lineage and ignores newer navigation" {

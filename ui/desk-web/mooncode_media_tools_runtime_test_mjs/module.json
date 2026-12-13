@@ -1,0 +1,50 @@
+{
+  "name": "mooncode_media_tools_runtime_test_mjs",
+  "path": "ui/rabbita-desk/mooncode-media-tools-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "./test-realms.mjs",
+      "items": {
+        "instantiate": "instantiate"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "readFile": "readFile"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:vm",
+      "items": {
+        "vm": "default"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup",
+        "setIconButton": "setIconButton"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

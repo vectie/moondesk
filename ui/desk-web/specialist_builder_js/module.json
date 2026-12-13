@@ -1,0 +1,107 @@
+{
+  "name": "specialist_builder_js",
+  "path": "ui/rabbita-desk/specialist-builder.js",
+  "imports": [
+    {
+      "source": "./specialist-task-files.js",
+      "items": {
+        "readTaskFile": "readTaskFile",
+        "withTaskFiles": "withTaskFiles"
+      }
+    },
+    {
+      "source": "./specialist-portable.js",
+      "items": {
+        "portableByteLimit": "portableByteLimit",
+        "validImportSource": "validImportSource",
+        "exportCreator": "exportCreator",
+        "parseCreator": "parseCreator",
+        "matchingCreatorBooks": "matchingCreatorBooks",
+        "bindImportedCreator": "bindImportedCreator",
+        "downloadCreator": "downloadCreator"
+      }
+    },
+    {
+      "source": "./specialist-task-form.js",
+      "items": {
+        "taskInputKeys": "taskInputKeys",
+        "validTaskForm": "validTaskForm",
+        "fillTaskForm": "fillTaskForm"
+      }
+    },
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "taskCsvLimits": "taskCsvLimits",
+        "parseTaskCsv": "parseTaskCsv",
+        "inspectTaskCsv": "inspectTaskCsv"
+      }
+    },
+    {
+      "source": "./specialist-task-jsonl.js",
+      "items": {
+        "parseTaskJsonl": "parseTaskJsonl"
+      }
+    },
+    {
+      "source": "./specialist-task-explorer.js",
+      "items": {
+        "defaultTaskExploration": "defaultTaskExploration",
+        "taskExplorationStatuses": "taskExplorationStatuses",
+        "validateTaskExploration": "validateTaskExploration",
+        "exploreTaskRows": "exploreTaskRows"
+      }
+    },
+    {
+      "source": "./specialist-task-batch.js",
+      "items": {
+        "taskBatchByteLimit": "taskBatchByteLimit",
+        "exportTaskBatch": "exportTaskBatch",
+        "parseTaskBatch": "parseTaskBatch"
+      }
+    },
+    {
+      "source": "./specialist-task-results.js",
+      "items": {
+        "taskResultLimits": "taskResultLimits",
+        "captureTaskObservation": "captureTaskObservation",
+        "appendTaskObservation": "appendTaskObservation",
+        "sameObservedTask": "sameObservedTask",
+        "exportTaskResults": "exportTaskResults"
+      }
+    },
+    {
+      "source": "./specialist-task-refinement.js",
+      "items": {
+        "beginTaskRefinement": "beginTaskRefinement",
+        "refinedTaskBrief": "refinedTaskBrief"
+      }
+    },
+    {
+      "source": "./specialist-composition.js",
+      "items": {
+        "compositionContract": "compositionContract",
+        "maxCompositionStages": "maxCompositionStages",
+        "sameCompositionBook": "sameCompositionBook",
+        "compositionSelections": "compositionSelections",
+        "validComposition": "validComposition",
+        "compositionInstructions": "compositionInstructions"
+      }
+    }
+  ],
+  "exports": [
+    "specialistStorageKey",
+    "specialistStorageKeyFor",
+    "specialistBrief",
+    "createSpecialistController",
+    "openSpecialistBuilder",
+    "receiveSpecialistSignal",
+    "mountSpecialistBuilder"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

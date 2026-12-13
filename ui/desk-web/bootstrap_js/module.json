@@ -1,0 +1,177 @@
+{
+  "name": "bootstrap_js",
+  "path": "ui/rabbita-desk/bootstrap.js",
+  "imports": [
+    {
+      "source": "./interface-locale.js",
+      "items": {}
+    },
+    {
+      "source": "./workspace-frame.js",
+      "items": {
+        "requestWorkspaceFrame": "requestWorkspaceFrame"
+      }
+    },
+    {
+      "source": "/styles.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/provider-connection.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/product-shell.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/product-shell-flow.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/product-shell-desk.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/product-shell-setup.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/mooncode-workflow.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/mooncode-tool-transcript.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/mooncode.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/mooncode-controls.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/mooncode-git.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/mooncode-developer-tools.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/moondesk-ux.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/code-workbench.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/review-workflow.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/mooncode-setup.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/mooncode-task-controls.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/workspace-results.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/ui-icons.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/mooncode-composer-clean.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/mooncode-media-clean.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/workspace-chrome.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/quiet-controls.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/source-quiet.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/moonstem-preview.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/workbench-layout.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/destination-layout.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/work-journey.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/specialist-builder.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/type-hierarchy.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/moondesk-motion.css",
+      "items": {}
+    },
+    {
+      "source": "/styles/moondesk-code-clean.css",
+      "items": {}
+    },
+    {
+      "source": "./provider-handoff-runtime.js",
+      "items": {
+        "connectedWorkspaceUrl": "connectedWorkspaceUrl",
+        "parseProviderHandoff": "parseProviderHandoff",
+        "providerHandoffPercent": "providerHandoffPercent",
+        "providerHandoffRequest": "providerHandoffRequest",
+        "providerHandoffSteps": "providerHandoffSteps"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [
+    "./quiet-controls-runtime.js",
+    "./provider-connection-runtime.js",
+    "./shell-runtime.js",
+    "./workspace-features-runtime.js",
+    "./document-editing-runtime.js",
+    "./mooncode-developer-tools-runtime.js",
+    "./code-workbench-runtime.js",
+    "./workspace-columns-runtime.js",
+    "./review-workflow-runtime.js",
+    "./mooncode-setup-runtime.js",
+    "./mooncode-task-controls-runtime.js",
+    "./mooncode-calendar-runtime.js",
+    "./mooncode-media-tools-runtime.js",
+    "./workspace-motion-runtime.js",
+    "/main.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

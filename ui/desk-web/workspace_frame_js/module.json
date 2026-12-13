@@ -1,0 +1,14 @@
+{
+  "name": "workspace_frame_js",
+  "path": "ui/rabbita-desk/workspace-frame.js",
+  "imports": [],
+  "exports": [
+    "requestWorkspaceFrame"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

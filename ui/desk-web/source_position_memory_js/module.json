@@ -1,0 +1,15 @@
+{
+  "name": "source_position_memory_js",
+  "path": "ui/rabbita-desk/source-position-memory.js",
+  "imports": [],
+  "exports": [
+    "boundedEditorPosition",
+    "SourcePositionMemory"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -249,11 +249,45 @@ async test "source save acknowledgement never retires a newer draft" {
 }
 
 ///|
-extern "js" fn source_save_disabled_label(
-  markup : String,
-  label : String,
-) -> Bool =
-  #| (markup, label) => [...markup.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].some(([, attrs, text]) => text === label && /\bdisabled(?:=|\s|$)/.test(attrs))
+fn source_save_disabled_label(markup : String, label : String) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_markup : @bridge.V, v_label : @bridge.V) => {
+      @bridge.call(
+        @bridge.list(
+          @bridge.spread([
+            @bridge.call(@bridge.global("Array"), "from", [
+              @bridge.call(v_markup, "matchAll", [
+                @bridge.construct(@bridge.global("RegExp"), [
+                  @bridge.value("<button\\b([^>]*)>([\\s\\S]*?)<\\/button>"),
+                  @bridge.value("g"),
+                ]),
+              ]),
+            ]),
+          ]),
+        ),
+        "some",
+        [
+          @bridge.value((arg_0 : @bridge.V) => {
+            let group_88 : @bridge.V = arg_0
+            let v_attrs : @bridge.V = @bridge.get(group_88, "1")
+            let v_text : @bridge.V = @bridge.get(group_88, "2")
+            @bridge.and_then(@bridge.value(@bridge.equal(v_text, v_label)), () => {
+              @bridge.call(
+                @bridge.construct(@bridge.global("RegExp"), [
+                  @bridge.value("\\bdisabled(?:=|\\s|$)"),
+                  @bridge.value(""),
+                ]),
+                "test",
+                [v_attrs],
+              )
+            })
+          }),
+        ],
+      )
+    }),
+    [@bridge.value(markup), @bridge.value(label)],
+  ).cast()
+}
 
 ///|
 test "pending source replacement disables the existing conflict controls" {

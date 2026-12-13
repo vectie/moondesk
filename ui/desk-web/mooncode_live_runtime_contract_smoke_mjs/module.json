@@ -1,0 +1,39 @@
+{
+  "name": "mooncode_live_runtime_contract_smoke_mjs",
+  "path": "scripts/mooncode_live_runtime_contract_smoke.mjs",
+  "imports": [
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "./mooncode_live_runtime_smoke_lib.mjs",
+      "items": {
+        "acceptedCommandId": "acceptedCommandId",
+        "assert": "assert",
+        "cleanupProcesses": "cleanupProcesses",
+        "fetchCanonicalSession": "fetchCanonicalSession",
+        "requestJson": "requestJson",
+        "startMoonClaw": "startMoonClaw",
+        "startMoondesk": "startMoondesk",
+        "suiteRoot": "suiteRoot",
+        "waitFor": "waitFor"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": false
+}

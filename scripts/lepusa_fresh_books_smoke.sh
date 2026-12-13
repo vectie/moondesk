@@ -74,55 +74,8 @@ run_lepusa_smoke() {
   fi
 
   probe_bundled_sidecar "${label}" "${sidecar}" "${suite_root}" "$(random_port)"
-  node - "${live_project}" "${manifest}" "${suite_root}" "${sidecar}" "${port}" "${UI_DIST}" <<'NODE'
-const fs = require('node:fs')
-const path = require('node:path')
-const [liveProjectPath, manifestPath, root, sidecar, port, uiDist] = process.argv.slice(2)
-const expectedRoot = path.resolve(root)
-const expectedSidecar = path.resolve(sidecar)
-const sourceUi = path.resolve(uiDist)
-const appRoot = path.dirname(path.dirname(path.dirname(expectedSidecar)))
-const expectedBundledUi = path.join(appRoot, 'Contents', 'Resources', 'lepusa', 'assets', 'main')
-
-function fail(message) {
-  console.error(message)
-  process.exit(1)
-}
-
-function normalizeCommand(command) {
-  return command.map(item => typeof item === 'string' && item.startsWith('/') ? path.resolve(item) : item)
-}
-
-const liveProject = JSON.parse(fs.readFileSync(liveProjectPath, 'utf8'))
-const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
-const liveCommand = normalizeCommand(liveProject?.window?.source?.localhost?.command ?? [])
-if (!liveCommand.includes(expectedSidecar) || !liveCommand.includes('serve') || !liveCommand.includes(expectedRoot)) {
-  fail(`live project does not launch bundled sidecar against fresh root: ${JSON.stringify(liveCommand)}`)
-}
-if (!liveCommand.includes(expectedBundledUi) || liveCommand.includes(sourceUi)) {
-  fail(`live project does not launch sidecar with bundled UI: ${JSON.stringify(liveCommand)}`)
-}
-
-const services = manifest?.runtime?.localServices ?? []
-const service = services.find(item => item.name === 'main')
-if (!service) {
-  fail('runtime manifest is missing the main local service')
-}
-const serviceCommand = normalizeCommand(service.command ?? [])
-if (!serviceCommand.includes(expectedSidecar) || !serviceCommand.includes('serve') || !serviceCommand.includes(expectedRoot)) {
-  fail(`runtime service does not launch bundled sidecar against fresh root: ${JSON.stringify(serviceCommand)}`)
-}
-if (!serviceCommand.includes(expectedBundledUi) || serviceCommand.includes(sourceUi)) {
-  fail(`runtime service does not launch sidecar with bundled UI: ${JSON.stringify(serviceCommand)}`)
-}
-if (!fs.existsSync(path.join(expectedBundledUi, 'index.html'))) {
-  fail(`bundled UI entrypoint missing: ${path.join(expectedBundledUi, 'index.html')}`)
-}
-const expectedReadiness = `http://127.0.0.1:${port}/__moondesk_health`
-if (service.readinessUrl !== expectedReadiness) {
-  fail(`runtime service readiness URL mismatch: ${service.readinessUrl}`)
-}
-NODE
+  "${MOON_BIN}" run "${SCRIPT_DIR}/desk_smoke_fixture.mbtx" -- lepusa \
+    "${live_project}" "${manifest}" "${suite_root}" "${sidecar}" "${port}" "${UI_DIST}"
 
   assert_bootstrap_layout "${label}" "${suite_root}"
 }

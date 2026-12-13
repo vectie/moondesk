@@ -247,7 +247,7 @@ Portable export has one generic detection rule: explicit `toolbook` /
 `app-tool-book` manifests are preferred, and any book with a real
 `app/index.html` can also be packaged as a standalone app-tool. This lets
 generated tools leave MoonDesk cleanly without adding domain-specific product
-code. Exported app-tools include `serve.py` and `run-local.command` so the
+code. Exported app-tools include `serve.mbtx` and `run-local.command` so the
 generated JavaScript runs from a served local origin instead of a fragile raw
 `file://` open. The exporter discovers local assets referenced by generated
 HTML, CSS, and JavaScript, including root-absolute `/assets/...` links,
@@ -299,3 +299,17 @@ moon info --target js
 npm --prefix ui/rabbita-desk run build
 git diff --check
 ```
+
+### Portable app build and verification
+
+The native exporter compiles the browser package in
+[`ui/portable-runtime`](../ui/portable-runtime/browser/main.mbt) and embeds the
+result alongside [the local HTTP server](../internal/moonwiki/serve.mbtx).
+Each export fills a single JSON data slot with the read-only API snapshot.
+The browser loads relative assets from the runtime script's directory even
+when the application entry point is nested. Run the integration check from
+`ui/portable-runtime` with `moon run verify.mbtx -- CHROME FRESH_ABSOLUTE_DIRECTORY`.
+The check serves a temporary bundle on loopback and uses an isolated Chrome
+profile. The exported launcher needs MoonBit and moonbitlang/async 0.22.11,
+which the first run may download. An existing static server can also serve
+the bundle.

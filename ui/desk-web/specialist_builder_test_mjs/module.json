@@ -1,0 +1,40 @@
+{
+  "name": "specialist_builder_test_mjs",
+  "path": "ui/rabbita-desk/specialist-builder.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./specialist-builder.js",
+      "items": {
+        "createSpecialistController": "createSpecialistController",
+        "specialistBrief": "specialistBrief",
+        "specialistStorageKeyFor": "specialistStorageKeyFor"
+      }
+    }
+  ],
+  "exports": [
+    "agent",
+    "catalog",
+    "storageFixture",
+    "searchResult",
+    "harness",
+    "createExample"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

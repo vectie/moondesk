@@ -1,14 +1,89 @@
 ///|
-extern "js" fn exact_review_fixture_input() -> String =
-  #| () => { const p=globalThis.process?.env?.MOONDESK_REVIEW_FIXTURE_INPUT;return p?process.getBuiltinModule('fs').readFileSync(p,'utf8'):''; }
+fn exact_review_fixture_input() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_p : @bridge.V = @bridge.get(
+        @bridge.get(@bridge.get(@bridge.global("globalThis"), "process"), "env"),
+        "MOONDESK_REVIEW_FIXTURE_INPUT",
+      )
+      return if @bridge.truth(v_p) {
+        @bridge.call(
+          @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+            @bridge.value("fs"),
+          ]),
+          "readFileSync",
+          [v_p, @bridge.value("utf8")],
+        )
+      } else {
+        @bridge.value("")
+      }
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn exact_review_http_evidence() -> String =
-  #| () => { const p=globalThis.process?.env?.MOONDESK_REVIEW_EVIDENCE;return p&&process.getBuiltinModule('fs').existsSync(p)?process.getBuiltinModule('fs').readFileSync(p,'utf8'):''; }
+fn exact_review_http_evidence() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_p : @bridge.V = @bridge.get(
+        @bridge.get(@bridge.get(@bridge.global("globalThis"), "process"), "env"),
+        "MOONDESK_REVIEW_EVIDENCE",
+      )
+      return if @bridge.truth(
+          @bridge.and_then(v_p, () => {
+            @bridge.call(
+              @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+                @bridge.value("fs"),
+              ]),
+              "existsSync",
+              [v_p],
+            )
+          }),
+        ) {
+        @bridge.call(
+          @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+            @bridge.value("fs"),
+          ]),
+          "readFileSync",
+          [v_p, @bridge.value("utf8")],
+        )
+      } else {
+        @bridge.value("")
+      }
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn exact_review_emit_request(value : String) -> Unit =
-  #| value => { const p=globalThis.process?.env?.MOONDESK_REVIEW_UI_REQUEST;if(p)process.getBuiltinModule('fs').writeFileSync(p,value); }
+fn exact_review_emit_request(value : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_value : @bridge.V) => {
+        let v_p : @bridge.V = @bridge.get(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "process"),
+            "env",
+          ),
+          "MOONDESK_REVIEW_UI_REQUEST",
+        )
+        if @bridge.truth(v_p) {
+          @bridge.call(
+            @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+              @bridge.value("fs"),
+            ]),
+            "writeFileSync",
+            [v_p, v_value],
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(value)],
+    ),
+  )
+}
 
 ///|
 fn exact_review_native_model(projection : Json, retained : Json) -> Model raise {

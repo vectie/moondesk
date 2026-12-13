@@ -1,0 +1,36 @@
+{
+  "name": "workspace_columns_runtime_js",
+  "path": "ui/rabbita-desk/workspace-columns-runtime.js",
+  "imports": [
+    {
+      "source": "./column-resize-control.js",
+      "items": {
+        "createColumnResizeControl": "createColumnResizeControl"
+      }
+    },
+    {
+      "source": "./code-workbench-resize.js",
+      "items": {
+        "createWorkbenchResizing": "createWorkbenchResizing"
+      }
+    },
+    {
+      "source": "./code-workbench-runtime.js",
+      "items": {
+        "resizePrompt": "resizePrompt"
+      }
+    }
+  ],
+  "exports": [
+    "columnDestinations",
+    "createDestinationColumn",
+    "createComposerRow",
+    "installWorkspaceColumns"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

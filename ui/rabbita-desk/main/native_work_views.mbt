@@ -157,9 +157,27 @@ fn render_native_work_action(
 
 ///|
 #cfg(target="js")
-extern "js" fn native_work_timestamp(value : String) -> String =
-  #| value => {
-  #|   if (value === '0') return 'No saved check / attempt';
-  #|   const date = new Date(Number(value));
-  #|   return Number.isNaN(date.getTime()) ? value + ' ms since epoch' : date.toISOString();
-  #| }
+fn native_work_timestamp(value : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_value : @bridge.V) => {
+      if @bridge.truth(
+          @bridge.value(@bridge.equal(v_value, @bridge.value("0"))),
+        ) {
+        return @bridge.value("No saved check / attempt")
+      }
+      let v_date : @bridge.V = @bridge.construct(@bridge.global("Date"), [
+        @bridge.invoke(@bridge.global("Number"), [v_value]),
+      ])
+      return if @bridge.truth(
+          @bridge.call(@bridge.global("Number"), "isNaN", [
+            @bridge.call(v_date, "getTime", []),
+          ]),
+        ) {
+        @bridge.add(v_value, @bridge.value(" ms since epoch"))
+      } else {
+        @bridge.call(v_date, "toISOString", [])
+      }
+    }),
+    [@bridge.value(value)],
+  ).cast()
+}

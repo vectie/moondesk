@@ -1,0 +1,25 @@
+{
+  "name": "work_journey_runtime_js",
+  "path": "ui/rabbita-desk/work-journey-runtime.js",
+  "imports": [],
+  "exports": [
+    "workPanelItems",
+    "codingTaskPresets",
+    "taskDraft",
+    "mergeTaskThreads",
+    "taskPosition",
+    "taskArtifacts",
+    "taskSources",
+    "taskResultPackage",
+    "taskFileUrl",
+    "downloadTaskFile",
+    "renderTaskDraft",
+    "installPackWorkspace"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

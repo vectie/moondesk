@@ -1,11 +1,38 @@
 ///|
 #cfg(target="js")
-extern "js" fn browser_code_schedule_time(seconds : String) -> String =
-  #| (seconds) => {
-  #|   const value = Number(seconds);
-  #|   if (!Number.isFinite(value) || value <= 0) return "—";
-  #|   return new Date(value * 1000).toLocaleString();
-  #| }
+fn browser_code_schedule_time(seconds : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_seconds : @bridge.V) => {
+      let v_value : @bridge.V = @bridge.invoke(@bridge.global("Number"), [
+        v_seconds,
+      ])
+      if @bridge.truth(
+          @bridge.alternative(
+            @bridge.value(
+              !@bridge.truth(
+                @bridge.call(@bridge.global("Number"), "isFinite", [v_value]),
+              ),
+            ),
+            () => {
+              @bridge.value(@bridge.compare(v_value, @bridge.value(0), "<="))
+            },
+          ),
+        ) {
+        return @bridge.value("—")
+      }
+      return @bridge.call(
+        @bridge.construct(@bridge.global("Date"), [
+          @bridge.value(
+            @bridge.number(v_value) * @bridge.number(@bridge.value(1000)),
+          ),
+        ]),
+        "toLocaleString",
+        [],
+      )
+    }),
+    [@bridge.value(seconds)],
+  ).cast()
+}
 
 ///|
 fn mooncode_schedule_status_key(status : String) -> String {

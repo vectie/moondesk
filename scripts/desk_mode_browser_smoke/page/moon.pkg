@@ -1,0 +1,11 @@
+import {
+  "vectie/desk-browser-smoke/bridge",
+}
+
+supported_targets = "js"
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")

@@ -1,0 +1,37 @@
+{
+  "name": "mooncode_task_controls_runtime_test_mjs",
+  "path": "ui/rabbita-desk/mooncode-task-controls-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./mooncode-task-controls-runtime.js",
+      "items": {
+        "installMoonCodeTaskControls": "installMoonCodeTaskControls"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

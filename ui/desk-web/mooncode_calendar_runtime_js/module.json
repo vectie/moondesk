@@ -1,0 +1,33 @@
+{
+  "name": "mooncode_calendar_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-calendar-runtime.js",
+  "imports": [
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "setIconButton": "setIconButton"
+      }
+    },
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText",
+        "uiLocale": "uiLocale",
+        "userContent": "userContent"
+      }
+    }
+  ],
+  "exports": [
+    "localDateTime",
+    "zonedInputSeconds",
+    "scheduleOccurrences",
+    "scheduleDraftPayload",
+    "enhanceCalendars"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

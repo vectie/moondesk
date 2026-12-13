@@ -1,0 +1,12 @@
+import {
+  "vectie/desk-browser-smoke/bridge",
+  "moonbitlang/async",
+}
+
+supported_targets = "js"
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "executable")

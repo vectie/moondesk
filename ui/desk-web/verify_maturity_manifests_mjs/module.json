@@ -1,0 +1,38 @@
+{
+  "name": "verify_maturity_manifests_mjs",
+  "path": "scripts/verify_maturity_manifests.mjs",
+  "imports": [
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath",
+        "pathToFileURL": "pathToFileURL"
+      }
+    }
+  ],
+  "exports": [
+    "maturityStages",
+    "validateCapabilityManifest",
+    "validateIntegrationManifest",
+    "loadJson",
+    "verifyRepositoryManifests"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

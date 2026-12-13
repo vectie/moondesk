@@ -1,0 +1,31 @@
+{
+  "name": "source_table_deduplicate_installed_test_mjs",
+  "path": "ui/rabbita-desk/source-table-deduplicate-installed.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./source-editor-runtime.js",
+      "items": {
+        "installSourceEditorRuntime": "installSourceEditorRuntime"
+      }
+    },
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

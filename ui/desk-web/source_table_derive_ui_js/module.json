@@ -1,0 +1,24 @@
+{
+  "name": "source_table_derive_ui_js",
+  "path": "ui/rabbita-desk/source-table-derive-ui.js",
+  "imports": [
+    {
+      "source": "./source-table-derive.js",
+      "items": {
+        "prepareDerivedColumn": "prepareDerivedColumn",
+        "applyDerivedColumn": "applyDerivedColumn"
+      }
+    }
+  ],
+  "exports": [
+    "syncTableDerive",
+    "changeTableDerive",
+    "actTableDerive"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

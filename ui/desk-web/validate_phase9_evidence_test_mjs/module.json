@@ -1,0 +1,58 @@
+{
+  "name": "validate_phase9_evidence_test_mjs",
+  "path": "scripts/validate_phase9_evidence.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:child_process",
+      "items": {
+        "spawnSync": "spawnSync"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "mkdtemp": "mkdtemp",
+        "readFile": "readFile",
+        "rm": "rm",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "node:os",
+      "items": {
+        "os": "default"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": true
+}

@@ -1,0 +1,128 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moondesk-web/bridge"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn add(@js.Value, @js.Value) -> @js.Value
+
+pub fn alternative(@js.Value, () -> @js.Value raise?) -> @js.Value raise?
+
+pub fn and_then(@js.Value, () -> @js.Value raise?) -> @js.Value raise?
+
+pub fn attempt(() -> @js.Value?) -> Result[@js.Value?, @js.Value]
+
+pub async fn attempt_async(async () -> @js.Value?) -> Result[@js.Value?, @js.Value]
+
+pub fn bind_method((@js.Value) -> @js.Value) -> @js.Value
+
+pub fn bit_and(@js.Value, @js.Value) -> @js.Value
+
+pub fn bit_xor(@js.Value, @js.Value) -> @js.Value
+
+pub fn call(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub fn checked(() -> @js.Value) -> @js.Value raise
+
+pub fn checked_call(@js.Value, String, FixedArray[@js.Value]) -> @js.Value raise
+
+pub fn checked_construct(@js.Value, FixedArray[@js.Value]) -> @js.Value raise
+
+pub fn checked_invoke(@js.Value, FixedArray[@js.Value]) -> @js.Value raise
+
+pub fn checked_invoke_if(@js.Value, FixedArray[@js.Value]) -> @js.Value raise
+
+pub fn checked_method_if(@js.Value, String, FixedArray[@js.Value]) -> @js.Value raise
+
+pub fn compare(@js.Value, @js.Value, String) -> Bool
+
+pub fn construct(@js.Value, FixedArray[@js.Value]) -> @js.Value
+
+pub fn defaulted(@js.Value, () -> @js.Value raise?) -> @js.Value raise?
+
+pub fn entries(@js.Value) -> Array[@js.Value]
+
+pub fn environment(@js.Value, String) -> @js.Value
+
+pub fn equal(@js.Value, @js.Value) -> Bool
+
+pub fn exact(@js.Value, @js.Value, String) -> @js.Value
+
+pub fn factory((FixedArray[@js.Value]) -> @js.Value, base? : @js.Value) -> @js.Value
+
+pub fn get(@js.Value, String) -> @js.Value
+
+pub fn global(String) -> @js.Value
+
+pub fn inherit_instance(@js.Value, @js.Value) -> @js.Value
+
+pub fn invalid(@js.Value) -> @js.Value raise
+
+pub fn invoke(@js.Value, FixedArray[@js.Value]) -> @js.Value
+
+pub fn invoke_if(@js.Value, FixedArray[@js.Value]) -> @js.Value
+
+pub fn kind(@js.Value) -> String
+
+pub fn list(FixedArray[@js.Value]) -> @js.Value
+
+pub fn loader(String) -> @js.Value
+
+pub fn loose_equal(@js.Value, @js.Value) -> Bool
+
+pub fn method_if(@js.Value, String, FixedArray[@js.Value]) -> @js.Value
+
+pub let missing : @js.Value
+
+pub let null_value : @js.Value
+
+pub fn number(@js.Value) -> Double
+
+pub fn object(Array[(String, @js.Value)]) -> @js.Value
+
+pub fn omit(@js.Value, Array[String]) -> @js.Value
+
+pub fn or_else(@js.Value, () -> @js.Value raise?) -> @js.Value raise?
+
+pub fn present(@js.Value) -> Bool
+
+pub fn promise(async () -> @js.Value) -> @js.Value
+
+pub fn put(@js.Value, String, @js.Value) -> @js.Value
+
+pub fn reject(@js.Value) -> @js.Value
+
+pub fn remove(@js.Value, String) -> @js.Value
+
+pub async fn resolve(@js.Value) -> @js.Value
+
+pub fn shift(@js.Value, @js.Value) -> @js.Value
+
+pub fn spread(FixedArray[@js.Value]) -> FixedArray[@js.Value]
+
+pub fn subclass(@js.Value, @js.Value) -> @js.Value
+
+pub fn text(@js.Value) -> String
+
+pub fn throw_error(@js.Value) -> @js.Value
+
+pub fn truth(@js.Value) -> Bool
+
+pub fn unsigned_shift(@js.Value, @js.Value) -> @js.Value
+
+pub fn[T] value(T) -> @js.Value
+
+pub fn variadic(@js.Value) -> @js.Value
+
+pub async fn wait(() -> @js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @js {type Value as V}
+
+// Traits

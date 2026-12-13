@@ -1,0 +1,24 @@
+{
+  "name": "source_json_order_js",
+  "path": "ui/rabbita-desk/source-json-order.js",
+  "imports": [
+    {
+      "source": "./source-json-values.js",
+      "items": {
+        "parseJsonDocument": "parseJsonDocument",
+        "resolveJsonPointer": "resolveJsonPointer",
+        "jsonPointerTokens": "jsonPointerTokens"
+      }
+    }
+  ],
+  "exports": [
+    "prepareJsonOrder",
+    "applyJsonOrder"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

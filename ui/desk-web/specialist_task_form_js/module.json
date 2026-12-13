@@ -1,0 +1,17 @@
+{
+  "name": "specialist_task_form_js",
+  "path": "ui/rabbita-desk/specialist-task-form.js",
+  "imports": [],
+  "exports": [
+    "taskInputKeys",
+    "validTaskForm",
+    "taskInputErrors",
+    "fillTaskForm"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

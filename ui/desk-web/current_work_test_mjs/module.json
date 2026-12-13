@@ -1,0 +1,39 @@
+{
+  "name": "current_work_test_mjs",
+  "path": "ui/rabbita-desk/current-work.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./current-work.js",
+      "items": {
+        "currentWork": "currentWork",
+        "renderCurrentWork": "renderCurrentWork",
+        "workVisit": "workVisit"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

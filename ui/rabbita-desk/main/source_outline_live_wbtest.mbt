@@ -1,9 +1,38 @@
 ///|
-extern "js" fn source_outline_evidence(html : String) -> Unit =
-  #| html => {
-  #|   const output = globalThis.process?.env?.MOONDESK_OUTLINE_EVIDENCE;
-  #|   if (output) require('node:fs').writeFileSync(output + '/outline-rendered.html', html);
-  #| }
+fn source_outline_evidence(html : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_html : @bridge.V) => {
+        let v_output : @bridge.V = @bridge.get(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "process"),
+            "env",
+          ),
+          "MOONDESK_OUTLINE_EVIDENCE",
+        )
+        if @bridge.truth(v_output) {
+          @bridge.call(
+            @bridge.invoke(
+              @bridge.loader(
+                @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+                "/package.json",
+              ),
+              [@bridge.value("node:fs")],
+            ),
+            "writeFileSync",
+            [
+              @bridge.add(v_output, @bridge.value("/outline-rendered.html")),
+              v_html,
+            ],
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(html)],
+    ),
+  )
+}
 
 ///|
 /// Disposable fixture host, configured like source_literal_live_wbtest.mbt.

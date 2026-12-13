@@ -1,0 +1,37 @@
+{
+  "name": "check_moon_warning_budget_mjs",
+  "path": "scripts/check_moon_warning_budget.mjs",
+  "imports": [
+    {
+      "source": "node:child_process",
+      "items": {
+        "spawnSync": "spawnSync"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

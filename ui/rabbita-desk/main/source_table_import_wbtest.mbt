@@ -1,16 +1,40 @@
 ///|
-extern "js" fn source_table_import_evidence(
-  text : String,
-  html : String,
-) -> Unit =
-  #| (text, html) => {
-  #|   const output = globalThis.process?.env?.MOONDESK_TABLE_EVIDENCE;
-  #|   if (output) {
-  #|     const fs = require('node:fs');
-  #|     fs.writeFileSync(output + '/status-imported.md', text);
-  #|     fs.writeFileSync(output + '/table-import-rendered.html', html);
-  #|   }
-  #| }
+fn source_table_import_evidence(text : String, html : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_text : @bridge.V, v_html : @bridge.V) => {
+        let v_output : @bridge.V = @bridge.get(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "process"),
+            "env",
+          ),
+          "MOONDESK_TABLE_EVIDENCE",
+        )
+        if @bridge.truth(v_output) {
+          let v_fs : @bridge.V = @bridge.invoke(
+            @bridge.loader(
+              @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+              "/package.json",
+            ),
+            [@bridge.value("node:fs")],
+          )
+          @bridge.call(v_fs, "writeFileSync", [
+            @bridge.add(v_output, @bridge.value("/status-imported.md")),
+            v_text,
+          ])
+          |> ignore
+          @bridge.call(v_fs, "writeFileSync", [
+            @bridge.add(v_output, @bridge.value("/table-import-rendered.html")),
+            v_html,
+          ])
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(text), @bridge.value(html)],
+    ),
+  )
+}
 
 ///|
 test "table toolbar exposes CSV and TSV conversions in the source editor" {

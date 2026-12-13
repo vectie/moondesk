@@ -1,0 +1,101 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+async fn main {
+  guard @env.args() is [_, chrome, root] &&
+    root.has_prefix("/") &&
+    !@fs.exists(root) else {
+    fail(
+      "Usage from ui/portable-runtime: moon run verify.mbtx -- CHROME FRESH_ABSOLUTE_DIRECTORY",
+    )
+  }
+  @fs.mkdir(root, permission=0o700)
+  let dir = root + "/export"
+  @fs.mkdir(dir)
+  @shell.Cmd("moon", [
+    "build", "--target", "js", "--release", "browser", "probe",
+  ]).run()
+  @fs.write_file(
+    dir + "/serve.mbtx",
+    @fs.read_file("../../internal/moonwiki/serve.mbtx"),
+  )
+  @shell.Cmd("moon", ["build", "serve.mbtx", "--target", "native"], cwd=dir).run()
+  let build = "_build/js/release/build/"
+  let source = @fs.read_file(build + "browser/browser.js").text()
+  let data : Json = {
+    "responses": { "/api/books?key=1": "exact", "/api/books": "fallback" },
+  }
+  let runtime = source.replace_all(
+    old="\"__MOONDESK_PORTABLE_SNAPSHOT_V1__\"",
+    new=Json::string(data.stringify()).stringify(),
+  )
+  @fs.mkdir(dir + "/nested")
+  @fs.mkdir(dir + "/notes")
+  @fs.mkdir(dir + "/book/site/generated", recursive=true)
+  @fs.write_file(dir + "/portable-runtime.js", runtime)
+  @fs.write_file(dir + "/probe.js", @fs.read_file(build + "probe/probe.js"))
+  @fs.write_file(dir + "/index.html", "root")
+  @fs.write_file(
+    dir + "/nested/index.html",
+    (
+      #|<!doctype html><meta charset="UTF-8"><script src="../portable-runtime.js"></script><script src="../probe.js"></script>
+    ),
+  )
+  @fs.write_file(dir + "/notes/test.md", "hello reader")
+  @fs.write_file(dir + "/notes/logo.png", "image fixture")
+  @fs.write_file(dir + "/notes/测 +.md", "unicode")
+  @fs.write_file(dir + "/book/site/generated/index.html", "website")
+  @fs.write_file(dir + "/plain.txt", "plain")
+  @async.with_task_group(group => {
+    let (reader, output) = @process.read_from_process()
+    defer reader.close()
+    let server = @process.spawn(
+      group,
+      dir + "/_build/serve.mbtx/native/debug/build/single/single.exe",
+      ["0"],
+      extra_env={
+        "MOONDESK_APP_TOOL_NO_OPEN": "1",
+        "MOONDESK_APP_TOOL_PORT": "0",
+      },
+      cwd=dir,
+      stdout=output,
+      no_wait=true,
+    )
+    defer server.cancel()
+    let line = @async.with_timeout(5000, () => reader.read_until("\n"))
+    guard line is Some(url) && url.has_prefix("http://127.0.0.1:") else {
+      fail("No loopback URL")
+    }
+    let page = url
+      .trim()
+      .to_owned()
+      .replace_all(old="/index.html", new="/nested/index.html")
+    let result = @shell.Cmd(chrome, [
+      "--headless",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-networking",
+      "--disable-extensions",
+      "--user-data-dir=" + root + "/profile",
+      "--virtual-time-budget=5000",
+      "--dump-dom",
+      page,
+    ]).output(timeout_ms=30000)
+    result.check()
+    @fs.write_file(root + "/dom.html", result.stdout())
+    guard result.stdout().contains("id=\"verified\"") else {
+      fail("See " + root + "/dom.html")
+    }
+    println(
+      "Verified 14 offline API and static asset requests with the exported loopback host",
+    )
+  })
+}

@@ -253,22 +253,152 @@ fn handoff_relative_path(root : String, path : String) -> String? {
 
 ///|
 #cfg(target="js")
-extern "js" fn work_handoff_query_json(query : String) -> String =
-  #| query => {
-  #|   const params = new URLSearchParams(query), out = {};
-  #|   out.present = ['work_task','work_run','work_mode','command','book_root','return_to'].some(key => params.has(key)) ? 'yes' : 'no';
-  #|   for (const key of ['work_task','work_run','session','command','book_root','return_to','work_mode','work_accepted','work_output_command','work_output_path','work_output_evidence','work_title']) out[key] = params.get(key) || '';
-  #|   return JSON.stringify(out);
-  #| }
+fn work_handoff_query_json(query : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_query : @bridge.V) => {
+      let v_params : @bridge.V = @bridge.construct(
+        @bridge.global("URLSearchParams"),
+        [v_query],
+      )
+      let v_out : @bridge.V = @bridge.object([])
+      @bridge.put(
+        v_out,
+        "present",
+        if @bridge.truth(
+            @bridge.call(
+              @bridge.list([
+                @bridge.value("work_task"),
+                @bridge.value("work_run"),
+                @bridge.value("work_mode"),
+                @bridge.value("command"),
+                @bridge.value("book_root"),
+                @bridge.value("return_to"),
+              ]),
+              "some",
+              [
+                @bridge.value((v_key : @bridge.V) => {
+                  @bridge.call(v_params, "has", [v_key])
+                }),
+              ],
+            ),
+          ) {
+          @bridge.value("yes")
+        } else {
+          @bridge.value("no")
+        },
+      )
+      |> ignore
+      for
+        item_200 in @bridge.entries(
+          @bridge.list([
+            @bridge.value("work_task"),
+            @bridge.value("work_run"),
+            @bridge.value("session"),
+            @bridge.value("command"),
+            @bridge.value("book_root"),
+            @bridge.value("return_to"),
+            @bridge.value("work_mode"),
+            @bridge.value("work_accepted"),
+            @bridge.value("work_output_command"),
+            @bridge.value("work_output_path"),
+            @bridge.value("work_output_evidence"),
+            @bridge.value("work_title"),
+          ]),
+        ) {
+        let v_key : @bridge.V = item_200
+        @bridge.put(
+          v_out,
+          @bridge.text(v_key),
+          @bridge.alternative(@bridge.call(v_params, "get", [v_key]), () => {
+            @bridge.value("")
+          }),
+        )
+        |> ignore
+      }
+      return @bridge.call(@bridge.global("JSON"), "stringify", [v_out])
+    }),
+    [@bridge.value(query)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_handoff_initial_query() -> String =
-  #| () => globalThis.location?.search || ''
+fn work_handoff_initial_query() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.alternative(
+        @bridge.get(
+          @bridge.get(@bridge.global("globalThis"), "location"),
+          "search",
+        ),
+        () => @bridge.value(""),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn handoff_safe_return(value : String, task : String) -> String =
-  #| (value, task) => {
-  #|   try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password && url.searchParams.get('task') === task ? url.href : ''; } catch (_) { return ''; }
-  #| }
+fn handoff_safe_return(value : String, task : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_value : @bridge.V, v_task : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          let v_url : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+            v_value,
+          ])
+          return Some(
+            if @bridge.truth(
+                @bridge.and_then(
+                  @bridge.and_then(
+                    @bridge.and_then(
+                      @bridge.call(
+                        @bridge.list([
+                          @bridge.value("http:"),
+                          @bridge.value("https:"),
+                        ]),
+                        "includes",
+                        [@bridge.get(v_url, "protocol")],
+                      ),
+                      () => {
+                        @bridge.value(
+                          !@bridge.truth(@bridge.get(v_url, "username")),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.truth(@bridge.get(v_url, "password")),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      @bridge.equal(
+                        @bridge.call(
+                          @bridge.get(v_url, "searchParams"),
+                          "get",
+                          [@bridge.value("task")],
+                        ),
+                        v_task,
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              @bridge.get(v_url, "href")
+            } else {
+              @bridge.value("")
+            },
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("")
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(value), @bridge.value(task)],
+  ).cast()
+}

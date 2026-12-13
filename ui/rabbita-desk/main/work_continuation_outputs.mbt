@@ -38,14 +38,65 @@ fn work_continuation_output_url(
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_output_query(
+fn work_continuation_output_query(
   target : String,
   command : String,
   path : String,
   evidence : String,
   allow_edit : Bool,
-) -> String =
-  #| (target, command, path, evidence, allowEdit) => { const query = new URLSearchParams(target); query.set('work_mode', 'inspect'); query.set('work_accepted',allowEdit?'false':'true'); query.set('work_output_command', command); query.set('work_output_path', path); query.set('work_output_evidence', evidence); return '?' + query.toString(); }
+) -> String {
+  @bridge.invoke(
+    @bridge.value((
+      v_target : @bridge.V,
+      v_command : @bridge.V,
+      v_path : @bridge.V,
+      v_evidence : @bridge.V,
+      v_allow_edit : @bridge.V,
+    ) => {
+      let v_query : @bridge.V = @bridge.construct(
+        @bridge.global("URLSearchParams"),
+        [v_target],
+      )
+      @bridge.call(v_query, "set", [
+        @bridge.value("work_mode"),
+        @bridge.value("inspect"),
+      ])
+      |> ignore
+      @bridge.call(v_query, "set", [
+        @bridge.value("work_accepted"),
+        if @bridge.truth(v_allow_edit) {
+          @bridge.value("false")
+        } else {
+          @bridge.value("true")
+        },
+      ])
+      |> ignore
+      @bridge.call(v_query, "set", [
+        @bridge.value("work_output_command"),
+        v_command,
+      ])
+      |> ignore
+      @bridge.call(v_query, "set", [@bridge.value("work_output_path"), v_path])
+      |> ignore
+      @bridge.call(v_query, "set", [
+        @bridge.value("work_output_evidence"),
+        v_evidence,
+      ])
+      |> ignore
+      return @bridge.add(
+        @bridge.value("?"),
+        @bridge.call(v_query, "toString", []),
+      )
+    }),
+    [
+      @bridge.value(target),
+      @bridge.value(command),
+      @bridge.value(path),
+      @bridge.value(evidence),
+      @bridge.value(allow_edit),
+    ],
+  ).cast()
+}
 
 ///|
 fn render_work_continuation_outputs(

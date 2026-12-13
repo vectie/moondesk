@@ -66,33 +66,79 @@ fn wiki_chat_file_search_status_for_count(count : Int32) -> String {
 
 ///|
 #cfg(target="js")
-extern "js" fn wiki_chat_set_drag_data(event : @dom.DragEvent, path : String) =
-  #| (event, path) => {
-  #|   const transfer = event?.dataTransfer;
-  #|   if (!transfer) return;
-  #|   transfer.setData('application/x-moondesk-workspace-path', path);
-  #|   transfer.setData('text/plain', path);
-  #|   transfer.effectAllowed = 'copy';
-  #| }
+fn wiki_chat_set_drag_data(event : @dom.DragEvent, path : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_event : @bridge.V, v_path : @bridge.V) => {
+        let v_transfer : @bridge.V = @bridge.get(v_event, "dataTransfer")
+        if @bridge.truth(@bridge.value(!@bridge.truth(v_transfer))) {
+          return @bridge.missing
+        }
+        @bridge.call(v_transfer, "setData", [
+          @bridge.value("application/x-moondesk-workspace-path"),
+          v_path,
+        ])
+        |> ignore
+        @bridge.call(v_transfer, "setData", [
+          @bridge.value("text/plain"),
+          v_path,
+        ])
+        |> ignore
+        @bridge.put(v_transfer, "effectAllowed", @bridge.value("copy"))
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(event), @bridge.value(path)],
+    ),
+  )
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn wiki_chat_allow_drop(event : @dom.DragEvent) =
-  #| (event) => {
-  #|   if (event?.dataTransfer) event.dataTransfer.dropEffect = 'copy';
-  #|   event?.preventDefault();
-  #| }
+fn wiki_chat_allow_drop(event : @dom.DragEvent) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_event : @bridge.V) => {
+        if @bridge.truth(@bridge.get(v_event, "dataTransfer")) {
+          @bridge.put(
+            @bridge.get(v_event, "dataTransfer"),
+            "dropEffect",
+            @bridge.value("copy"),
+          )
+          |> ignore
+        }
+        @bridge.method_if(v_event, "preventDefault", []) |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(event)],
+    ),
+  )
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn wiki_chat_read_drag_data(event : @dom.DragEvent) -> String =
-  #| (event) => {
-  #|   const transfer = event?.dataTransfer;
-  #|   if (!transfer) return '';
-  #|   return transfer.getData('application/x-moondesk-workspace-path')
-  #|     || transfer.getData('text/plain')
-  #|     || '';
-  #| }
+fn wiki_chat_read_drag_data(event : @dom.DragEvent) -> String {
+  @bridge.invoke(
+    @bridge.value((v_event : @bridge.V) => {
+      let v_transfer : @bridge.V = @bridge.get(v_event, "dataTransfer")
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_transfer))) {
+        return @bridge.value("")
+      }
+      return @bridge.alternative(
+        @bridge.alternative(
+          @bridge.call(v_transfer, "getData", [
+            @bridge.value("application/x-moondesk-workspace-path"),
+          ]),
+          () => {
+            @bridge.call(v_transfer, "getData", [@bridge.value("text/plain")])
+          },
+        ),
+        () => @bridge.value(""),
+      )
+    }),
+    [@bridge.value(event)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")

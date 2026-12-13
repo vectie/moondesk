@@ -1,0 +1,23 @@
+{
+  "name": "source_json_replacement_js",
+  "path": "ui/rabbita-desk/source-json-replacement.js",
+  "imports": [
+    {
+      "source": "./source-json-values.js",
+      "items": {
+        "parseJsonDocument": "parseJsonDocument",
+        "resolveJsonPointer": "resolveJsonPointer"
+      }
+    }
+  ],
+  "exports": [
+    "prepareJsonReplacement",
+    "applyJsonReplacement"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

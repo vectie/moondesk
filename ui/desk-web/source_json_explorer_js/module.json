@@ -1,0 +1,104 @@
+{
+  "name": "source_json_explorer_js",
+  "path": "ui/rabbita-desk/source-json-explorer.js",
+  "imports": [
+    {
+      "source": "./source-json-values.js",
+      "items": {
+        "parseJsonDocument": "parseJsonDocument",
+        "resolveJsonPointer": "resolveJsonPointer",
+        "jsonChildPointers": "jsonChildPointers"
+      }
+    },
+    {
+      "source": "./source-json-copy-ui.js",
+      "items": {
+        "createJsonCopyPanel": "createJsonCopyPanel",
+        "resetJsonCopy": "resetJsonCopy",
+        "syncJsonCopy": "syncJsonCopy",
+        "actJsonCopy": "actJsonCopy"
+      }
+    },
+    {
+      "source": "./source-json-order-ui.js",
+      "items": {
+        "createJsonOrderPanel": "createJsonOrderPanel",
+        "resetJsonOrder": "resetJsonOrder",
+        "syncJsonOrder": "syncJsonOrder",
+        "actJsonOrder": "actJsonOrder"
+      }
+    },
+    {
+      "source": "./source-json-move-ui.js",
+      "items": {
+        "createJsonMovePanel": "createJsonMovePanel",
+        "resetJsonMove": "resetJsonMove",
+        "syncJsonMove": "syncJsonMove",
+        "actJsonMove": "actJsonMove"
+      }
+    },
+    {
+      "source": "./source-json-removal-ui.js",
+      "items": {
+        "createJsonRemovalPanel": "createJsonRemovalPanel",
+        "resetJsonRemoval": "resetJsonRemoval",
+        "syncJsonRemoval": "syncJsonRemoval",
+        "actJsonRemoval": "actJsonRemoval"
+      }
+    },
+    {
+      "source": "./source-json-replacement-ui.js",
+      "items": {
+        "createJsonReplacementPanel": "createJsonReplacementPanel",
+        "syncJsonReplacement": "syncJsonReplacement",
+        "resetJsonReplacement": "resetJsonReplacement",
+        "actJsonReplacement": "actJsonReplacement"
+      }
+    },
+    {
+      "source": "./source-json-insertion-ui.js",
+      "items": {
+        "createJsonInsertionPanel": "createJsonInsertionPanel",
+        "syncJsonInsertion": "syncJsonInsertion",
+        "resetJsonInsertion": "resetJsonInsertion",
+        "actJsonInsertion": "actJsonInsertion"
+      }
+    }
+  ],
+  "exports": [
+    "syncJsonExplorer",
+    "actJsonExplorer"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [
+    {
+      "source": "./source-json-copy-ui.js",
+      "imported": "changeJsonCopy",
+      "name": "changeJsonCopy"
+    },
+    {
+      "source": "./source-json-order-ui.js",
+      "imported": "changeJsonOrder",
+      "name": "changeJsonOrder"
+    },
+    {
+      "source": "./source-json-move-ui.js",
+      "imported": "changeJsonMove",
+      "name": "changeJsonMove"
+    },
+    {
+      "source": "./source-json-replacement-ui.js",
+      "imported": "changeJsonReplacement",
+      "name": "changeJsonReplacement"
+    },
+    {
+      "source": "./source-json-insertion-ui.js",
+      "imported": "changeJsonInsertion",
+      "name": "changeJsonInsertion"
+    }
+  ],
+  "tla": false,
+  "meta": false
+}

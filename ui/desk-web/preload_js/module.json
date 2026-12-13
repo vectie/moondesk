@@ -1,0 +1,14 @@
+{
+  "name": "preload_js",
+  "path": "ui/rabbita-desk/fixtures/moonleaf/preload.js",
+  "imports": [],
+  "exports": [
+    "_"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

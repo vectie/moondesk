@@ -1,0 +1,12 @@
+{
+  "name": "desk_living_js",
+  "path": "ui/desk-web/pages/desk-living.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

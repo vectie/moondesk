@@ -1,0 +1,270 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// The source module owns the application code. This linker only supplies
+/// ESM dependency boundaries, worker entry URLs and named host exports.
+#derive(FromJson)
+struct Dependency {
+  source : String
+  items : Map[String, String]
+}
+
+///|
+#derive(FromJson)
+struct Forward {
+  source : String
+  imported : String
+  name : String
+}
+
+///|
+#derive(FromJson)
+struct Module {
+  name : String
+  path : String
+  imports : Array[Dependency]
+  exports : Array[String]
+  deferred : Array[String]
+  workers : Array[String]
+  dynamic : Bool
+  reexports : Array[Forward]
+  split : Bool?
+  meta : Bool
+  tla : Bool
+}
+
+///|
+fn quoted(s : String) -> String {
+  Json::string(s).stringify(escape_slash=false)
+}
+
+///|
+fn link(binding : Module, code : String, editor : String?) -> String raise {
+  guard code.split_once("export { ") is Some((body, tail)) &&
+    tail.trim().strip_suffix(" as initialize }") is Some(entry) &&
+    entry
+    .iter()
+    .all(c => {
+      c.is_ascii_alphabetic() || c.is_ascii_digit() || c == '_' || c == '$'
+    }) else {
+    fail("Unexpected compiler export in " + binding.name)
+  }
+  let script = binding.path.has_prefix("ui/desk-web/pages/") ||
+    binding.path == "ui/rabbita-desk/fixtures/boolean.js" ||
+    binding.path == "ui/rabbita-desk/public/platform-base.js" ||
+    binding.path == "docs/design/work-continuity/desk.js"
+  let lines = [
+    "// Generated from ui/desk-web/" +
+    binding.name +
+    "/module.mbt by scripts/build-web.mbtx",
+  ]
+  if [
+      "phase9_release_mjs", "phase9_release_smoke_mjs", "validate_phase9_evidence_mjs",
+      "verify_release_mjs",
+    ].contains(binding.name) {
+    lines.insert(0, "#!/usr/bin/env node")
+  }
+  if binding.name == "work_continuity_probes_mjs" {
+    // Playwright serializes the callback into an isolated browser realm.
+    // Keep each compiler-produced function self-contained.
+    for k in binding.exports {
+      lines.push("export function " + k + "(...args) {")
+      lines.push(body.to_owned())
+      lines.push(
+        "return " + entry.to_owned() + "({})[" + quoted(k) + "](...args);",
+      )
+      lines.push("}")
+    }
+    return lines.join("\n") + "\n"
+  }
+  let inputs = []
+  if editor is Some(runtime) {
+    inputs.push("standaloneEditor: " + quoted(runtime))
+  }
+  if script {
+    lines.push("(() => {")
+  } else if binding.meta {
+    // Vite recognizes the literal import.meta.url during config bundling.
+    inputs.push(
+      if binding.name == "vite_config_js" {
+        "meta: {url: import.meta.url}"
+      } else {
+        "meta: import.meta"
+      },
+    )
+  }
+  for i, dep in binding.imports {
+    let source = quoted(dep.source)
+    if dep.items.is_empty() {
+      lines.push("import " + source)
+      continue
+    }
+    let ns = "deskImport" + i.to_string()
+    lines.push("import * as " + ns + " from " + source)
+    for local_key, k in dep.items {
+      let binding = if k == "*" { ns } else { ns + "[" + quoted(k) + "]" }
+      inputs.push(quoted(local_key) + ": " + binding)
+    }
+  }
+  for path in binding.deferred {
+    inputs.push(quoted("load:" + path) + ": () => import(" + quoted(path) + ")")
+  }
+  for path in binding.workers {
+    inputs.push(
+      quoted("worker:" + path) +
+      ": () => new Worker(new URL(" +
+      quoted(path) +
+      ", import.meta.url), {type:'module'})",
+    )
+  }
+  if binding.dynamic {
+    inputs.push("load: specifier => import(specifier)")
+  }
+  for item in binding.reexports {
+    lines.push(
+      "export { " +
+      item.imported +
+      " as " +
+      item.name +
+      " } from " +
+      quoted(item.source),
+    )
+  }
+  let initialize = if binding.split == Some(true) {
+    lines.push(
+      "import { initialize } from './generated/" + binding.name + ".js'",
+    )
+    "initialize"
+  } else {
+    lines.push(body.to_owned())
+    entry.to_owned()
+  }
+  let prefix = if binding.exports.is_empty() {
+    ""
+  } else {
+    "const deskModule = "
+  }
+  let wait = if binding.tla { "await " } else { "" }
+  lines.push(prefix + wait + initialize + "({" + inputs.join(", ") + "});")
+  for k in binding.exports {
+    if k == "default" {
+      lines.push("export default deskModule.default;")
+    } else {
+      lines.push("export const " + k + " = deskModule[" + quoted(k) + "];")
+    }
+  }
+  if script {
+    lines.push("})();")
+  }
+  lines.join("\n") + "\n"
+}
+
+///|
+async fn main {
+  let (target, mode) = match @env.args() {
+    [_] => ("_build", "")
+    [_, "--check"] => ("_build", "--check")
+    [_, dir, mode] if dir.has_prefix("/") &&
+      (mode == "--check" || mode == "--write" || mode.has_prefix("/")) =>
+      (dir, mode)
+    _ =>
+      fail(
+        "Expected optional --check or ABSOLUTE_BUILD {--check|--write|ABSOLUTE_STAGE}",
+      )
+  }
+  let base = "ui/desk-web"
+  let dir = if target.has_prefix("/") { target } else { base + "/" + target }
+  @shell.Cmd("moon", [
+    "-C", base, "build", "--quiet", "--release", "--target", "js", "--deny-warn",
+    "--target-dir", target,
+  ]).run()
+  let mut count = 0
+  for name in @fs.readdir(base, sort=true) {
+    if name.contains(".") {
+      continue
+    }
+    let descriptor = base + "/" + name + "/module.json"
+    if !@fs.exists(descriptor) {
+      continue
+    }
+    let manifest : Module = @json.from_json(
+      @json.parse(@fs.read_file(descriptor).text(), reject_duplicate_keys=true),
+    )
+    let path = manifest.path
+    guard manifest.name == name &&
+      !path.split("/").any(p => p == ".." || p == "" || p == ".") &&
+      (
+        path.has_prefix("ui/rabbita-desk/") ||
+        path.has_prefix("ui/desk-web/pages/") ||
+        path.has_prefix("scripts/") ||
+        path.has_prefix("docs/design/work-continuity/") ||
+        path == "docs/design/moonflow-skill-bakeoff-20261208/gallery.js" ||
+        path == "docs/design/moonflow-skill-bakeoff-20261208/run.js"
+      ) &&
+      (path.has_suffix(".js") || path.has_suffix(".mjs")) else {
+      fail("Invalid entry path")
+    }
+    let source = @fs.read_file(
+      dir + "/js/release/build/" + name + "/" + name + ".js",
+    ).text()
+    let editor = if name == "workspace_artifact_export_js" {
+      // Exported documents are self-contained, including subsequent saves.
+      let runtime = @fs.read_file(
+        dir + "/js/release/build/standalone_artifact/standalone_artifact.js",
+      ).text()
+      guard !runtime.to_lower().contains("</script") else {
+        fail("Invalid standalone editor script terminator")
+      }
+      Some(runtime)
+    } else {
+      None
+    }
+    let linked = link(manifest, source, editor)
+    if manifest.split == Some(true) {
+      let file = "ui/rabbita-desk/generated/" + name + ".js"
+      let raw = "// Generated MoonBit module from ui/desk-web/" +
+        name +
+        "/module.mbt\n" +
+        source
+      if mode == "--check" {
+        assert_true(@fs.read_file(file).text() == raw, msg="Stale " + file)
+      } else {
+        let root = if mode.has_prefix("/") { mode + "/" } else { "" }
+        @fs.mkdir(
+          root + "ui/rabbita-desk/generated",
+          recursive=true,
+          allow_exist=true,
+        )
+        if !@fs.exists(root + file) || @fs.read_file(root + file).text() != raw {
+          @fs.write_file(root + file, raw)
+        }
+      }
+    }
+    if mode == "--check" {
+      assert_true(
+        @fs.read_file(path).text() == linked,
+        msg="Stale generated file " + path,
+      )
+    } else {
+      let output = if mode.has_prefix("/") { mode + "/" + path } else { path }
+      if mode.has_prefix("/") {
+        guard output.rev_find("/") is Some(index) else {
+          fail("Missing stage directory")
+        }
+        @fs.mkdir(output[:index].to_owned(), recursive=true, allow_exist=true)
+      }
+      if !@fs.exists(output) || @fs.read_file(output).text() != linked {
+        @fs.write_file(output, linked)
+      }
+    }
+    count += 1
+  }
+  println("Linked \{count} MoonDesk modules.")
+}

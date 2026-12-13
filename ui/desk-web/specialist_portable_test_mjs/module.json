@@ -1,0 +1,41 @@
+{
+  "name": "specialist_portable_test_mjs",
+  "path": "ui/rabbita-desk/specialist-portable.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./specialist-builder.js",
+      "items": {
+        "createSpecialistController": "createSpecialistController",
+        "specialistBrief": "specialistBrief",
+        "specialistStorageKeyFor": "specialistStorageKeyFor"
+      }
+    },
+    {
+      "source": "./specialist-portable.js",
+      "items": {
+        "portableByteLimit": "portableByteLimit",
+        "portableContract": "portableContract",
+        "downloadCreator": "downloadCreator"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

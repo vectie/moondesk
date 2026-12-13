@@ -1,0 +1,37 @@
+{
+  "name": "source_markdown_links_dom_test_mjs",
+  "path": "ui/rabbita-desk/source-markdown-links-dom.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "./source-editor-runtime.js",
+      "items": {
+        "installSourceEditorRuntime": "installSourceEditorRuntime"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

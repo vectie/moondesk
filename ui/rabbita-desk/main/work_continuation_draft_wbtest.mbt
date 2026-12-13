@@ -9,28 +9,266 @@ fn continuation_draft_type(model : Model, text : String) -> Model {
 }
 
 ///|
-extern "js" fn continuation_draft_block_storage(mode : String) -> @js.Value =
-  #| mode => { const previous = globalThis.localStorage; globalThis.localStorage = {getItem:key=>{if(mode==='read')throw new Error('blocked');return previous.getItem(key);},setItem:(key,value)=>{if(mode==='write')throw new Error('quota');return previous.setItem(key,value);},removeItem:key=>{if(mode==='remove')throw new Error('blocked');return previous.removeItem(key);}}; return previous; }
+fn continuation_draft_block_storage(mode : String) -> @js.Value {
+  @bridge.invoke(
+    @bridge.value((v_mode : @bridge.V) => {
+      let v_previous : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "localStorage",
+      )
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "localStorage",
+        @bridge.object([
+          (
+            "getItem",
+            @bridge.value((v_key : @bridge.V) => {
+              if @bridge.truth(
+                  @bridge.value(@bridge.equal(v_mode, @bridge.value("read"))),
+                ) {
+                return @bridge.throw_error(
+                  @bridge.construct(@bridge.global("Error"), [
+                    @bridge.value("blocked"),
+                  ]),
+                )
+              }
+              return @bridge.call(v_previous, "getItem", [v_key])
+            }),
+          ),
+          (
+            "setItem",
+            @bridge.value((v_key : @bridge.V, v_value : @bridge.V) => {
+              if @bridge.truth(
+                  @bridge.value(@bridge.equal(v_mode, @bridge.value("write"))),
+                ) {
+                return @bridge.throw_error(
+                  @bridge.construct(@bridge.global("Error"), [
+                    @bridge.value("quota"),
+                  ]),
+                )
+              }
+              return @bridge.call(v_previous, "setItem", [v_key, v_value])
+            }),
+          ),
+          (
+            "removeItem",
+            @bridge.value((v_key : @bridge.V) => {
+              if @bridge.truth(
+                  @bridge.value(@bridge.equal(v_mode, @bridge.value("remove"))),
+                ) {
+                return @bridge.throw_error(
+                  @bridge.construct(@bridge.global("Error"), [
+                    @bridge.value("blocked"),
+                  ]),
+                )
+              }
+              return @bridge.call(v_previous, "removeItem", [v_key])
+            }),
+          ),
+        ]),
+      )
+      |> ignore
+      return v_previous
+    }),
+    [@bridge.value(mode)],
+  ).cast()
+}
 
 ///|
-extern "js" fn continuation_draft_browser_setup() -> @js.Value =
-  #| () => { const names=['confirm','addEventListener','removeEventListener','__moondeskUnsentFollowupUnload','__draftTest']; const old={}; for(const name of names)old[name]=globalThis[name]; delete globalThis.__moondeskUnsentFollowupUnload; const state={allow:false,asks:0,handlers:new Set()};globalThis.__draftTest=state;globalThis.confirm=()=>{state.asks++;return state.allow;};globalThis.addEventListener=(name,fn)=>{if(name==='beforeunload')state.handlers.add(fn);};globalThis.removeEventListener=(name,fn)=>{if(name==='beforeunload')state.handlers.delete(fn);};return old; }
+fn continuation_draft_browser_setup() -> @js.Value {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_names : @bridge.V = @bridge.list([
+        @bridge.value("confirm"),
+        @bridge.value("addEventListener"),
+        @bridge.value("removeEventListener"),
+        @bridge.value("__moondeskUnsentFollowupUnload"),
+        @bridge.value("__draftTest"),
+      ])
+      let v_old : @bridge.V = @bridge.object([])
+      for item_135 in @bridge.entries(v_names) {
+        let v_name : @bridge.V = item_135
+        @bridge.put(
+          v_old,
+          @bridge.text(v_name),
+          @bridge.get(@bridge.global("globalThis"), @bridge.text(v_name)),
+        )
+        |> ignore
+      }
+      @bridge.remove(
+        @bridge.global("globalThis"),
+        "__moondeskUnsentFollowupUnload",
+      )
+      |> ignore
+      let v_state : @bridge.V = @bridge.object([
+        ("allow", @bridge.value(false)),
+        ("asks", @bridge.value(0)),
+        ("handlers", @bridge.construct(@bridge.global("Set"), [])),
+      ])
+      @bridge.put(@bridge.global("globalThis"), "__draftTest", v_state)
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "confirm",
+        @bridge.value(() => {
+          ({
+            let prior = @bridge.get(v_state, "asks")
+            @bridge.put(
+              v_state,
+              "asks",
+              @bridge.add(@bridge.get(v_state, "asks"), @bridge.value(1)),
+            )
+            |> ignore
+            prior
+          })
+          |> ignore
+          return @bridge.get(v_state, "allow")
+        }),
+      )
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "addEventListener",
+        @bridge.value((v_name : @bridge.V, v_fn : @bridge.V) => {
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(v_name, @bridge.value("beforeunload")),
+              ),
+            ) {
+            @bridge.call(@bridge.get(v_state, "handlers"), "add", [v_fn])
+            |> ignore
+          }
+          @bridge.missing
+        }),
+      )
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "removeEventListener",
+        @bridge.value((v_name : @bridge.V, v_fn : @bridge.V) => {
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(v_name, @bridge.value("beforeunload")),
+              ),
+            ) {
+            @bridge.call(@bridge.get(v_state, "handlers"), "delete", [v_fn])
+            |> ignore
+          }
+          @bridge.missing
+        }),
+      )
+      |> ignore
+      return v_old
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn continuation_draft_browser_cleanup(old : @js.Value) =
-  #| old => { for(const name of Object.keys(old)){ if(old[name]===undefined)delete globalThis[name]; else globalThis[name]=old[name]; } }
+fn continuation_draft_browser_cleanup(old : @js.Value) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_old : @bridge.V) => {
+        for
+          item_9 in @bridge.entries(
+            @bridge.call(@bridge.global("Object"), "keys", [v_old]),
+          ) {
+          let v_name : @bridge.V = item_9
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.get(v_old, @bridge.text(v_name)),
+                  @bridge.missing,
+                ),
+              ),
+            ) {
+            @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_name))
+            |> ignore
+          } else {
+            @bridge.put(
+              @bridge.global("globalThis"),
+              @bridge.text(v_name),
+              @bridge.get(v_old, @bridge.text(v_name)),
+            )
+            |> ignore
+          }
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(old)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn continuation_draft_browser_allow() =
-  #| () => { globalThis.__draftTest.allow=true; }
+fn continuation_draft_browser_allow() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.put(
+          @bridge.get(@bridge.global("globalThis"), "__draftTest"),
+          "allow",
+          @bridge.value(true),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn continuation_draft_browser_asks() -> Int32 =
-  #| () => globalThis.__draftTest.asks
+fn continuation_draft_browser_asks() -> Int32 {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.get(
+        @bridge.get(@bridge.global("globalThis"), "__draftTest"),
+        "asks",
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn continuation_draft_browser_unload() -> Bool =
-  #| () => { let prevented=false;const event={preventDefault:()=>{prevented=true;},returnValue:undefined};for(const fn of globalThis.__draftTest.handlers)fn(event);return prevented && event.returnValue===''; }
+fn continuation_draft_browser_unload() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let mut v_prevented : @bridge.V = @bridge.value(false)
+      let v_event : @bridge.V = @bridge.object([
+        (
+          "preventDefault",
+          @bridge.value(() => {
+            ({
+              v_prevented = @bridge.value(true)
+              v_prevented
+            })
+            |> ignore
+            @bridge.missing
+          }),
+        ),
+        ("returnValue", @bridge.missing),
+      ])
+      for
+        item_101 in @bridge.entries(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "__draftTest"),
+            "handlers",
+          ),
+        ) {
+        let v_fn : @bridge.V = item_101
+        @bridge.invoke(v_fn, [v_event]) |> ignore
+      }
+      return @bridge.and_then(v_prevented, () => {
+        @bridge.value(
+          @bridge.equal(@bridge.get(v_event, "returnValue"), @bridge.value("")),
+        )
+      })
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 test "only a genuinely unsaved draft guards departure and cancellation preserves screen and URL" {

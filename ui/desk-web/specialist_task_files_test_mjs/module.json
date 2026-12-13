@@ -1,0 +1,41 @@
+{
+  "name": "specialist_task_files_test_mjs",
+  "path": "ui/rabbita-desk/specialist-task-files.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./specialist-task-files.js",
+      "items": {
+        "readTaskFile": "readTaskFile",
+        "withTaskFiles": "withTaskFiles",
+        "taskFileLimits": "taskFileLimits"
+      }
+    },
+    {
+      "source": "./specialist-builder.js",
+      "items": {
+        "createSpecialistController": "createSpecialistController",
+        "specialistStorageKeyFor": "specialistStorageKeyFor",
+        "specialistBrief": "specialistBrief"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

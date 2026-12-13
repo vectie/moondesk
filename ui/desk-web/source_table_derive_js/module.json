@@ -1,0 +1,22 @@
+{
+  "name": "source_table_derive_js",
+  "path": "ui/rabbita-desk/source-table-derive.js",
+  "imports": [
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv"
+      }
+    }
+  ],
+  "exports": [
+    "prepareDerivedColumn",
+    "applyDerivedColumn"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

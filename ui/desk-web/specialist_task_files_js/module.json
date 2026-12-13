@@ -1,0 +1,16 @@
+{
+  "name": "specialist_task_files_js",
+  "path": "ui/rabbita-desk/specialist-task-files.js",
+  "imports": [],
+  "exports": [
+    "taskFileLimits",
+    "readTaskFile",
+    "withTaskFiles"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

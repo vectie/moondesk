@@ -1,0 +1,32 @@
+{
+  "name": "source_json_move_ui_js",
+  "path": "ui/rabbita-desk/source-json-move-ui.js",
+  "imports": [
+    {
+      "source": "./source-json-move.js",
+      "items": {
+        "prepareJsonMove": "prepareJsonMove",
+        "applyJsonMove": "applyJsonMove"
+      }
+    },
+    {
+      "source": "./source-json-values.js",
+      "items": {
+        "jsonPointerTokens": "jsonPointerTokens"
+      }
+    }
+  ],
+  "exports": [
+    "createJsonMovePanel",
+    "resetJsonMove",
+    "syncJsonMove",
+    "changeJsonMove",
+    "actJsonMove"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

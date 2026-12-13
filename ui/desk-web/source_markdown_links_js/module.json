@@ -1,0 +1,17 @@
+{
+  "name": "source_markdown_links_js",
+  "path": "ui/rabbita-desk/source-markdown-links.js",
+  "imports": [],
+  "exports": [
+    "MARKDOWN_LINK_LIMITS",
+    "markdownLinks",
+    "prepareMarkdownLinkReplacement",
+    "applyMarkdownLinkReplacement"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

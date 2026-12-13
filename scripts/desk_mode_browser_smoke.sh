@@ -135,25 +135,7 @@ start_moonclaw_for_fixture() {
 
   mkdir -p "${product_dir}" "${control_dir}"
   chmod 700 "${control_dir}"
-  node -e '
-const crypto = require("node:crypto");
-const fs = require("node:fs");
-const [configPath, headersPath, workspaceRoot] = process.argv.slice(1);
-const instanceId = crypto.randomBytes(16).toString("hex");
-const authToken = crypto.randomBytes(32).toString("hex");
-fs.writeFileSync(configPath, `${JSON.stringify({
-  protocol_version: 1,
-  instance_id: instanceId,
-  auth_token: authToken,
-  workspace_id: "moondesk-browser-smoke",
-  workspace_root: workspaceRoot,
-}, null, 2)}\n`, { mode: 0o600 });
-fs.writeFileSync(headersPath, [
-  `X-MoonClaw-Execution-Token: ${authToken}`,
-  `X-MoonClaw-Instance-ID: ${instanceId}`,
-  "",
-].join("\n"), { mode: 0o600 });
-' "${control_path}" "${control_headers}" "${fixture_root}"
+  node "${REPO_ROOT}/scripts/desk_browser_fixture.mjs" setup "${control_path}" "${control_headers}" "${fixture_root}"
   chmod 600 "${control_path}" "${control_headers}"
   export LEPUSA_APP_DATA_DIR="${app_data_dir}"
   export MOONDESK_EXECUTION_SANDBOX_CONFIG="${control_path}"
@@ -166,38 +148,20 @@ fs.writeFileSync(headersPath, [
   PIDS+=("${moonclaw_pid}")
 
   for _ in {1..400}; do
-    if node -e '
-const fs = require("node:fs");
-const path = process.argv[1];
-try {
-  const info = JSON.parse(fs.readFileSync(path, "utf8"));
-  process.exit(info.port > 0 && info.pid > 0 ? 0 : 1);
-} catch {
-  process.exit(1);
-}
-' "${daemon_path}" >/dev/null 2>&1; then
+    if node "${REPO_ROOT}/scripts/desk_browser_fixture.mjs" ready "${daemon_path}" >/dev/null 2>&1; then
       break
     fi
     sleep 0.1
   done
 
-  if ! node -e '
-const fs = require("node:fs");
-const path = process.argv[1];
-try {
-  const info = JSON.parse(fs.readFileSync(path, "utf8"));
-  process.exit(info.port > 0 && info.pid > 0 ? 0 : 1);
-} catch {
-  process.exit(1);
-}
-' "${daemon_path}" >/dev/null 2>&1; then
+  if ! node "${REPO_ROOT}/scripts/desk_browser_fixture.mjs" ready "${daemon_path}" >/dev/null 2>&1; then
     echo "MoonClaw daemon did not become healthy; log follows" >&2
     cat "${moonclaw_log}" >&2
     exit 1
   fi
 
   local moonclaw_port
-  moonclaw_port="$(node -e 'const fs = require("node:fs"); console.log(JSON.parse(fs.readFileSync(process.argv[1], "utf8")).port)' "${daemon_path}")"
+  moonclaw_port="$(node "${REPO_ROOT}/scripts/desk_browser_fixture.mjs" port "${daemon_path}")"
   for _ in {1..600}; do
     if curl -fsS -H @"${control_headers}" "http://localhost:${moonclaw_port}/v1/code/capabilities" >/dev/null 2>&1; then
       return
@@ -388,41 +352,7 @@ fi
 
 if [[ "${SCENARIO}" == "keyboard" ]]; then
   KEYBOARD_PROOF="${ROOT}/desk-workspace-keyboard-matrix-proof.json"
-  node -e '
-const fs = require("node:fs");
-const [onePath, manyPath, outputPath] = process.argv.slice(1);
-const one = JSON.parse(fs.readFileSync(onePath, "utf8"));
-const many = JSON.parse(fs.readFileSync(manyPath, "utf8"));
-const cases = [...one.cases, ...many.cases];
-if (one.cardinality !== "one" || many.cardinality !== "many") {
-  throw new Error("keyboard proof cardinalities do not agree");
-}
-if (one.caseCount !== 4 || many.caseCount !== 4 || cases.length !== 8) {
-  throw new Error(`keyboard proof requires four one-book and four many-book cases: ${cases.length}`);
-}
-const expected = new Set([
-  "one:1440x900", "one:1024x768", "one:390x844", "one:320x700",
-  "many:1440x900", "many:1024x768", "many:390x844", "many:320x700"
-]);
-for (const item of cases) {
-  expected.delete(`${item.cardinality}:${item.viewport.width}x${item.viewport.height}`);
-}
-if (expected.size !== 0) {
-  throw new Error(`keyboard proof is missing cases: ${[...expected].join(", ")}`);
-}
-fs.writeFileSync(outputPath, `${JSON.stringify({
-  kind: "moondesk-workspace-keyboard-matrix-proof.v1",
-  caseCount: cases.length,
-  cardinalities: ["one", "many"],
-  viewports: [
-    { width: 1440, height: 900 },
-    { width: 1024, height: 768 },
-    { width: 390, height: 844 },
-    { width: 320, height: 700 }
-  ],
-  cases
-}, null, 2)}\n`);
-' \
+  node "${REPO_ROOT}/scripts/desk_browser_fixture.mjs" keyboard \
     "${QUICKSTART_ROOT}/desk-workspace-keyboard-one-proof.json" \
     "${FULL_ROOT}/desk-workspace-keyboard-many-proof.json" \
     "${KEYBOARD_PROOF}"

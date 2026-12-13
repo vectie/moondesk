@@ -266,8 +266,28 @@ test "retained UI rejects mismatched response and shows missing changed unsuppor
 }
 
 ///|
-extern "js" fn retained_native_http_evidence() -> String =
-  #| () => { const p=globalThis.process?.env?.MOONDESK_RETAINED_HTTP_EVIDENCE; return p?process.getBuiltinModule('fs').readFileSync(p,'utf8'):''; }
+fn retained_native_http_evidence() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_p : @bridge.V = @bridge.get(
+        @bridge.get(@bridge.get(@bridge.global("globalThis"), "process"), "env"),
+        "MOONDESK_RETAINED_HTTP_EVIDENCE",
+      )
+      return if @bridge.truth(v_p) {
+        @bridge.call(
+          @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+            @bridge.value("fs"),
+          ]),
+          "readFileSync",
+          [v_p, @bridge.value("utf8")],
+        )
+      } else {
+        @bridge.value("")
+      }
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 test "retained compiled UI consumes actual native HTTP and preserves exact download identity" {

@@ -1,0 +1,19 @@
+{
+  "name": "bakeoff_run_js",
+  "path": "docs/design/moonflow-skill-bakeoff-20261208/run.js",
+  "imports": [
+    {
+      "source": "../../../ui/rabbita-desk/ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

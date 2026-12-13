@@ -2,99 +2,1392 @@
 /// A file picker reads local bytes only. No network call or workspace path is
 /// involved until the user explicitly prepares the local package.
 #cfg(target="js")
-extern "js" fn browser_pick_accepted_human_result() -> @js.Promise[@js.Value] =
-  #| async () => {
-  #|   const input = document.createElement('input');
-  #|   input.type = 'file'; input.accept = '.json,application/json'; input.hidden = true;
-  #|   document.body.appendChild(input);
-  #|   let focusListener, timer;
-  #|   try {
-  #|     const files = await new Promise((resolve, reject) => {
-  #|       let settled = false;
-  #|       const finish = value => { if (!settled) { settled = true; resolve(value); } };
-  #|       input.onchange = () => finish(Array.from(input.files || []));
-  #|       input.oncancel = () => finish([]);
-  #|       focusListener = () => setTimeout(() => finish(Array.from(input.files || [])), 300);
-  #|       window.addEventListener('focus', focusListener, { once: true });
-  #|       timer = setTimeout(() => { if (!settled) { settled = true; reject(new Error('File selection timed out. Choose the file again.')); } }, 30000);
-  #|       input.click();
-  #|     });
-  #|     const file = files[0];
-  #|     if (!file) return JSON.stringify({ ok: true, cancelled: true });
-  #|     if (files.length !== 1 || file.size < 1 || file.size > 512 * 1024) throw new Error('Choose one JSON file between 1 byte and 512 KiB.');
-  #|     clearTimeout(timer);
-  #|     const bytes = new Uint8Array(await Promise.race([file.arrayBuffer(), new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('File reading timed out. Choose the file again.')), 30000); })]));
-  #|     if (bytes.length !== file.size || bytes.length > 512 * 1024) throw new Error('The source file changed while reading.');
-  #|     let binary = '';
-  #|     for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-  #|     return JSON.stringify({ ok: true, filename: file.name, raw_base64: btoa(binary) });
-  #|   } catch (error) {
-  #|     return JSON.stringify({ ok: false, error: String(error?.message || error) });
-  #|   } finally {
-  #|     clearTimeout(timer);
-  #|     if (focusListener) window.removeEventListener('focus', focusListener);
-  #|     input.remove();
-  #|   }
-  #| }
+fn browser_pick_accepted_human_result() -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.promise(() => {
+        let v_input : @bridge.V = @bridge.checked_call(
+          @bridge.global("document"),
+          "createElement",
+          [@bridge.value("input")],
+        )
+        @bridge.put(v_input, "type", @bridge.value("file")) |> ignore
+        @bridge.put(v_input, "accept", @bridge.value(".json,application/json"))
+        |> ignore
+        @bridge.put(v_input, "hidden", @bridge.value(true)) |> ignore
+        @bridge.checked_call(
+          @bridge.get(@bridge.global("document"), "body"),
+          "appendChild",
+          [v_input],
+        )
+        |> ignore
+        let mut v_focus_listener : @bridge.V = @bridge.missing
+        let mut v_timer : @bridge.V = @bridge.missing
+        {
+          defer {
+            @bridge.checked_invoke(@bridge.global("clearTimeout"), [v_timer])
+            |> ignore
+            if @bridge.truth(v_focus_listener) {
+              @bridge.checked_call(
+                @bridge.global("window"),
+                "removeEventListener",
+                [@bridge.value("focus"), v_focus_listener],
+              )
+              |> ignore
+            }
+            @bridge.checked_call(v_input, "remove", []) |> ignore
+          }
+          match
+            @bridge.attempt_async(() => {
+              let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
+              v_files.val = @bridge.resolve(
+                @bridge.checked_construct(@bridge.global("Promise"), [
+                  @bridge.value((v_resolve : @bridge.V, v_reject : @bridge.V) => {
+                    let mut v_settled : @bridge.V = @bridge.value(false)
+                    let v_finish : @bridge.V = @bridge.value((
+                      v_value : @bridge.V,
+                    ) => {
+                      if @bridge.truth(@bridge.value(!@bridge.truth(v_settled))) {
+                        ({
+                          v_settled = @bridge.value(true)
+                          v_settled
+                        })
+                        |> ignore
+                        @bridge.invoke(v_resolve, [v_value]) |> ignore
+                      }
+                      @bridge.missing
+                    })
+                    @bridge.put(
+                      v_input,
+                      "onchange",
+                      @bridge.value(() => {
+                        @bridge.invoke(v_finish, [
+                          @bridge.call(@bridge.global("Array"), "from", [
+                            @bridge.alternative(@bridge.get(v_input, "files"), () => {
+                              @bridge.list([])
+                            }),
+                          ]),
+                        ])
+                      }),
+                    )
+                    |> ignore
+                    @bridge.put(
+                      v_input,
+                      "oncancel",
+                      @bridge.value(() => {
+                        @bridge.invoke(v_finish, [@bridge.list([])])
+                      }),
+                    )
+                    |> ignore
+                    ({
+                      v_focus_listener = @bridge.value(() => {
+                        @bridge.invoke(@bridge.global("setTimeout"), [
+                          @bridge.value(() => {
+                            @bridge.invoke(v_finish, [
+                              @bridge.call(@bridge.global("Array"), "from", [
+                                @bridge.alternative(
+                                  @bridge.get(v_input, "files"),
+                                  () => @bridge.list([]),
+                                ),
+                              ]),
+                            ])
+                          }),
+                          @bridge.value(300),
+                        ])
+                      })
+                      v_focus_listener
+                    })
+                    |> ignore
+                    @bridge.call(@bridge.global("window"), "addEventListener", [
+                      @bridge.value("focus"),
+                      v_focus_listener,
+                      @bridge.object([("once", @bridge.value(true))]),
+                    ])
+                    |> ignore
+                    ({
+                      v_timer = @bridge.invoke(@bridge.global("setTimeout"), [
+                        @bridge.value(() => {
+                          if @bridge.truth(
+                              @bridge.value(!@bridge.truth(v_settled)),
+                            ) {
+                            ({
+                              v_settled = @bridge.value(true)
+                              v_settled
+                            })
+                            |> ignore
+                            @bridge.invoke(v_reject, [
+                              @bridge.construct(@bridge.global("Error"), [
+                                @bridge.value(
+                                  "File selection timed out. Choose the file again.",
+                                ),
+                              ]),
+                            ])
+                            |> ignore
+                          }
+                          @bridge.missing
+                        }),
+                        @bridge.value(30000),
+                      ])
+                      v_timer
+                    })
+                    |> ignore
+                    @bridge.call(v_input, "click", []) |> ignore
+                    @bridge.missing
+                  }),
+                ]),
+              )
+              let v_file : @bridge.V = @bridge.get(
+                v_files.val,
+                @bridge.text(@bridge.value(0)),
+              )
+              if @bridge.truth(@bridge.value(!@bridge.truth(v_file))) {
+                return Some(
+                  @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                    @bridge.object([
+                      ("ok", @bridge.value(true)),
+                      ("cancelled", @bridge.value(true)),
+                    ]),
+                  ]),
+                )
+              }
+              if @bridge.truth(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.value(
+                        !@bridge.equal(
+                          @bridge.get(v_files.val, "length"),
+                          @bridge.value(1),
+                        ),
+                      ),
+                      () => {
+                        @bridge.value(
+                          @bridge.compare(
+                            @bridge.get(v_file, "size"),
+                            @bridge.value(1),
+                            "<",
+                          ),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.value(
+                        @bridge.compare(
+                          @bridge.get(v_file, "size"),
+                          @bridge.value(
+                            @bridge.number(@bridge.value(512)) *
+                            @bridge.number(@bridge.value(1024)),
+                          ),
+                          ">",
+                        ),
+                      )
+                    },
+                  ),
+                ) {
+                return Some(
+                  @bridge.invalid(
+                    @bridge.checked_construct(@bridge.global("Error"), [
+                      @bridge.value(
+                        "Choose one JSON file between 1 byte and 512 KiB.",
+                      ),
+                    ]),
+                  ),
+                )
+              }
+              @bridge.checked_invoke(@bridge.global("clearTimeout"), [v_timer])
+              |> ignore
+              let v_bytes : @bridge.V = @bridge.checked_construct(
+                @bridge.global("Uint8Array"),
+                [
+                  @bridge.resolve(
+                    @bridge.checked_call(@bridge.global("Promise"), "race", [
+                      @bridge.list([
+                        @bridge.checked_call(v_file, "arrayBuffer", []),
+                        @bridge.checked_construct(@bridge.global("Promise"), [
+                          @bridge.value((_v__ : @bridge.V, v_reject : @bridge.V) => {
+                            ({
+                              v_timer = @bridge.invoke(
+                                @bridge.global("setTimeout"),
+                                [
+                                  @bridge.value(() => {
+                                    @bridge.invoke(v_reject, [
+                                      @bridge.construct(
+                                        @bridge.global("Error"),
+                                        [
+                                          @bridge.value(
+                                            "File reading timed out. Choose the file again.",
+                                          ),
+                                        ],
+                                      ),
+                                    ])
+                                  }),
+                                  @bridge.value(30000),
+                                ],
+                              )
+                              v_timer
+                            })
+                            |> ignore
+                            @bridge.missing
+                          }),
+                        ]),
+                      ]),
+                    ]),
+                  ),
+                ],
+              )
+              if @bridge.truth(
+                  @bridge.alternative(
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(v_bytes, "length"),
+                        @bridge.get(v_file, "size"),
+                      ),
+                    ),
+                    () => {
+                      @bridge.value(
+                        @bridge.compare(
+                          @bridge.get(v_bytes, "length"),
+                          @bridge.value(
+                            @bridge.number(@bridge.value(512)) *
+                            @bridge.number(@bridge.value(1024)),
+                          ),
+                          ">",
+                        ),
+                      )
+                    },
+                  ),
+                ) {
+                return Some(
+                  @bridge.invalid(
+                    @bridge.checked_construct(@bridge.global("Error"), [
+                      @bridge.value("The source file changed while reading."),
+                    ]),
+                  ),
+                )
+              }
+              let mut v_binary : @bridge.V = @bridge.value("")
+              {
+                let mut v_i : @bridge.V = @bridge.value(0)
+                while @bridge.truth(
+                        @bridge.value(
+                          @bridge.compare(
+                            v_i,
+                            @bridge.get(v_bytes, "length"),
+                            "<",
+                          ),
+                        ),
+                      ) {
+                  ({
+                    v_binary = @bridge.add(
+                      v_binary,
+                      @bridge.checked_call(
+                        @bridge.global("String"),
+                        "fromCharCode",
+                        @bridge.spread([
+                          @bridge.call(@bridge.global("Array"), "from", [
+                            @bridge.checked_call(v_bytes, "subarray", [
+                              v_i,
+                              @bridge.add(v_i, @bridge.value(8192)),
+                            ]),
+                          ]),
+                        ]),
+                      ),
+                    )
+                    v_binary
+                  })
+                  |> ignore
+                  ({
+                    v_i = @bridge.add(v_i, @bridge.value(8192))
+                    v_i
+                  })
+                  |> ignore
+                }
+              }
+              return Some(
+                @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                  @bridge.object([
+                    ("ok", @bridge.value(true)),
+                    ("filename", @bridge.get(v_file, "name")),
+                    (
+                      "raw_base64",
+                      @bridge.checked_invoke(@bridge.global("btoa"), [v_binary]),
+                    ),
+                  ]),
+                ]),
+              )
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(failure) => {
+              let v_error : @bridge.V = failure
+              return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  ("ok", @bridge.value(false)),
+                  (
+                    "error",
+                    @bridge.checked_invoke(@bridge.global("String"), [
+                      @bridge.alternative(@bridge.get(v_error, "message"), () =>
+                        v_error),
+                    ]),
+                  ),
+                ]),
+              ])
+            }
+          }
+        }
+        @bridge.missing
+      })
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 /// This is a local preview integrity check, never an authenticity check. The
 /// host independently validates the untouched source JSON bytes on Prepare.
 #cfg(target="js")
-extern "js" fn browser_validate_accepted_human_result(
+fn browser_validate_accepted_human_result(
   raw_base64 : String,
   filename : String,
-) -> @js.Promise[@js.Value] =
-  #| async (rawBase64, filename) => {
-  #|   try {
-  #|     const exact = (value, keys) => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).sort().join('|') === keys.slice().sort().join('|');
-  #|     const decode64 = (value, limit) => {
-  #|       if (typeof value !== 'string' || value.length > Math.ceil(limit / 3) * 4 || value.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) throw new Error('Invalid or oversized canonical base64 content.');
-  #|       const binary = atob(value);
-  #|       if (binary.length > limit || btoa(binary) !== value) throw new Error('Invalid or oversized canonical base64 content.');
-  #|       return Uint8Array.from(binary, c => c.charCodeAt(0));
-  #|     };
-  #|     const id = value => typeof value === 'string' && value.length >= 1 && value.length <= 128 && /^[A-Za-z0-9_.:-]+$/.test(value) && value !== '.' && value !== '..';
-  #|     const sha = value => typeof value === 'string' && /^sha256:[0-9a-f]{64}$/.test(value);
-  #|     const record = value => exact(value, ['record_id', 'record_version', 'record_digest']) && id(value.record_id) && typeof value.record_version === 'string' && /^[1-9][0-9]{0,9}$/.test(value.record_version) && Number(value.record_version) <= 2147483647 && sha(value.record_digest);
-  #|     const evidence = value => typeof value === 'string' && value.trim().length > 0 && new TextEncoder().encode(value).length <= 4096 && !/[\x00-\x1f\x7f\\]/.test(value) && !value.startsWith('/') && !/^file:/i.test(value) && !/^[A-Za-z]:\//.test(value);
-  #|     if (typeof filename !== 'string' || filename.length > 255 || filename.includes('\0')) throw new Error('Invalid source filename.');
-  #|     const raw = decode64(rawBase64, 512 * 1024);
-  #|     if (!raw.length) throw new Error('The source JSON file is empty.');
-  #|     const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw);
-  #|     // Exact schema has 27 object fields. Extra structural colons reveal
-  #|     // duplicate keys even though JSON.parse keeps only the final value.
-  #|     let colonCount = 0, inString = false, escaped = false;
-  #|     for (const char of text) {
-  #|       if (inString) {
-  #|         if (escaped) escaped = false;
-  #|         else if (char === '\\') escaped = true;
-  #|         else if (char === '"') inString = false;
-  #|       } else if (char === '"') inString = true;
-  #|       else if (char === ':') colonCount++;
-  #|     }
-  #|     if (colonCount !== 27) throw new Error('The source must contain exactly the defined fields without duplicate keys.');
-  #|     const source = JSON.parse(text);
-  #|     if (!exact(source, ['contract_version', 'source_product', 'provenance_scope', 'authenticity', 'authorizing', 'task', 'report', 'revision', 'content']) || source.contract_version !== 'moonproj.accepted-human-result.v1' || source.source_product !== 'moonproj' || source.provenance_scope !== 'captured_accepted_human_revision' || source.authenticity !== 'unsigned_source_observation' || source.authorizing !== false) throw new Error('Unsupported accepted human result source contract.');
-  #|     if (!record(source.task) || !record(source.report)) throw new Error('Invalid captured task or report identity.');
-  #|     const revision = source.revision;
-  #|     if (!exact(revision, ['revision_id', 'original_run_id', 'session_id', 'original_command_id', 'output_command_id', 'output_evidence_id', 'revision_snapshot_digest']) || typeof revision.revision_id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(revision.revision_id) || !['original_run_id', 'session_id', 'original_command_id', 'output_command_id'].every(key => id(revision[key])) || !evidence(revision.output_evidence_id) || !sha(revision.revision_snapshot_digest)) throw new Error('Invalid captured revision identity.');
-  #|     const content = source.content;
-  #|     if (!exact(content, ['encoding', 'media_type', 'size_bytes', 'sha256', 'data']) || content.encoding !== 'base64' || content.media_type !== 'text/plain;charset=utf-8' || !Number.isInteger(content.size_bytes) || content.size_bytes < 0 || content.size_bytes > 256 * 1024 || !sha(content.sha256)) throw new Error('Invalid captured text metadata.');
-  #|     const bytes = decode64(content.data, 256 * 1024);
-  #|     if (bytes.length !== content.size_bytes || bytes.includes(0)) throw new Error('Captured text size does not match or contains NUL bytes.');
-  #|     const contentText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
-  #|     if (!globalThis.crypto?.subtle) throw new Error('WebCrypto SHA-256 is required to check this source locally.');
-  #|     const digestBytes = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes));
-  #|     const digest = 'sha256:' + Array.from(digestBytes, b => b.toString(16).padStart(2, '0')).join('');
-  #|     if (digest !== content.sha256) throw new Error('Captured text SHA-256 does not match its bytes.');
-  #|     const rawDigestBytes = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', raw));
-  #|     const rawDigest = 'sha256:' + Array.from(rawDigestBytes, b => b.toString(16).padStart(2, '0')).join('');
-  #|     return JSON.stringify({ ok: true, source: { filename, raw_base64: rawBase64, raw_size_bytes: raw.length, raw_sha256: rawDigest, task: source.task, report: source.report, revision, content_text: contentText, content_size_bytes: bytes.length, content_sha256: digest } });
-  #|   } catch (error) {
-  #|     return JSON.stringify({ ok: false, error: String(error?.message || error) });
-  #|   }
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((v_raw_base64 : @bridge.V, v_filename : @bridge.V) => {
+      @bridge.promise(() => {
+        match
+          @bridge.attempt_async(() => {
+            let v_revision : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_content : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_digest : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_exact : @bridge.V = @bridge.value((
+              v_value : @bridge.V,
+              v_keys : @bridge.V,
+            ) => {
+              @bridge.and_then(
+                @bridge.and_then(
+                  @bridge.and_then(v_value, () => {
+                    @bridge.value(
+                      @bridge.equal(
+                        @bridge.value(@bridge.kind(v_value)),
+                        @bridge.value("object"),
+                      ),
+                    )
+                  }),
+                  () => {
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.call(@bridge.global("Array"), "isArray", [
+                          v_value,
+                        ]),
+                      ),
+                    )
+                  },
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.call(
+                        @bridge.call(
+                          @bridge.call(@bridge.global("Object"), "keys", [
+                            v_value,
+                          ]),
+                          "sort",
+                          [],
+                        ),
+                        "join",
+                        [@bridge.value("|")],
+                      ),
+                      @bridge.call(
+                        @bridge.call(
+                          @bridge.call(v_keys, "slice", []),
+                          "sort",
+                          [],
+                        ),
+                        "join",
+                        [@bridge.value("|")],
+                      ),
+                    ),
+                  )
+                },
+              )
+            })
+            let v_decode64 : @bridge.V = @bridge.value((
+              v_value : @bridge.V,
+              v_limit : @bridge.V,
+            ) => {
+              if @bridge.truth(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.alternative(
+                        @bridge.value(
+                          !@bridge.equal(
+                            @bridge.value(@bridge.kind(v_value)),
+                            @bridge.value("string"),
+                          ),
+                        ),
+                        () => {
+                          @bridge.value(
+                            @bridge.compare(
+                              @bridge.get(v_value, "length"),
+                              @bridge.value(
+                                @bridge.number(
+                                  @bridge.call(@bridge.global("Math"), "ceil", [
+                                    @bridge.value(
+                                      @bridge.number(v_limit) /
+                                      @bridge.number(@bridge.value(3)),
+                                    ),
+                                  ]),
+                                ) *
+                                @bridge.number(@bridge.value(4)),
+                              ),
+                              ">",
+                            ),
+                          )
+                        },
+                      ),
+                      () => {
+                        @bridge.value(
+                          !@bridge.equal(
+                            @bridge.value(
+                              @bridge.number(@bridge.get(v_value, "length")) %
+                              @bridge.number(@bridge.value(4)),
+                            ),
+                            @bridge.value(0),
+                          ),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.truth(
+                          @bridge.call(
+                            @bridge.construct(@bridge.global("RegExp"), [
+                              @bridge.value("^[A-Za-z0-9+/]*={0,2}$"),
+                              @bridge.value(""),
+                            ]),
+                            "test",
+                            [v_value],
+                          ),
+                        ),
+                      )
+                    },
+                  ),
+                ) {
+                return @bridge.throw_error(
+                  @bridge.construct(@bridge.global("Error"), [
+                    @bridge.value(
+                      "Invalid or oversized canonical base64 content.",
+                    ),
+                  ]),
+                )
+              }
+              let v_binary : @bridge.V = @bridge.invoke(
+                @bridge.global("atob"),
+                [v_value],
+              )
+              if @bridge.truth(
+                  @bridge.alternative(
+                    @bridge.value(
+                      @bridge.compare(
+                        @bridge.get(v_binary, "length"),
+                        v_limit,
+                        ">",
+                      ),
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.equal(
+                          @bridge.invoke(@bridge.global("btoa"), [v_binary]),
+                          v_value,
+                        ),
+                      )
+                    },
+                  ),
+                ) {
+                return @bridge.throw_error(
+                  @bridge.construct(@bridge.global("Error"), [
+                    @bridge.value(
+                      "Invalid or oversized canonical base64 content.",
+                    ),
+                  ]),
+                )
+              }
+              return @bridge.call(@bridge.global("Uint8Array"), "from", [
+                v_binary,
+                @bridge.value((v_c : @bridge.V) => {
+                  @bridge.call(v_c, "charCodeAt", [@bridge.value(0)])
+                }),
+              ])
+            })
+            let v_id : @bridge.V = @bridge.value((v_value : @bridge.V) => {
+              @bridge.and_then(
+                @bridge.and_then(
+                  @bridge.and_then(
+                    @bridge.and_then(
+                      @bridge.and_then(
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.value(@bridge.kind(v_value)),
+                            @bridge.value("string"),
+                          ),
+                        ),
+                        () => {
+                          @bridge.value(
+                            @bridge.compare(
+                              @bridge.get(v_value, "length"),
+                              @bridge.value(1),
+                              ">=",
+                            ),
+                          )
+                        },
+                      ),
+                      () => {
+                        @bridge.value(
+                          @bridge.compare(
+                            @bridge.get(v_value, "length"),
+                            @bridge.value(128),
+                            "<=",
+                          ),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.call(
+                        @bridge.construct(@bridge.global("RegExp"), [
+                          @bridge.value("^[A-Za-z0-9_.:-]+$"),
+                          @bridge.value(""),
+                        ]),
+                        "test",
+                        [v_value],
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(!@bridge.equal(v_value, @bridge.value(".")))
+                  },
+                ),
+                () => {
+                  @bridge.value(!@bridge.equal(v_value, @bridge.value("..")))
+                },
+              )
+            })
+            let v_sha : @bridge.V = @bridge.value((v_value : @bridge.V) => {
+              @bridge.and_then(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.value(@bridge.kind(v_value)),
+                    @bridge.value("string"),
+                  ),
+                ),
+                () => {
+                  @bridge.call(
+                    @bridge.construct(@bridge.global("RegExp"), [
+                      @bridge.value("^sha256:[0-9a-f]{64}$"),
+                      @bridge.value(""),
+                    ]),
+                    "test",
+                    [v_value],
+                  )
+                },
+              )
+            })
+            let v_record : @bridge.V = @bridge.value((v_value : @bridge.V) => {
+              @bridge.and_then(
+                @bridge.and_then(
+                  @bridge.and_then(
+                    @bridge.and_then(
+                      @bridge.and_then(
+                        @bridge.invoke(v_exact, [
+                          v_value,
+                          @bridge.list([
+                            @bridge.value("record_id"),
+                            @bridge.value("record_version"),
+                            @bridge.value("record_digest"),
+                          ]),
+                        ]),
+                        () => {
+                          @bridge.invoke(v_id, [
+                            @bridge.get(v_value, "record_id"),
+                          ])
+                        },
+                      ),
+                      () => {
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.value(
+                              @bridge.kind(
+                                @bridge.get(v_value, "record_version"),
+                              ),
+                            ),
+                            @bridge.value("string"),
+                          ),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.call(
+                        @bridge.construct(@bridge.global("RegExp"), [
+                          @bridge.value("^[1-9][0-9]{0,9}$"),
+                          @bridge.value(""),
+                        ]),
+                        "test",
+                        [@bridge.get(v_value, "record_version")],
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      @bridge.compare(
+                        @bridge.invoke(@bridge.global("Number"), [
+                          @bridge.get(v_value, "record_version"),
+                        ]),
+                        @bridge.value(2147483647),
+                        "<=",
+                      ),
+                    )
+                  },
+                ),
+                () => {
+                  @bridge.invoke(v_sha, [@bridge.get(v_value, "record_digest")])
+                },
+              )
+            })
+            let v_evidence : @bridge.V = @bridge.value((v_value : @bridge.V) => {
+              @bridge.and_then(
+                @bridge.and_then(
+                  @bridge.and_then(
+                    @bridge.and_then(
+                      @bridge.and_then(
+                        @bridge.and_then(
+                          @bridge.value(
+                            @bridge.equal(
+                              @bridge.value(@bridge.kind(v_value)),
+                              @bridge.value("string"),
+                            ),
+                          ),
+                          () => {
+                            @bridge.value(
+                              @bridge.compare(
+                                @bridge.get(
+                                  @bridge.call(v_value, "trim", []),
+                                  "length",
+                                ),
+                                @bridge.value(0),
+                                ">",
+                              ),
+                            )
+                          },
+                        ),
+                        () => {
+                          @bridge.value(
+                            @bridge.compare(
+                              @bridge.get(
+                                @bridge.call(
+                                  @bridge.construct(
+                                    @bridge.global("TextEncoder"),
+                                    [],
+                                  ),
+                                  "encode",
+                                  [v_value],
+                                ),
+                                "length",
+                              ),
+                              @bridge.value(4096),
+                              "<=",
+                            ),
+                          )
+                        },
+                      ),
+                      () => {
+                        @bridge.value(
+                          !@bridge.truth(
+                            @bridge.call(
+                              @bridge.construct(@bridge.global("RegExp"), [
+                                @bridge.value("[\\x00-\\x1f\\x7f\\\\]"),
+                                @bridge.value(""),
+                              ]),
+                              "test",
+                              [v_value],
+                            ),
+                          ),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.truth(
+                          @bridge.call(v_value, "startsWith", [
+                            @bridge.value("/"),
+                          ]),
+                        ),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.call(
+                          @bridge.construct(@bridge.global("RegExp"), [
+                            @bridge.value("^file:"),
+                            @bridge.value("i"),
+                          ]),
+                          "test",
+                          [v_value],
+                        ),
+                      ),
+                    )
+                  },
+                ),
+                () => {
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.call(
+                        @bridge.construct(@bridge.global("RegExp"), [
+                          @bridge.value("^[A-Za-z]:\\/"),
+                          @bridge.value(""),
+                        ]),
+                        "test",
+                        [v_value],
+                      ),
+                    ),
+                  )
+                },
+              )
+            })
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.value(@bridge.kind(v_filename)),
+                        @bridge.value("string"),
+                      ),
+                    ),
+                    () => {
+                      @bridge.value(
+                        @bridge.compare(
+                          @bridge.get(v_filename, "length"),
+                          @bridge.value(255),
+                          ">",
+                        ),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.checked_call(v_filename, "includes", [
+                      @bridge.value("\u{0000}"),
+                    ])
+                  },
+                ),
+              ) {
+              return Some(
+                @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value("Invalid source filename."),
+                  ]),
+                ),
+              )
+            }
+            let v_raw : @bridge.V = @bridge.checked_invoke(v_decode64, [
+              v_raw_base64,
+              @bridge.value(
+                @bridge.number(@bridge.value(512)) *
+                @bridge.number(@bridge.value(1024)),
+              ),
+            ])
+            if @bridge.truth(
+                @bridge.value(!@bridge.truth(@bridge.get(v_raw, "length"))),
+              ) {
+              return Some(
+                @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value("The source JSON file is empty."),
+                  ]),
+                ),
+              )
+            }
+            let v_text : @bridge.V = @bridge.checked_call(
+              @bridge.checked_construct(@bridge.global("TextDecoder"), [
+                @bridge.value("utf-8"),
+                @bridge.object([
+                  ("fatal", @bridge.value(true)),
+                  ("ignoreBOM", @bridge.value(true)),
+                ]),
+              ]),
+              "decode",
+              [v_raw],
+            )
+            let mut v_colon_count : @bridge.V = @bridge.value(0)
+            let mut v_in_string : @bridge.V = @bridge.value(false)
+            let mut v_escaped : @bridge.V = @bridge.value(false)
+            for item_2039 in @bridge.entries(v_text) {
+              let v_char : @bridge.V = item_2039
+              if @bridge.truth(v_in_string) {
+                if @bridge.truth(v_escaped) {
+                  ({
+                    v_escaped = @bridge.value(false)
+                    v_escaped
+                  })
+                  |> ignore
+                } else if @bridge.truth(
+                    @bridge.value(@bridge.equal(v_char, @bridge.value("\\"))),
+                  ) {
+                  ({
+                    v_escaped = @bridge.value(true)
+                    v_escaped
+                  })
+                  |> ignore
+                } else if @bridge.truth(
+                    @bridge.value(@bridge.equal(v_char, @bridge.value("\""))),
+                  ) {
+                  ({
+                    v_in_string = @bridge.value(false)
+                    v_in_string
+                  })
+                  |> ignore
+                }
+              } else if @bridge.truth(
+                  @bridge.value(@bridge.equal(v_char, @bridge.value("\""))),
+                ) {
+                ({
+                  v_in_string = @bridge.value(true)
+                  v_in_string
+                })
+                |> ignore
+              } else if @bridge.truth(
+                  @bridge.value(@bridge.equal(v_char, @bridge.value(":"))),
+                ) {
+                ({
+                  let prior = v_colon_count
+                  ({
+                    v_colon_count = @bridge.add(v_colon_count, @bridge.value(1))
+                    v_colon_count
+                  })
+                  |> ignore
+                  prior
+                })
+                |> ignore
+              }
+            }
+            if @bridge.truth(
+                @bridge.value(!@bridge.equal(v_colon_count, @bridge.value(27))),
+              ) {
+              return Some(
+                @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value(
+                      "The source must contain exactly the defined fields without duplicate keys.",
+                    ),
+                  ]),
+                ),
+              )
+            }
+            let v_source : @bridge.V = @bridge.checked_call(
+              @bridge.global("JSON"),
+              "parse",
+              [v_text],
+            )
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.alternative(
+                        @bridge.alternative(
+                          @bridge.value(
+                            !@bridge.truth(
+                              @bridge.checked_invoke(v_exact, [
+                                v_source,
+                                @bridge.list([
+                                  @bridge.value("contract_version"),
+                                  @bridge.value("source_product"),
+                                  @bridge.value("provenance_scope"),
+                                  @bridge.value("authenticity"),
+                                  @bridge.value("authorizing"),
+                                  @bridge.value("task"),
+                                  @bridge.value("report"),
+                                  @bridge.value("revision"),
+                                  @bridge.value("content"),
+                                ]),
+                              ]),
+                            ),
+                          ),
+                          () => {
+                            @bridge.value(
+                              !@bridge.equal(
+                                @bridge.get(v_source, "contract_version"),
+                                @bridge.value(
+                                  "moonproj.accepted-human-result.v1",
+                                ),
+                              ),
+                            )
+                          },
+                        ),
+                        () => {
+                          @bridge.value(
+                            !@bridge.equal(
+                              @bridge.get(v_source, "source_product"),
+                              @bridge.value("moonproj"),
+                            ),
+                          )
+                        },
+                      ),
+                      () => {
+                        @bridge.value(
+                          !@bridge.equal(
+                            @bridge.get(v_source, "provenance_scope"),
+                            @bridge.value("captured_accepted_human_revision"),
+                          ),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.equal(
+                          @bridge.get(v_source, "authenticity"),
+                          @bridge.value("unsigned_source_observation"),
+                        ),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(v_source, "authorizing"),
+                        @bridge.value(false),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return Some(
+                @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value(
+                      "Unsupported accepted human result source contract.",
+                    ),
+                  ]),
+                ),
+              )
+            }
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.checked_invoke(v_record, [
+                        @bridge.get(v_source, "task"),
+                      ]),
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.checked_invoke(v_record, [
+                          @bridge.get(v_source, "report"),
+                        ]),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return Some(
+                @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value("Invalid captured task or report identity."),
+                  ]),
+                ),
+              )
+            }
+            v_revision.val = @bridge.get(v_source, "revision")
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.alternative(
+                        @bridge.alternative(
+                          @bridge.value(
+                            !@bridge.truth(
+                              @bridge.checked_invoke(v_exact, [
+                                v_revision.val,
+                                @bridge.list([
+                                  @bridge.value("revision_id"),
+                                  @bridge.value("original_run_id"),
+                                  @bridge.value("session_id"),
+                                  @bridge.value("original_command_id"),
+                                  @bridge.value("output_command_id"),
+                                  @bridge.value("output_evidence_id"),
+                                  @bridge.value("revision_snapshot_digest"),
+                                ]),
+                              ]),
+                            ),
+                          ),
+                          () => {
+                            @bridge.value(
+                              !@bridge.equal(
+                                @bridge.value(
+                                  @bridge.kind(
+                                    @bridge.get(v_revision.val, "revision_id"),
+                                  ),
+                                ),
+                                @bridge.value("string"),
+                              ),
+                            )
+                          },
+                        ),
+                        () => {
+                          @bridge.value(
+                            !@bridge.truth(
+                              @bridge.checked_call(
+                                @bridge.construct(@bridge.global("RegExp"), [
+                                  @bridge.value("^[A-Za-z0-9_-]{1,128}$"),
+                                  @bridge.value(""),
+                                ]),
+                                "test",
+                                [@bridge.get(v_revision.val, "revision_id")],
+                              ),
+                            ),
+                          )
+                        },
+                      ),
+                      () => {
+                        @bridge.value(
+                          !@bridge.truth(
+                            @bridge.checked_call(
+                              @bridge.list([
+                                @bridge.value("original_run_id"),
+                                @bridge.value("session_id"),
+                                @bridge.value("original_command_id"),
+                                @bridge.value("output_command_id"),
+                              ]),
+                              "every",
+                              [
+                                @bridge.value((v_key : @bridge.V) => {
+                                  @bridge.invoke(v_id, [
+                                    @bridge.get(
+                                      v_revision.val,
+                                      @bridge.text(v_key),
+                                    ),
+                                  ])
+                                }),
+                              ],
+                            ),
+                          ),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.truth(
+                          @bridge.checked_invoke(v_evidence, [
+                            @bridge.get(v_revision.val, "output_evidence_id"),
+                          ]),
+                        ),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.checked_invoke(v_sha, [
+                          @bridge.get(
+                            v_revision.val,
+                            "revision_snapshot_digest",
+                          ),
+                        ]),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return Some(
+                @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value("Invalid captured revision identity."),
+                  ]),
+                ),
+              )
+            }
+            v_content.val = @bridge.get(v_source, "content")
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.alternative(
+                        @bridge.alternative(
+                          @bridge.alternative(
+                            @bridge.value(
+                              !@bridge.truth(
+                                @bridge.checked_invoke(v_exact, [
+                                  v_content.val,
+                                  @bridge.list([
+                                    @bridge.value("encoding"),
+                                    @bridge.value("media_type"),
+                                    @bridge.value("size_bytes"),
+                                    @bridge.value("sha256"),
+                                    @bridge.value("data"),
+                                  ]),
+                                ]),
+                              ),
+                            ),
+                            () => {
+                              @bridge.value(
+                                !@bridge.equal(
+                                  @bridge.get(v_content.val, "encoding"),
+                                  @bridge.value("base64"),
+                                ),
+                              )
+                            },
+                          ),
+                          () => {
+                            @bridge.value(
+                              !@bridge.equal(
+                                @bridge.get(v_content.val, "media_type"),
+                                @bridge.value("text/plain;charset=utf-8"),
+                              ),
+                            )
+                          },
+                        ),
+                        () => {
+                          @bridge.value(
+                            !@bridge.truth(
+                              @bridge.checked_call(
+                                @bridge.global("Number"),
+                                "isInteger",
+                                [@bridge.get(v_content.val, "size_bytes")],
+                              ),
+                            ),
+                          )
+                        },
+                      ),
+                      () => {
+                        @bridge.value(
+                          @bridge.compare(
+                            @bridge.get(v_content.val, "size_bytes"),
+                            @bridge.value(0),
+                            "<",
+                          ),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.value(
+                        @bridge.compare(
+                          @bridge.get(v_content.val, "size_bytes"),
+                          @bridge.value(
+                            @bridge.number(@bridge.value(256)) *
+                            @bridge.number(@bridge.value(1024)),
+                          ),
+                          ">",
+                        ),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.checked_invoke(v_sha, [
+                          @bridge.get(v_content.val, "sha256"),
+                        ]),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return Some(
+                @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value("Invalid captured text metadata."),
+                  ]),
+                ),
+              )
+            }
+            let v_bytes : @bridge.V = @bridge.checked_invoke(v_decode64, [
+              @bridge.get(v_content.val, "data"),
+              @bridge.value(
+                @bridge.number(@bridge.value(256)) *
+                @bridge.number(@bridge.value(1024)),
+              ),
+            ])
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.get(v_bytes, "length"),
+                      @bridge.get(v_content.val, "size_bytes"),
+                    ),
+                  ),
+                  () => {
+                    @bridge.checked_call(v_bytes, "includes", [@bridge.value(0)])
+                  },
+                ),
+              ) {
+              return Some(
+                @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value(
+                      "Captured text size does not match or contains NUL bytes.",
+                    ),
+                  ]),
+                ),
+              )
+            }
+            let v_content_text : @bridge.V = @bridge.checked_call(
+              @bridge.checked_construct(@bridge.global("TextDecoder"), [
+                @bridge.value("utf-8"),
+                @bridge.object([
+                  ("fatal", @bridge.value(true)),
+                  ("ignoreBOM", @bridge.value(true)),
+                ]),
+              ]),
+              "decode",
+              [v_bytes],
+            )
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.get(
+                      @bridge.get(@bridge.global("globalThis"), "crypto"),
+                      "subtle",
+                    ),
+                  ),
+                ),
+              ) {
+              return Some(
+                @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value(
+                      "WebCrypto SHA-256 is required to check this source locally.",
+                    ),
+                  ]),
+                ),
+              )
+            }
+            let v_digest_bytes : @bridge.V = @bridge.checked_construct(
+              @bridge.global("Uint8Array"),
+              [
+                @bridge.resolve(
+                  @bridge.checked_call(
+                    @bridge.get(
+                      @bridge.get(@bridge.global("globalThis"), "crypto"),
+                      "subtle",
+                    ),
+                    "digest",
+                    [@bridge.value("SHA-256"), v_bytes],
+                  ),
+                ),
+              ],
+            )
+            v_digest.val = @bridge.add(
+              @bridge.value("sha256:"),
+              @bridge.checked_call(
+                @bridge.checked_call(@bridge.global("Array"), "from", [
+                  v_digest_bytes,
+                  @bridge.value((v_b : @bridge.V) => {
+                    @bridge.call(
+                      @bridge.call(v_b, "toString", [@bridge.value(16)]),
+                      "padStart",
+                      [@bridge.value(2), @bridge.value("0")],
+                    )
+                  }),
+                ]),
+                "join",
+                [@bridge.value("")],
+              ),
+            )
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(
+                    v_digest.val,
+                    @bridge.get(v_content.val, "sha256"),
+                  ),
+                ),
+              ) {
+              return Some(
+                @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value(
+                      "Captured text SHA-256 does not match its bytes.",
+                    ),
+                  ]),
+                ),
+              )
+            }
+            let v_raw_digest_bytes : @bridge.V = @bridge.checked_construct(
+              @bridge.global("Uint8Array"),
+              [
+                @bridge.resolve(
+                  @bridge.checked_call(
+                    @bridge.get(
+                      @bridge.get(@bridge.global("globalThis"), "crypto"),
+                      "subtle",
+                    ),
+                    "digest",
+                    [@bridge.value("SHA-256"), v_raw],
+                  ),
+                ),
+              ],
+            )
+            let v_raw_digest : @bridge.V = @bridge.add(
+              @bridge.value("sha256:"),
+              @bridge.checked_call(
+                @bridge.checked_call(@bridge.global("Array"), "from", [
+                  v_raw_digest_bytes,
+                  @bridge.value((v_b : @bridge.V) => {
+                    @bridge.call(
+                      @bridge.call(v_b, "toString", [@bridge.value(16)]),
+                      "padStart",
+                      [@bridge.value(2), @bridge.value("0")],
+                    )
+                  }),
+                ]),
+                "join",
+                [@bridge.value("")],
+              ),
+            )
+            return Some(
+              @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  ("ok", @bridge.value(true)),
+                  (
+                    "source",
+                    @bridge.object([
+                      ("filename", v_filename),
+                      ("raw_base64", v_raw_base64),
+                      ("raw_size_bytes", @bridge.get(v_raw, "length")),
+                      ("raw_sha256", v_raw_digest),
+                      ("task", @bridge.get(v_source, "task")),
+                      ("report", @bridge.get(v_source, "report")),
+                      ("revision", v_revision.val),
+                      ("content_text", v_content_text),
+                      ("content_size_bytes", @bridge.get(v_bytes, "length")),
+                      ("content_sha256", v_digest.val),
+                    ]),
+                  ),
+                ]),
+              ]),
+            )
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(failure) => {
+            let v_error : @bridge.V = failure
+            return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+              @bridge.object([
+                ("ok", @bridge.value(false)),
+                (
+                  "error",
+                  @bridge.checked_invoke(@bridge.global("String"), [
+                    @bridge.alternative(@bridge.get(v_error, "message"), () =>
+                      v_error),
+                  ]),
+                ),
+              ]),
+            ])
+          }
+        }
+        @bridge.missing
+      })
+    }),
+    [@bridge.value(raw_base64), @bridge.value(filename)],
+  ).cast()
+}
 
 ///|
 async fn validate_portable_book_human_result(

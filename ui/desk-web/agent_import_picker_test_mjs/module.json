@@ -1,0 +1,32 @@
+{
+  "name": "agent_import_picker_test_mjs",
+  "path": "ui/rabbita-desk/agent-import-picker.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./picker-fixture.mjs",
+      "items": {
+        "pickAgent": "pickAgent",
+        "pickBinding": "pickBinding"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,0 +1,25 @@
+{
+  "name": "specialist_task_csv_js",
+  "path": "ui/rabbita-desk/specialist-task-csv.js",
+  "imports": [
+    {
+      "source": "./specialist-task-form.js",
+      "items": {
+        "taskInputKeys": "taskInputKeys",
+        "taskInputErrors": "taskInputErrors",
+        "fillTaskForm": "fillTaskForm"
+      }
+    }
+  ],
+  "exports": [
+    "taskCsvLimits",
+    "parseTaskCsv",
+    "inspectTaskCsv"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

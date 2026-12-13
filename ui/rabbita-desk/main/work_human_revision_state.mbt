@@ -219,47 +219,339 @@ fn work_human_revision_saved_matches(
 
 ///|
 #cfg(target="js")
-extern "js" fn work_human_revision_read(key : String) -> String =
-  #| key => { try { const raw=globalThis.localStorage?.getItem(key); return typeof raw==='string' && raw.length<=2097152 ? raw : 'null'; } catch (_) { return 'null'; } }
+fn work_human_revision_read(key : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_key : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          let v_raw : @bridge.V = @bridge.method_if(
+            @bridge.get(@bridge.global("globalThis"), "localStorage"),
+            "getItem",
+            [v_key],
+          )
+          return Some(
+            if @bridge.truth(
+                @bridge.and_then(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.value(@bridge.kind(v_raw)),
+                      @bridge.value("string"),
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      @bridge.compare(
+                        @bridge.get(v_raw, "length"),
+                        @bridge.value(2097152),
+                        "<=",
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              v_raw
+            } else {
+              @bridge.value("null")
+            },
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("null")
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(key)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_human_revision_encode(value : String) -> String =
-  #| value => {const bytes=new TextEncoder().encode(value);let raw='';for(let start=0;start<bytes.length;start+=8192)raw+=String.fromCharCode(...bytes.subarray(start,start+8192));return btoa(raw);}
+fn work_human_revision_encode(value : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_value : @bridge.V) => {
+      let v_bytes : @bridge.V = @bridge.call(
+        @bridge.construct(@bridge.global("TextEncoder"), []),
+        "encode",
+        [v_value],
+      )
+      let mut v_raw : @bridge.V = @bridge.value("")
+      {
+        let mut v_start : @bridge.V = @bridge.value(0)
+        while @bridge.truth(
+                @bridge.value(
+                  @bridge.compare(v_start, @bridge.get(v_bytes, "length"), "<"),
+                ),
+              ) {
+          ({
+            v_raw = @bridge.add(
+              v_raw,
+              @bridge.call(
+                @bridge.global("String"),
+                "fromCharCode",
+                @bridge.spread([
+                  @bridge.call(@bridge.global("Array"), "from", [
+                    @bridge.call(v_bytes, "subarray", [
+                      v_start,
+                      @bridge.add(v_start, @bridge.value(8192)),
+                    ]),
+                  ]),
+                ]),
+              ),
+            )
+            v_raw
+          })
+          |> ignore
+          ({
+            v_start = @bridge.add(v_start, @bridge.value(8192))
+            v_start
+          })
+          |> ignore
+        }
+      }
+      return @bridge.invoke(@bridge.global("btoa"), [v_raw])
+    }),
+    [@bridge.value(value)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_human_revision_decode_json(value : String) -> String =
-  #| value => {try {return JSON.stringify(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(value),c=>c.charCodeAt(0))));}catch(_){return 'null';}}
+fn work_human_revision_decode_json(value : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_value : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          return Some(
+            @bridge.call(@bridge.global("JSON"), "stringify", [
+              @bridge.call(
+                @bridge.construct(@bridge.global("TextDecoder"), [
+                  @bridge.value("utf-8"),
+                  @bridge.object([("fatal", @bridge.value(true))]),
+                ]),
+                "decode",
+                [
+                  @bridge.call(@bridge.global("Uint8Array"), "from", [
+                    @bridge.invoke(@bridge.global("atob"), [v_value]),
+                    @bridge.value((v_c : @bridge.V) => {
+                      @bridge.call(v_c, "charCodeAt", [@bridge.value(0)])
+                    }),
+                  ]),
+                ],
+              ),
+            ]),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("null")
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(value)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_human_revision_write(key : String, value : String) -> Bool =
-  #| (key,value) => { try { if(!globalThis.localStorage || value.length>2097152)return false;globalThis.localStorage.setItem(key,value);return globalThis.localStorage.getItem(key)===value; } catch(_){return false;} }
+fn work_human_revision_write(key : String, value : String) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_key : @bridge.V, v_value : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                  ),
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.compare(
+                      @bridge.get(v_value, "length"),
+                      @bridge.value(2097152),
+                      ">",
+                    ),
+                  )
+                },
+              ),
+            ) {
+            return Some(@bridge.value(false))
+          }
+          @bridge.call(
+            @bridge.get(@bridge.global("globalThis"), "localStorage"),
+            "setItem",
+            [v_key, v_value],
+          )
+          |> ignore
+          return Some(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.call(
+                  @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                  "getItem",
+                  [v_key],
+                ),
+                v_value,
+              ),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value(false)
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(key), @bridge.value(value)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_human_revision_utf8_length(value : String) -> Int32 =
-  #| value => new TextEncoder().encode(value).length
+fn work_human_revision_utf8_length(value : String) -> Int32 {
+  @bridge.invoke(
+    @bridge.value((v_value : @bridge.V) => {
+      @bridge.get(
+        @bridge.call(
+          @bridge.construct(@bridge.global("TextEncoder"), []),
+          "encode",
+          [v_value],
+        ),
+        "length",
+      )
+    }),
+    [@bridge.value(value)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_human_revision_location_editable() -> Bool =
-  #| () => !globalThis.location || new URLSearchParams(globalThis.location.search).get('work_accepted') === 'false'
+fn work_human_revision_location_editable() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.alternative(
+        @bridge.value(
+          !@bridge.truth(@bridge.get(@bridge.global("globalThis"), "location")),
+        ),
+        () => {
+          @bridge.value(
+            @bridge.equal(
+              @bridge.call(
+                @bridge.construct(@bridge.global("URLSearchParams"), [
+                  @bridge.get(
+                    @bridge.get(@bridge.global("globalThis"), "location"),
+                    "search",
+                  ),
+                ]),
+                "get",
+                [@bridge.value("work_accepted")],
+              ),
+              @bridge.value("false"),
+            ),
+          )
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_human_revision_download_url(value : String) -> String =
-  #| value => 'data:text/plain;charset=utf-8,' + encodeURIComponent(value)
+fn work_human_revision_download_url(value : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_value : @bridge.V) => {
+      @bridge.add(
+        @bridge.value("data:text/plain;charset=utf-8,"),
+        @bridge.invoke(@bridge.global("encodeURIComponent"), [v_value]),
+      )
+    }),
+    [@bridge.value(value)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_human_revision_return_url(
+fn work_human_revision_return_url(
   back : String,
   task : String,
   id : String,
-) -> String =
-  #| (back,task,id) => { try {const u=new URL(back);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.searchParams.get('task')!==task||!id)return '';for(const k of ['continuation_id','continuation_command','source_run','human_revision_id'])u.searchParams.delete(k);u.searchParams.set('human_revision_id',id);return u.href;}catch(_){return '';} }
+) -> String {
+  @bridge.invoke(
+    @bridge.value((v_back : @bridge.V, v_task : @bridge.V, v_id : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          let v_u : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+            v_back,
+          ])
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.value(
+                        !@bridge.truth(
+                          @bridge.call(
+                            @bridge.list([
+                              @bridge.value("http:"),
+                              @bridge.value("https:"),
+                            ]),
+                            "includes",
+                            [@bridge.get(v_u, "protocol")],
+                          ),
+                        ),
+                      ),
+                      () => @bridge.get(v_u, "username"),
+                    ),
+                    () => @bridge.get(v_u, "password"),
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.call(@bridge.get(v_u, "searchParams"), "get", [
+                          @bridge.value("task"),
+                        ]),
+                        v_task,
+                      ),
+                    )
+                  },
+                ),
+                () => @bridge.value(!@bridge.truth(v_id)),
+              ),
+            ) {
+            return Some(@bridge.value(""))
+          }
+          for
+            item_165 in @bridge.entries(
+              @bridge.list([
+                @bridge.value("continuation_id"),
+                @bridge.value("continuation_command"),
+                @bridge.value("source_run"),
+                @bridge.value("human_revision_id"),
+              ]),
+            ) {
+            let v_k : @bridge.V = item_165
+            @bridge.call(@bridge.get(v_u, "searchParams"), "delete", [v_k])
+            |> ignore
+          }
+          @bridge.call(@bridge.get(v_u, "searchParams"), "set", [
+            @bridge.value("human_revision_id"),
+            v_id,
+          ])
+          |> ignore
+          return Some(@bridge.get(v_u, "href"))
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("")
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(back), @bridge.value(task), @bridge.value(id)],
+  ).cast()
+}
 
 ///|
 fn work_human_revision_allow_departure(state : WorkHumanRevisionState) -> Bool {
@@ -271,10 +563,105 @@ fn work_human_revision_allow_departure(state : WorkHumanRevisionState) -> Bool {
 
 ///|
 #cfg(target="js")
-extern "js" fn work_human_revision_confirm_leave() -> Bool =
-  #| () => typeof globalThis.confirm==='function' && globalThis.confirm('This human edit is not saved in this browser. Cancel to keep it open and copy your text. Leave without saving?')
+fn work_human_revision_confirm_leave() -> Bool {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.and_then(
+        @bridge.value(
+          @bridge.equal(
+            @bridge.value(
+              @bridge.kind(@bridge.get(@bridge.global("globalThis"), "confirm")),
+            ),
+            @bridge.value("function"),
+          ),
+        ),
+        () => {
+          @bridge.call(@bridge.global("globalThis"), "confirm", [
+            @bridge.value(
+              "This human edit is not saved in this browser. Cancel to keep it open and copy your text. Leave without saving?",
+            ),
+          ])
+        },
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_human_revision_unload_guard(unsaved : Bool) =
-  #| unsaved => { const key='__moondeskHumanRevisionUnload';if(!globalThis.addEventListener||!globalThis.removeEventListener||Boolean(globalThis[key])===unsaved)return;if(globalThis[key]){globalThis.removeEventListener('beforeunload',globalThis[key]);delete globalThis[key];}if(unsaved){const fn=e=>{e.preventDefault();e.returnValue='';};globalThis[key]=fn;globalThis.addEventListener('beforeunload',fn);} }
+fn work_human_revision_unload_guard(unsaved : Bool) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_unsaved : @bridge.V) => {
+        let v_key : @bridge.V = @bridge.value("__moondeskHumanRevisionUnload")
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.alternative(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.get(
+                      @bridge.global("globalThis"),
+                      "addEventListener",
+                    ),
+                  ),
+                ),
+                () => {
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.get(
+                        @bridge.global("globalThis"),
+                        "removeEventListener",
+                      ),
+                    ),
+                  )
+                },
+              ),
+              () => {
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.invoke(@bridge.global("Boolean"), [
+                      @bridge.get(
+                        @bridge.global("globalThis"),
+                        @bridge.text(v_key),
+                      ),
+                    ]),
+                    v_unsaved,
+                  ),
+                )
+              },
+            ),
+          ) {
+          return @bridge.missing
+        }
+        if @bridge.truth(
+            @bridge.get(@bridge.global("globalThis"), @bridge.text(v_key)),
+          ) {
+          @bridge.call(@bridge.global("globalThis"), "removeEventListener", [
+            @bridge.value("beforeunload"),
+            @bridge.get(@bridge.global("globalThis"), @bridge.text(v_key)),
+          ])
+          |> ignore
+          @bridge.remove(@bridge.global("globalThis"), @bridge.text(v_key))
+          |> ignore
+        }
+        if @bridge.truth(v_unsaved) {
+          let v_fn : @bridge.V = @bridge.value((v_e : @bridge.V) => {
+            @bridge.call(v_e, "preventDefault", []) |> ignore
+            @bridge.put(v_e, "returnValue", @bridge.value("")) |> ignore
+            @bridge.missing
+          })
+          @bridge.put(@bridge.global("globalThis"), @bridge.text(v_key), v_fn)
+          |> ignore
+          @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+            @bridge.value("beforeunload"),
+            v_fn,
+          ])
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(unsaved)],
+    ),
+  )
+}

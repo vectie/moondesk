@@ -1,0 +1,44 @@
+{
+  "name": "workspace_motion_runtime_test_mjs",
+  "path": "ui/rabbita-desk/workspace-motion-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./workspace-motion-runtime.js",
+      "items": {
+        "isEmbeddedInHost": "isEmbeddedInHost",
+        "syncModeIndicator": "syncModeIndicator"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

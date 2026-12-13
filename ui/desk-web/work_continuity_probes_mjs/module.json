@@ -1,0 +1,33 @@
+{
+  "name": "work_continuity_probes_mjs",
+  "path": "scripts/work_continuity_probes.mjs",
+  "imports": [],
+  "exports": [
+    "probe0",
+    "probe1",
+    "probe2",
+    "probe3",
+    "probe4",
+    "probe5",
+    "probe6",
+    "probe7",
+    "probe8",
+    "probe9",
+    "probe10",
+    "probe11",
+    "probe12",
+    "probe13",
+    "probe14",
+    "probe15",
+    "probe16",
+    "probe17",
+    "probe18",
+    "probe19"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

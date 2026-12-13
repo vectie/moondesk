@@ -1,44 +1,181 @@
 ///|
-extern "js" fn source_save_http_fixture() -> @js.Value =
-  #| () => ({ requests: [] })
+fn source_save_http_fixture() -> @js.Value {
+  @bridge.invoke(
+    @bridge.value(() => @bridge.object([("requests", @bridge.list([]))])),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn source_save_http_activate(fixture : @js.Value) -> @js.Value =
-  #| fixture => {
-  #|   const previous = globalThis.fetch;
-  #|   globalThis.fetch = (url, options = {}) => new Promise((resolve, reject) => fixture.requests.push({ url, options, resolve, reject }));
-  #|   return previous;
-  #| }
+fn source_save_http_activate(fixture : @js.Value) -> @js.Value {
+  @bridge.invoke(
+    @bridge.value((v_fixture : @bridge.V) => {
+      let v_previous : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "fetch",
+      )
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "fetch",
+        @bridge.value((v_url : @bridge.V, arg_1 : @bridge.V) => {
+          let v_options : @bridge.V = @bridge.defaulted(arg_1, () => {
+            @bridge.object([])
+          })
+          @bridge.construct(@bridge.global("Promise"), [
+            @bridge.value((v_resolve : @bridge.V, v_reject : @bridge.V) => {
+              @bridge.call(@bridge.get(v_fixture, "requests"), "push", [
+                @bridge.object([
+                  ("url", v_url),
+                  ("options", v_options),
+                  ("resolve", v_resolve),
+                  ("reject", v_reject),
+                ]),
+              ])
+            }),
+          ])
+        }),
+      )
+      |> ignore
+      return v_previous
+    }),
+    [@bridge.value(fixture)],
+  ).cast()
+}
 
 ///|
-extern "js" fn source_save_http_restore(previous : @js.Value) =
-  #| previous => { globalThis.fetch = previous; }
+fn source_save_http_restore(previous : @js.Value) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_previous : @bridge.V) => {
+        @bridge.put(@bridge.global("globalThis"), "fetch", v_previous) |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(previous)],
+    ),
+  )
+}
 
 ///|
-extern "js" fn source_save_http_requests(fixture : @js.Value) -> String =
-  #| fixture => JSON.stringify(fixture.requests.map(r => ({ url: r.url, method: r.options.method, body: r.options.body ? JSON.parse(r.options.body) : null })))
+fn source_save_http_requests(fixture : @js.Value) -> String {
+  @bridge.invoke(
+    @bridge.value((v_fixture : @bridge.V) => {
+      @bridge.call(@bridge.global("JSON"), "stringify", [
+        @bridge.call(@bridge.get(v_fixture, "requests"), "map", [
+          @bridge.value((v_r : @bridge.V) => {
+            @bridge.object([
+              ("url", @bridge.get(v_r, "url")),
+              ("method", @bridge.get(@bridge.get(v_r, "options"), "method")),
+              (
+                "body",
+                if @bridge.truth(
+                    @bridge.get(@bridge.get(v_r, "options"), "body"),
+                  ) {
+                  @bridge.call(@bridge.global("JSON"), "parse", [
+                    @bridge.get(@bridge.get(v_r, "options"), "body"),
+                  ])
+                } else {
+                  @bridge.null_value
+                },
+              ),
+            ])
+          }),
+        ]),
+      ])
+    }),
+    [@bridge.value(fixture)],
+  ).cast()
+}
 
 ///|
-extern "js" fn source_save_http_resolve(
+fn source_save_http_resolve(
   fixture : @js.Value,
   index : Int32,
   status : Int32,
   payload : String,
-) -> @js.Promise[@js.Value] =
-  #| (fixture, index, status, payload) => {
-  #|   fixture.requests[index].resolve({ ok: status >= 200 && status < 300, status, text: () => Promise.resolve(payload) });
-  #|   return new Promise(resolve => setTimeout(resolve, 0));
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((
+      v_fixture : @bridge.V,
+      v_index : @bridge.V,
+      v_status : @bridge.V,
+      v_payload : @bridge.V,
+    ) => {
+      @bridge.call(
+        @bridge.get(@bridge.get(v_fixture, "requests"), @bridge.text(v_index)),
+        "resolve",
+        [
+          @bridge.object([
+            (
+              "ok",
+              @bridge.and_then(
+                @bridge.value(
+                  @bridge.compare(v_status, @bridge.value(200), ">="),
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.compare(v_status, @bridge.value(300), "<"),
+                  )
+                },
+              ),
+            ),
+            ("status", v_status),
+            (
+              "text",
+              @bridge.value(() => {
+                @bridge.call(@bridge.global("Promise"), "resolve", [v_payload])
+              }),
+            ),
+          ]),
+        ],
+      )
+      |> ignore
+      return @bridge.construct(@bridge.global("Promise"), [
+        @bridge.value((v_resolve : @bridge.V) => {
+          @bridge.invoke(@bridge.global("setTimeout"), [
+            v_resolve,
+            @bridge.value(0),
+          ])
+        }),
+      ])
+    }),
+    [
+      @bridge.value(fixture),
+      @bridge.value(index),
+      @bridge.value(status),
+      @bridge.value(payload),
+    ],
+  ).cast()
+}
 
 ///|
-extern "js" fn source_save_http_reject(
+fn source_save_http_reject(
   fixture : @js.Value,
   index : Int32,
-) -> @js.Promise[@js.Value] =
-  #| (fixture, index) => {
-  #|   fixture.requests[index].reject(new Error('connection unavailable'));
-  #|   return new Promise(resolve => setTimeout(resolve, 0));
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((v_fixture : @bridge.V, v_index : @bridge.V) => {
+      @bridge.call(
+        @bridge.get(@bridge.get(v_fixture, "requests"), @bridge.text(v_index)),
+        "reject",
+        [
+          @bridge.construct(@bridge.global("Error"), [
+            @bridge.value("connection unavailable"),
+          ]),
+        ],
+      )
+      |> ignore
+      return @bridge.construct(@bridge.global("Promise"), [
+        @bridge.value((v_resolve : @bridge.V) => {
+          @bridge.invoke(@bridge.global("setTimeout"), [
+            v_resolve,
+            @bridge.value(0),
+          ])
+        }),
+      ])
+    }),
+    [@bridge.value(fixture), @bridge.value(index)],
+  ).cast()
+}
 
 ///|
 fn source_save_test_state(draft~ : String = "human edit") -> SourcePaneState {

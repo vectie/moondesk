@@ -1,0 +1,20 @@
+{
+  "name": "moonleaf_pdf_worker_js",
+  "path": "ui/rabbita-desk/moonleaf-pdf-worker.js",
+  "imports": [
+    {
+      "source": "@moonleaf-view/pdf_view/pdf_view.js",
+      "items": {
+        "open_pdf": "open_pdf",
+        "render_pdf": "render_pdf"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

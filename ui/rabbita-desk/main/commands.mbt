@@ -8,18 +8,82 @@ fn sync_activity_cmd(activity : Activity) -> @rabbita.Cmd {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_reload_preview() =
-  #| () => {
-  #|   const frame = document.querySelector('[data-testid="browser-preview-frame"]');
-  #|   if (!(frame instanceof HTMLIFrameElement)) return;
-  #|   const url = new URL(frame.src, globalThis.location?.href);
-  #|   url.searchParams.set('_preview_reload', String(Date.now()));
-  #|   frame.src = url.toString();
-  #|   const status = document.querySelector('[data-testid="browser-preview-status"]');
-  #|   if (status) status.textContent = 'Reloading isolated preview';
-  #|   const host = document.querySelector('[data-testid="browser-preview-host"]');
-  #|   if (host instanceof HTMLElement) host.dataset.evidenceState = 'not-persisted';
-  #| }
+fn browser_reload_preview() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_frame : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"browser-preview-frame\"]")],
+        )
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.truth(
+                @bridge.call(
+                  @bridge.get(@bridge.global("HTMLIFrameElement"), "prototype"),
+                  "isPrototypeOf",
+                  [v_frame],
+                ),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_url : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+          @bridge.get(v_frame, "src"),
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "location"),
+            "href",
+          ),
+        ])
+        @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+          @bridge.value("_preview_reload"),
+          @bridge.invoke(@bridge.global("String"), [
+            @bridge.call(@bridge.global("Date"), "now", []),
+          ]),
+        ])
+        |> ignore
+        @bridge.put(v_frame, "src", @bridge.call(v_url, "toString", []))
+        |> ignore
+        let v_status : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"browser-preview-status\"]")],
+        )
+        if @bridge.truth(v_status) {
+          @bridge.put(
+            v_status,
+            "textContent",
+            @bridge.value("Reloading isolated preview"),
+          )
+          |> ignore
+        }
+        let v_host : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"browser-preview-host\"]")],
+        )
+        if @bridge.truth(
+            @bridge.call(
+              @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+              "isPrototypeOf",
+              [v_host],
+            ),
+          ) {
+          @bridge.put(
+            @bridge.get(v_host, "dataset"),
+            "evidenceState",
+            @bridge.value("not-persisted"),
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 fn reload_browser_preview_cmd() -> @rabbita.Cmd {
@@ -28,16 +92,73 @@ fn reload_browser_preview_cmd() -> @rabbita.Cmd {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_set_preview_viewport(viewport : String) =
-  #| (viewport) => {
-  #|   const host = document.querySelector('[data-testid="browser-preview-host"]');
-  #|   if (!(host instanceof HTMLElement)) return;
-  #|   const allowed = new Set(['desktop', 'tablet', 'mobile']);
-  #|   host.dataset.viewport = allowed.has(viewport) ? viewport : 'desktop';
-  #|   for (const button of host.querySelectorAll('[data-browser-viewport]')) {
-  #|     button.setAttribute('aria-pressed', String(button.getAttribute('data-browser-viewport') === host.dataset.viewport));
-  #|   }
-  #| }
+fn browser_set_preview_viewport(viewport : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_viewport : @bridge.V) => {
+        let v_host : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"browser-preview-host\"]")],
+        )
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.truth(
+                @bridge.call(
+                  @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+                  "isPrototypeOf",
+                  [v_host],
+                ),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_allowed : @bridge.V = @bridge.construct(@bridge.global("Set"), [
+          @bridge.list([
+            @bridge.value("desktop"),
+            @bridge.value("tablet"),
+            @bridge.value("mobile"),
+          ]),
+        ])
+        @bridge.put(
+          @bridge.get(v_host, "dataset"),
+          "viewport",
+          if @bridge.truth(@bridge.call(v_allowed, "has", [v_viewport])) {
+            v_viewport
+          } else {
+            @bridge.value("desktop")
+          },
+        )
+        |> ignore
+        for
+          item_275 in @bridge.entries(
+            @bridge.call(v_host, "querySelectorAll", [
+              @bridge.value("[data-browser-viewport]"),
+            ]),
+          ) {
+          let v_button : @bridge.V = item_275
+          @bridge.call(v_button, "setAttribute", [
+            @bridge.value("aria-pressed"),
+            @bridge.invoke(@bridge.global("String"), [
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.call(v_button, "getAttribute", [
+                    @bridge.value("data-browser-viewport"),
+                  ]),
+                  @bridge.get(@bridge.get(v_host, "dataset"), "viewport"),
+                ),
+              ),
+            ]),
+          ])
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(viewport)],
+    ),
+  )
+}
 
 ///|
 fn set_browser_preview_viewport_cmd(viewport : String) -> @rabbita.Cmd {
@@ -46,23 +167,123 @@ fn set_browser_preview_viewport_cmd(viewport : String) -> @rabbita.Cmd {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_capture_preview_evidence() =
-  #| () => {
-  #|   const frame = document.querySelector('[data-testid="browser-preview-frame"]');
-  #|   const status = document.querySelector('[data-testid="browser-preview-status"]');
-  #|   if (!(frame instanceof HTMLIFrameElement) || !frame.contentWindow) {
-  #|     if (status) status.textContent = 'Preview is not ready';
-  #|     return;
-  #|   }
-  #|   frame.contentWindow.postMessage({ protocol: 'moondesk-preview-v1', type: 'snapshot-request' }, '*');
-  #|   const host = document.querySelector('[data-testid="browser-preview-host"]');
-  #|   if (host instanceof HTMLElement) {
-  #|     host.dataset.evidenceState = 'prepared';
-  #|     host.dataset.evidenceRequestId = globalThis.crypto?.randomUUID?.()
-  #|       || `browser-evidence-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-  #|   }
-  #|   if (status) status.textContent = 'Preparing observations · not persisted';
-  #| }
+fn browser_capture_preview_evidence() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_frame : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"browser-preview-frame\"]")],
+        )
+        let v_status : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"browser-preview-status\"]")],
+        )
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.call(
+                    @bridge.get(
+                      @bridge.global("HTMLIFrameElement"),
+                      "prototype",
+                    ),
+                    "isPrototypeOf",
+                    [v_frame],
+                  ),
+                ),
+              ),
+              () => {
+                @bridge.value(
+                  !@bridge.truth(@bridge.get(v_frame, "contentWindow")),
+                )
+              },
+            ),
+          ) {
+          if @bridge.truth(v_status) {
+            @bridge.put(
+              v_status,
+              "textContent",
+              @bridge.value("Preview is not ready"),
+            )
+            |> ignore
+          }
+          return @bridge.missing
+        }
+        @bridge.call(@bridge.get(v_frame, "contentWindow"), "postMessage", [
+          @bridge.object([
+            ("protocol", @bridge.value("moondesk-preview-v1")),
+            ("type", @bridge.value("snapshot-request")),
+          ]),
+          @bridge.value("*"),
+        ])
+        |> ignore
+        let v_host : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"browser-preview-host\"]")],
+        )
+        if @bridge.truth(
+            @bridge.call(
+              @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+              "isPrototypeOf",
+              [v_host],
+            ),
+          ) {
+          @bridge.put(
+            @bridge.get(v_host, "dataset"),
+            "evidenceState",
+            @bridge.value("prepared"),
+          )
+          |> ignore
+          @bridge.put(
+            @bridge.get(v_host, "dataset"),
+            "evidenceRequestId",
+            @bridge.alternative(
+              @bridge.method_if(
+                @bridge.get(@bridge.global("globalThis"), "crypto"),
+                "randomUUID",
+                [],
+              ),
+              () => {
+                @bridge.value(
+                  "browser-evidence-" +
+                  @bridge.text(@bridge.call(@bridge.global("Date"), "now", [])) +
+                  "-" +
+                  @bridge.text(
+                    @bridge.call(
+                      @bridge.call(
+                        @bridge.call(@bridge.global("Math"), "random", []),
+                        "toString",
+                        [@bridge.value(16)],
+                      ),
+                      "slice",
+                      [@bridge.value(2)],
+                    ),
+                  ) +
+                  "",
+                )
+              },
+            ),
+          )
+          |> ignore
+        }
+        if @bridge.truth(v_status) {
+          @bridge.put(
+            v_status,
+            "textContent",
+            @bridge.value("Preparing observations · not persisted"),
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 fn capture_browser_preview_evidence_cmd() -> @rabbita.Cmd {
@@ -71,22 +292,103 @@ fn capture_browser_preview_evidence_cmd() -> @rabbita.Cmd {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_request_host_control(control : String) =
-  #| (control) => {
-  #|   const allowed = new Set(['pause', 'stop', 'takeover']);
-  #|   if (!allowed.has(control)) return;
-  #|   const banner = document.querySelector('[data-testid="browser-operation-banner"]');
-  #|   if (!(banner instanceof HTMLElement) || banner.dataset.hostAttached !== 'true') {
-  #|     const status = document.querySelector('[data-testid="browser-operation-status"]');
-  #|     if (status) status.textContent = 'No browser host is attached';
-  #|     return;
-  #|   }
-  #|   globalThis.dispatchEvent(new CustomEvent('moondesk-browser-control', {
-  #|     detail: { protocol: 'moondesk-browser-host-v1', control },
-  #|   }));
-  #|   const status = document.querySelector('[data-testid="browser-operation-status"]');
-  #|   if (status) status.textContent = `${control} requested`;
-  #| }
+fn browser_request_host_control(control : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_control : @bridge.V) => {
+        let v_status : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_allowed : @bridge.V = @bridge.construct(@bridge.global("Set"), [
+          @bridge.list([
+            @bridge.value("pause"),
+            @bridge.value("stop"),
+            @bridge.value("takeover"),
+          ]),
+        ])
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.truth(@bridge.call(v_allowed, "has", [v_control])),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_banner : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"browser-operation-banner\"]")],
+        )
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.call(
+                    @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+                    "isPrototypeOf",
+                    [v_banner],
+                  ),
+                ),
+              ),
+              () => {
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.get(
+                      @bridge.get(v_banner, "dataset"),
+                      "hostAttached",
+                    ),
+                    @bridge.value("true"),
+                  ),
+                )
+              },
+            ),
+          ) {
+          let v_status : @bridge.V = @bridge.call(
+            @bridge.global("document"),
+            "querySelector",
+            [@bridge.value("[data-testid=\"browser-operation-status\"]")],
+          )
+          if @bridge.truth(v_status) {
+            @bridge.put(
+              v_status,
+              "textContent",
+              @bridge.value("No browser host is attached"),
+            )
+            |> ignore
+          }
+          return @bridge.missing
+        }
+        @bridge.call(@bridge.global("globalThis"), "dispatchEvent", [
+          @bridge.construct(@bridge.global("CustomEvent"), [
+            @bridge.value("moondesk-browser-control"),
+            @bridge.object([
+              (
+                "detail",
+                @bridge.object([
+                  ("protocol", @bridge.value("moondesk-browser-host-v1")),
+                  ("control", v_control),
+                ]),
+              ),
+            ]),
+          ]),
+        ])
+        |> ignore
+        v_status.val = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"browser-operation-status\"]")],
+        )
+        if @bridge.truth(v_status.val) {
+          @bridge.put(
+            v_status.val,
+            "textContent",
+            @bridge.value("" + @bridge.text(v_control) + " requested"),
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(control)],
+    ),
+  )
+}
 
 ///|
 fn request_browser_host_control_cmd(control : String) -> @rabbita.Cmd {
@@ -95,201 +397,1477 @@ fn request_browser_host_control_cmd(control : String) -> @rabbita.Cmd {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_install_preview_observer(workspaces_url : String) =
-  #| (workspacesUrl) => {
-  #|   const attachNativeCapability = () => {
-  #|     const nativeCapabilities = globalThis.__lepusaCapabilities;
-  #|     const operationBanner = document.querySelector('[data-testid="browser-operation-banner"]');
-  #|     if (!(operationBanner instanceof HTMLElement) ||
-  #|         nativeCapabilities?.protocol !== 'lepusa-native-capabilities-v1' ||
-  #|         nativeCapabilities.frameTargetedBridgeReplies !== true ||
-  #|         nativeCapabilities.browserHostRouteAvailable !== true) return;
-  #|     operationBanner.dataset.nativeFrameTransport = 'true';
-  #|     operationBanner.dataset.browserHostRoute = 'available';
-  #|     const operationStatus = document.querySelector('[data-testid="browser-operation-status"]');
-  #|     if (operationStatus && operationBanner.dataset.hostAttached !== 'true') {
-  #|       operationStatus.textContent = 'Native visible-frame transport available · no agent worker attached';
-  #|     }
-  #|   };
-  #|   attachNativeCapability();
-  #|   if (window.__moondeskPreviewObserverInstalled) return;
-  #|   window.__moondeskPreviewObserverInstalled = true;
-  #|   globalThis.addEventListener('moondesk-browser-host-command', (event) => {
-  #|     const detail = event instanceof CustomEvent ? event.detail : null;
-  #|     const frame = document.querySelector('[data-testid="browser-preview-frame"]');
-  #|     const banner = document.querySelector('[data-testid="browser-operation-banner"]');
-  #|     if (!detail || detail.protocol !== 'moondesk-browser-host-v1' ||
-  #|         !(frame instanceof HTMLIFrameElement) || !frame.contentWindow ||
-  #|         !(banner instanceof HTMLElement) || banner.dataset.browserHostRoute !== 'available') {
-  #|       return;
-  #|     }
-  #|     frame.contentWindow.postMessage({
-  #|       protocol: 'moondesk-preview-v1', type: 'host-command', command: detail.command,
-  #|     }, '*');
-  #|   });
-  #|   const acceptedSources = () => new Set(
-  #|     Array.from(document.querySelectorAll('[data-testid="browser-preview-frame"]'))
-  #|       .map((frame) => frame instanceof HTMLIFrameElement ? frame.contentWindow : null)
-  #|       .filter(Boolean)
-  #|   );
-  #|   window.addEventListener('message', (event) => {
-  #|     if (!acceptedSources().has(event.source)) return;
-  #|     const data = event.data;
-  #|     if (!data || data.protocol !== 'moondesk-preview-v1') return;
-  #|     const status = document.querySelector('[data-testid="browser-preview-status"]');
-  #|     const consoleOut = document.querySelector('[data-testid="browser-console-output"]');
-  #|     const runtimeOut = document.querySelector('[data-testid="browser-runtime-output"]');
-  #|     const networkOut = document.querySelector('[data-testid="browser-network-output"]');
-  #|     const accessibilityOut = document.querySelector('[data-testid="browser-accessibility-output"]');
-  #|     if (data.type === 'ready') {
-  #|       if (status) status.textContent = 'Ready · isolated local preview';
-  #|     } else if (data.type === 'console' && consoleOut) {
-  #|       consoleOut.textContent = `${data.level || 'log'}: ${data.message || ''}`;
-  #|     } else if (data.type === 'runtime' && runtimeOut) {
-  #|       runtimeOut.textContent = data.message || 'Runtime error';
-  #|     } else if (data.type === 'snapshot') {
-  #|       const host = document.querySelector('[data-testid="browser-preview-host"]');
-  #|       if (host instanceof HTMLElement) host.dataset.evidenceState = 'prepared';
-  #|       if (status) status.textContent = 'Evidence request prepared · waiting for host receipt and persistence';
-  #|       if (networkOut) networkOut.textContent = (data.resources || []).join('\n') || 'No loaded subresources';
-  #|       if (accessibilityOut) accessibilityOut.textContent = data.accessibility || 'No accessibility summary';
-  #|       if (runtimeOut && !runtimeOut.textContent) runtimeOut.textContent = 'No runtime errors observed';
-  #|       if (consoleOut && !consoleOut.textContent) consoleOut.textContent = 'No console output observed';
-  #|       const workspaceId = host instanceof HTMLElement ? host.dataset.workspaceId || '' : '';
-  #|       const sourcePath = host instanceof HTMLElement ? host.dataset.sourcePath || '' : '';
-  #|       const requestId = host instanceof HTMLElement ? host.dataset.evidenceRequestId || '' : '';
-  #|       if (workspaceId && sourcePath && requestId) {
-  #|         fetch(`${workspacesUrl}/${encodeURIComponent(workspaceId)}/browser-evidence`, {
-  #|           method: 'POST',
-  #|           headers: { 'Content-Type': 'application/json' },
-  #|           body: JSON.stringify({
-  #|             protocol: 'moondesk-preview-evidence-v1',
-  #|             request_id: requestId,
-  #|             source_path: sourcePath,
-  #|             accessibility: String(data.accessibility || ''),
-  #|             resources: Array.isArray(data.resources) ? data.resources.map(String) : [],
-  #|             console: consoleOut?.textContent || '',
-  #|             runtime: runtimeOut?.textContent || '',
-  #|           }),
-  #|         }).then(async (response) => {
-  #|           const receipt = await response.json().catch(() => ({}));
-  #|           if (!response.ok || receipt.status !== 'persisted') {
-  #|             throw new Error(receipt.message || `HTTP ${response.status}`);
-  #|           }
-  #|           globalThis.dispatchEvent(new CustomEvent('moondesk-browser-evidence-status', {
-  #|             detail: {
-  #|               protocol: 'moondesk-browser-host-v1', state: 'persisted',
-  #|               hostReceiptId: receipt.host_receipt_id,
-  #|               evidenceRef: receipt.evidence_ref,
-  #|             },
-  #|           }));
-  #|         }).catch((error) => {
-  #|           globalThis.dispatchEvent(new CustomEvent('moondesk-browser-evidence-status', {
-  #|             detail: {
-  #|               protocol: 'moondesk-browser-host-v1', state: 'failed',
-  #|               reason: String(error?.message || error || 'persistence failed'),
-  #|             },
-  #|           }));
-  #|         });
-  #|       }
-  #|     } else if (data.type === 'host-result') {
-  #|       globalThis.dispatchEvent(new CustomEvent('moondesk-browser-host-result', {
-  #|         detail: {
-  #|           protocol: 'moondesk-browser-host-v1',
-  #|           ok: data.ok === true,
-  #|           receipt: data.receipt || null,
-  #|           error: String(data.error || ''),
-  #|         },
-  #|       }));
-  #|       const operationStatus = document.querySelector('[data-testid="browser-operation-status"]');
-  #|       if (operationStatus) operationStatus.textContent = data.ok
-  #|         ? 'Native browser action completed in visible frame'
-  #|         : `Native browser action failed · ${String(data.error || 'unknown error')}`;
-  #|       const host = document.querySelector('[data-testid="browser-preview-host"]');
-  #|       const nativeResult = data.receipt?.result;
-  #|       if (data.ok === true && host instanceof HTMLElement && nativeResult?.screenshot_png_base64) {
-  #|         fetch(`${workspacesUrl}/${encodeURIComponent(host.dataset.workspaceId || '')}/browser-evidence`, {
-  #|           method: 'POST',
-  #|           headers: { 'Content-Type': 'application/json' },
-  #|           body: JSON.stringify({
-  #|             protocol: 'moondesk-preview-evidence-v1',
-  #|             request_id: `native-${String(nativeResult.request_id || Date.now())}`,
-  #|             source_path: host.dataset.sourcePath || '',
-  #|             native_host_receipt: data.receipt,
-  #|             native_screenshot_png_base64: nativeResult.screenshot_png_base64,
-  #|             accessibility: 'Native browser action completed in exact visible frame',
-  #|             resources: [],
-  #|           }),
-  #|         }).then(async (response) => {
-  #|           const receipt = await response.json().catch(() => ({}));
-  #|           if (!response.ok || receipt.status !== 'persisted' || !receipt.screenshot_ref) {
-  #|             throw new Error(receipt.message || `HTTP ${response.status}`);
-  #|           }
-  #|           globalThis.dispatchEvent(new CustomEvent('moondesk-browser-evidence-status', {
-  #|             detail: {
-  #|               protocol: 'moondesk-browser-host-v1', state: 'persisted',
-  #|               hostReceiptId: receipt.host_receipt_id,
-  #|               evidenceRef: receipt.evidence_ref,
-  #|             },
-  #|           }));
-  #|         }).catch((error) => {
-  #|           globalThis.dispatchEvent(new CustomEvent('moondesk-browser-evidence-status', {
-  #|             detail: {
-  #|               protocol: 'moondesk-browser-host-v1', state: 'failed',
-  #|               reason: String(error?.message || error || 'native evidence persistence failed'),
-  #|             },
-  #|           }));
-  #|         });
-  #|       }
-  #|     }
-  #|   });
-  #|   globalThis.addEventListener('moondesk-browser-evidence-status', (event) => {
-  #|     const detail = event instanceof CustomEvent ? event.detail : null;
-  #|     if (!detail || detail.protocol !== 'moondesk-browser-host-v1') return;
-  #|     const host = document.querySelector('[data-testid="browser-preview-host"]');
-  #|     const status = document.querySelector('[data-testid="browser-preview-status"]');
-  #|     if (!(host instanceof HTMLElement)) return;
-  #|     const persisted = detail.state === 'persisted'
-  #|       && typeof detail.hostReceiptId === 'string' && detail.hostReceiptId.length > 0
-  #|       && typeof detail.evidenceRef === 'string' && detail.evidenceRef.length > 0;
-  #|     if (persisted) {
-  #|       host.dataset.evidenceState = 'persisted';
-  #|       host.dataset.hostReceiptId = detail.hostReceiptId;
-  #|       host.dataset.evidenceRef = detail.evidenceRef;
-  #|       if (status) status.textContent = 'Evidence persisted · awaiting Bookkeeper review';
-  #|     } else {
-  #|       host.dataset.evidenceState = detail.state === 'failed' ? 'failed' : 'prepared';
-  #|       delete host.dataset.hostReceiptId;
-  #|       delete host.dataset.evidenceRef;
-  #|       if (status) status.textContent = detail.state === 'failed'
-  #|         ? `Evidence not persisted${detail.reason ? ` · ${detail.reason}` : ''}`
-  #|         : 'Evidence request prepared · not persisted';
-  #|     }
-  #|   });
-  #|   globalThis.addEventListener('moondesk-browser-host-status', (event) => {
-  #|     const detail = event instanceof CustomEvent ? event.detail : null;
-  #|     if (!detail || detail.protocol !== 'moondesk-browser-host-v1') return;
-  #|     const banner = document.querySelector('[data-testid="browser-operation-banner"]');
-  #|     const status = document.querySelector('[data-testid="browser-operation-status"]');
-  #|     if (!(banner instanceof HTMLElement)) return;
-  #|     banner.dataset.hostAttached = 'true';
-  #|     banner.dataset.operationState = String(detail.state || 'unknown');
-  #|     if (detail.state === 'restarted' || detail.state === 'disconnected') {
-  #|       const previewHost = document.querySelector('[data-testid="browser-preview-host"]');
-  #|       const previewStatus = document.querySelector('[data-testid="browser-preview-status"]');
-  #|       if (previewHost instanceof HTMLElement) {
-  #|         previewHost.dataset.evidenceState = 'not-persisted';
-  #|         delete previewHost.dataset.hostReceiptId;
-  #|         delete previewHost.dataset.evidenceRef;
-  #|       }
-  #|       if (previewStatus) previewStatus.textContent = 'Host restarted · evidence is not persisted';
-  #|     }
-  #|     if (status) status.textContent = String(detail.label || detail.state || 'Browser host attached');
-  #|     for (const button of banner.querySelectorAll('button[data-browser-control]')) {
-  #|       if (button instanceof HTMLButtonElement) button.disabled = false;
-  #|     }
-  #|   });
-  #| }
+fn browser_install_preview_observer(workspaces_url : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_workspaces_url : @bridge.V) => {
+        let v_attach_native_capability : @bridge.V = @bridge.value(() => {
+          let v_native_capabilities : @bridge.V = @bridge.get(
+            @bridge.global("globalThis"),
+            "__lepusaCapabilities",
+          )
+          let v_operation_banner : @bridge.V = @bridge.call(
+            @bridge.global("document"),
+            "querySelector",
+            [@bridge.value("[data-testid=\"browser-operation-banner\"]")],
+          )
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.call(
+                          @bridge.get(
+                            @bridge.global("HTMLElement"),
+                            "prototype",
+                          ),
+                          "isPrototypeOf",
+                          [v_operation_banner],
+                        ),
+                      ),
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.equal(
+                          @bridge.get(v_native_capabilities, "protocol"),
+                          @bridge.value("lepusa-native-capabilities-v1"),
+                        ),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(
+                          v_native_capabilities, "frameTargetedBridgeReplies",
+                        ),
+                        @bridge.value(true),
+                      ),
+                    )
+                  },
+                ),
+                () => {
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.get(
+                        v_native_capabilities, "browserHostRouteAvailable",
+                      ),
+                      @bridge.value(true),
+                    ),
+                  )
+                },
+              ),
+            ) {
+            return @bridge.missing
+          }
+          @bridge.put(
+            @bridge.get(v_operation_banner, "dataset"),
+            "nativeFrameTransport",
+            @bridge.value("true"),
+          )
+          |> ignore
+          @bridge.put(
+            @bridge.get(v_operation_banner, "dataset"),
+            "browserHostRoute",
+            @bridge.value("available"),
+          )
+          |> ignore
+          let v_operation_status : @bridge.V = @bridge.call(
+            @bridge.global("document"),
+            "querySelector",
+            [@bridge.value("[data-testid=\"browser-operation-status\"]")],
+          )
+          if @bridge.truth(
+              @bridge.and_then(v_operation_status, () => {
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.get(
+                      @bridge.get(v_operation_banner, "dataset"),
+                      "hostAttached",
+                    ),
+                    @bridge.value("true"),
+                  ),
+                )
+              }),
+            ) {
+            @bridge.put(
+              v_operation_status,
+              "textContent",
+              @bridge.value(
+                "Native visible-frame transport available · no agent worker attached",
+              ),
+            )
+            |> ignore
+          }
+          @bridge.missing
+        })
+        @bridge.invoke(v_attach_native_capability, []) |> ignore
+        if @bridge.truth(
+            @bridge.get(
+              @bridge.global("window"),
+              "__moondeskPreviewObserverInstalled",
+            ),
+          ) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          @bridge.global("window"),
+          "__moondeskPreviewObserverInstalled",
+          @bridge.value(true),
+        )
+        |> ignore
+        @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+          @bridge.value("moondesk-browser-host-command"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_detail : Ref[@bridge.V] = Ref(@bridge.missing)
+            v_detail.val = if @bridge.truth(
+                @bridge.call(
+                  @bridge.get(@bridge.global("CustomEvent"), "prototype"),
+                  "isPrototypeOf",
+                  [v_event],
+                ),
+              ) {
+              @bridge.get(v_event, "detail")
+            } else {
+              @bridge.null_value
+            }
+            let v_frame : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value("[data-testid=\"browser-preview-frame\"]")],
+            )
+            let v_banner : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value("[data-testid=\"browser-operation-banner\"]")],
+            )
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.alternative(
+                        @bridge.alternative(
+                          @bridge.value(!@bridge.truth(v_detail.val)),
+                          () => {
+                            @bridge.value(
+                              !@bridge.equal(
+                                @bridge.get(v_detail.val, "protocol"),
+                                @bridge.value("moondesk-browser-host-v1"),
+                              ),
+                            )
+                          },
+                        ),
+                        () => {
+                          @bridge.value(
+                            !@bridge.truth(
+                              @bridge.call(
+                                @bridge.get(
+                                  @bridge.global("HTMLIFrameElement"),
+                                  "prototype",
+                                ),
+                                "isPrototypeOf",
+                                [v_frame],
+                              ),
+                            ),
+                          )
+                        },
+                      ),
+                      () => {
+                        @bridge.value(
+                          !@bridge.truth(@bridge.get(v_frame, "contentWindow")),
+                        )
+                      },
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.truth(
+                          @bridge.call(
+                            @bridge.get(
+                              @bridge.global("HTMLElement"),
+                              "prototype",
+                            ),
+                            "isPrototypeOf",
+                            [v_banner],
+                          ),
+                        ),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(
+                          @bridge.get(v_banner, "dataset"),
+                          "browserHostRoute",
+                        ),
+                        @bridge.value("available"),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return @bridge.missing
+            }
+            @bridge.call(@bridge.get(v_frame, "contentWindow"), "postMessage", [
+              @bridge.object([
+                ("protocol", @bridge.value("moondesk-preview-v1")),
+                ("type", @bridge.value("host-command")),
+                ("command", @bridge.get(v_detail.val, "command")),
+              ]),
+              @bridge.value("*"),
+            ])
+            |> ignore
+            @bridge.missing
+          }),
+        ])
+        |> ignore
+        let v_accepted_sources : @bridge.V = @bridge.value(() => {
+          @bridge.construct(@bridge.global("Set"), [
+            @bridge.call(
+              @bridge.call(
+                @bridge.call(@bridge.global("Array"), "from", [
+                  @bridge.call(@bridge.global("document"), "querySelectorAll", [
+                    @bridge.value("[data-testid=\"browser-preview-frame\"]"),
+                  ]),
+                ]),
+                "map",
+                [
+                  @bridge.value((v_frame : @bridge.V) => {
+                    if @bridge.truth(
+                        @bridge.call(
+                          @bridge.get(
+                            @bridge.global("HTMLIFrameElement"),
+                            "prototype",
+                          ),
+                          "isPrototypeOf",
+                          [v_frame],
+                        ),
+                      ) {
+                      @bridge.get(v_frame, "contentWindow")
+                    } else {
+                      @bridge.null_value
+                    }
+                  }),
+                ],
+              ),
+              "filter",
+              [@bridge.global("Boolean")],
+            ),
+          ])
+        })
+        @bridge.call(@bridge.global("window"), "addEventListener", [
+          @bridge.value("message"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_data : Ref[@bridge.V] = Ref(@bridge.missing)
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.call(
+                      @bridge.invoke(v_accepted_sources, []),
+                      "has",
+                      [@bridge.get(v_event, "source")],
+                    ),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            v_data.val = @bridge.get(v_event, "data")
+            if @bridge.truth(
+                @bridge.alternative(@bridge.value(!@bridge.truth(v_data.val)), () => {
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.get(v_data.val, "protocol"),
+                      @bridge.value("moondesk-preview-v1"),
+                    ),
+                  )
+                }),
+              ) {
+              return @bridge.missing
+            }
+            let v_status : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value("[data-testid=\"browser-preview-status\"]")],
+            )
+            let v_console_out : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value("[data-testid=\"browser-console-output\"]")],
+            )
+            let v_runtime_out : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value("[data-testid=\"browser-runtime-output\"]")],
+            )
+            let v_network_out : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value("[data-testid=\"browser-network-output\"]")],
+            )
+            let v_accessibility_out : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value("[data-testid=\"browser-accessibility-output\"]")],
+            )
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_data.val, "type"),
+                    @bridge.value("ready"),
+                  ),
+                ),
+              ) {
+              if @bridge.truth(v_status) {
+                @bridge.put(
+                  v_status,
+                  "textContent",
+                  @bridge.value("Ready · isolated local preview"),
+                )
+                |> ignore
+              }
+            } else if @bridge.truth(
+                @bridge.and_then(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(v_data.val, "type"),
+                      @bridge.value("console"),
+                    ),
+                  ),
+                  () => v_console_out,
+                ),
+              ) {
+              @bridge.put(
+                v_console_out,
+                "textContent",
+                @bridge.value(
+                  "" +
+                  @bridge.text(
+                    @bridge.alternative(@bridge.get(v_data.val, "level"), () => {
+                      @bridge.value("log")
+                    }),
+                  ) +
+                  ": " +
+                  @bridge.text(
+                    @bridge.alternative(@bridge.get(v_data.val, "message"), () => {
+                      @bridge.value("")
+                    }),
+                  ) +
+                  "",
+                ),
+              )
+              |> ignore
+            } else if @bridge.truth(
+                @bridge.and_then(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(v_data.val, "type"),
+                      @bridge.value("runtime"),
+                    ),
+                  ),
+                  () => v_runtime_out,
+                ),
+              ) {
+              @bridge.put(
+                v_runtime_out,
+                "textContent",
+                @bridge.alternative(@bridge.get(v_data.val, "message"), () => {
+                  @bridge.value("Runtime error")
+                }),
+              )
+              |> ignore
+            } else if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_data.val, "type"),
+                    @bridge.value("snapshot"),
+                  ),
+                ),
+              ) {
+              let v_workspace_id : Ref[@bridge.V] = Ref(@bridge.missing)
+              let v_source_path : Ref[@bridge.V] = Ref(@bridge.missing)
+              let v_host : @bridge.V = @bridge.call(
+                @bridge.global("document"),
+                "querySelector",
+                [@bridge.value("[data-testid=\"browser-preview-host\"]")],
+              )
+              if @bridge.truth(
+                  @bridge.call(
+                    @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+                    "isPrototypeOf",
+                    [v_host],
+                  ),
+                ) {
+                @bridge.put(
+                  @bridge.get(v_host, "dataset"),
+                  "evidenceState",
+                  @bridge.value("prepared"),
+                )
+                |> ignore
+              }
+              if @bridge.truth(v_status) {
+                @bridge.put(
+                  v_status,
+                  "textContent",
+                  @bridge.value(
+                    "Evidence request prepared · waiting for host receipt and persistence",
+                  ),
+                )
+                |> ignore
+              }
+              if @bridge.truth(v_network_out) {
+                @bridge.put(
+                  v_network_out,
+                  "textContent",
+                  @bridge.alternative(
+                    @bridge.call(
+                      @bridge.alternative(
+                        @bridge.get(v_data.val, "resources"),
+                        () => @bridge.list([]),
+                      ),
+                      "join",
+                      [@bridge.value("\n")],
+                    ),
+                    () => @bridge.value("No loaded subresources"),
+                  ),
+                )
+                |> ignore
+              }
+              if @bridge.truth(v_accessibility_out) {
+                @bridge.put(
+                  v_accessibility_out,
+                  "textContent",
+                  @bridge.alternative(
+                    @bridge.get(v_data.val, "accessibility"),
+                    () => @bridge.value("No accessibility summary"),
+                  ),
+                )
+                |> ignore
+              }
+              if @bridge.truth(
+                  @bridge.and_then(v_runtime_out, () => {
+                    @bridge.value(
+                      !@bridge.truth(@bridge.get(v_runtime_out, "textContent")),
+                    )
+                  }),
+                ) {
+                @bridge.put(
+                  v_runtime_out,
+                  "textContent",
+                  @bridge.value("No runtime errors observed"),
+                )
+                |> ignore
+              }
+              if @bridge.truth(
+                  @bridge.and_then(v_console_out, () => {
+                    @bridge.value(
+                      !@bridge.truth(@bridge.get(v_console_out, "textContent")),
+                    )
+                  }),
+                ) {
+                @bridge.put(
+                  v_console_out,
+                  "textContent",
+                  @bridge.value("No console output observed"),
+                )
+                |> ignore
+              }
+              v_workspace_id.val = if @bridge.truth(
+                  @bridge.call(
+                    @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+                    "isPrototypeOf",
+                    [v_host],
+                  ),
+                ) {
+                @bridge.alternative(
+                  @bridge.get(@bridge.get(v_host, "dataset"), "workspaceId"),
+                  () => @bridge.value(""),
+                )
+              } else {
+                @bridge.value("")
+              }
+              v_source_path.val = if @bridge.truth(
+                  @bridge.call(
+                    @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+                    "isPrototypeOf",
+                    [v_host],
+                  ),
+                ) {
+                @bridge.alternative(
+                  @bridge.get(@bridge.get(v_host, "dataset"), "sourcePath"),
+                  () => @bridge.value(""),
+                )
+              } else {
+                @bridge.value("")
+              }
+              let v_request_id : @bridge.V = if @bridge.truth(
+                  @bridge.call(
+                    @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+                    "isPrototypeOf",
+                    [v_host],
+                  ),
+                ) {
+                @bridge.alternative(
+                  @bridge.get(
+                    @bridge.get(v_host, "dataset"),
+                    "evidenceRequestId",
+                  ),
+                  () => @bridge.value(""),
+                )
+              } else {
+                @bridge.value("")
+              }
+              if @bridge.truth(
+                  @bridge.and_then(
+                    @bridge.and_then(v_workspace_id.val, () => v_source_path.val),
+                    () => v_request_id,
+                  ),
+                ) {
+                @bridge.call(
+                  @bridge.call(
+                    @bridge.invoke(@bridge.global("fetch"), [
+                      @bridge.value(
+                        "" +
+                        @bridge.text(v_workspaces_url) +
+                        "/" +
+                        @bridge.text(
+                          @bridge.invoke(@bridge.global("encodeURIComponent"), [
+                            v_workspace_id.val,
+                          ]),
+                        ) +
+                        "/browser-evidence",
+                      ),
+                      @bridge.object([
+                        ("method", @bridge.value("POST")),
+                        (
+                          "headers",
+                          @bridge.object([
+                            ("Content-Type", @bridge.value("application/json")),
+                          ]),
+                        ),
+                        (
+                          "body",
+                          @bridge.call(@bridge.global("JSON"), "stringify", [
+                            @bridge.object([
+                              (
+                                "protocol",
+                                @bridge.value("moondesk-preview-evidence-v1"),
+                              ),
+                              ("request_id", v_request_id),
+                              ("source_path", v_source_path.val),
+                              (
+                                "accessibility",
+                                @bridge.invoke(@bridge.global("String"), [
+                                  @bridge.alternative(
+                                    @bridge.get(v_data.val, "accessibility"),
+                                    () => @bridge.value(""),
+                                  ),
+                                ]),
+                              ),
+                              (
+                                "resources",
+                                if @bridge.truth(
+                                    @bridge.call(
+                                      @bridge.global("Array"),
+                                      "isArray",
+                                      [@bridge.get(v_data.val, "resources")],
+                                    ),
+                                  ) {
+                                  @bridge.call(
+                                    @bridge.get(v_data.val, "resources"),
+                                    "map",
+                                    [@bridge.global("String")],
+                                  )
+                                } else {
+                                  @bridge.list([])
+                                },
+                              ),
+                              (
+                                "console",
+                                @bridge.alternative(
+                                  @bridge.get(v_console_out, "textContent"),
+                                  () => @bridge.value(""),
+                                ),
+                              ),
+                              (
+                                "runtime",
+                                @bridge.alternative(
+                                  @bridge.get(v_runtime_out, "textContent"),
+                                  () => @bridge.value(""),
+                                ),
+                              ),
+                            ]),
+                          ]),
+                        ),
+                      ]),
+                    ]),
+                    "then",
+                    [
+                      @bridge.value((v_response : @bridge.V) => {
+                        @bridge.promise(() => {
+                          let v_receipt : @bridge.V = @bridge.resolve(
+                            @bridge.checked_call(
+                              @bridge.checked_call(v_response, "json", []),
+                              "catch",
+                              [@bridge.value(() => @bridge.object([]))],
+                            ),
+                          )
+                          if @bridge.truth(
+                              @bridge.alternative(
+                                @bridge.value(
+                                  !@bridge.truth(@bridge.get(v_response, "ok")),
+                                ),
+                                () => {
+                                  @bridge.value(
+                                    !@bridge.equal(
+                                      @bridge.get(v_receipt, "status"),
+                                      @bridge.value("persisted"),
+                                    ),
+                                  )
+                                },
+                              ),
+                            ) {
+                            return @bridge.invalid(
+                              @bridge.checked_construct(
+                                @bridge.global("Error"),
+                                [
+                                  @bridge.alternative(
+                                    @bridge.get(v_receipt, "message"),
+                                    () => {
+                                      @bridge.value(
+                                        "HTTP " +
+                                        @bridge.text(
+                                          @bridge.get(v_response, "status"),
+                                        ) +
+                                        "",
+                                      )
+                                    },
+                                  ),
+                                ],
+                              ),
+                            )
+                          }
+                          @bridge.checked_call(
+                            @bridge.global("globalThis"),
+                            "dispatchEvent",
+                            [
+                              @bridge.checked_construct(
+                                @bridge.global("CustomEvent"),
+                                [
+                                  @bridge.value(
+                                    "moondesk-browser-evidence-status",
+                                  ),
+                                  @bridge.object([
+                                    (
+                                      "detail",
+                                      @bridge.object([
+                                        (
+                                          "protocol",
+                                          @bridge.value(
+                                            "moondesk-browser-host-v1",
+                                          ),
+                                        ),
+                                        ("state", @bridge.value("persisted")),
+                                        (
+                                          "hostReceiptId",
+                                          @bridge.get(
+                                            v_receipt, "host_receipt_id",
+                                          ),
+                                        ),
+                                        (
+                                          "evidenceRef",
+                                          @bridge.get(v_receipt, "evidence_ref"),
+                                        ),
+                                      ]),
+                                    ),
+                                  ]),
+                                ],
+                              ),
+                            ],
+                          )
+                          |> ignore
+                          @bridge.missing
+                        })
+                      }),
+                    ],
+                  ),
+                  "catch",
+                  [
+                    @bridge.value((v_error : @bridge.V) => {
+                      @bridge.call(
+                        @bridge.global("globalThis"),
+                        "dispatchEvent",
+                        [
+                          @bridge.construct(@bridge.global("CustomEvent"), [
+                            @bridge.value("moondesk-browser-evidence-status"),
+                            @bridge.object([
+                              (
+                                "detail",
+                                @bridge.object([
+                                  (
+                                    "protocol",
+                                    @bridge.value("moondesk-browser-host-v1"),
+                                  ),
+                                  ("state", @bridge.value("failed")),
+                                  (
+                                    "reason",
+                                    @bridge.invoke(@bridge.global("String"), [
+                                      @bridge.alternative(
+                                        @bridge.alternative(
+                                          @bridge.get(v_error, "message"),
+                                          () => v_error,
+                                        ),
+                                        () => {
+                                          @bridge.value("persistence failed")
+                                        },
+                                      ),
+                                    ]),
+                                  ),
+                                ]),
+                              ),
+                            ]),
+                          ]),
+                        ],
+                      )
+                      |> ignore
+                      @bridge.missing
+                    }),
+                  ],
+                )
+                |> ignore
+              }
+            } else if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_data.val, "type"),
+                    @bridge.value("host-result"),
+                  ),
+                ),
+              ) {
+              @bridge.call(@bridge.global("globalThis"), "dispatchEvent", [
+                @bridge.construct(@bridge.global("CustomEvent"), [
+                  @bridge.value("moondesk-browser-host-result"),
+                  @bridge.object([
+                    (
+                      "detail",
+                      @bridge.object([
+                        ("protocol", @bridge.value("moondesk-browser-host-v1")),
+                        (
+                          "ok",
+                          @bridge.value(
+                            @bridge.equal(
+                              @bridge.get(v_data.val, "ok"),
+                              @bridge.value(true),
+                            ),
+                          ),
+                        ),
+                        (
+                          "receipt",
+                          @bridge.alternative(
+                            @bridge.get(v_data.val, "receipt"),
+                            () => @bridge.null_value,
+                          ),
+                        ),
+                        (
+                          "error",
+                          @bridge.invoke(@bridge.global("String"), [
+                            @bridge.alternative(
+                              @bridge.get(v_data.val, "error"),
+                              () => @bridge.value(""),
+                            ),
+                          ]),
+                        ),
+                      ]),
+                    ),
+                  ]),
+                ]),
+              ])
+              |> ignore
+              let v_operation_status : @bridge.V = @bridge.call(
+                @bridge.global("document"),
+                "querySelector",
+                [@bridge.value("[data-testid=\"browser-operation-status\"]")],
+              )
+              if @bridge.truth(v_operation_status) {
+                @bridge.put(
+                  v_operation_status,
+                  "textContent",
+                  if @bridge.truth(@bridge.get(v_data.val, "ok")) {
+                    @bridge.value(
+                      "Native browser action completed in visible frame",
+                    )
+                  } else {
+                    @bridge.value(
+                      "Native browser action failed · " +
+                      @bridge.text(
+                        @bridge.invoke(@bridge.global("String"), [
+                          @bridge.alternative(
+                            @bridge.get(v_data.val, "error"),
+                            () => @bridge.value("unknown error"),
+                          ),
+                        ]),
+                      ) +
+                      "",
+                    )
+                  },
+                )
+                |> ignore
+              }
+              let v_host : @bridge.V = @bridge.call(
+                @bridge.global("document"),
+                "querySelector",
+                [@bridge.value("[data-testid=\"browser-preview-host\"]")],
+              )
+              let v_native_result : @bridge.V = @bridge.get(
+                @bridge.get(v_data.val, "receipt"),
+                "result",
+              )
+              if @bridge.truth(
+                  @bridge.and_then(
+                    @bridge.and_then(
+                      @bridge.value(
+                        @bridge.equal(
+                          @bridge.get(v_data.val, "ok"),
+                          @bridge.value(true),
+                        ),
+                      ),
+                      () => {
+                        @bridge.call(
+                          @bridge.get(
+                            @bridge.global("HTMLElement"),
+                            "prototype",
+                          ),
+                          "isPrototypeOf",
+                          [v_host],
+                        )
+                      },
+                    ),
+                    () => @bridge.get(v_native_result, "screenshot_png_base64"),
+                  ),
+                ) {
+                @bridge.call(
+                  @bridge.call(
+                    @bridge.invoke(@bridge.global("fetch"), [
+                      @bridge.value(
+                        "" +
+                        @bridge.text(v_workspaces_url) +
+                        "/" +
+                        @bridge.text(
+                          @bridge.invoke(@bridge.global("encodeURIComponent"), [
+                            @bridge.alternative(
+                              @bridge.get(
+                                @bridge.get(v_host, "dataset"),
+                                "workspaceId",
+                              ),
+                              () => @bridge.value(""),
+                            ),
+                          ]),
+                        ) +
+                        "/browser-evidence",
+                      ),
+                      @bridge.object([
+                        ("method", @bridge.value("POST")),
+                        (
+                          "headers",
+                          @bridge.object([
+                            ("Content-Type", @bridge.value("application/json")),
+                          ]),
+                        ),
+                        (
+                          "body",
+                          @bridge.call(@bridge.global("JSON"), "stringify", [
+                            @bridge.object([
+                              (
+                                "protocol",
+                                @bridge.value("moondesk-preview-evidence-v1"),
+                              ),
+                              (
+                                "request_id",
+                                @bridge.value(
+                                  "native-" +
+                                  @bridge.text(
+                                    @bridge.invoke(@bridge.global("String"), [
+                                      @bridge.alternative(
+                                        @bridge.get(
+                                          v_native_result, "request_id",
+                                        ),
+                                        () => {
+                                          @bridge.call(
+                                            @bridge.global("Date"),
+                                            "now",
+                                            [],
+                                          )
+                                        },
+                                      ),
+                                    ]),
+                                  ) +
+                                  "",
+                                ),
+                              ),
+                              (
+                                "source_path",
+                                @bridge.alternative(
+                                  @bridge.get(
+                                    @bridge.get(v_host, "dataset"),
+                                    "sourcePath",
+                                  ),
+                                  () => @bridge.value(""),
+                                ),
+                              ),
+                              (
+                                "native_host_receipt",
+                                @bridge.get(v_data.val, "receipt"),
+                              ),
+                              (
+                                "native_screenshot_png_base64",
+                                @bridge.get(
+                                  v_native_result, "screenshot_png_base64",
+                                ),
+                              ),
+                              (
+                                "accessibility",
+                                @bridge.value(
+                                  "Native browser action completed in exact visible frame",
+                                ),
+                              ),
+                              ("resources", @bridge.list([])),
+                            ]),
+                          ]),
+                        ),
+                      ]),
+                    ]),
+                    "then",
+                    [
+                      @bridge.value((v_response : @bridge.V) => {
+                        @bridge.promise(() => {
+                          let v_receipt : @bridge.V = @bridge.resolve(
+                            @bridge.checked_call(
+                              @bridge.checked_call(v_response, "json", []),
+                              "catch",
+                              [@bridge.value(() => @bridge.object([]))],
+                            ),
+                          )
+                          if @bridge.truth(
+                              @bridge.alternative(
+                                @bridge.alternative(
+                                  @bridge.value(
+                                    !@bridge.truth(
+                                      @bridge.get(v_response, "ok"),
+                                    ),
+                                  ),
+                                  () => {
+                                    @bridge.value(
+                                      !@bridge.equal(
+                                        @bridge.get(v_receipt, "status"),
+                                        @bridge.value("persisted"),
+                                      ),
+                                    )
+                                  },
+                                ),
+                                () => {
+                                  @bridge.value(
+                                    !@bridge.truth(
+                                      @bridge.get(v_receipt, "screenshot_ref"),
+                                    ),
+                                  )
+                                },
+                              ),
+                            ) {
+                            return @bridge.invalid(
+                              @bridge.checked_construct(
+                                @bridge.global("Error"),
+                                [
+                                  @bridge.alternative(
+                                    @bridge.get(v_receipt, "message"),
+                                    () => {
+                                      @bridge.value(
+                                        "HTTP " +
+                                        @bridge.text(
+                                          @bridge.get(v_response, "status"),
+                                        ) +
+                                        "",
+                                      )
+                                    },
+                                  ),
+                                ],
+                              ),
+                            )
+                          }
+                          @bridge.checked_call(
+                            @bridge.global("globalThis"),
+                            "dispatchEvent",
+                            [
+                              @bridge.checked_construct(
+                                @bridge.global("CustomEvent"),
+                                [
+                                  @bridge.value(
+                                    "moondesk-browser-evidence-status",
+                                  ),
+                                  @bridge.object([
+                                    (
+                                      "detail",
+                                      @bridge.object([
+                                        (
+                                          "protocol",
+                                          @bridge.value(
+                                            "moondesk-browser-host-v1",
+                                          ),
+                                        ),
+                                        ("state", @bridge.value("persisted")),
+                                        (
+                                          "hostReceiptId",
+                                          @bridge.get(
+                                            v_receipt, "host_receipt_id",
+                                          ),
+                                        ),
+                                        (
+                                          "evidenceRef",
+                                          @bridge.get(v_receipt, "evidence_ref"),
+                                        ),
+                                      ]),
+                                    ),
+                                  ]),
+                                ],
+                              ),
+                            ],
+                          )
+                          |> ignore
+                          @bridge.missing
+                        })
+                      }),
+                    ],
+                  ),
+                  "catch",
+                  [
+                    @bridge.value((v_error : @bridge.V) => {
+                      @bridge.call(
+                        @bridge.global("globalThis"),
+                        "dispatchEvent",
+                        [
+                          @bridge.construct(@bridge.global("CustomEvent"), [
+                            @bridge.value("moondesk-browser-evidence-status"),
+                            @bridge.object([
+                              (
+                                "detail",
+                                @bridge.object([
+                                  (
+                                    "protocol",
+                                    @bridge.value("moondesk-browser-host-v1"),
+                                  ),
+                                  ("state", @bridge.value("failed")),
+                                  (
+                                    "reason",
+                                    @bridge.invoke(@bridge.global("String"), [
+                                      @bridge.alternative(
+                                        @bridge.alternative(
+                                          @bridge.get(v_error, "message"),
+                                          () => v_error,
+                                        ),
+                                        () => {
+                                          @bridge.value(
+                                            "native evidence persistence failed",
+                                          )
+                                        },
+                                      ),
+                                    ]),
+                                  ),
+                                ]),
+                              ),
+                            ]),
+                          ]),
+                        ],
+                      )
+                      |> ignore
+                      @bridge.missing
+                    }),
+                  ],
+                )
+                |> ignore
+              }
+            }
+            @bridge.missing
+          }),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+          @bridge.value("moondesk-browser-evidence-status"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_detail : Ref[@bridge.V] = Ref(@bridge.missing)
+            v_detail.val = if @bridge.truth(
+                @bridge.call(
+                  @bridge.get(@bridge.global("CustomEvent"), "prototype"),
+                  "isPrototypeOf",
+                  [v_event],
+                ),
+              ) {
+              @bridge.get(v_event, "detail")
+            } else {
+              @bridge.null_value
+            }
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(!@bridge.truth(v_detail.val)),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(v_detail.val, "protocol"),
+                        @bridge.value("moondesk-browser-host-v1"),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return @bridge.missing
+            }
+            let v_host : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value("[data-testid=\"browser-preview-host\"]")],
+            )
+            let v_status : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value("[data-testid=\"browser-preview-status\"]")],
+            )
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.call(
+                      @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+                      "isPrototypeOf",
+                      [v_host],
+                    ),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            let v_persisted : @bridge.V = @bridge.and_then(
+              @bridge.and_then(
+                @bridge.and_then(
+                  @bridge.and_then(
+                    @bridge.value(
+                      @bridge.equal(
+                        @bridge.get(v_detail.val, "state"),
+                        @bridge.value("persisted"),
+                      ),
+                    ),
+                    () => {
+                      @bridge.value(
+                        @bridge.equal(
+                          @bridge.value(
+                            @bridge.kind(
+                              @bridge.get(v_detail.val, "hostReceiptId"),
+                            ),
+                          ),
+                          @bridge.value("string"),
+                        ),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      @bridge.compare(
+                        @bridge.get(
+                          @bridge.get(v_detail.val, "hostReceiptId"),
+                          "length",
+                        ),
+                        @bridge.value(0),
+                        ">",
+                      ),
+                    )
+                  },
+                ),
+                () => {
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.value(
+                        @bridge.kind(@bridge.get(v_detail.val, "evidenceRef")),
+                      ),
+                      @bridge.value("string"),
+                    ),
+                  )
+                },
+              ),
+              () => {
+                @bridge.value(
+                  @bridge.compare(
+                    @bridge.get(
+                      @bridge.get(v_detail.val, "evidenceRef"),
+                      "length",
+                    ),
+                    @bridge.value(0),
+                    ">",
+                  ),
+                )
+              },
+            )
+            if @bridge.truth(v_persisted) {
+              @bridge.put(
+                @bridge.get(v_host, "dataset"),
+                "evidenceState",
+                @bridge.value("persisted"),
+              )
+              |> ignore
+              @bridge.put(
+                @bridge.get(v_host, "dataset"),
+                "hostReceiptId",
+                @bridge.get(v_detail.val, "hostReceiptId"),
+              )
+              |> ignore
+              @bridge.put(
+                @bridge.get(v_host, "dataset"),
+                "evidenceRef",
+                @bridge.get(v_detail.val, "evidenceRef"),
+              )
+              |> ignore
+              if @bridge.truth(v_status) {
+                @bridge.put(
+                  v_status,
+                  "textContent",
+                  @bridge.value(
+                    "Evidence persisted · awaiting Bookkeeper review",
+                  ),
+                )
+                |> ignore
+              }
+            } else {
+              @bridge.put(
+                @bridge.get(v_host, "dataset"),
+                "evidenceState",
+                if @bridge.truth(
+                    @bridge.value(
+                      @bridge.equal(
+                        @bridge.get(v_detail.val, "state"),
+                        @bridge.value("failed"),
+                      ),
+                    ),
+                  ) {
+                  @bridge.value("failed")
+                } else {
+                  @bridge.value("prepared")
+                },
+              )
+              |> ignore
+              @bridge.remove(@bridge.get(v_host, "dataset"), "hostReceiptId")
+              |> ignore
+              @bridge.remove(@bridge.get(v_host, "dataset"), "evidenceRef")
+              |> ignore
+              if @bridge.truth(v_status) {
+                @bridge.put(
+                  v_status,
+                  "textContent",
+                  if @bridge.truth(
+                      @bridge.value(
+                        @bridge.equal(
+                          @bridge.get(v_detail.val, "state"),
+                          @bridge.value("failed"),
+                        ),
+                      ),
+                    ) {
+                    @bridge.value(
+                      "Evidence not persisted" +
+                      @bridge.text(
+                        if @bridge.truth(@bridge.get(v_detail.val, "reason")) {
+                          @bridge.value(
+                            " · " +
+                            @bridge.text(@bridge.get(v_detail.val, "reason")) +
+                            "",
+                          )
+                        } else {
+                          @bridge.value("")
+                        },
+                      ) +
+                      "",
+                    )
+                  } else {
+                    @bridge.value("Evidence request prepared · not persisted")
+                  },
+                )
+                |> ignore
+              }
+            }
+            @bridge.missing
+          }),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("globalThis"), "addEventListener", [
+          @bridge.value("moondesk-browser-host-status"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_detail : Ref[@bridge.V] = Ref(@bridge.missing)
+            v_detail.val = if @bridge.truth(
+                @bridge.call(
+                  @bridge.get(@bridge.global("CustomEvent"), "prototype"),
+                  "isPrototypeOf",
+                  [v_event],
+                ),
+              ) {
+              @bridge.get(v_event, "detail")
+            } else {
+              @bridge.null_value
+            }
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(!@bridge.truth(v_detail.val)),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(v_detail.val, "protocol"),
+                        @bridge.value("moondesk-browser-host-v1"),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return @bridge.missing
+            }
+            let v_banner : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value("[data-testid=\"browser-operation-banner\"]")],
+            )
+            let v_status : @bridge.V = @bridge.call(
+              @bridge.global("document"),
+              "querySelector",
+              [@bridge.value("[data-testid=\"browser-operation-status\"]")],
+            )
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.call(
+                      @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+                      "isPrototypeOf",
+                      [v_banner],
+                    ),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            @bridge.put(
+              @bridge.get(v_banner, "dataset"),
+              "hostAttached",
+              @bridge.value("true"),
+            )
+            |> ignore
+            @bridge.put(
+              @bridge.get(v_banner, "dataset"),
+              "operationState",
+              @bridge.invoke(@bridge.global("String"), [
+                @bridge.alternative(@bridge.get(v_detail.val, "state"), () => {
+                  @bridge.value("unknown")
+                }),
+              ]),
+            )
+            |> ignore
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.get(v_detail.val, "state"),
+                      @bridge.value("restarted"),
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      @bridge.equal(
+                        @bridge.get(v_detail.val, "state"),
+                        @bridge.value("disconnected"),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              let v_preview_host : @bridge.V = @bridge.call(
+                @bridge.global("document"),
+                "querySelector",
+                [@bridge.value("[data-testid=\"browser-preview-host\"]")],
+              )
+              let v_preview_status : @bridge.V = @bridge.call(
+                @bridge.global("document"),
+                "querySelector",
+                [@bridge.value("[data-testid=\"browser-preview-status\"]")],
+              )
+              if @bridge.truth(
+                  @bridge.call(
+                    @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+                    "isPrototypeOf",
+                    [v_preview_host],
+                  ),
+                ) {
+                @bridge.put(
+                  @bridge.get(v_preview_host, "dataset"),
+                  "evidenceState",
+                  @bridge.value("not-persisted"),
+                )
+                |> ignore
+                @bridge.remove(
+                  @bridge.get(v_preview_host, "dataset"),
+                  "hostReceiptId",
+                )
+                |> ignore
+                @bridge.remove(
+                  @bridge.get(v_preview_host, "dataset"),
+                  "evidenceRef",
+                )
+                |> ignore
+              }
+              if @bridge.truth(v_preview_status) {
+                @bridge.put(
+                  v_preview_status,
+                  "textContent",
+                  @bridge.value("Host restarted · evidence is not persisted"),
+                )
+                |> ignore
+              }
+            }
+            if @bridge.truth(v_status) {
+              @bridge.put(
+                v_status,
+                "textContent",
+                @bridge.invoke(@bridge.global("String"), [
+                  @bridge.alternative(
+                    @bridge.alternative(@bridge.get(v_detail.val, "label"), () => {
+                      @bridge.get(v_detail.val, "state")
+                    }),
+                    () => @bridge.value("Browser host attached"),
+                  ),
+                ]),
+              )
+              |> ignore
+            }
+            for
+              item_10660 in @bridge.entries(
+                @bridge.call(v_banner, "querySelectorAll", [
+                  @bridge.value("button[data-browser-control]"),
+                ]),
+              ) {
+              let v_button : @bridge.V = item_10660
+              if @bridge.truth(
+                  @bridge.call(
+                    @bridge.get(
+                      @bridge.global("HTMLButtonElement"),
+                      "prototype",
+                    ),
+                    "isPrototypeOf",
+                    [v_button],
+                  ),
+                ) {
+                @bridge.put(v_button, "disabled", @bridge.value(false))
+                |> ignore
+              }
+            }
+            @bridge.missing
+          }),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(workspaces_url)],
+    ),
+  )
+}
 
 ///|
 fn install_browser_preview_observer_cmd() -> @rabbita.Cmd {
@@ -368,11 +1946,30 @@ fn sync_mooncode_context_cmd(
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_clear_mooncode_composer() =
-  #| () => {
-  #|   const input = document.querySelector('[data-testid="mooncode-input"]');
-  #|   if (input instanceof HTMLTextAreaElement) input.value = "";
-  #| }
+fn browser_clear_mooncode_composer() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_input : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"mooncode-input\"]")],
+        )
+        if @bridge.truth(
+            @bridge.call(
+              @bridge.get(@bridge.global("HTMLTextAreaElement"), "prototype"),
+              "isPrototypeOf",
+              [v_input],
+            ),
+          ) {
+          @bridge.put(v_input, "value", @bridge.value("")) |> ignore
+        }
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 fn clear_mooncode_composer_cmd() -> @rabbita.Cmd {
@@ -390,76 +1987,408 @@ fn sync_shell_batch(
 
 ///|
 #cfg(target="js")
-extern "js" fn send_browser_notification(title : String, body : String) =
-  #| (title, body) => {
-  #|   if (!("Notification" in window)) return;
-  #|   const show = () => new Notification(title, { body });
-  #|   if (Notification.permission === "granted") {
-  #|     show();
-  #|   } else if (Notification.permission !== "denied") {
-  #|     Notification.requestPermission().then(permission => {
-  #|       if (permission === "granted") show();
-  #|     });
-  #|   }
-  #| }
+fn send_browser_notification(title : String, body : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_title : @bridge.V, v_body : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.truth(
+                @bridge.call(@bridge.global("Reflect"), "has", [
+                  @bridge.global("window"),
+                  @bridge.value("Notification"),
+                ]),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_show : @bridge.V = @bridge.value(() => {
+          @bridge.construct(@bridge.global("Notification"), [
+            v_title,
+            @bridge.object([("body", v_body)]),
+          ])
+        })
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.get(@bridge.global("Notification"), "permission"),
+                @bridge.value("granted"),
+              ),
+            ),
+          ) {
+          @bridge.invoke(v_show, []) |> ignore
+        } else if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.get(@bridge.global("Notification"), "permission"),
+                @bridge.value("denied"),
+              ),
+            ),
+          ) {
+          @bridge.call(
+            @bridge.call(@bridge.global("Notification"), "requestPermission", []),
+            "then",
+            [
+              @bridge.value((v_permission : @bridge.V) => {
+                if @bridge.truth(
+                    @bridge.value(
+                      @bridge.equal(v_permission, @bridge.value("granted")),
+                    ),
+                  ) {
+                  @bridge.invoke(v_show, []) |> ignore
+                }
+                @bridge.missing
+              }),
+            ],
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(title), @bridge.value(body)],
+    ),
+  )
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_install_desk_location_enter(on_code_images : () -> Unit) =
-  #| (on_code_images) => {
-  #|   if (window.__moondeskDeskLocationEnterInstalled) return;
-  #|   window.__moondeskDeskLocationEnterInstalled = true;
-  #|   document.addEventListener("keydown", (event) => {
-  #|     if (event.isComposing) return;
-  #|     if (event.key !== "Enter") return;
-  #|     const target = event.target;
-  #|     if (!(target instanceof HTMLElement)) return;
-  #|     if (target.dataset?.testid !== "desk-location-input") return;
-  #|     event.preventDefault();
-  #|     event.stopPropagation();
-  #|     document.querySelector('[data-testid="desk-location-go"]')?.click();
-  #|   }, true);
-  #|   const capture = (files, source) => {
-  #|     if (!files.length) return;
-  #|     window.__moondeskPendingCodeImages = { files, source };
-  #|     // Dispatch after the DOM event to avoid re-entering an active render.
-  #|     queueMicrotask(() => on_code_images());
-  #|   };
-  #|   window.addEventListener('moondesk:code-images', event => capture(Array.from(event.detail?.files || []), event.detail?.source || 'capture'));
-  #|   document.addEventListener("click", (event) => {
-  #|     const input = event.target;
-  #|     if (!(input instanceof HTMLInputElement) || input.dataset.testid !== 'mooncode-image-file-input') return;
-  #|     if (input.dataset.mooncodeImageChangeReady === 'true') return;
-  #|     input.dataset.mooncodeImageChangeReady = 'true';
-  #|     // Keep the listener on this element. Rabbita can replace it while a
-  #|     // picker is open, before the selected file fires its change event.
-  #|     input.addEventListener('change', () => {
-  #|       capture(Array.from(input.files || []), 'picker');
-  #|       // Selecting the same file again must still fire a change event.
-  #|       input.value = '';
-  #|     });
-  #|   }, true);
-  #|   document.addEventListener("paste", (event) => {
-  #|     if (event.target?.dataset?.testid !== "mooncode-input") return;
-  #|     const files = Array.from(event.clipboardData?.files || []).filter(file => file.type.startsWith("image/"));
-  #|     if (!files.length) return;
-  #|     event.stopPropagation();
-  #|     // Keep native text insertion when a clipboard carries both text and an image.
-  #|     if (!event.clipboardData?.getData('text/plain')) event.preventDefault();
-  #|     capture(files, "paste");
-  #|   }, true);
-  #|   document.addEventListener("dragover", (event) => {
-  #|     if (event.target instanceof Element && event.target.closest('.mooncode-composer') && event.dataTransfer?.types?.includes('Files')) event.preventDefault();
-  #|   }, true);
-  #|   document.addEventListener("drop", (event) => {
-  #|     if (!(event.target instanceof Element) || !event.target.closest('.mooncode-composer')) return;
-  #|     const files = Array.from(event.dataTransfer?.files || []);
-  #|     if (!files.length) return;
-  #|     event.preventDefault();
-  #|     event.stopPropagation();
-  #|     capture(files, "drop");
-  #|   }, true);
-  #| }
+fn browser_install_desk_location_enter(on_code_images : () -> Unit) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_on_code_images : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.get(
+              @bridge.global("window"),
+              "__moondeskDeskLocationEnterInstalled",
+            ),
+          ) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          @bridge.global("window"),
+          "__moondeskDeskLocationEnterInstalled",
+          @bridge.value(true),
+        )
+        |> ignore
+        @bridge.call(@bridge.global("document"), "addEventListener", [
+          @bridge.value("keydown"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_target : Ref[@bridge.V] = Ref(@bridge.missing)
+            if @bridge.truth(@bridge.get(v_event, "isComposing")) {
+              return @bridge.missing
+            }
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.get(v_event, "key"),
+                    @bridge.value("Enter"),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            v_target.val = @bridge.get(v_event, "target")
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.call(
+                      @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+                      "isPrototypeOf",
+                      [v_target.val],
+                    ),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.get(@bridge.get(v_target.val, "dataset"), "testid"),
+                    @bridge.value("desk-location-input"),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            @bridge.call(v_event, "preventDefault", []) |> ignore
+            @bridge.call(v_event, "stopPropagation", []) |> ignore
+            @bridge.method_if(
+              @bridge.call(@bridge.global("document"), "querySelector", [
+                @bridge.value("[data-testid=\"desk-location-go\"]"),
+              ]),
+              "click",
+              [],
+            )
+            |> ignore
+            @bridge.missing
+          }),
+          @bridge.value(true),
+        ])
+        |> ignore
+        let v_capture : @bridge.V = @bridge.value((
+          v_files : @bridge.V,
+          v_source : @bridge.V,
+        ) => {
+          if @bridge.truth(
+              @bridge.value(!@bridge.truth(@bridge.get(v_files, "length"))),
+            ) {
+            return @bridge.missing
+          }
+          @bridge.put(
+            @bridge.global("window"),
+            "__moondeskPendingCodeImages",
+            @bridge.object([("files", v_files), ("source", v_source)]),
+          )
+          |> ignore
+          @bridge.invoke(@bridge.global("queueMicrotask"), [
+            @bridge.value(() => @bridge.invoke(v_on_code_images, [])),
+          ])
+          |> ignore
+          @bridge.missing
+        })
+        @bridge.call(@bridge.global("window"), "addEventListener", [
+          @bridge.value("moondesk:code-images"),
+          @bridge.value((v_event : @bridge.V) => {
+            @bridge.invoke(v_capture, [
+              @bridge.call(@bridge.global("Array"), "from", [
+                @bridge.alternative(
+                  @bridge.get(@bridge.get(v_event, "detail"), "files"),
+                  () => @bridge.list([]),
+                ),
+              ]),
+              @bridge.alternative(
+                @bridge.get(@bridge.get(v_event, "detail"), "source"),
+                () => @bridge.value("capture"),
+              ),
+            ])
+          }),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("document"), "addEventListener", [
+          @bridge.value("click"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_input : @bridge.V = @bridge.get(v_event, "target")
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.call(
+                        @bridge.get(
+                          @bridge.global("HTMLInputElement"),
+                          "prototype",
+                        ),
+                        "isPrototypeOf",
+                        [v_input],
+                      ),
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(@bridge.get(v_input, "dataset"), "testid"),
+                        @bridge.value("mooncode-image-file-input"),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return @bridge.missing
+            }
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(
+                      @bridge.get(v_input, "dataset"),
+                      "mooncodeImageChangeReady",
+                    ),
+                    @bridge.value("true"),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            @bridge.put(
+              @bridge.get(v_input, "dataset"),
+              "mooncodeImageChangeReady",
+              @bridge.value("true"),
+            )
+            |> ignore
+            @bridge.call(v_input, "addEventListener", [
+              @bridge.value("change"),
+              @bridge.value(() => {
+                @bridge.invoke(v_capture, [
+                  @bridge.call(@bridge.global("Array"), "from", [
+                    @bridge.alternative(@bridge.get(v_input, "files"), () => {
+                      @bridge.list([])
+                    }),
+                  ]),
+                  @bridge.value("picker"),
+                ])
+                |> ignore
+                @bridge.put(v_input, "value", @bridge.value("")) |> ignore
+                @bridge.missing
+              }),
+            ])
+            |> ignore
+            @bridge.missing
+          }),
+          @bridge.value(true),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("document"), "addEventListener", [
+          @bridge.value("paste"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.get(
+                      @bridge.get(@bridge.get(v_event, "target"), "dataset"),
+                      "testid",
+                    ),
+                    @bridge.value("mooncode-input"),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            v_files.val = @bridge.call(
+              @bridge.call(@bridge.global("Array"), "from", [
+                @bridge.alternative(
+                  @bridge.get(@bridge.get(v_event, "clipboardData"), "files"),
+                  () => @bridge.list([]),
+                ),
+              ]),
+              "filter",
+              [
+                @bridge.value((v_file : @bridge.V) => {
+                  @bridge.call(@bridge.get(v_file, "type"), "startsWith", [
+                    @bridge.value("image/"),
+                  ])
+                }),
+              ],
+            )
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.truth(@bridge.get(v_files.val, "length")),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            @bridge.call(v_event, "stopPropagation", []) |> ignore
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.method_if(
+                      @bridge.get(v_event, "clipboardData"),
+                      "getData",
+                      [@bridge.value("text/plain")],
+                    ),
+                  ),
+                ),
+              ) {
+              @bridge.call(v_event, "preventDefault", []) |> ignore
+            }
+            @bridge.invoke(v_capture, [v_files.val, @bridge.value("paste")])
+            |> ignore
+            @bridge.missing
+          }),
+          @bridge.value(true),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("document"), "addEventListener", [
+          @bridge.value("dragover"),
+          @bridge.value((v_event : @bridge.V) => {
+            if @bridge.truth(
+                @bridge.and_then(
+                  @bridge.and_then(
+                    @bridge.call(
+                      @bridge.get(@bridge.global("Element"), "prototype"),
+                      "isPrototypeOf",
+                      [@bridge.get(v_event, "target")],
+                    ),
+                    () => {
+                      @bridge.call(@bridge.get(v_event, "target"), "closest", [
+                        @bridge.value(".mooncode-composer"),
+                      ])
+                    },
+                  ),
+                  () => {
+                    @bridge.method_if(
+                      @bridge.get(@bridge.get(v_event, "dataTransfer"), "types"),
+                      "includes",
+                      [@bridge.value("Files")],
+                    )
+                  },
+                ),
+              ) {
+              @bridge.call(v_event, "preventDefault", []) |> ignore
+            }
+            @bridge.missing
+          }),
+          @bridge.value(true),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("document"), "addEventListener", [
+          @bridge.value("drop"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.call(
+                        @bridge.get(@bridge.global("Element"), "prototype"),
+                        "isPrototypeOf",
+                        [@bridge.get(v_event, "target")],
+                      ),
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.call(
+                          @bridge.get(v_event, "target"),
+                          "closest",
+                          [@bridge.value(".mooncode-composer")],
+                        ),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return @bridge.missing
+            }
+            v_files.val = @bridge.call(@bridge.global("Array"), "from", [
+              @bridge.alternative(
+                @bridge.get(@bridge.get(v_event, "dataTransfer"), "files"),
+                () => @bridge.list([]),
+              ),
+            ])
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.truth(@bridge.get(v_files.val, "length")),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            @bridge.call(v_event, "preventDefault", []) |> ignore
+            @bridge.call(v_event, "stopPropagation", []) |> ignore
+            @bridge.invoke(v_capture, [v_files.val, @bridge.value("drop")])
+            |> ignore
+            @bridge.missing
+          }),
+          @bridge.value(true),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(on_code_images)],
+    ),
+  )
+}
 
 ///|
 fn install_desk_location_enter_cmd(dispatch : Dispatch[Msg]) -> @rabbita.Cmd {
@@ -475,65 +2404,377 @@ fn install_desk_location_enter_cmd(dispatch : Dispatch[Msg]) -> @rabbita.Cmd {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_install_mooncode_enter_send() =
-  #| () => {
-  #|   if (window.__moondeskMoonCodeEnterSendInstalled) return;
-  #|   window.__moondeskMoonCodeEnterSendInstalled = true;
-  #|   document.addEventListener("keydown", (event) => {
-  #|     if (event.isComposing) return;
-  #|     if (event.key !== "Enter" || event.shiftKey) return;
-  #|     const target = event.target;
-  #|     if (!(target instanceof HTMLElement)) return;
-  #|     if (target.dataset?.testid !== "mooncode-input") return;
-  #|     event.preventDefault();
-  #|     event.stopPropagation();
-  #|     document.querySelector('[data-testid="mooncode-send"]')?.click();
-  #|   }, true);
-  #| }
+fn browser_install_mooncode_enter_send() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        if @bridge.truth(
+            @bridge.get(
+              @bridge.global("window"),
+              "__moondeskMoonCodeEnterSendInstalled",
+            ),
+          ) {
+          return @bridge.missing
+        }
+        @bridge.put(
+          @bridge.global("window"),
+          "__moondeskMoonCodeEnterSendInstalled",
+          @bridge.value(true),
+        )
+        |> ignore
+        @bridge.call(@bridge.global("document"), "addEventListener", [
+          @bridge.value("keydown"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_target : Ref[@bridge.V] = Ref(@bridge.missing)
+            if @bridge.truth(@bridge.get(v_event, "isComposing")) {
+              return @bridge.missing
+            }
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.get(v_event, "key"),
+                      @bridge.value("Enter"),
+                    ),
+                  ),
+                  () => @bridge.get(v_event, "shiftKey"),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            v_target.val = @bridge.get(v_event, "target")
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.call(
+                      @bridge.get(@bridge.global("HTMLElement"), "prototype"),
+                      "isPrototypeOf",
+                      [v_target.val],
+                    ),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.get(@bridge.get(v_target.val, "dataset"), "testid"),
+                    @bridge.value("mooncode-input"),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            @bridge.call(v_event, "preventDefault", []) |> ignore
+            @bridge.call(v_event, "stopPropagation", []) |> ignore
+            @bridge.method_if(
+              @bridge.call(@bridge.global("document"), "querySelector", [
+                @bridge.value("[data-testid=\"mooncode-send\"]"),
+              ]),
+              "click",
+              [],
+            )
+            |> ignore
+            @bridge.missing
+          }),
+          @bridge.value(true),
+        ])
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn browser_mooncode_prompt_value() -> String =
-  #| () => {
-  #|   const value = document.querySelector('[data-testid="mooncode-input"]')?.value ?? "";
-  #|   return window.__moonDeskComposeContext ? window.__moonDeskComposeContext(value) : value;
-  #| }
+fn browser_mooncode_prompt_value() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_value : Ref[@bridge.V] = Ref(@bridge.missing)
+      v_value.val = @bridge.or_else(
+        @bridge.get(
+          @bridge.call(@bridge.global("document"), "querySelector", [
+            @bridge.value("[data-testid=\"mooncode-input\"]"),
+          ]),
+          "value",
+        ),
+        () => @bridge.value(""),
+      )
+      return if @bridge.truth(
+          @bridge.get(@bridge.global("window"), "__moonDeskComposeContext"),
+        ) {
+        @bridge.call(@bridge.global("window"), "__moonDeskComposeContext", [
+          v_value.val,
+        ])
+      } else {
+        v_value.val
+      }
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_read_mooncode_images(
-  source : String,
-) -> @js.Promise[@js.Value] =
-  #| async (source) => {
-  #|   try {
-  #|     let files = [];
-  #|     if (source === 'pending') {
-  #|       const pending = window.__moondeskPendingCodeImages;
-  #|       if (pending) files = pending.files;
-  #|       window.__moondeskPendingCodeImages = null;
-  #|     }
-  #|     if (files.length > 4) throw new Error('Choose at most four images per turn.');
-  #|     let total = 0;
-  #|     const images = [];
-  #|     for (const file of files) {
-  #|       const mediaType = file.type || ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' })[file.name.split('.').pop()?.toLowerCase()];
-  #|       if (!['image/png', 'image/jpeg', 'image/webp'].includes(mediaType)) throw new Error('Use PNG, JPEG, or WebP images.');
-  #|       if (!file.size || file.size > 8 * 1024 * 1024) throw new Error('Each image must be 8 MB or smaller.');
-  #|       total += file.size;
-  #|       if (total > 16 * 1024 * 1024) throw new Error('Images must total 16 MB or less.');
-  #|       const url = await new Promise((resolve, reject) => {
-  #|         const reader = new FileReader();
-  #|         reader.onerror = () => reject(reader.error ?? new Error('Could not read image'));
-  #|         reader.onload = () => resolve(String(reader.result ?? ''));
-  #|         reader.readAsDataURL(file);
-  #|       });
-  #|       const base64 = url.split(',')[1] || '';
-  #|       images.push({ type: 'image', media_type: mediaType, data_base64: base64, name: file.name.slice(0, 120) });
-  #|     }
-  #|     return JSON.stringify({ ok: true, images });
-  #|   } catch (error) {
-  #|     return JSON.stringify({ ok: false, images: [], error: String(error?.message || error) });
-  #|   }
-  #| }
+fn browser_read_mooncode_images(source : String) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((v_source : @bridge.V) => {
+      @bridge.promise(() => {
+        match
+          @bridge.attempt_async(() => {
+            let mut v_files : @bridge.V = @bridge.list([])
+            if @bridge.truth(
+                @bridge.value(@bridge.equal(v_source, @bridge.value("pending"))),
+              ) {
+              let v_pending : @bridge.V = @bridge.get(
+                @bridge.global("window"),
+                "__moondeskPendingCodeImages",
+              )
+              if @bridge.truth(v_pending) {
+                ({
+                  v_files = @bridge.get(v_pending, "files")
+                  v_files
+                })
+                |> ignore
+              }
+              @bridge.put(
+                @bridge.global("window"),
+                "__moondeskPendingCodeImages",
+                @bridge.null_value,
+              )
+              |> ignore
+            }
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.compare(
+                    @bridge.get(v_files, "length"),
+                    @bridge.value(4),
+                    ">",
+                  ),
+                ),
+              ) {
+              return Some(
+                @bridge.invalid(
+                  @bridge.checked_construct(@bridge.global("Error"), [
+                    @bridge.value("Choose at most four images per turn."),
+                  ]),
+                ),
+              )
+            }
+            let mut v_total : @bridge.V = @bridge.value(0)
+            let v_images : @bridge.V = @bridge.list([])
+            for item_364 in @bridge.entries(v_files) {
+              let v_file : @bridge.V = item_364
+              let v_media_type : @bridge.V = @bridge.alternative(
+                @bridge.get(v_file, "type"),
+                () => {
+                  @bridge.get(
+                    @bridge.object([
+                      ("png", @bridge.value("image/png")),
+                      ("jpg", @bridge.value("image/jpeg")),
+                      ("jpeg", @bridge.value("image/jpeg")),
+                      ("webp", @bridge.value("image/webp")),
+                    ]),
+                    @bridge.text(
+                      @bridge.checked_method_if(
+                        @bridge.checked_call(
+                          @bridge.checked_call(
+                            @bridge.get(v_file, "name"),
+                            "split",
+                            [@bridge.value(".")],
+                          ),
+                          "pop",
+                          [],
+                        ),
+                        "toLowerCase",
+                        [],
+                      ),
+                    ),
+                  )
+                },
+              )
+              if @bridge.truth(
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.checked_call(
+                        @bridge.list([
+                          @bridge.value("image/png"),
+                          @bridge.value("image/jpeg"),
+                          @bridge.value("image/webp"),
+                        ]),
+                        "includes",
+                        [v_media_type],
+                      ),
+                    ),
+                  ),
+                ) {
+                return Some(
+                  @bridge.invalid(
+                    @bridge.checked_construct(@bridge.global("Error"), [
+                      @bridge.value("Use PNG, JPEG, or WebP images."),
+                    ]),
+                  ),
+                )
+              }
+              if @bridge.truth(
+                  @bridge.alternative(
+                    @bridge.value(!@bridge.truth(@bridge.get(v_file, "size"))),
+                    () => {
+                      @bridge.value(
+                        @bridge.compare(
+                          @bridge.get(v_file, "size"),
+                          @bridge.value(
+                            @bridge.number(
+                              @bridge.value(
+                                @bridge.number(@bridge.value(8)) *
+                                @bridge.number(@bridge.value(1024)),
+                              ),
+                            ) *
+                            @bridge.number(@bridge.value(1024)),
+                          ),
+                          ">",
+                        ),
+                      )
+                    },
+                  ),
+                ) {
+                return Some(
+                  @bridge.invalid(
+                    @bridge.checked_construct(@bridge.global("Error"), [
+                      @bridge.value("Each image must be 8 MB or smaller."),
+                    ]),
+                  ),
+                )
+              }
+              ({
+                v_total = @bridge.add(v_total, @bridge.get(v_file, "size"))
+                v_total
+              })
+              |> ignore
+              if @bridge.truth(
+                  @bridge.value(
+                    @bridge.compare(
+                      v_total,
+                      @bridge.value(
+                        @bridge.number(
+                          @bridge.value(
+                            @bridge.number(@bridge.value(16)) *
+                            @bridge.number(@bridge.value(1024)),
+                          ),
+                        ) *
+                        @bridge.number(@bridge.value(1024)),
+                      ),
+                      ">",
+                    ),
+                  ),
+                ) {
+                return Some(
+                  @bridge.invalid(
+                    @bridge.checked_construct(@bridge.global("Error"), [
+                      @bridge.value("Images must total 16 MB or less."),
+                    ]),
+                  ),
+                )
+              }
+              let v_url : @bridge.V = @bridge.resolve(
+                @bridge.checked_construct(@bridge.global("Promise"), [
+                  @bridge.value((v_resolve : @bridge.V, v_reject : @bridge.V) => {
+                    let v_reader : @bridge.V = @bridge.construct(
+                      @bridge.global("FileReader"),
+                      [],
+                    )
+                    @bridge.put(
+                      v_reader,
+                      "onerror",
+                      @bridge.value(() => {
+                        @bridge.invoke(v_reject, [
+                          @bridge.or_else(@bridge.get(v_reader, "error"), () => {
+                            @bridge.construct(@bridge.global("Error"), [
+                              @bridge.value("Could not read image"),
+                            ])
+                          }),
+                        ])
+                      }),
+                    )
+                    |> ignore
+                    @bridge.put(
+                      v_reader,
+                      "onload",
+                      @bridge.value(() => {
+                        @bridge.invoke(v_resolve, [
+                          @bridge.invoke(@bridge.global("String"), [
+                            @bridge.or_else(@bridge.get(v_reader, "result"), () => {
+                              @bridge.value("")
+                            }),
+                          ]),
+                        ])
+                      }),
+                    )
+                    |> ignore
+                    @bridge.call(v_reader, "readAsDataURL", [v_file]) |> ignore
+                    @bridge.missing
+                  }),
+                ]),
+              )
+              let v_base64 : @bridge.V = @bridge.alternative(
+                @bridge.get(
+                  @bridge.checked_call(v_url, "split", [@bridge.value(",")]),
+                  @bridge.text(@bridge.value(1)),
+                ),
+                () => @bridge.value(""),
+              )
+              @bridge.checked_call(v_images, "push", [
+                @bridge.object([
+                  ("type", @bridge.value("image")),
+                  ("media_type", v_media_type),
+                  ("data_base64", v_base64),
+                  (
+                    "name",
+                    @bridge.checked_call(@bridge.get(v_file, "name"), "slice", [
+                      @bridge.value(0),
+                      @bridge.value(120),
+                    ]),
+                  ),
+                ]),
+              ])
+              |> ignore
+            }
+            return Some(
+              @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  ("ok", @bridge.value(true)),
+                  ("images", v_images),
+                ]),
+              ]),
+            )
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(failure) => {
+            let v_error : @bridge.V = failure
+            return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+              @bridge.object([
+                ("ok", @bridge.value(false)),
+                ("images", @bridge.list([])),
+                (
+                  "error",
+                  @bridge.checked_invoke(@bridge.global("String"), [
+                    @bridge.alternative(@bridge.get(v_error, "message"), () =>
+                      v_error),
+                  ]),
+                ),
+              ]),
+            ])
+          }
+        }
+        @bridge.missing
+      })
+    }),
+    [@bridge.value(source)],
+  ).cast()
+}
 
 ///|
 fn parse_browser_mooncode_images(text : String) -> Result[Array[Json], String] {
@@ -569,8 +2810,22 @@ fn pick_mooncode_images_cmd(
 }
 
 ///|
-extern "js" fn browser_source_path_value() -> String =
-  #| () => document.querySelector('[data-testid="source-path"]')?.value ?? ""
+fn browser_source_path_value() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.or_else(
+        @bridge.get(
+          @bridge.call(@bridge.global("document"), "querySelector", [
+            @bridge.value("[data-testid=\"source-path\"]"),
+          ]),
+          "value",
+        ),
+        () => @bridge.value(""),
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn install_mooncode_enter_send_cmd() -> @rabbita.Cmd {
@@ -579,28 +2834,82 @@ fn install_mooncode_enter_send_cmd() -> @rabbita.Cmd {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_copy_text_to_clipboard(text : String) =
-  #| (text) => {
-  #|   const fallback = () => {
-  #|     const area = document.createElement("textarea");
-  #|     area.value = text;
-  #|     area.setAttribute("readonly", "");
-  #|     area.style.position = "fixed";
-  #|     area.style.left = "-9999px";
-  #|     document.body.appendChild(area);
-  #|     area.select();
-  #|     try {
-  #|       document.execCommand("copy");
-  #|     } finally {
-  #|       area.remove();
-  #|     }
-  #|   };
-  #|   if (navigator.clipboard?.writeText) {
-  #|     navigator.clipboard.writeText(text).catch(fallback);
-  #|   } else {
-  #|     fallback();
-  #|   }
-  #| }
+fn browser_copy_text_to_clipboard(text : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_text : @bridge.V) => {
+        let v_fallback : @bridge.V = @bridge.value(() => {
+          let v_area : @bridge.V = @bridge.call(
+            @bridge.global("document"),
+            "createElement",
+            [@bridge.value("textarea")],
+          )
+          @bridge.put(v_area, "value", v_text) |> ignore
+          @bridge.call(v_area, "setAttribute", [
+            @bridge.value("readonly"),
+            @bridge.value(""),
+          ])
+          |> ignore
+          @bridge.put(
+            @bridge.get(v_area, "style"),
+            "position",
+            @bridge.value("fixed"),
+          )
+          |> ignore
+          @bridge.put(
+            @bridge.get(v_area, "style"),
+            "left",
+            @bridge.value("-9999px"),
+          )
+          |> ignore
+          @bridge.call(
+            @bridge.get(@bridge.global("document"), "body"),
+            "appendChild",
+            [v_area],
+          )
+          |> ignore
+          @bridge.call(v_area, "select", []) |> ignore
+          {
+            let outcome = @bridge.attempt(() => {
+              @bridge.call(@bridge.global("document"), "execCommand", [
+                @bridge.value("copy"),
+              ])
+              |> ignore
+              None
+            })
+            @bridge.call(v_area, "remove", []) |> ignore
+            match outcome {
+              Ok(_) => ()
+              Err(cause) => @bridge.throw_error(cause) |> ignore
+            }
+          }
+          @bridge.missing
+        })
+        if @bridge.truth(
+            @bridge.get(
+              @bridge.get(@bridge.global("navigator"), "clipboard"),
+              "writeText",
+            ),
+          ) {
+          @bridge.call(
+            @bridge.call(
+              @bridge.get(@bridge.global("navigator"), "clipboard"),
+              "writeText",
+              [v_text],
+            ),
+            "catch",
+            [v_fallback],
+          )
+          |> ignore
+        } else {
+          @bridge.invoke(v_fallback, []) |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(text)],
+    ),
+  )
+}
 
 ///|
 #cfg(not(target="js"))
@@ -615,242 +2924,1118 @@ fn copy_text_to_clipboard_cmd(text : String) -> @rabbita.Cmd {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_pick_import_files() -> @js.Promise[@js.Value] =
-  #| async () => {
-  #|   const readFile = async (file, source) => {
-  #|     const textLike =
-  #|       file.type.startsWith("text/") ||
-  #|       /\.(md|txt|json|mbt|js|ts|tsx|jsx|css|html|xml|yaml|yml|toml|csv)$/i.test(file.name);
-  #|     const content = textLike
-  #|       ? await file.text()
-  #|       : await new Promise((resolve, reject) => {
-  #|           const reader = new FileReader();
-  #|           reader.onerror = () => reject(reader.error ?? new Error("Failed to read file"));
-  #|           reader.onload = () => resolve(String(reader.result ?? ""));
-  #|           reader.readAsDataURL(file);
-  #|         });
-  #|     return {
-  #|       id: `${source}:${file.webkitRelativePath || file.name}:${file.size}:${file.lastModified}`,
-  #|       name: file.name || "pasted-file",
-  #|       relative_path: file.webkitRelativePath || "",
-  #|       media_type: file.type || "application/octet-stream",
-  #|       content,
-  #|       source,
-  #|     };
-  #|   };
-  #|   try {
-  #|     const input = document.createElement("input");
-  #|     input.type = "file";
-  #|     input.multiple = true;
-  #|     const files = await new Promise((resolve) => {
-  #|       input.onchange = () => resolve(Array.from(input.files || []));
-  #|       input.click();
-  #|     });
-  #|     const loaded = await Promise.all(files.map((file) => readFile(file, "picker")));
-  #|     return JSON.stringify({ ok: true, files: loaded });
-  #|   } catch (error) {
-  #|     return JSON.stringify({ ok: false, files: [], error: String(error) });
-  #|   }
-  #| }
+fn browser_pick_import_files() -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.promise(() => {
+        let v_read_file : @bridge.V = @bridge.value((
+          v_file : @bridge.V,
+          v_source : @bridge.V,
+        ) => {
+          @bridge.promise(() => {
+            let v_text_like : @bridge.V = @bridge.alternative(
+              @bridge.checked_call(@bridge.get(v_file, "type"), "startsWith", [
+                @bridge.value("text/"),
+              ]),
+              () => {
+                @bridge.checked_call(
+                  @bridge.construct(@bridge.global("RegExp"), [
+                    @bridge.value(
+                      "\\.(md|txt|json|mbt|js|ts|tsx|jsx|css|html|xml|yaml|yml|toml|csv)$",
+                    ),
+                    @bridge.value("i"),
+                  ]),
+                  "test",
+                  [@bridge.get(v_file, "name")],
+                )
+              },
+            )
+            let v_content : @bridge.V = if @bridge.truth(v_text_like) {
+              @bridge.resolve(@bridge.checked_call(v_file, "text", []))
+            } else {
+              @bridge.resolve(
+                @bridge.checked_construct(@bridge.global("Promise"), [
+                  @bridge.value((v_resolve : @bridge.V, v_reject : @bridge.V) => {
+                    let v_reader : @bridge.V = @bridge.construct(
+                      @bridge.global("FileReader"),
+                      [],
+                    )
+                    @bridge.put(
+                      v_reader,
+                      "onerror",
+                      @bridge.value(() => {
+                        @bridge.invoke(v_reject, [
+                          @bridge.or_else(@bridge.get(v_reader, "error"), () => {
+                            @bridge.construct(@bridge.global("Error"), [
+                              @bridge.value("Failed to read file"),
+                            ])
+                          }),
+                        ])
+                      }),
+                    )
+                    |> ignore
+                    @bridge.put(
+                      v_reader,
+                      "onload",
+                      @bridge.value(() => {
+                        @bridge.invoke(v_resolve, [
+                          @bridge.invoke(@bridge.global("String"), [
+                            @bridge.or_else(@bridge.get(v_reader, "result"), () => {
+                              @bridge.value("")
+                            }),
+                          ]),
+                        ])
+                      }),
+                    )
+                    |> ignore
+                    @bridge.call(v_reader, "readAsDataURL", [v_file]) |> ignore
+                    @bridge.missing
+                  }),
+                ]),
+              )
+            }
+            return @bridge.object([
+              (
+                "id",
+                @bridge.value(
+                  "" +
+                  @bridge.text(v_source) +
+                  ":" +
+                  @bridge.text(
+                    @bridge.alternative(
+                      @bridge.get(v_file, "webkitRelativePath"),
+                      () => @bridge.get(v_file, "name"),
+                    ),
+                  ) +
+                  ":" +
+                  @bridge.text(@bridge.get(v_file, "size")) +
+                  ":" +
+                  @bridge.text(@bridge.get(v_file, "lastModified")) +
+                  "",
+                ),
+              ),
+              (
+                "name",
+                @bridge.alternative(@bridge.get(v_file, "name"), () => {
+                  @bridge.value("pasted-file")
+                }),
+              ),
+              (
+                "relative_path",
+                @bridge.alternative(@bridge.get(v_file, "webkitRelativePath"), () => {
+                  @bridge.value("")
+                }),
+              ),
+              (
+                "media_type",
+                @bridge.alternative(@bridge.get(v_file, "type"), () => {
+                  @bridge.value("application/octet-stream")
+                }),
+              ),
+              ("content", v_content),
+              ("source", v_source),
+            ])
+          })
+        })
+        match
+          @bridge.attempt_async(() => {
+            let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_input : @bridge.V = @bridge.checked_call(
+              @bridge.global("document"),
+              "createElement",
+              [@bridge.value("input")],
+            )
+            @bridge.put(v_input, "type", @bridge.value("file")) |> ignore
+            @bridge.put(v_input, "multiple", @bridge.value(true)) |> ignore
+            v_files.val = @bridge.resolve(
+              @bridge.checked_construct(@bridge.global("Promise"), [
+                @bridge.value((v_resolve : @bridge.V) => {
+                  @bridge.put(
+                    v_input,
+                    "onchange",
+                    @bridge.value(() => {
+                      @bridge.invoke(v_resolve, [
+                        @bridge.call(@bridge.global("Array"), "from", [
+                          @bridge.alternative(@bridge.get(v_input, "files"), () => {
+                            @bridge.list([])
+                          }),
+                        ]),
+                      ])
+                    }),
+                  )
+                  |> ignore
+                  @bridge.call(v_input, "click", []) |> ignore
+                  @bridge.missing
+                }),
+              ]),
+            )
+            let v_loaded : @bridge.V = @bridge.resolve(
+              @bridge.checked_call(@bridge.global("Promise"), "all", [
+                @bridge.checked_call(v_files.val, "map", [
+                  @bridge.value((v_file : @bridge.V) => {
+                    @bridge.invoke(v_read_file, [
+                      v_file,
+                      @bridge.value("picker"),
+                    ])
+                  }),
+                ]),
+              ]),
+            )
+            return Some(
+              @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  ("ok", @bridge.value(true)),
+                  ("files", v_loaded),
+                ]),
+              ]),
+            )
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(failure) => {
+            let v_error : @bridge.V = failure
+            return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+              @bridge.object([
+                ("ok", @bridge.value(false)),
+                ("files", @bridge.list([])),
+                (
+                  "error",
+                  @bridge.checked_invoke(@bridge.global("String"), [v_error]),
+                ),
+              ]),
+            ])
+          }
+        }
+        @bridge.missing
+      })
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_pick_library_folder() -> @js.Promise[@js.Value] =
-  #| async () => {
-  #|   const bridge = globalThis.lepusa;
-  #|   if (!bridge || typeof bridge.invoke !== "function") {
-  #|     return JSON.stringify({
-  #|       ok: false,
-  #|       path: "",
-  #|       cancelled: false,
-  #|       error: "Choose library folder is available in the desktop app",
-  #|     });
-  #|   }
-  #|   try {
-  #|     let response = await bridge.invoke("fileDialog.openDirectory", {});
-  #|     if (typeof response === "string") {
-  #|       response = JSON.parse(response);
-  #|     }
-  #|     const cancelled =
-  #|       response?.cancelled === true || response?.status === "cancelled";
-  #|     const path =
-  #|       typeof response?.path === "string" ? response.path.trim() : "";
-  #|     return JSON.stringify({
-  #|       ok: !cancelled && path.length > 0,
-  #|       path,
-  #|       cancelled,
-  #|       error:
-  #|         cancelled || path.length > 0
-  #|           ? ""
-  #|           : "The desktop folder picker did not return a folder",
-  #|     });
-  #|   } catch (error) {
-  #|     return JSON.stringify({
-  #|       ok: false,
-  #|       path: "",
-  #|       cancelled: false,
-  #|       error: `Could not choose a library folder: ${String(error)}`,
-  #|     });
-  #|   }
-  #| }
+fn browser_pick_library_folder() -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.promise(() => {
+        let v_bridge : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "lepusa",
+        )
+        if @bridge.truth(
+            @bridge.alternative(@bridge.value(!@bridge.truth(v_bridge)), () => {
+              @bridge.value(
+                !@bridge.equal(
+                  @bridge.value(@bridge.kind(@bridge.get(v_bridge, "invoke"))),
+                  @bridge.value("function"),
+                ),
+              )
+            }),
+          ) {
+          return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+            @bridge.object([
+              ("ok", @bridge.value(false)),
+              ("path", @bridge.value("")),
+              ("cancelled", @bridge.value(false)),
+              (
+                "error",
+                @bridge.value(
+                  "Choose library folder is available in the desktop app",
+                ),
+              ),
+            ]),
+          ])
+        }
+        match
+          @bridge.attempt_async(() => {
+            let v_cancelled : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_path : Ref[@bridge.V] = Ref(@bridge.missing)
+            let mut v_response : @bridge.V = @bridge.resolve(
+              @bridge.checked_call(v_bridge, "invoke", [
+                @bridge.value("fileDialog.openDirectory"),
+                @bridge.object([]),
+              ]),
+            )
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.value(@bridge.kind(v_response)),
+                    @bridge.value("string"),
+                  ),
+                ),
+              ) {
+              ({
+                v_response = @bridge.checked_call(
+                  @bridge.global("JSON"),
+                  "parse",
+                  [v_response],
+                )
+                v_response
+              })
+              |> ignore
+            }
+            v_cancelled.val = @bridge.alternative(
+              @bridge.value(
+                @bridge.equal(
+                  @bridge.get(v_response, "cancelled"),
+                  @bridge.value(true),
+                ),
+              ),
+              () => {
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_response, "status"),
+                    @bridge.value("cancelled"),
+                  ),
+                )
+              },
+            )
+            v_path.val = if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.value(@bridge.kind(@bridge.get(v_response, "path"))),
+                    @bridge.value("string"),
+                  ),
+                ),
+              ) {
+              @bridge.checked_call(@bridge.get(v_response, "path"), "trim", [])
+            } else {
+              @bridge.value("")
+            }
+            return Some(
+              @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  (
+                    "ok",
+                    @bridge.and_then(
+                      @bridge.value(!@bridge.truth(v_cancelled.val)),
+                      () => {
+                        @bridge.value(
+                          @bridge.compare(
+                            @bridge.get(v_path.val, "length"),
+                            @bridge.value(0),
+                            ">",
+                          ),
+                        )
+                      },
+                    ),
+                  ),
+                  ("path", v_path.val),
+                  ("cancelled", v_cancelled.val),
+                  (
+                    "error",
+                    if @bridge.truth(
+                        @bridge.alternative(v_cancelled.val, () => {
+                          @bridge.value(
+                            @bridge.compare(
+                              @bridge.get(v_path.val, "length"),
+                              @bridge.value(0),
+                              ">",
+                            ),
+                          )
+                        }),
+                      ) {
+                      @bridge.value("")
+                    } else {
+                      @bridge.value(
+                        "The desktop folder picker did not return a folder",
+                      )
+                    },
+                  ),
+                ]),
+              ]),
+            )
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(failure) => {
+            let v_error : @bridge.V = failure
+            return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+              @bridge.object([
+                ("ok", @bridge.value(false)),
+                ("path", @bridge.value("")),
+                ("cancelled", @bridge.value(false)),
+                (
+                  "error",
+                  @bridge.value(
+                    "Could not choose a library folder: " +
+                    @bridge.text(
+                      @bridge.checked_invoke(@bridge.global("String"), [v_error]),
+                    ) +
+                    "",
+                  ),
+                ),
+              ]),
+            ])
+          }
+        }
+        @bridge.missing
+      })
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_pick_import_folder() -> @js.Promise[@js.Value] =
-  #| async () => {
-  #|   const readFile = async (file, source) => {
-  #|     const textLike =
-  #|       file.type.startsWith("text/") ||
-  #|       /\.(md|txt|json|mbt|js|ts|tsx|jsx|css|html|xml|yaml|yml|toml|csv)$/i.test(file.name);
-  #|     const content = textLike
-  #|       ? await file.text()
-  #|       : await new Promise((resolve, reject) => {
-  #|           const reader = new FileReader();
-  #|           reader.onerror = () => reject(reader.error ?? new Error("Failed to read file"));
-  #|           reader.onload = () => resolve(String(reader.result ?? ""));
-  #|           reader.readAsDataURL(file);
-  #|         });
-  #|     return {
-  #|       id: `${source}:${file.webkitRelativePath || file.name}:${file.size}:${file.lastModified}`,
-  #|       name: file.name || "pasted-file",
-  #|       relative_path: file.webkitRelativePath || "",
-  #|       media_type: file.type || "application/octet-stream",
-  #|       content,
-  #|       source,
-  #|     };
-  #|   };
-  #|   try {
-  #|     const input = document.createElement("input");
-  #|     input.type = "file";
-  #|     input.multiple = true;
-  #|     input.webkitdirectory = true;
-  #|     input.setAttribute("webkitdirectory", "");
-  #|     const files = await new Promise((resolve) => {
-  #|       input.onchange = () => resolve(Array.from(input.files || []));
-  #|       input.click();
-  #|     });
-  #|     const loaded = await Promise.all(files.map((file) => readFile(file, "folder-picker")));
-  #|     return JSON.stringify({ ok: true, files: loaded });
-  #|   } catch (error) {
-  #|     return JSON.stringify({ ok: false, files: [], error: String(error) });
-  #|   }
-  #| }
+fn browser_pick_import_folder() -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.promise(() => {
+        let v_read_file : @bridge.V = @bridge.value((
+          v_file : @bridge.V,
+          v_source : @bridge.V,
+        ) => {
+          @bridge.promise(() => {
+            let v_text_like : @bridge.V = @bridge.alternative(
+              @bridge.checked_call(@bridge.get(v_file, "type"), "startsWith", [
+                @bridge.value("text/"),
+              ]),
+              () => {
+                @bridge.checked_call(
+                  @bridge.construct(@bridge.global("RegExp"), [
+                    @bridge.value(
+                      "\\.(md|txt|json|mbt|js|ts|tsx|jsx|css|html|xml|yaml|yml|toml|csv)$",
+                    ),
+                    @bridge.value("i"),
+                  ]),
+                  "test",
+                  [@bridge.get(v_file, "name")],
+                )
+              },
+            )
+            let v_content : @bridge.V = if @bridge.truth(v_text_like) {
+              @bridge.resolve(@bridge.checked_call(v_file, "text", []))
+            } else {
+              @bridge.resolve(
+                @bridge.checked_construct(@bridge.global("Promise"), [
+                  @bridge.value((v_resolve : @bridge.V, v_reject : @bridge.V) => {
+                    let v_reader : @bridge.V = @bridge.construct(
+                      @bridge.global("FileReader"),
+                      [],
+                    )
+                    @bridge.put(
+                      v_reader,
+                      "onerror",
+                      @bridge.value(() => {
+                        @bridge.invoke(v_reject, [
+                          @bridge.or_else(@bridge.get(v_reader, "error"), () => {
+                            @bridge.construct(@bridge.global("Error"), [
+                              @bridge.value("Failed to read file"),
+                            ])
+                          }),
+                        ])
+                      }),
+                    )
+                    |> ignore
+                    @bridge.put(
+                      v_reader,
+                      "onload",
+                      @bridge.value(() => {
+                        @bridge.invoke(v_resolve, [
+                          @bridge.invoke(@bridge.global("String"), [
+                            @bridge.or_else(@bridge.get(v_reader, "result"), () => {
+                              @bridge.value("")
+                            }),
+                          ]),
+                        ])
+                      }),
+                    )
+                    |> ignore
+                    @bridge.call(v_reader, "readAsDataURL", [v_file]) |> ignore
+                    @bridge.missing
+                  }),
+                ]),
+              )
+            }
+            return @bridge.object([
+              (
+                "id",
+                @bridge.value(
+                  "" +
+                  @bridge.text(v_source) +
+                  ":" +
+                  @bridge.text(
+                    @bridge.alternative(
+                      @bridge.get(v_file, "webkitRelativePath"),
+                      () => @bridge.get(v_file, "name"),
+                    ),
+                  ) +
+                  ":" +
+                  @bridge.text(@bridge.get(v_file, "size")) +
+                  ":" +
+                  @bridge.text(@bridge.get(v_file, "lastModified")) +
+                  "",
+                ),
+              ),
+              (
+                "name",
+                @bridge.alternative(@bridge.get(v_file, "name"), () => {
+                  @bridge.value("pasted-file")
+                }),
+              ),
+              (
+                "relative_path",
+                @bridge.alternative(@bridge.get(v_file, "webkitRelativePath"), () => {
+                  @bridge.value("")
+                }),
+              ),
+              (
+                "media_type",
+                @bridge.alternative(@bridge.get(v_file, "type"), () => {
+                  @bridge.value("application/octet-stream")
+                }),
+              ),
+              ("content", v_content),
+              ("source", v_source),
+            ])
+          })
+        })
+        match
+          @bridge.attempt_async(() => {
+            let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_input : @bridge.V = @bridge.checked_call(
+              @bridge.global("document"),
+              "createElement",
+              [@bridge.value("input")],
+            )
+            @bridge.put(v_input, "type", @bridge.value("file")) |> ignore
+            @bridge.put(v_input, "multiple", @bridge.value(true)) |> ignore
+            @bridge.put(v_input, "webkitdirectory", @bridge.value(true))
+            |> ignore
+            @bridge.checked_call(v_input, "setAttribute", [
+              @bridge.value("webkitdirectory"),
+              @bridge.value(""),
+            ])
+            |> ignore
+            v_files.val = @bridge.resolve(
+              @bridge.checked_construct(@bridge.global("Promise"), [
+                @bridge.value((v_resolve : @bridge.V) => {
+                  @bridge.put(
+                    v_input,
+                    "onchange",
+                    @bridge.value(() => {
+                      @bridge.invoke(v_resolve, [
+                        @bridge.call(@bridge.global("Array"), "from", [
+                          @bridge.alternative(@bridge.get(v_input, "files"), () => {
+                            @bridge.list([])
+                          }),
+                        ]),
+                      ])
+                    }),
+                  )
+                  |> ignore
+                  @bridge.call(v_input, "click", []) |> ignore
+                  @bridge.missing
+                }),
+              ]),
+            )
+            let v_loaded : @bridge.V = @bridge.resolve(
+              @bridge.checked_call(@bridge.global("Promise"), "all", [
+                @bridge.checked_call(v_files.val, "map", [
+                  @bridge.value((v_file : @bridge.V) => {
+                    @bridge.invoke(v_read_file, [
+                      v_file,
+                      @bridge.value("folder-picker"),
+                    ])
+                  }),
+                ]),
+              ]),
+            )
+            return Some(
+              @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  ("ok", @bridge.value(true)),
+                  ("files", v_loaded),
+                ]),
+              ]),
+            )
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(failure) => {
+            let v_error : @bridge.V = failure
+            return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+              @bridge.object([
+                ("ok", @bridge.value(false)),
+                ("files", @bridge.list([])),
+                (
+                  "error",
+                  @bridge.checked_invoke(@bridge.global("String"), [v_error]),
+                ),
+              ]),
+            ])
+          }
+        }
+        @bridge.missing
+      })
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_pick_moonbook_archive() -> @js.Promise[@js.Value] =
-  #| async () => {
-  #|   const readFile = async (file) => {
-  #|     const content = await new Promise((resolve, reject) => {
-  #|       const reader = new FileReader();
-  #|       reader.onerror = () => reject(reader.error ?? new Error("Failed to read archive"));
-  #|       reader.onload = () => resolve(String(reader.result ?? ""));
-  #|       reader.readAsDataURL(file);
-  #|     });
-  #|     return {
-  #|       id: `moonbook-archive:${file.name}:${file.size}:${file.lastModified}`,
-  #|       name: file.name || "moonbook.zip",
-  #|       relative_path: "",
-  #|       media_type: file.type || "application/zip",
-  #|       content,
-  #|       source: "moonbook-archive-picker",
-  #|     };
-  #|   };
-  #|   try {
-  #|     const input = document.createElement("input");
-  #|     input.type = "file";
-  #|     input.accept = ".zip,application/zip,application/x-zip-compressed";
-  #|     const files = await new Promise((resolve) => {
-  #|       input.onchange = () => resolve(Array.from(input.files || []));
-  #|       input.click();
-  #|     });
-  #|     const file = files[0];
-  #|     const loaded = file ? [await readFile(file)] : [];
-  #|     return JSON.stringify({ ok: true, files: loaded });
-  #|   } catch (error) {
-  #|     return JSON.stringify({ ok: false, files: [], error: String(error) });
-  #|   }
-  #| }
+fn browser_pick_moonbook_archive() -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.promise(() => {
+        let v_read_file : @bridge.V = @bridge.value((v_file : @bridge.V) => {
+          @bridge.promise(() => {
+            let v_content : @bridge.V = @bridge.resolve(
+              @bridge.checked_construct(@bridge.global("Promise"), [
+                @bridge.value((v_resolve : @bridge.V, v_reject : @bridge.V) => {
+                  let v_reader : @bridge.V = @bridge.construct(
+                    @bridge.global("FileReader"),
+                    [],
+                  )
+                  @bridge.put(
+                    v_reader,
+                    "onerror",
+                    @bridge.value(() => {
+                      @bridge.invoke(v_reject, [
+                        @bridge.or_else(@bridge.get(v_reader, "error"), () => {
+                          @bridge.construct(@bridge.global("Error"), [
+                            @bridge.value("Failed to read archive"),
+                          ])
+                        }),
+                      ])
+                    }),
+                  )
+                  |> ignore
+                  @bridge.put(
+                    v_reader,
+                    "onload",
+                    @bridge.value(() => {
+                      @bridge.invoke(v_resolve, [
+                        @bridge.invoke(@bridge.global("String"), [
+                          @bridge.or_else(@bridge.get(v_reader, "result"), () => {
+                            @bridge.value("")
+                          }),
+                        ]),
+                      ])
+                    }),
+                  )
+                  |> ignore
+                  @bridge.call(v_reader, "readAsDataURL", [v_file]) |> ignore
+                  @bridge.missing
+                }),
+              ]),
+            )
+            return @bridge.object([
+              (
+                "id",
+                @bridge.value(
+                  "moonbook-archive:" +
+                  @bridge.text(@bridge.get(v_file, "name")) +
+                  ":" +
+                  @bridge.text(@bridge.get(v_file, "size")) +
+                  ":" +
+                  @bridge.text(@bridge.get(v_file, "lastModified")) +
+                  "",
+                ),
+              ),
+              (
+                "name",
+                @bridge.alternative(@bridge.get(v_file, "name"), () => {
+                  @bridge.value("moonbook.zip")
+                }),
+              ),
+              ("relative_path", @bridge.value("")),
+              (
+                "media_type",
+                @bridge.alternative(@bridge.get(v_file, "type"), () => {
+                  @bridge.value("application/zip")
+                }),
+              ),
+              ("content", v_content),
+              ("source", @bridge.value("moonbook-archive-picker")),
+            ])
+          })
+        })
+        match
+          @bridge.attempt_async(() => {
+            let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
+            let v_input : @bridge.V = @bridge.checked_call(
+              @bridge.global("document"),
+              "createElement",
+              [@bridge.value("input")],
+            )
+            @bridge.put(v_input, "type", @bridge.value("file")) |> ignore
+            @bridge.put(
+              v_input,
+              "accept",
+              @bridge.value(".zip,application/zip,application/x-zip-compressed"),
+            )
+            |> ignore
+            v_files.val = @bridge.resolve(
+              @bridge.checked_construct(@bridge.global("Promise"), [
+                @bridge.value((v_resolve : @bridge.V) => {
+                  @bridge.put(
+                    v_input,
+                    "onchange",
+                    @bridge.value(() => {
+                      @bridge.invoke(v_resolve, [
+                        @bridge.call(@bridge.global("Array"), "from", [
+                          @bridge.alternative(@bridge.get(v_input, "files"), () => {
+                            @bridge.list([])
+                          }),
+                        ]),
+                      ])
+                    }),
+                  )
+                  |> ignore
+                  @bridge.call(v_input, "click", []) |> ignore
+                  @bridge.missing
+                }),
+              ]),
+            )
+            let v_file : @bridge.V = @bridge.get(
+              v_files.val,
+              @bridge.text(@bridge.value(0)),
+            )
+            let v_loaded : @bridge.V = if @bridge.truth(v_file) {
+              @bridge.list([
+                @bridge.resolve(@bridge.checked_invoke(v_read_file, [v_file])),
+              ])
+            } else {
+              @bridge.list([])
+            }
+            return Some(
+              @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  ("ok", @bridge.value(true)),
+                  ("files", v_loaded),
+                ]),
+              ]),
+            )
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(failure) => {
+            let v_error : @bridge.V = failure
+            return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+              @bridge.object([
+                ("ok", @bridge.value(false)),
+                ("files", @bridge.list([])),
+                (
+                  "error",
+                  @bridge.checked_invoke(@bridge.global("String"), [v_error]),
+                ),
+              ]),
+            ])
+          }
+        }
+        @bridge.missing
+      })
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_take_dropped_import_files() -> String =
-  #| () => {
-  #|   const state =
-  #|     (window.__moondeskImportState ||= { installed: false, queue: [] });
-  #|   const notify = () => queueMicrotask(() => {
-  #|     document.querySelector('[data-testid="wiki-import-capture-delivery"]')?.click();
-  #|   });
-  #|   const readFile = async (file, source) => {
-  #|     const textLike =
-  #|       file.type.startsWith("text/") ||
-  #|       /\.(md|txt|json|mbt|js|ts|tsx|jsx|css|html|xml|yaml|yml|toml|csv)$/i.test(file.name);
-  #|     const content = textLike
-  #|       ? await file.text()
-  #|       : await new Promise((resolve, reject) => {
-  #|           const reader = new FileReader();
-  #|           reader.onerror = () => reject(reader.error ?? new Error("Failed to read local file"));
-  #|           reader.onload = () => resolve(String(reader.result ?? ""));
-  #|           reader.readAsDataURL(file);
-  #|         });
-  #|     return {
-  #|       id: `${source}:${file.webkitRelativePath || file.name}:${file.size}:${file.lastModified}`,
-  #|       name: file.name || `${source}-image-${Date.now()}.png`,
-  #|       relative_path: file.webkitRelativePath || "",
-  #|       media_type: file.type || "application/octet-stream",
-  #|       content,
-  #|       source,
-  #|     };
-  #|   };
-  #|   if (!state.installed) {
-  #|     const stop = (event) => {
-  #|       event.preventDefault();
-  #|       event.stopPropagation();
-  #|     };
-  #|     window.addEventListener("dragover", stop);
-  #|     window.addEventListener("drop", (event) => {
-  #|       stop(event);
-  #|       const files = Array.from(event.dataTransfer?.files || []);
-  #|       Promise.all(files.map((file) => readFile(file, "drop")))
-  #|         .then((loaded) => {
-  #|           if (typeof globalThis.__moondeskCapturedFilesReady === "function" &&
-  #|               globalThis.__moondeskCapturedFilesReady(loaded) !== false) {
-  #|           } else {
-  #|             state.queue.push(...loaded); notify();
-  #|           }
-  #|         })
-  #|         .catch((error) => { state.queue.push({
-  #|           id: `drop-error:${Date.now()}`,
-  #|           name: "drop-error.txt",
-  #|           media_type: "text/plain",
-  #|           content: String(error),
-  #|           source: "drop",
-  #|         }); notify(); });
-  #|     });
-  #|     window.addEventListener("paste", (event) => {
-  #|       const files = Array.from(event.clipboardData?.files || []);
-  #|       if (files.length === 0) return;
-  #|       Promise.all(files.map((file) => readFile(file, "paste")))
-  #|         .then((loaded) => {
-  #|           if (typeof globalThis.__moondeskCapturedFilesReady === "function" &&
-  #|               globalThis.__moondeskCapturedFilesReady(loaded) !== false) {
-  #|           } else {
-  #|             state.queue.push(...loaded); notify();
-  #|           }
-  #|         })
-  #|         .catch((error) => { state.queue.push({
-  #|           id: `paste-error:${Date.now()}`,
-  #|           name: "paste-error.txt",
-  #|           media_type: "text/plain",
-  #|           content: String(error),
-  #|           source: "paste",
-  #|         }); notify(); });
-  #|     });
-  #|     state.installed = true;
-  #|   }
-  #|   const files = state.queue.splice(0, state.queue.length);
-  #|   return JSON.stringify({ ok: true, files });
-  #| }
+fn browser_take_dropped_import_files() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
+      let v_state : @bridge.V = @bridge.put(
+        @bridge.global("window"),
+        "__moondeskImportState",
+        @bridge.alternative(
+          @bridge.get(@bridge.global("window"), "__moondeskImportState"),
+          () => {
+            @bridge.object([
+              ("installed", @bridge.value(false)),
+              ("queue", @bridge.list([])),
+            ])
+          },
+        ),
+      )
+      let v_notify : @bridge.V = @bridge.value(() => {
+        @bridge.invoke(@bridge.global("queueMicrotask"), [
+          @bridge.value(() => {
+            @bridge.method_if(
+              @bridge.call(@bridge.global("document"), "querySelector", [
+                @bridge.value("[data-testid=\"wiki-import-capture-delivery\"]"),
+              ]),
+              "click",
+              [],
+            )
+            |> ignore
+            @bridge.missing
+          }),
+        ])
+      })
+      let v_read_file : @bridge.V = @bridge.value((
+        v_file : @bridge.V,
+        v_source : @bridge.V,
+      ) => {
+        @bridge.promise(() => {
+          let v_text_like : @bridge.V = @bridge.alternative(
+            @bridge.checked_call(@bridge.get(v_file, "type"), "startsWith", [
+              @bridge.value("text/"),
+            ]),
+            () => {
+              @bridge.checked_call(
+                @bridge.construct(@bridge.global("RegExp"), [
+                  @bridge.value(
+                    "\\.(md|txt|json|mbt|js|ts|tsx|jsx|css|html|xml|yaml|yml|toml|csv)$",
+                  ),
+                  @bridge.value("i"),
+                ]),
+                "test",
+                [@bridge.get(v_file, "name")],
+              )
+            },
+          )
+          let v_content : @bridge.V = if @bridge.truth(v_text_like) {
+            @bridge.resolve(@bridge.checked_call(v_file, "text", []))
+          } else {
+            @bridge.resolve(
+              @bridge.checked_construct(@bridge.global("Promise"), [
+                @bridge.value((v_resolve : @bridge.V, v_reject : @bridge.V) => {
+                  let v_reader : @bridge.V = @bridge.construct(
+                    @bridge.global("FileReader"),
+                    [],
+                  )
+                  @bridge.put(
+                    v_reader,
+                    "onerror",
+                    @bridge.value(() => {
+                      @bridge.invoke(v_reject, [
+                        @bridge.or_else(@bridge.get(v_reader, "error"), () => {
+                          @bridge.construct(@bridge.global("Error"), [
+                            @bridge.value("Failed to read local file"),
+                          ])
+                        }),
+                      ])
+                    }),
+                  )
+                  |> ignore
+                  @bridge.put(
+                    v_reader,
+                    "onload",
+                    @bridge.value(() => {
+                      @bridge.invoke(v_resolve, [
+                        @bridge.invoke(@bridge.global("String"), [
+                          @bridge.or_else(@bridge.get(v_reader, "result"), () => {
+                            @bridge.value("")
+                          }),
+                        ]),
+                      ])
+                    }),
+                  )
+                  |> ignore
+                  @bridge.call(v_reader, "readAsDataURL", [v_file]) |> ignore
+                  @bridge.missing
+                }),
+              ]),
+            )
+          }
+          return @bridge.object([
+            (
+              "id",
+              @bridge.value(
+                "" +
+                @bridge.text(v_source) +
+                ":" +
+                @bridge.text(
+                  @bridge.alternative(
+                    @bridge.get(v_file, "webkitRelativePath"),
+                    () => @bridge.get(v_file, "name"),
+                  ),
+                ) +
+                ":" +
+                @bridge.text(@bridge.get(v_file, "size")) +
+                ":" +
+                @bridge.text(@bridge.get(v_file, "lastModified")) +
+                "",
+              ),
+            ),
+            (
+              "name",
+              @bridge.alternative(@bridge.get(v_file, "name"), () => {
+                @bridge.value(
+                  "" +
+                  @bridge.text(v_source) +
+                  "-image-" +
+                  @bridge.text(
+                    @bridge.checked_call(@bridge.global("Date"), "now", []),
+                  ) +
+                  ".png",
+                )
+              }),
+            ),
+            (
+              "relative_path",
+              @bridge.alternative(@bridge.get(v_file, "webkitRelativePath"), () => {
+                @bridge.value("")
+              }),
+            ),
+            (
+              "media_type",
+              @bridge.alternative(@bridge.get(v_file, "type"), () => {
+                @bridge.value("application/octet-stream")
+              }),
+            ),
+            ("content", v_content),
+            ("source", v_source),
+          ])
+        })
+      })
+      if @bridge.truth(
+          @bridge.value(!@bridge.truth(@bridge.get(v_state, "installed"))),
+        ) {
+        let v_stop : @bridge.V = @bridge.value((v_event : @bridge.V) => {
+          @bridge.call(v_event, "preventDefault", []) |> ignore
+          @bridge.call(v_event, "stopPropagation", []) |> ignore
+          @bridge.missing
+        })
+        @bridge.call(@bridge.global("window"), "addEventListener", [
+          @bridge.value("dragover"),
+          v_stop,
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("window"), "addEventListener", [
+          @bridge.value("drop"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
+            @bridge.invoke(v_stop, [v_event]) |> ignore
+            v_files.val = @bridge.call(@bridge.global("Array"), "from", [
+              @bridge.alternative(
+                @bridge.get(@bridge.get(v_event, "dataTransfer"), "files"),
+                () => @bridge.list([]),
+              ),
+            ])
+            @bridge.call(
+              @bridge.call(
+                @bridge.call(@bridge.global("Promise"), "all", [
+                  @bridge.call(v_files.val, "map", [
+                    @bridge.value((v_file : @bridge.V) => {
+                      @bridge.invoke(v_read_file, [
+                        v_file,
+                        @bridge.value("drop"),
+                      ])
+                    }),
+                  ]),
+                ]),
+                "then",
+                [
+                  @bridge.value((v_loaded : @bridge.V) => {
+                    if @bridge.truth(
+                        @bridge.and_then(
+                          @bridge.value(
+                            @bridge.equal(
+                              @bridge.value(
+                                @bridge.kind(
+                                  @bridge.get(
+                                    @bridge.global("globalThis"),
+                                    "__moondeskCapturedFilesReady",
+                                  ),
+                                ),
+                              ),
+                              @bridge.value("function"),
+                            ),
+                          ),
+                          () => {
+                            @bridge.value(
+                              !@bridge.equal(
+                                @bridge.call(
+                                  @bridge.global("globalThis"),
+                                  "__moondeskCapturedFilesReady",
+                                  [v_loaded],
+                                ),
+                                @bridge.value(false),
+                              ),
+                            )
+                          },
+                        ),
+                      ) {
+
+                    } else {
+                      @bridge.call(
+                        @bridge.get(v_state, "queue"),
+                        "push",
+                        @bridge.spread([
+                          @bridge.call(@bridge.global("Array"), "from", [
+                            v_loaded,
+                          ]),
+                        ]),
+                      )
+                      |> ignore
+                      @bridge.invoke(v_notify, []) |> ignore
+                    }
+                    @bridge.missing
+                  }),
+                ],
+              ),
+              "catch",
+              [
+                @bridge.value((v_error : @bridge.V) => {
+                  @bridge.call(@bridge.get(v_state, "queue"), "push", [
+                    @bridge.object([
+                      (
+                        "id",
+                        @bridge.value(
+                          "drop-error:" +
+                          @bridge.text(
+                            @bridge.call(@bridge.global("Date"), "now", []),
+                          ) +
+                          "",
+                        ),
+                      ),
+                      ("name", @bridge.value("drop-error.txt")),
+                      ("media_type", @bridge.value("text/plain")),
+                      (
+                        "content",
+                        @bridge.invoke(@bridge.global("String"), [v_error]),
+                      ),
+                      ("source", @bridge.value("drop")),
+                    ]),
+                  ])
+                  |> ignore
+                  @bridge.invoke(v_notify, []) |> ignore
+                  @bridge.missing
+                }),
+              ],
+            )
+            |> ignore
+            @bridge.missing
+          }),
+        ])
+        |> ignore
+        @bridge.call(@bridge.global("window"), "addEventListener", [
+          @bridge.value("paste"),
+          @bridge.value((v_event : @bridge.V) => {
+            let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
+            v_files.val = @bridge.call(@bridge.global("Array"), "from", [
+              @bridge.alternative(
+                @bridge.get(@bridge.get(v_event, "clipboardData"), "files"),
+                () => @bridge.list([]),
+              ),
+            ])
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_files.val, "length"),
+                    @bridge.value(0),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            @bridge.call(
+              @bridge.call(
+                @bridge.call(@bridge.global("Promise"), "all", [
+                  @bridge.call(v_files.val, "map", [
+                    @bridge.value((v_file : @bridge.V) => {
+                      @bridge.invoke(v_read_file, [
+                        v_file,
+                        @bridge.value("paste"),
+                      ])
+                    }),
+                  ]),
+                ]),
+                "then",
+                [
+                  @bridge.value((v_loaded : @bridge.V) => {
+                    if @bridge.truth(
+                        @bridge.and_then(
+                          @bridge.value(
+                            @bridge.equal(
+                              @bridge.value(
+                                @bridge.kind(
+                                  @bridge.get(
+                                    @bridge.global("globalThis"),
+                                    "__moondeskCapturedFilesReady",
+                                  ),
+                                ),
+                              ),
+                              @bridge.value("function"),
+                            ),
+                          ),
+                          () => {
+                            @bridge.value(
+                              !@bridge.equal(
+                                @bridge.call(
+                                  @bridge.global("globalThis"),
+                                  "__moondeskCapturedFilesReady",
+                                  [v_loaded],
+                                ),
+                                @bridge.value(false),
+                              ),
+                            )
+                          },
+                        ),
+                      ) {
+
+                    } else {
+                      @bridge.call(
+                        @bridge.get(v_state, "queue"),
+                        "push",
+                        @bridge.spread([
+                          @bridge.call(@bridge.global("Array"), "from", [
+                            v_loaded,
+                          ]),
+                        ]),
+                      )
+                      |> ignore
+                      @bridge.invoke(v_notify, []) |> ignore
+                    }
+                    @bridge.missing
+                  }),
+                ],
+              ),
+              "catch",
+              [
+                @bridge.value((v_error : @bridge.V) => {
+                  @bridge.call(@bridge.get(v_state, "queue"), "push", [
+                    @bridge.object([
+                      (
+                        "id",
+                        @bridge.value(
+                          "paste-error:" +
+                          @bridge.text(
+                            @bridge.call(@bridge.global("Date"), "now", []),
+                          ) +
+                          "",
+                        ),
+                      ),
+                      ("name", @bridge.value("paste-error.txt")),
+                      ("media_type", @bridge.value("text/plain")),
+                      (
+                        "content",
+                        @bridge.invoke(@bridge.global("String"), [v_error]),
+                      ),
+                      ("source", @bridge.value("paste")),
+                    ]),
+                  ])
+                  |> ignore
+                  @bridge.invoke(v_notify, []) |> ignore
+                  @bridge.missing
+                }),
+              ],
+            )
+            |> ignore
+            @bridge.missing
+          }),
+        ])
+        |> ignore
+        @bridge.put(v_state, "installed", @bridge.value(true)) |> ignore
+      }
+      v_files.val = @bridge.call(@bridge.get(v_state, "queue"), "splice", [
+        @bridge.value(0),
+        @bridge.get(@bridge.get(v_state, "queue"), "length"),
+      ])
+      return @bridge.call(@bridge.global("JSON"), "stringify", [
+        @bridge.object([("ok", @bridge.value(true)), ("files", v_files.val)]),
+      ])
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn notify_cmd(title : String, body : String) -> @rabbita.Cmd {

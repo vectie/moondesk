@@ -2,13 +2,37 @@
 /// Opt-in acceptance input produced by the native receive test. This is test
 /// code only; no filesystem or Node access is included in the browser product.
 #cfg(target="js")
-extern "js" fn agent_import_actual_evidence_text() -> String =
-  #| () => {
-  #|   if (typeof process === 'undefined') return '';
-  #|   const path = process.env.MOONDESK_AGENT_IMPORT_UI_EVIDENCE;
-  #|   if (!path) return '';
-  #|   return process.getBuiltinModule('fs').readFileSync(path, 'utf8');
-  #| }
+fn agent_import_actual_evidence_text() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      if @bridge.truth(
+          @bridge.value(
+            @bridge.equal(
+              @bridge.value(@bridge.kind(@bridge.global("process"))),
+              @bridge.value("undefined"),
+            ),
+          ),
+        ) {
+        return @bridge.value("")
+      }
+      let v_path : @bridge.V = @bridge.get(
+        @bridge.get(@bridge.global("process"), "env"),
+        "MOONDESK_AGENT_IMPORT_UI_EVIDENCE",
+      )
+      if @bridge.truth(@bridge.value(!@bridge.truth(v_path))) {
+        return @bridge.value("")
+      }
+      return @bridge.call(
+        @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+          @bridge.value("fs"),
+        ]),
+        "readFileSync",
+        [v_path, @bridge.value("utf8")],
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 test "actual native receive JSON passes frontend inspection verification and fenced Open" {

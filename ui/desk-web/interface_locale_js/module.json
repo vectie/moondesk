@@ -1,0 +1,26 @@
+{
+  "name": "interface_locale_js",
+  "path": "ui/rabbita-desk/interface-locale.js",
+  "imports": [
+    {
+      "source": "../../locales/en-US.json",
+      "items": {
+        "english": "default"
+      }
+    },
+    {
+      "source": "../../locales/zh-Hans.json",
+      "items": {
+        "chinese": "default"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}

@@ -1,0 +1,32 @@
+{
+  "name": "source_json_move_test_mjs",
+  "path": "ui/rabbita-desk/source-json-move.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./source-json-move.js",
+      "items": {
+        "prepareJsonMove": "prepareJsonMove",
+        "applyJsonMove": "applyJsonMove"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

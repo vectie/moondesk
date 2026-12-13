@@ -1,0 +1,19 @@
+{
+  "name": "specialist_composition_js",
+  "path": "ui/rabbita-desk/specialist-composition.js",
+  "imports": [],
+  "exports": [
+    "compositionContract",
+    "maxCompositionStages",
+    "sameCompositionBook",
+    "compositionSelections",
+    "validComposition",
+    "compositionInstructions"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

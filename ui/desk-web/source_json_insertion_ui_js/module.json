@@ -1,0 +1,26 @@
+{
+  "name": "source_json_insertion_ui_js",
+  "path": "ui/rabbita-desk/source-json-insertion-ui.js",
+  "imports": [
+    {
+      "source": "./source-json-insertion.js",
+      "items": {
+        "prepareJsonInsertion": "prepareJsonInsertion",
+        "applyJsonInsertion": "applyJsonInsertion"
+      }
+    }
+  ],
+  "exports": [
+    "createJsonInsertionPanel",
+    "resetJsonInsertion",
+    "syncJsonInsertion",
+    "changeJsonInsertion",
+    "actJsonInsertion"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

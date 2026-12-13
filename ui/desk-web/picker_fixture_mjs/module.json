@@ -1,0 +1,15 @@
+{
+  "name": "picker_fixture_mjs",
+  "path": "ui/rabbita-desk/picker-fixture.mjs",
+  "imports": [],
+  "exports": [
+    "pickAgent",
+    "pickBinding"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "meta": false,
+  "tla": false
+}

@@ -1,0 +1,145 @@
+/* 1. Anthropic / Frontend Design — an incident report with a visible chain of evidence. */
+[data-design="frontend"] {
+  --page: #e8eff0; --panel: #f9fcfb; --ink: #102c36; --muted: #485d65;
+  --line: #c4d0d4; --subtle: #e2ecee; --selected: #dce9ea; --accent: #135466;
+  --error: #973d2c; --error-fill: #fce8db; --radius: 4px; --gap: 20px; --pad: 20px;
+  --title: 39px; --display: "Avenir Next", system-ui, sans-serif;
+}
+[data-design="frontend"] .run-head { padding: 15px 0 16px; border-bottom: 3px solid var(--accent); }
+[data-design="frontend"] .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+[data-design="frontend"] .inspector { border: 0; background: var(--subtle); }
+[data-design="frontend"] .inspector h2 { font: 600 24px/1.13 var(--display); }
+[data-design="frontend"] .index { grid-row: span 2; }
+[data-design="frontend"] .sequence { font-size: 15px; color: var(--accent); }
+[data-design="frontend"] .outputs { grid-column: 1; }
+
+/* 2. UI/UX Pro Max — the Swiss dashboard recommendation and a dense audit list. */
+[data-design="pro-max"] {
+  --page: #f8fafc; --panel: #fff; --ink: #0f172a; --muted: #475569; --line: #cbd5e1;
+  --subtle: #e9eef5; --accent: #1e3a5f; --selected: #e8effa; --ok: #166534;
+  --radius: 6px; --pad: 18px; --gap: 12px; --row: 46px; --title: 27px;
+  --font: "Fira Sans", system-ui, sans-serif; font-family: var(--font);
+}
+[data-design="pro-max"] .shell { border-block-end: 3px solid var(--accent); }
+[data-design="pro-max"] .run-title time, [data-design="pro-max"] .timing { font-family: "Fira Code", ui-monospace, monospace; }
+[data-design="pro-max"] .steps button { border-block-end: 1px solid var(--subtle); }
+[data-design="pro-max"] .board { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+[data-design="pro-max"] .section-head { min-height: 27px; }
+
+/* 3. Taste — the dealt developer-tool palette and one action-led reveal. */
+[data-design="taste"] {
+  --page: #0f1f10; --panel: #162a17; --ink: #fff; --muted: #b8cbb9; --line: #38503a;
+  --subtle: #203b23; --selected: #29482b; --accent: #c6f19d; --on-accent: #132015;
+  --ok: #a9d7a8; --error: #ffc1ab; --error-fill: #3a2b22; --radius: 3px;
+  --title: 38px; --pad: 20px; --gap: 13px; --font: "Instrument Sans", system-ui, sans-serif;
+  color-scheme: dark; font-family: var(--font);
+}
+[data-design="taste"] main { margin-top: 11px; }
+[data-design="taste"] .board { gap: 0; border: 1px solid var(--line); }
+[data-design="taste"] :is(.index,.inspector,.outputs,.controls) { border: 0; border-radius: 0; }
+[data-design="taste"] .index { border-inline-end: 1px solid var(--line); align-self: stretch; }
+[data-design="taste"] :is(.outputs,.controls) { border-block-start: 1px solid var(--line); }
+[data-design="taste"] .run-title p, [data-design="taste"] .sequence { font-family: "DM Mono", ui-monospace, monospace; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-design="taste"] .button { transition: transform 170ms ease-out; }
+  [data-design="taste"] .button:hover:not(:disabled) { transform: translateY(-2px); }
+  [data-design="taste"] .button:active:not(:disabled) { transform: scale(.98); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-design="taste"] .output-preview[data-entered] { animation: proof-in 190ms ease-out both; }
+}
+@keyframes proof-in { from { opacity: .65; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+/* 4. Impeccable / Operate — recovery leads, with the queue and exact sources in reach. */
+[data-design="impeccable"] {
+  --page: #f7f8fa; --panel: #fff; --ink: #24262b; --muted: #535c68; --line: #e0e3e8;
+  --selected: #e8effe; --radius: 8px; --title: 28px; --gap: 16px; --pad: 16px; --row: 50px;
+}
+[data-design="impeccable"] .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.23fr); }
+[data-design="impeccable"] .inspector { padding: 19px; }
+[data-design="impeccable"] .inspector h2 { font-size: 20px; }
+[data-design="impeccable"] .incident { padding: 13px; }
+[data-design="impeccable"] .actions { margin-top: 13px; }
+[data-design="impeccable"] .outputs { grid-column: 1; }
+[data-design="impeccable"] .index { align-self: stretch; }
+[data-design="impeccable"] .controls { border-color: transparent; background: transparent; padding-inline: 0; }
+[data-design="impeccable"] .run-head { margin-block-end: 19px; }
+
+/* Hallmark · Grid · app screen · CSS tokens below
+   Screen: run ledger · the prototype contains identical simulated states in each edition. */
+[data-design="hallmark"] {
+  --page: oklch(97.5% .005 90); --panel: oklch(99.2% .004 90); --ink: oklch(19% .022 266);
+  --muted: oklch(44% .016 266); --line: oklch(87.5% .008 90); --subtle: oklch(94.2% .006 90);
+  --accent: oklch(44% .2 266); --selected: oklch(91% .04 266); --on-accent: var(--panel);
+  --error: oklch(44% .15 29); --error-fill: oklch(94% .025 29);
+  --radius: 0px; --title: 32px; --pad: 16px; --gap: 24px;
+  --font: "Radio Canada", system-ui, sans-serif; font-family: var(--font);
+}
+[data-design="hallmark"] .board { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+[data-design="hallmark"] :is(.index,.inspector,.outputs,.controls) { border-color: transparent; box-shadow: none; }
+[data-design="hallmark"] .index { border: 0; background: var(--subtle); }
+[data-design="hallmark"] .switcher { background: var(--accent); border: 0; color: var(--on-accent); }
+[data-design="hallmark"] .switcher .button { color: var(--on-accent); background: transparent; border-color: transparent; }
+[data-design="hallmark"] .switcher [aria-pressed="true"] { color: var(--accent); background: var(--panel); }
+[data-design="hallmark"] .run-actions > .state { background: transparent; }
+[data-design="hallmark"] .incident { padding-inline: 12px; }
+[data-design="hallmark"] .controls { background: transparent; }
+
+/* 6. Emil — instantaneous navigation, pointer press feedback and a local reveal. */
+[data-design="emil"] {
+  --radius: 9px; --title: 27px; --gap: 14px; --pad: 15px; --row: 49px;
+  --ease-out: cubic-bezier(.23,1,.32,1);
+  --shadow: 0 1px 2px #11182708;
+}
+[data-design="emil"] .button { white-space: nowrap; }
+[data-design="emil"] .file .moon-icon:last-child { margin-inline-start: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-design="emil"] :is(.button,.file) { transition: transform 135ms var(--ease-out); }
+  [data-design="emil"] :is(.button,.file):active:not(:disabled) { transform: scale(.97); }
+  [data-design="emil"] .output-preview[data-entered] { transform-origin: 22px 0; animation: emil-open 160ms var(--ease-out) both; }
+}
+@keyframes emil-open { from { opacity: .65; transform: scale(.98) translateY(-3px); } to { opacity: 1; transform: none; } }
+
+/* 7. Vercel — a review-led pass on hit areas, labels, focus and deep links. */
+[data-design="vercel"] { --title: 25px; --row: 50px; --radius: 6px; }
+[data-design="vercel"] .icon-button { width: 44px; }
+[data-design="vercel"] :is(.button,.file,summary) { min-height: 44px; }
+[data-design="vercel"] :is(h1,h2,[tabindex],summary) { scroll-margin-top: 12px; }
+[data-design="vercel"] .run-title p { font-variant-numeric: tabular-nums; }
+[data-design="vercel"] :is(.steps strong,.file span) { overflow-wrap: anywhere; }
+[data-design="vercel"] .file:focus-visible { background: var(--selected); }
+
+/* 8. Jakub's Interface Skills — detail first, quiet edges and measured grouping. */
+[data-design="jakub"] {
+  --page: #f9fafb; --subtle: #f1f3f6; --line: #e2e5eb; --radius: 6px; --gap: 20px; --pad: 16px;
+  --row: 48px; --title: 26px; --app-width: 1100px;
+}
+[data-design="jakub"] .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr); }
+[data-design="jakub"] .inspector { border-radius: 19px; padding: 12px; }
+[data-design="jakub"] .inspector > :not(.incident) { margin-inline: 4px; }
+[data-design="jakub"] .incident { border-radius: 6px; }
+[data-design="jakub"] .index { padding: 0 8px 8px; }
+[data-design="jakub"] .steps button { border-radius: 6px; padding-inline-start: 8px; }
+[data-design="jakub"] .steps li + li { border-top-color: transparent; }
+[data-design="jakub"] .outputs { grid-column: 1; border-color: transparent; background: transparent; }
+[data-design="jakub"] .outputs :is(.section-head,.file) { padding-inline-start: 0; }
+[data-design="jakub"] .controls { border-color: transparent; background: transparent; padding-inline: 0; }
+
+/* 9. UI Skills / Baseline UI — use the existing primitives and a single accent. */
+[data-design="ui-skills"] { --page: #fafbfc; --title: 24px; --row: 46px; --radius: 6px; --gap: 12px; --pad: 12px; }
+[data-design="ui-skills"] .run-head { margin-bottom: 15px; }
+[data-design="ui-skills"] .index { box-shadow: none; }
+[data-design="ui-skills"] .incident { margin-top: 9px; }
+[data-design="ui-skills"] .file { border-top: 1px solid var(--line); }
+[data-design="ui-skills"] .output-preview { margin-inline: 12px; }
+[data-design="ui-skills"] .technical { margin-top: 8px; }
+
+@media (max-width: 700px) {
+  [data-design] .board { grid-template-columns: minmax(0, 1fr); }
+  [data-design] .board .index { grid-row: auto; }
+  [data-design] { --title: 24px; --gap: 12px; --pad: 12px; }
+  [data-design="taste"] .index { border-inline-end: 0; border-block-end: 1px solid var(--line); }
+  [data-design="frontend"] .run-head { padding-block-start: 0; }
+  [data-design="frontend"] .inspector h2 { font-size: 20px; }
+  [data-design="impeccable"] .inspector { padding: 14px; }
+}

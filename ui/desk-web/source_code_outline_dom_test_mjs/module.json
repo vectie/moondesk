@@ -1,0 +1,31 @@
+{
+  "name": "source_code_outline_dom_test_mjs",
+  "path": "ui/rabbita-desk/source-code-outline-dom.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./source-editor-runtime.js",
+      "items": {
+        "installSourceEditorRuntime": "installSourceEditorRuntime"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

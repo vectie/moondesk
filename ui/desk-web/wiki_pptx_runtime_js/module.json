@@ -1,0 +1,14 @@
+{
+  "name": "wiki_pptx_runtime_js",
+  "path": "ui/rabbita-desk/wiki-pptx-runtime.js",
+  "imports": [],
+  "exports": [
+    "installWikiPptxRuntime"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

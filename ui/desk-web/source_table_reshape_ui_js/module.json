@@ -1,0 +1,30 @@
+{
+  "name": "source_table_reshape_ui_js",
+  "path": "ui/rabbita-desk/source-table-reshape-ui.js",
+  "imports": [
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv"
+      }
+    },
+    {
+      "source": "./source-table-reshape.js",
+      "items": {
+        "prepareTableReshape": "prepareTableReshape",
+        "applyTableReshape": "applyTableReshape"
+      }
+    }
+  ],
+  "exports": [
+    "syncTableReshape",
+    "changeTableReshape",
+    "actTableReshape"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

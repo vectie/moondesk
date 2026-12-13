@@ -514,8 +514,18 @@ fn decide_review_item_cmd(
 }
 
 ///|
-extern "js" fn moonflow_control_recorded_at() -> String =
-  #| () => new Date().toISOString()
+fn moonflow_control_recorded_at() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.call(
+        @bridge.construct(@bridge.global("Date"), []),
+        "toISOString",
+        [],
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn save_moonflow_composition_cmd(

@@ -1,0 +1,12 @@
+{
+  "name": "desk_preview_js",
+  "path": "ui/desk-web/pages/desk-preview.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

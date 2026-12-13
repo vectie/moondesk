@@ -1,0 +1,48 @@
+{
+  "name": "verify_release_mjs",
+  "path": "scripts/verify_release.mjs",
+  "imports": [
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "access": "access",
+        "readFile": "readFile",
+        "realpath": "realpath",
+        "rename": "rename",
+        "stat": "stat",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "pathToFileURL": "pathToFileURL"
+      }
+    }
+  ],
+  "exports": [
+    "releaseExit",
+    "ReleaseContractError",
+    "requirePortablePath",
+    "writeReleaseChecksums",
+    "verifyRelease"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

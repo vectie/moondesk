@@ -1,0 +1,21 @@
+{
+  "name": "specialist_portable_js",
+  "path": "ui/rabbita-desk/specialist-portable.js",
+  "imports": [],
+  "exports": [
+    "portableContract",
+    "portableByteLimit",
+    "validImportSource",
+    "exportCreator",
+    "parseCreator",
+    "matchingCreatorBooks",
+    "bindImportedCreator",
+    "downloadCreator"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -9,67 +9,210 @@ struct MoonCodeBrowserWatchEnvelope {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_watch_mooncode_session(
+fn browser_watch_mooncode_session(
   url : String,
   generation : Int32,
   session_id : String,
-) -> @js.Promise[@js.Value] =
-  #| async (url, generation, sessionId) => {
-  #|   const previous = window.__moondeskMoonCodeWatch;
-  #|   if (previous?.controller instanceof AbortController) {
-  #|     previous.controller.abort();
-  #|   }
-  #|   const controller = new AbortController();
-  #|   const state = { controller, generation, sessionId };
-  #|   window.__moondeskMoonCodeWatch = state;
-  #|   let timedOut = false;
-  #|   const timeout = setTimeout(() => {
-  #|     timedOut = true;
-  #|     controller.abort();
-  #|   }, 20000);
-  #|   try {
-  #|     const response = await fetch(url, {
-  #|       method: 'GET',
-  #|       headers: { accept: 'application/json' },
-  #|       cache: 'no-store',
-  #|       signal: controller.signal,
-  #|     });
-  #|     const body = await response.text();
-  #|     return JSON.stringify({
-  #|       ok: response.ok,
-  #|       aborted: false,
-  #|       body,
-  #|       error: response.ok
-  #|         ? ''
-  #|         : `MoonCode watch failed with HTTP ${response.status}`,
-  #|     });
-  #|   } catch (error) {
-  #|     const replaced = window.__moondeskMoonCodeWatch !== state;
-  #|     const aborted = error?.name === 'AbortError' && replaced;
-  #|     const message = aborted
-  #|       ? 'MoonCode watch replaced'
-  #|       : timedOut
-  #|         ? 'MoonCode watch timed out'
-  #|         : `MoonCode watch disconnected: ${String(error)}`;
-  #|     return JSON.stringify({ ok: false, aborted, body: '', error: message });
-  #|   } finally {
-  #|     clearTimeout(timeout);
-  #|     if (window.__moondeskMoonCodeWatch === state) {
-  #|       delete window.__moondeskMoonCodeWatch;
-  #|     }
-  #|   }
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((
+      v_url : @bridge.V,
+      v_generation : @bridge.V,
+      v_session_id : @bridge.V,
+    ) => {
+      @bridge.promise(() => {
+        let v_controller : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_previous : @bridge.V = @bridge.get(
+          @bridge.global("window"),
+          "__moondeskMoonCodeWatch",
+        )
+        if @bridge.truth(
+            @bridge.call(
+              @bridge.get(@bridge.global("AbortController"), "prototype"),
+              "isPrototypeOf",
+              [@bridge.get(v_previous, "controller")],
+            ),
+          ) {
+          @bridge.checked_call(@bridge.get(v_previous, "controller"), "abort", [])
+          |> ignore
+        }
+        v_controller.val = @bridge.checked_construct(
+          @bridge.global("AbortController"),
+          [],
+        )
+        let v_state : @bridge.V = @bridge.object([
+          ("controller", v_controller.val),
+          ("generation", v_generation),
+          ("sessionId", v_session_id),
+        ])
+        @bridge.put(
+          @bridge.global("window"),
+          "__moondeskMoonCodeWatch",
+          v_state,
+        )
+        |> ignore
+        let mut v_timed_out : @bridge.V = @bridge.value(false)
+        let v_timeout : @bridge.V = @bridge.checked_invoke(
+          @bridge.global("setTimeout"),
+          [
+            @bridge.value(() => {
+              ({
+                v_timed_out = @bridge.value(true)
+                v_timed_out
+              })
+              |> ignore
+              @bridge.call(v_controller.val, "abort", []) |> ignore
+              @bridge.missing
+            }),
+            @bridge.value(20000),
+          ],
+        )
+        {
+          defer {
+            @bridge.checked_invoke(@bridge.global("clearTimeout"), [v_timeout])
+            |> ignore
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(
+                      @bridge.global("window"),
+                      "__moondeskMoonCodeWatch",
+                    ),
+                    v_state,
+                  ),
+                ),
+              ) {
+              @bridge.remove(
+                @bridge.global("window"),
+                "__moondeskMoonCodeWatch",
+              )
+              |> ignore
+            }
+          }
+          match
+            @bridge.attempt_async(() => {
+              let v_response : @bridge.V = @bridge.resolve(
+                @bridge.checked_invoke(@bridge.global("fetch"), [
+                  v_url,
+                  @bridge.object([
+                    ("method", @bridge.value("GET")),
+                    (
+                      "headers",
+                      @bridge.object([
+                        ("accept", @bridge.value("application/json")),
+                      ]),
+                    ),
+                    ("cache", @bridge.value("no-store")),
+                    ("signal", @bridge.get(v_controller.val, "signal")),
+                  ]),
+                ]),
+              )
+              let v_body : @bridge.V = @bridge.resolve(
+                @bridge.checked_call(v_response, "text", []),
+              )
+              return Some(
+                @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                  @bridge.object([
+                    ("ok", @bridge.get(v_response, "ok")),
+                    ("aborted", @bridge.value(false)),
+                    ("body", v_body),
+                    (
+                      "error",
+                      if @bridge.truth(@bridge.get(v_response, "ok")) {
+                        @bridge.value("")
+                      } else {
+                        @bridge.value(
+                          "MoonCode watch failed with HTTP " +
+                          @bridge.text(@bridge.get(v_response, "status")) +
+                          "",
+                        )
+                      },
+                    ),
+                  ]),
+                ]),
+              )
+            }) {
+            Ok(Some(result)) => return result
+            Ok(None) => ()
+            Err(failure) => {
+              let v_error : @bridge.V = failure
+              let v_replaced : @bridge.V = @bridge.value(
+                !@bridge.equal(
+                  @bridge.get(
+                    @bridge.global("window"),
+                    "__moondeskMoonCodeWatch",
+                  ),
+                  v_state,
+                ),
+              )
+              let v_aborted : @bridge.V = @bridge.and_then(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.get(v_error, "name"),
+                    @bridge.value("AbortError"),
+                  ),
+                ),
+                () => v_replaced,
+              )
+              let v_message : @bridge.V = if @bridge.truth(v_aborted) {
+                @bridge.value("MoonCode watch replaced")
+              } else if @bridge.truth(v_timed_out) {
+                @bridge.value("MoonCode watch timed out")
+              } else {
+                @bridge.value(
+                  "MoonCode watch disconnected: " +
+                  @bridge.text(
+                    @bridge.checked_invoke(@bridge.global("String"), [v_error]),
+                  ) +
+                  "",
+                )
+              }
+              return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
+                @bridge.object([
+                  ("ok", @bridge.value(false)),
+                  ("aborted", v_aborted),
+                  ("body", @bridge.value("")),
+                  ("error", v_message),
+                ]),
+              ])
+            }
+          }
+        }
+        @bridge.missing
+      })
+    }),
+    [@bridge.value(url), @bridge.value(generation), @bridge.value(session_id)],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_stop_mooncode_watch() =
-  #| () => {
-  #|   const current = window.__moondeskMoonCodeWatch;
-  #|   if (current?.controller instanceof AbortController) {
-  #|     delete window.__moondeskMoonCodeWatch;
-  #|     current.controller.abort();
-  #|   }
-  #| }
+fn browser_stop_mooncode_watch() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_current : @bridge.V = @bridge.get(
+          @bridge.global("window"),
+          "__moondeskMoonCodeWatch",
+        )
+        if @bridge.truth(
+            @bridge.call(
+              @bridge.get(@bridge.global("AbortController"), "prototype"),
+              "isPrototypeOf",
+              [@bridge.get(v_current, "controller")],
+            ),
+          ) {
+          @bridge.remove(@bridge.global("window"), "__moondeskMoonCodeWatch")
+          |> ignore
+          @bridge.call(@bridge.get(v_current, "controller"), "abort", [])
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 fn mooncode_watch_cmd(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Cmd {

@@ -1,0 +1,12 @@
+{
+  "name": "platform_base_js",
+  "path": "ui/rabbita-desk/public/platform-base.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

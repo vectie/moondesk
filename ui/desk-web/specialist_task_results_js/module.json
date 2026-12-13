@@ -1,0 +1,25 @@
+{
+  "name": "specialist_task_results_js",
+  "path": "ui/rabbita-desk/specialist-task-results.js",
+  "imports": [
+    {
+      "source": "./specialist-portable.js",
+      "items": {
+        "exportCreator": "exportCreator"
+      }
+    }
+  ],
+  "exports": [
+    "taskResultLimits",
+    "captureTaskObservation",
+    "sameObservedTask",
+    "appendTaskObservation",
+    "exportTaskResults"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

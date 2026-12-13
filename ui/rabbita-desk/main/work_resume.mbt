@@ -275,46 +275,610 @@ fn work_resume_make_query(
 
 ///|
 #cfg(target="js")
-extern "js" fn work_resume_label(value : String, limit : Int32) -> String =
-  #| (value, limit) => value.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, limit)
+fn work_resume_label(value : String, limit : Int32) -> String {
+  @bridge.invoke(
+    @bridge.value((v_value : @bridge.V, v_limit : @bridge.V) => {
+      @bridge.call(
+        @bridge.call(v_value, "replace", [
+          @bridge.construct(@bridge.global("RegExp"), [
+            @bridge.value("[\\u0000-\\u001f\\u007f]"),
+            @bridge.value("g"),
+          ]),
+          @bridge.value(" "),
+        ]),
+        "slice",
+        [@bridge.value(0), v_limit],
+      )
+    }),
+    [@bridge.value(value), @bridge.value(limit)],
+  ).cast()
+}
 
 ///|
 /// The saved route is same-page only. Do not retain arbitrary return URL query
 /// parameters/fragments, workspaces, credentials, content or execution state.
 #cfg(target="js")
-extern "js" fn work_resume_query_raw(
+fn work_resume_query_raw(
   target : String,
   follow_up : Bool,
   command : String,
   path : String,
   evidence : String,
-) -> String =
-  #| (target, followUp, command, path, evidence) => {
-  #|   const p = new URLSearchParams(target), back = p.get('return_to');
-  #|   try { const u = new URL(back); if (!['http:','https:'].includes(u.protocol) || u.username || u.password || u.searchParams.get('task') !== p.get('work_task')) throw new Error(); u.search=''; u.hash=''; u.searchParams.set('task',p.get('work_task')); p.set('return_to',u.href); } catch (_) { p.set('return_to',''); }
-  #|   p.set('work_mode',followUp?'follow_up':'inspect');
-  #|   if(command && path && evidence) { p.set('work_output_command',command); p.set('work_output_path',path); p.set('work_output_evidence',evidence); }
-  #|   return '?' + p.toString();
-  #| }
+) -> String {
+  @bridge.invoke(
+    @bridge.value((
+      v_target : @bridge.V,
+      v_follow_up : @bridge.V,
+      v_command : @bridge.V,
+      v_path : @bridge.V,
+      v_evidence : @bridge.V,
+    ) => {
+      let v_p : @bridge.V = @bridge.construct(
+        @bridge.global("URLSearchParams"),
+        [v_target],
+      )
+      let v_back : @bridge.V = @bridge.call(v_p, "get", [
+        @bridge.value("return_to"),
+      ])
+      match
+        @bridge.attempt(() => {
+          let v_u : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+            v_back,
+          ])
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.call(
+                          @bridge.list([
+                            @bridge.value("http:"),
+                            @bridge.value("https:"),
+                          ]),
+                          "includes",
+                          [@bridge.get(v_u, "protocol")],
+                        ),
+                      ),
+                    ),
+                    () => @bridge.get(v_u, "username"),
+                  ),
+                  () => @bridge.get(v_u, "password"),
+                ),
+                () => {
+                  @bridge.value(
+                    !@bridge.equal(
+                      @bridge.call(@bridge.get(v_u, "searchParams"), "get", [
+                        @bridge.value("task"),
+                      ]),
+                      @bridge.call(v_p, "get", [@bridge.value("work_task")]),
+                    ),
+                  )
+                },
+              ),
+            ) {
+            return Some(
+              @bridge.throw_error(
+                @bridge.construct(@bridge.global("Error"), []),
+              ),
+            )
+          }
+          @bridge.put(v_u, "search", @bridge.value("")) |> ignore
+          @bridge.put(v_u, "hash", @bridge.value("")) |> ignore
+          @bridge.call(@bridge.get(v_u, "searchParams"), "set", [
+            @bridge.value("task"),
+            @bridge.call(v_p, "get", [@bridge.value("work_task")]),
+          ])
+          |> ignore
+          @bridge.call(v_p, "set", [
+            @bridge.value("return_to"),
+            @bridge.get(v_u, "href"),
+          ])
+          |> ignore
+          None
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) =>
+          @bridge.call(v_p, "set", [
+            @bridge.value("return_to"),
+            @bridge.value(""),
+          ])
+          |> ignore
+      }
+      @bridge.call(v_p, "set", [
+        @bridge.value("work_mode"),
+        if @bridge.truth(v_follow_up) {
+          @bridge.value("follow_up")
+        } else {
+          @bridge.value("inspect")
+        },
+      ])
+      |> ignore
+      if @bridge.truth(
+          @bridge.and_then(@bridge.and_then(v_command, () => v_path), () =>
+            v_evidence),
+        ) {
+        @bridge.call(v_p, "set", [
+          @bridge.value("work_output_command"),
+          v_command,
+        ])
+        |> ignore
+        @bridge.call(v_p, "set", [@bridge.value("work_output_path"), v_path])
+        |> ignore
+        @bridge.call(v_p, "set", [
+          @bridge.value("work_output_evidence"),
+          v_evidence,
+        ])
+        |> ignore
+      }
+      return @bridge.add(@bridge.value("?"), @bridge.call(v_p, "toString", []))
+    }),
+    [
+      @bridge.value(target),
+      @bridge.value(follow_up),
+      @bridge.value(command),
+      @bridge.value(path),
+      @bridge.value(evidence),
+    ],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_resume_checked_query(
-  query : String,
-  scope : String,
-) -> String =
-  #| (query, scope) => {
-  #|   try {
-  #|     const identity=JSON.parse(scope); if(!Array.isArray(identity)||identity.length!==5||!identity.every(x=>typeof x==='string'&&x&&x.length<=8192))return '';
-  #|     if(!query.startsWith('?')||query.includes('#'))return '';
-  #|     const p=new URLSearchParams(query), keys=['work_task','work_run','session','command','book_root','return_to','work_mode'];
-  #|     const output=['work_output_command','work_output_path','work_output_evidence'];
-  #|     if([...p.keys()].some(k=>!keys.includes(k)&&!output.includes(k))||[...new Set(p.keys())].some(k=>p.getAll(k).length!==1))return '';
-  #|     if(keys.some(k=>!p.has(k))||keys.filter(k=>k!=='return_to').some(k=>!p.get(k)||p.get(k).length>8192||/[\u0000-\u001f\u007f]/.test(p.get(k))))return '';
-  #|     const root=p.get('book_root'), normalized=s=>s.replace(/\/+$/,'')||'/';
-  #|     if(!root.startsWith('/')||root.split('/').some(x=>x==='.'||x==='..')||normalized(root)!==normalized(identity[4])||!['inspect','follow_up'].includes(p.get('work_mode')))return '';
-  #|     const back=p.get('return_to'); if(back){const u=new URL(back);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.hash||[...u.searchParams.keys()].join(',')!=='task'||u.searchParams.get('task')!==p.get('work_task'))return '';}
-  #|     if(output.some(k=>p.has(k))){if(output.some(k=>!p.get(k)||p.get(k).length>8192))return ''; const path=p.get('work_output_path');if(path.startsWith('/')||path.includes('\\')||/[\u0000-\u001f\u007f]/.test(path)||path.split('/').some(x=>!x||x==='.'||x==='..'))return '';}
-  #|     return '?' + p.toString();
-  #|   } catch (_) { return ''; }
-  #| }
+fn work_resume_checked_query(query : String, scope : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_query : @bridge.V, v_scope : @bridge.V) => {
+      match
+        @bridge.attempt(() => {
+          let v_identity : @bridge.V = @bridge.call(
+            @bridge.global("JSON"),
+            "parse",
+            [v_scope],
+          )
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.alternative(
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.call(@bridge.global("Array"), "isArray", [
+                        v_identity,
+                      ]),
+                    ),
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(v_identity, "length"),
+                        @bridge.value(5),
+                      ),
+                    )
+                  },
+                ),
+                () => {
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.call(v_identity, "every", [
+                        @bridge.value((v_x : @bridge.V) => {
+                          @bridge.and_then(
+                            @bridge.and_then(
+                              @bridge.value(
+                                @bridge.equal(
+                                  @bridge.value(@bridge.kind(v_x)),
+                                  @bridge.value("string"),
+                                ),
+                              ),
+                              () => v_x,
+                            ),
+                            () => {
+                              @bridge.value(
+                                @bridge.compare(
+                                  @bridge.get(v_x, "length"),
+                                  @bridge.value(8192),
+                                  "<=",
+                                ),
+                              )
+                            },
+                          )
+                        }),
+                      ]),
+                    ),
+                  )
+                },
+              ),
+            ) {
+            return Some(@bridge.value(""))
+          }
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.call(v_query, "startsWith", [@bridge.value("?")]),
+                  ),
+                ),
+                () => @bridge.call(v_query, "includes", [@bridge.value("#")]),
+              ),
+            ) {
+            return Some(@bridge.value(""))
+          }
+          let v_p : @bridge.V = @bridge.construct(
+            @bridge.global("URLSearchParams"),
+            [v_query],
+          )
+          let v_keys : @bridge.V = @bridge.list([
+            @bridge.value("work_task"),
+            @bridge.value("work_run"),
+            @bridge.value("session"),
+            @bridge.value("command"),
+            @bridge.value("book_root"),
+            @bridge.value("return_to"),
+            @bridge.value("work_mode"),
+          ])
+          let v_output : @bridge.V = @bridge.list([
+            @bridge.value("work_output_command"),
+            @bridge.value("work_output_path"),
+            @bridge.value("work_output_evidence"),
+          ])
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.call(
+                  @bridge.list(
+                    @bridge.spread([
+                      @bridge.call(@bridge.global("Array"), "from", [
+                        @bridge.call(v_p, "keys", []),
+                      ]),
+                    ]),
+                  ),
+                  "some",
+                  [
+                    @bridge.value((v_k : @bridge.V) => {
+                      @bridge.and_then(
+                        @bridge.value(
+                          !@bridge.truth(
+                            @bridge.call(v_keys, "includes", [v_k]),
+                          ),
+                        ),
+                        () => {
+                          @bridge.value(
+                            !@bridge.truth(
+                              @bridge.call(v_output, "includes", [v_k]),
+                            ),
+                          )
+                        },
+                      )
+                    }),
+                  ],
+                ),
+                () => {
+                  @bridge.call(
+                    @bridge.list(
+                      @bridge.spread([
+                        @bridge.call(@bridge.global("Array"), "from", [
+                          @bridge.construct(@bridge.global("Set"), [
+                            @bridge.call(v_p, "keys", []),
+                          ]),
+                        ]),
+                      ]),
+                    ),
+                    "some",
+                    [
+                      @bridge.value((v_k : @bridge.V) => {
+                        @bridge.value(
+                          !@bridge.equal(
+                            @bridge.get(
+                              @bridge.call(v_p, "getAll", [v_k]),
+                              "length",
+                            ),
+                            @bridge.value(1),
+                          ),
+                        )
+                      }),
+                    ],
+                  )
+                },
+              ),
+            ) {
+            return Some(@bridge.value(""))
+          }
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.call(v_keys, "some", [
+                  @bridge.value((v_k : @bridge.V) => {
+                    @bridge.value(
+                      !@bridge.truth(@bridge.call(v_p, "has", [v_k])),
+                    )
+                  }),
+                ]),
+                () => {
+                  @bridge.call(
+                    @bridge.call(v_keys, "filter", [
+                      @bridge.value((v_k : @bridge.V) => {
+                        @bridge.value(
+                          !@bridge.equal(v_k, @bridge.value("return_to")),
+                        )
+                      }),
+                    ]),
+                    "some",
+                    [
+                      @bridge.value((v_k : @bridge.V) => {
+                        @bridge.alternative(
+                          @bridge.alternative(
+                            @bridge.value(
+                              !@bridge.truth(@bridge.call(v_p, "get", [v_k])),
+                            ),
+                            () => {
+                              @bridge.value(
+                                @bridge.compare(
+                                  @bridge.get(
+                                    @bridge.call(v_p, "get", [v_k]),
+                                    "length",
+                                  ),
+                                  @bridge.value(8192),
+                                  ">",
+                                ),
+                              )
+                            },
+                          ),
+                          () => {
+                            @bridge.call(
+                              @bridge.construct(@bridge.global("RegExp"), [
+                                @bridge.value("[\\u0000-\\u001f\\u007f]"),
+                                @bridge.value(""),
+                              ]),
+                              "test",
+                              [@bridge.call(v_p, "get", [v_k])],
+                            )
+                          },
+                        )
+                      }),
+                    ],
+                  )
+                },
+              ),
+            ) {
+            return Some(@bridge.value(""))
+          }
+          let v_root : @bridge.V = @bridge.call(v_p, "get", [
+            @bridge.value("book_root"),
+          ])
+          let v_normalized : @bridge.V = @bridge.value((v_s : @bridge.V) => {
+            @bridge.alternative(
+              @bridge.call(v_s, "replace", [
+                @bridge.construct(@bridge.global("RegExp"), [
+                  @bridge.value("\\/+$"),
+                  @bridge.value(""),
+                ]),
+                @bridge.value(""),
+              ]),
+              () => @bridge.value("/"),
+            )
+          })
+          if @bridge.truth(
+              @bridge.alternative(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.value(
+                      !@bridge.truth(
+                        @bridge.call(v_root, "startsWith", [@bridge.value("/")]),
+                      ),
+                    ),
+                    () => {
+                      @bridge.call(
+                        @bridge.call(v_root, "split", [@bridge.value("/")]),
+                        "some",
+                        [
+                          @bridge.value((v_x : @bridge.V) => {
+                            @bridge.alternative(
+                              @bridge.value(
+                                @bridge.equal(v_x, @bridge.value(".")),
+                              ),
+                              () => {
+                                @bridge.value(
+                                  @bridge.equal(v_x, @bridge.value("..")),
+                                )
+                              },
+                            )
+                          }),
+                        ],
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.invoke(v_normalized, [v_root]),
+                        @bridge.invoke(v_normalized, [
+                          @bridge.get(
+                            v_identity,
+                            @bridge.text(@bridge.value(4)),
+                          ),
+                        ]),
+                      ),
+                    )
+                  },
+                ),
+                () => {
+                  @bridge.value(
+                    !@bridge.truth(
+                      @bridge.call(
+                        @bridge.list([
+                          @bridge.value("inspect"),
+                          @bridge.value("follow_up"),
+                        ]),
+                        "includes",
+                        [@bridge.call(v_p, "get", [@bridge.value("work_mode")])],
+                      ),
+                    ),
+                  )
+                },
+              ),
+            ) {
+            return Some(@bridge.value(""))
+          }
+          let v_back : @bridge.V = @bridge.call(v_p, "get", [
+            @bridge.value("return_to"),
+          ])
+          if @bridge.truth(v_back) {
+            let v_u : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+              v_back,
+            ])
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.alternative(
+                        @bridge.alternative(
+                          @bridge.value(
+                            !@bridge.truth(
+                              @bridge.call(
+                                @bridge.list([
+                                  @bridge.value("http:"),
+                                  @bridge.value("https:"),
+                                ]),
+                                "includes",
+                                [@bridge.get(v_u, "protocol")],
+                              ),
+                            ),
+                          ),
+                          () => @bridge.get(v_u, "username"),
+                        ),
+                        () => @bridge.get(v_u, "password"),
+                      ),
+                      () => @bridge.get(v_u, "hash"),
+                    ),
+                    () => {
+                      @bridge.value(
+                        !@bridge.equal(
+                          @bridge.call(
+                            @bridge.list(
+                              @bridge.spread([
+                                @bridge.call(@bridge.global("Array"), "from", [
+                                  @bridge.call(
+                                    @bridge.get(v_u, "searchParams"),
+                                    "keys",
+                                    [],
+                                  ),
+                                ]),
+                              ]),
+                            ),
+                            "join",
+                            [@bridge.value(",")],
+                          ),
+                          @bridge.value("task"),
+                        ),
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.call(@bridge.get(v_u, "searchParams"), "get", [
+                          @bridge.value("task"),
+                        ]),
+                        @bridge.call(v_p, "get", [@bridge.value("work_task")]),
+                      ),
+                    )
+                  },
+                ),
+              ) {
+              return Some(@bridge.value(""))
+            }
+          }
+          if @bridge.truth(
+              @bridge.call(v_output, "some", [
+                @bridge.value((v_k : @bridge.V) => {
+                  @bridge.call(v_p, "has", [v_k])
+                }),
+              ]),
+            ) {
+            if @bridge.truth(
+                @bridge.call(v_output, "some", [
+                  @bridge.value((v_k : @bridge.V) => {
+                    @bridge.alternative(
+                      @bridge.value(
+                        !@bridge.truth(@bridge.call(v_p, "get", [v_k])),
+                      ),
+                      () => {
+                        @bridge.value(
+                          @bridge.compare(
+                            @bridge.get(
+                              @bridge.call(v_p, "get", [v_k]),
+                              "length",
+                            ),
+                            @bridge.value(8192),
+                            ">",
+                          ),
+                        )
+                      },
+                    )
+                  }),
+                ]),
+              ) {
+              return Some(@bridge.value(""))
+            }
+            let v_path : @bridge.V = @bridge.call(v_p, "get", [
+              @bridge.value("work_output_path"),
+            ])
+            if @bridge.truth(
+                @bridge.alternative(
+                  @bridge.alternative(
+                    @bridge.alternative(
+                      @bridge.call(v_path, "startsWith", [@bridge.value("/")]),
+                      () => {
+                        @bridge.call(v_path, "includes", [@bridge.value("\\")])
+                      },
+                    ),
+                    () => {
+                      @bridge.call(
+                        @bridge.construct(@bridge.global("RegExp"), [
+                          @bridge.value("[\\u0000-\\u001f\\u007f]"),
+                          @bridge.value(""),
+                        ]),
+                        "test",
+                        [v_path],
+                      )
+                    },
+                  ),
+                  () => {
+                    @bridge.call(
+                      @bridge.call(v_path, "split", [@bridge.value("/")]),
+                      "some",
+                      [
+                        @bridge.value((v_x : @bridge.V) => {
+                          @bridge.alternative(
+                            @bridge.alternative(
+                              @bridge.value(!@bridge.truth(v_x)),
+                              () => {
+                                @bridge.value(
+                                  @bridge.equal(v_x, @bridge.value(".")),
+                                )
+                              },
+                            ),
+                            () => {
+                              @bridge.value(
+                                @bridge.equal(v_x, @bridge.value("..")),
+                              )
+                            },
+                          )
+                        }),
+                      ],
+                    )
+                  },
+                ),
+              ) {
+              return Some(@bridge.value(""))
+            }
+          }
+          return Some(
+            @bridge.add(@bridge.value("?"), @bridge.call(v_p, "toString", [])),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("")
+      }
+      @bridge.missing
+    }),
+    [@bridge.value(query), @bridge.value(scope)],
+  ).cast()
+}

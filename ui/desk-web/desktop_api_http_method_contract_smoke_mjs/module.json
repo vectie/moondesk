@@ -1,0 +1,23 @@
+{
+  "name": "desktop_api_http_method_contract_smoke_mjs",
+  "path": "scripts/desktop_api_http_method_contract_smoke.mjs",
+  "imports": [
+    {
+      "source": "./mooncode_live_runtime_smoke_lib.mjs",
+      "items": {
+        "assert": "assert",
+        "cleanupProcesses": "cleanupProcesses",
+        "requestJson": "requestJson",
+        "startMoondesk": "startMoondesk",
+        "suiteRoot": "suiteRoot"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": false
+}

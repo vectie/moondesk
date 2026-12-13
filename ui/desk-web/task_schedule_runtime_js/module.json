@@ -1,0 +1,45 @@
+{
+  "name": "task_schedule_runtime_js",
+  "path": "ui/rabbita-desk/task-schedule-runtime.js",
+  "imports": [
+    {
+      "source": "./mooncode-calendar-runtime.js",
+      "items": {
+        "localDateTime": "localDateTime",
+        "scheduleDraftPayload": "scheduleDraftPayload"
+      }
+    },
+    {
+      "source": "./work-journey-runtime.js",
+      "items": {
+        "taskSources": "taskSources"
+      }
+    },
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText",
+        "uiLocale": "uiLocale",
+        "userContent": "userContent"
+      }
+    }
+  ],
+  "exports": [
+    "taskScheduleBindings",
+    "bindExistingSchedule",
+    "taskSchedulePayload",
+    "taskScheduleEditDraft",
+    "taskScheduleSummary",
+    "rememberTaskSchedules",
+    "renderTaskSchedules",
+    "linkedScheduleResults",
+    "renderTaskSchedule"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}

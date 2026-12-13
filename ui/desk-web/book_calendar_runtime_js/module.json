@@ -1,0 +1,41 @@
+{
+  "name": "book_calendar_runtime_js",
+  "path": "ui/rabbita-desk/book-calendar-runtime.js",
+  "imports": [
+    {
+      "source": "./mooncode-calendar-runtime.js",
+      "items": {
+        "localDateTime": "localDateTime",
+        "zonedInputSeconds": "zonedInputSeconds",
+        "scheduleOccurrences": "scheduleOccurrences"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup"
+      }
+    },
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText",
+        "uiLocale": "uiLocale",
+        "userContent": "userContent"
+      }
+    }
+  ],
+  "exports": [
+    "calendarEventIcs",
+    "downloadCalendarEvent",
+    "bookCalendarOccurrences",
+    "renderBookCalendar"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}

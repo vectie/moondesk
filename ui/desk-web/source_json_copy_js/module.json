@@ -1,0 +1,29 @@
+{
+  "name": "source_json_copy_js",
+  "path": "ui/rabbita-desk/source-json-copy.js",
+  "imports": [
+    {
+      "source": "./source-json-values.js",
+      "items": {
+        "parseJsonDocument": "parseJsonDocument",
+        "resolveJsonPointer": "resolveJsonPointer"
+      }
+    },
+    {
+      "source": "./source-json-insertion.js",
+      "items": {
+        "prepareJsonInsertion": "prepareJsonInsertion"
+      }
+    }
+  ],
+  "exports": [
+    "prepareJsonCopy",
+    "applyJsonCopy"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

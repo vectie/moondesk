@@ -1,0 +1,75 @@
+{
+  "name": "moonleaf_preview_test_mjs",
+  "path": "ui/rabbita-desk/moonleaf-preview.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./moonleaf-word.js",
+      "items": {
+        "renderWord": "renderWord"
+      }
+    },
+    {
+      "source": "./wiki-docx-runtime.js",
+      "items": {
+        "matchDocxParagraphs": "matchDocxParagraphs",
+        "docxProseText": "docxProseText"
+      }
+    },
+    {
+      "source": "./moonleaf-pdf-canvas.js",
+      "items": {
+        "paintPage": "paintPage"
+      }
+    },
+    {
+      "source": "./moonstem-preview-runtime.js",
+      "items": {
+        "buildMoonStemPreview": "buildMoonStemPreview"
+      }
+    },
+    {
+      "source": "./_build/js/release/build/vectie/moondesk-rabbita/docx_view/docx_view.js",
+      "items": {
+        "read_word": "read_word"
+      }
+    },
+    {
+      "source": "./_build/js/release/build/vectie/moondesk-rabbita/pdf_view/pdf_view.js",
+      "items": {
+        "open_pdf": "open_pdf",
+        "render_pdf": "render_pdf"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

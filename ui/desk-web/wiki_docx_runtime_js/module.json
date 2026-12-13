@@ -1,0 +1,37 @@
+{
+  "name": "wiki_docx_runtime_js",
+  "path": "ui/rabbita-desk/wiki-docx-runtime.js",
+  "imports": [
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText"
+      }
+    },
+    {
+      "source": "./wiki-docx-ops.js",
+      "items": {
+        "installDocxOpsToolbar": "installDocxOpsToolbar",
+        "renderCommentBadges": "renderCommentBadges",
+        "syncDocxMetadata": "syncDocxMetadata"
+      }
+    }
+  ],
+  "exports": [
+    "docxParagraphText",
+    "docxProseText",
+    "docxRenderNode",
+    "matchDocxParagraphs",
+    "docxHeadingTitles",
+    "docxDisplayXML",
+    "installWikiDocxRuntime"
+  ],
+  "deferred": [
+    "./moonleaf-word.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

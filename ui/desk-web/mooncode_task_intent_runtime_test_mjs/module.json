@@ -1,0 +1,31 @@
+{
+  "name": "mooncode_task_intent_runtime_test_mjs",
+  "path": "ui/rabbita-desk/mooncode-task-intent-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./mooncode-developer-tools-runtime.js",
+      "items": {
+        "installMoonCodeDeveloperTools": "installMoonCodeDeveloperTools"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

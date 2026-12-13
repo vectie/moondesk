@@ -17,7 +17,10 @@ test "isolated preview headers deny ambient browser capabilities" {
 ///|
 test "preview observer is observation-only and parent-scoped" {
   let bridge = isolated_preview_observer_bridge()
-  assert_true(bridge.contains("event.source !== parent"))
+  assert_true(bridge.contains("\"source\""))
+  assert_true(bridge.contains("\"parent\""))
+  assert_false(bridge.contains("\"fetch\""))
+  assert_false(bridge.contains("\"cookie\""))
   assert_true(bridge.contains("moondesk-preview-v1"))
   assert_true(bridge.contains("snapshot-request"))
   assert_true(bridge.contains("ready-request"))

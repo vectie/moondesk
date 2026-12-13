@@ -1,0 +1,32 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Invoked by moonwiki's pre-build rule. Use the manifest path so that
+/// nested workspaces can invoke the same rule from their own roots.
+async fn main {
+  guard @env.args() is [_, manifest, .., output] &&
+    manifest.has_suffix("/moon.mod") else {
+    fail("Expected the portable runtime manifest and output path")
+  }
+  let root = manifest[:manifest.length() - 9].to_owned()
+  @shell.Cmd(
+    "moon",
+    ["build", "--quiet", "--target", "js", "--release", "browser"],
+    cwd=root,
+  ).run()
+  let input = root + "/_build/js/release/build/browser/browser.js"
+  let source = @fs.read_file(input).text()
+  guard source.split("\"__MOONDESK_PORTABLE_SNAPSHOT_V1__\"").count() == 2 else {
+    fail("Expected exactly one portable snapshot data slot")
+  }
+  @shell.Cmd("moon", [
+    "tool", "embed", "--text", "--name", "portable_runtime_source", "--input", input,
+    "--output", output,
+  ]).run()
+}

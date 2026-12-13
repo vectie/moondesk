@@ -1,0 +1,201 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn digest(path : String) -> String {
+  let sum = @shell.Cmd("shasum", ["-a", "256", path]).output()
+  sum.check()
+  "sha256:" + sum.stdout()[:64].to_owned()
+}
+
+///|
+async fn write(root : String, data : Json) -> Json {
+  let payload = data.stringify()
+  let path = root + "/input.json"
+  @fs.write_file(path, payload)
+  let id = digest(path)
+  @fs.rename(path, root + "/blobs/sha256/" + id[7:].to_owned())
+  { "digest": id, "size": payload.length() }
+}
+
+///|
+async fn read(root : String, d : Json) -> String {
+  guard d is { "digest": String(id), "size": Number(length, ..), .. } else {
+    fail("missing descriptor")
+  }
+  let file = root + "/blobs/sha256/" + id[7:].to_owned()
+  guard digest(file) == id &&
+    @fs.read_file(file).binary().length().to_double() == length else {
+    fail("invalid size or hash")
+  }
+  file
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, root] && root.has_prefix("/") else {
+    fail("Expected a fresh absolute output directory")
+  }
+  @fs.mkdir(root)
+  let base = root + "/base"
+  @fs.mkdir(base + "/blobs/sha256", recursive=true)
+  @fs.write_file(base + "/oci-layout", "{\"imageLayoutVersion\":\"1.0.0\"}")
+  let config = write(base, {
+    "os": "linux",
+    "architecture": "amd64",
+    "config": { "User": "123", "Cmd": ["keep"], "Labels": { "k": "v" } },
+    "rootfs": { "type": "layers", "diff_ids": [] },
+  })
+  let manifest = write(base, {
+    "schemaVersion": 2,
+    "layers": [],
+    "config": config,
+  })
+  guard manifest is Object(entry) else { fail("invalid fixture") }
+  entry["platform"] = { "os": "linux", "architecture": "amd64" }
+  let index = write(base, {
+    "mediaType": "application/vnd.oci.image.index.v1+json",
+    "manifests": [
+      { "platform": { "os": "linux", "architecture": "arm64" } },
+      manifest,
+    ],
+  })
+  let ui = root + "/ui"
+  @fs.mkdir(ui + "/nested dir", recursive=true)
+  @fs.write_file(ui + "/index.html", "UI")
+  @fs.write_file(ui + "/nested dir/中文.js", "test fixture")
+  @fs.write_file(ui + "/._sidecar", "excluded")
+  let bin = root + "/bin"
+  @fs.mkdir(bin)
+  // Stand-in executables and a controlled ldd transcript test packaging
+  // without running a product, an actual Linux loader or containerd.
+  for name in ["moondesk", "moonclaw", "moongate", "extra"] {
+    @fs.write_file(bin + "/" + name, name + " => " + root + "/library (0x0)")
+  }
+  @fs.write_file(root + "/library", "library bytes")
+  @shell.Cmd("ln", ["-s", "/bin/cat", bin + "/ldd"]).run()
+  let path = bin + ":" + @env.get_env_var("PATH").unwrap()
+  let env = { "PATH": path }
+  for mode in ["ui", "hosted"] {
+    let input = root + "/" + mode + "-input.tar"
+    let output = root + "/" + mode + ".tar"
+    let archive = if mode == "ui" { index } else { manifest }
+    @fs.write_file(
+      base + "/index.json",
+      ({ "schemaVersion": 2, "manifests": [archive] } : Json).stringify(),
+    )
+    @shell.Cmd("tar", ["-cf", input, "-C", base, "."], env={
+      "COPYFILE_DISABLE": "1",
+    }).run()
+    let common = [
+      "run",
+      "deploy/build-image.mbtx",
+      "--",
+      mode,
+      "--base-oci",
+      input,
+      "--tag",
+      "test:v1",
+      "--ui-dir",
+      ui,
+      "--output",
+      output,
+      "--work",
+      root + "/work-" + mode,
+    ]
+    if mode == "ui" {
+      let bad = @shell.Cmd("moon", [..common, "--target-root", "../outside"]).output()
+      guard bad.exit_code() != 0 && !@fs.exists(output) else {
+        fail("accepted path traversal")
+      }
+    }
+    let args = if mode == "ui" {
+      [..common, "--target-root", "/web/app/"]
+    } else {
+      [..common, "--binary-dir", bin, "--extra-binary", bin + "/extra"]
+    }
+    @shell.Cmd("moon", args, env~).run()
+    guard @shell.Cmd("moon", args, env~).output().exit_code() != 0 else {
+      fail("overwrote existing output")
+    }
+    let out = root + "/unpacked-" + mode
+    @fs.mkdir(out)
+    @shell.Cmd("tar", ["-xf", output, "-C", out]).run()
+    guard @json.parse(@fs.read_file(out + "/index.json").text())
+      is { "manifests": [d], .. } &&
+      d
+      is {
+        "annotations": { "org.opencontainers.image.ref.name": "test:v1", .. },
+        ..
+      } else {
+      fail("bad tag")
+    }
+    guard @json.parse(@fs.read_file(read(out, d)).text())
+      is { "config": c, "layers": [l], .. } else {
+      fail("bad manifest")
+    }
+    let settings = @json.parse(@fs.read_file(read(out, c)).text())
+    let compressed = read(out, l)
+    let raw = root + "/" + mode + "-raw.tar"
+    @shell.Cmd("gzip", ["-dc", compressed], stdout=ToFile(raw)).run()
+    guard settings
+      is { "rootfs": { "diff_ids": [String(hash)], .. }, "config": runtime, .. } &&
+      digest(raw) == hash &&
+      runtime is { "Labels": { "k": "v", .. }, .. } else {
+      fail("bad rootfs or labels")
+    }
+    let layer = out + "/layer"
+    @fs.mkdir(layer)
+    @shell.Cmd("tar", ["-xf", raw, "-C", layer]).run()
+    let web = layer +
+      (if mode == "ui" { "/web/app" } else { "/opt/moondesk/ui" })
+    guard @fs.read_file(web + "/index.html").text() == "UI" &&
+      @fs.read_file(web + "/nested dir/中文.js").text() == "test fixture" &&
+      !@fs.exists(web + "/._sidecar") else {
+      fail("bad UI tree")
+    }
+    if mode == "ui" {
+      guard runtime is { "User": "123", "Cmd": ["keep"], .. } else {
+        fail("changed overlay config")
+      }
+    } else {
+      guard runtime
+        is {
+          "User": "1000:1000",
+          "WorkingDir": "/workspace",
+          "Entrypoint": Null,
+          "Cmd": [
+            "/usr/local/bin/moondesk",
+            "serve",
+            "/workspace",
+            "--ui",
+            "/opt/moondesk/ui",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "4188",
+          ],
+          ..
+        } else {
+        fail("bad runtime settings")
+      }
+      for name in ["moondesk", "moonclaw", "moongate", "extra"] {
+        let p = layer + "/usr/local/bin/" + name
+        guard @fs.read_file(p).text() == @fs.read_file(bin + "/" + name).text() &&
+          @shell.Cmd("test", ["-x", p]).status() == 0 else {
+          fail("bad binary")
+        }
+      }
+      guard @fs.read_file(layer + root + "/library").text() == "library bytes" else {
+        fail("library not included")
+      }
+    }
+    println("Verified " + mode + " archive, config and layer digests")
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "mooncode_task_controls_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-task-controls-runtime.js",
+  "imports": [
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup",
+        "statusIconName": "statusIconName",
+        "setIconButton": "setIconButton"
+      }
+    }
+  ],
+  "exports": [
+    "installMoonCodeTaskControls"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

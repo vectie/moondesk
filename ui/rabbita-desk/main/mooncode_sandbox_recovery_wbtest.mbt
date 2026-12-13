@@ -130,12 +130,48 @@ test "return receipt recovery failures retain selection without claiming a desti
 }
 
 ///|
-extern "js" fn return_http_install() =
-  #| () => {
-  #|   const state = { previous: globalThis.fetch, requests: [] };
-  #|   globalThis.__returnReceiptHttp = state;
-  #|   globalThis.fetch = (url, options = {}) => new Promise((resolve, reject) => state.requests.push({ url, options, resolve, reject }));
-  #| }
+fn return_http_install() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_state : @bridge.V = @bridge.object([
+          ("previous", @bridge.get(@bridge.global("globalThis"), "fetch")),
+          ("requests", @bridge.list([])),
+        ])
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__returnReceiptHttp",
+          v_state,
+        )
+        |> ignore
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "fetch",
+          @bridge.value((v_url : @bridge.V, arg_1 : @bridge.V) => {
+            let v_options : @bridge.V = @bridge.defaulted(arg_1, () => {
+              @bridge.object([])
+            })
+            @bridge.construct(@bridge.global("Promise"), [
+              @bridge.value((v_resolve : @bridge.V, v_reject : @bridge.V) => {
+                @bridge.call(@bridge.get(v_state, "requests"), "push", [
+                  @bridge.object([
+                    ("url", v_url),
+                    ("options", v_options),
+                    ("resolve", v_resolve),
+                    ("reject", v_reject),
+                  ]),
+                ])
+              }),
+            ])
+          }),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "newer receipt selection remains usable while an older response arrives late" {
@@ -201,22 +237,102 @@ test "newer receipt selection remains usable while an older response arrives lat
 }
 
 ///|
-extern "js" fn return_http_restore() =
-  #| () => { globalThis.fetch = globalThis.__returnReceiptHttp.previous; delete globalThis.__returnReceiptHttp; }
+fn return_http_restore() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "fetch",
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "__returnReceiptHttp"),
+            "previous",
+          ),
+        )
+        |> ignore
+        @bridge.remove(@bridge.global("globalThis"), "__returnReceiptHttp")
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
-extern "js" fn return_http_requests() -> String =
-  #| () => JSON.stringify(globalThis.__returnReceiptHttp.requests.map(r => ({ url: r.url, method: r.options.method, body: JSON.parse(r.options.body) })))
+fn return_http_requests() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      @bridge.call(@bridge.global("JSON"), "stringify", [
+        @bridge.call(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "__returnReceiptHttp"),
+            "requests",
+          ),
+          "map",
+          [
+            @bridge.value((v_r : @bridge.V) => {
+              @bridge.object([
+                ("url", @bridge.get(v_r, "url")),
+                ("method", @bridge.get(@bridge.get(v_r, "options"), "method")),
+                (
+                  "body",
+                  @bridge.call(@bridge.global("JSON"), "parse", [
+                    @bridge.get(@bridge.get(v_r, "options"), "body"),
+                  ]),
+                ),
+              ])
+            }),
+          ],
+        ),
+      ])
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn return_http_resolve(
+fn return_http_resolve(
   index : Int32,
   payload : String,
-) -> @js.Promise[@js.Value] =
-  #| (index, payload) => {
-  #|   globalThis.__returnReceiptHttp.requests[index].resolve({ ok: true, status: 200, text: () => Promise.resolve(payload) });
-  #|   return new Promise(resolve => setTimeout(resolve, 0));
-  #| }
+) -> @js.Promise[@js.Value] {
+  @bridge.invoke(
+    @bridge.value((v_index : @bridge.V, v_payload : @bridge.V) => {
+      @bridge.call(
+        @bridge.get(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "__returnReceiptHttp"),
+            "requests",
+          ),
+          @bridge.text(v_index),
+        ),
+        "resolve",
+        [
+          @bridge.object([
+            ("ok", @bridge.value(true)),
+            ("status", @bridge.value(200)),
+            (
+              "text",
+              @bridge.value(() => {
+                @bridge.call(@bridge.global("Promise"), "resolve", [v_payload])
+              }),
+            ),
+          ]),
+        ],
+      )
+      |> ignore
+      return @bridge.construct(@bridge.global("Promise"), [
+        @bridge.value((v_resolve : @bridge.V) => {
+          @bridge.invoke(@bridge.global("setTimeout"), [
+            v_resolve,
+            @bridge.value(0),
+          ])
+        }),
+      ])
+    }),
+    [@bridge.value(index), @bridge.value(payload)],
+  ).cast()
+}
 
 ///|
 async test "actual recovery effect uses only the receipt endpoint and rejects mismatched readback" {

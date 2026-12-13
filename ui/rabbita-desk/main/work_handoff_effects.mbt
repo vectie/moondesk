@@ -69,26 +69,144 @@ fn work_handoff_read_url(
 
 ///|
 #cfg(target="js")
-extern "js" fn handoff_sync_workspace(target : String, workspace : String) =
-  #| (target, workspace) => {
-  #|   if (!globalThis.location || !globalThis.history) return;
-  #|   const url = new URL(globalThis.location.href), expected = new URLSearchParams(target);
-  #|   if (!['work_task','work_run','session','command','book_root','return_to'].every(key => (url.searchParams.get(key)||'') === (expected.get(key)||''))) return;
-  #|   url.searchParams.set('workspace', workspace); url.searchParams.set('activity', 'code');
-  #|   globalThis.history.replaceState(null, '', url.href);
-  #| }
+fn handoff_sync_workspace(target : String, workspace : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_target : @bridge.V, v_workspace : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.get(@bridge.global("globalThis"), "location"),
+                ),
+              ),
+              () => {
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.get(@bridge.global("globalThis"), "history"),
+                  ),
+                )
+              },
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_url : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "location"),
+            "href",
+          ),
+        ])
+        let v_expected : @bridge.V = @bridge.construct(
+          @bridge.global("URLSearchParams"),
+          [v_target],
+        )
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.truth(
+                @bridge.call(
+                  @bridge.list([
+                    @bridge.value("work_task"),
+                    @bridge.value("work_run"),
+                    @bridge.value("session"),
+                    @bridge.value("command"),
+                    @bridge.value("book_root"),
+                    @bridge.value("return_to"),
+                  ]),
+                  "every",
+                  [
+                    @bridge.value((v_key : @bridge.V) => {
+                      @bridge.value(
+                        @bridge.equal(
+                          @bridge.alternative(
+                            @bridge.call(
+                              @bridge.get(v_url, "searchParams"),
+                              "get",
+                              [v_key],
+                            ),
+                            () => @bridge.value(""),
+                          ),
+                          @bridge.alternative(
+                            @bridge.call(v_expected, "get", [v_key]),
+                            () => @bridge.value(""),
+                          ),
+                        ),
+                      )
+                    }),
+                  ],
+                ),
+              ),
+            ),
+          ) {
+          return @bridge.missing
+        }
+        @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+          @bridge.value("workspace"),
+          v_workspace,
+        ])
+        |> ignore
+        @bridge.call(@bridge.get(v_url, "searchParams"), "set", [
+          @bridge.value("activity"),
+          @bridge.value("code"),
+        ])
+        |> ignore
+        @bridge.call(
+          @bridge.get(@bridge.global("globalThis"), "history"),
+          "replaceState",
+          [@bridge.null_value, @bridge.value(""), @bridge.get(v_url, "href")],
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(target), @bridge.value(workspace)],
+    ),
+  )
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn handoff_target_query(
+fn handoff_target_query(
   task : String,
   run : String,
   session : String,
   command : String,
   root : String,
   return_to : String,
-) -> String =
-  #| (task, run, session, command, root, returnTo) => new URLSearchParams({work_task:task, work_run:run, session, command, book_root:root, return_to:returnTo}).toString()
+) -> String {
+  @bridge.invoke(
+    @bridge.value((
+      v_task : @bridge.V,
+      v_run : @bridge.V,
+      v_session : @bridge.V,
+      v_command : @bridge.V,
+      v_root : @bridge.V,
+      v_return_to : @bridge.V,
+    ) => {
+      @bridge.call(
+        @bridge.construct(@bridge.global("URLSearchParams"), [
+          @bridge.object([
+            ("work_task", v_task),
+            ("work_run", v_run),
+            ("session", v_session),
+            ("command", v_command),
+            ("book_root", v_root),
+            ("return_to", v_return_to),
+          ]),
+        ]),
+        "toString",
+        [],
+      )
+    }),
+    [
+      @bridge.value(task),
+      @bridge.value(run),
+      @bridge.value(session),
+      @bridge.value(command),
+      @bridge.value(root),
+      @bridge.value(return_to),
+    ],
+  ).cast()
+}
 
 ///|
 fn handoff_canonicalize_cmd(
@@ -123,24 +241,133 @@ fn handoff_departure_cmd(next : Model) -> @rabbita.Cmd {
 
 ///|
 #cfg(target="js")
-extern "js" fn handoff_clear_navigation() =
-  #| () => {
-  #|   const guard=globalThis.__moondeskHumanRevisionUnload;if(guard&&globalThis.removeEventListener){globalThis.removeEventListener('beforeunload',guard);delete globalThis.__moondeskHumanRevisionUnload;}
-  #|   if (!globalThis.location || !globalThis.history) return;
-  #|   const url = new URL(globalThis.location.href);
-  #|   for (const key of ['work_task','work_run','work_mode','work_accepted','work_title','command','book_root','return_to','work_output_command','work_output_path','work_output_evidence']) url.searchParams.delete(key);
-  #|   globalThis.history.replaceState(null, '', url.href);
-  #| }
+fn handoff_clear_navigation() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_guard : @bridge.V = @bridge.get(
+          @bridge.global("globalThis"),
+          "__moondeskHumanRevisionUnload",
+        )
+        if @bridge.truth(
+            @bridge.and_then(v_guard, () => {
+              @bridge.get(@bridge.global("globalThis"), "removeEventListener")
+            }),
+          ) {
+          @bridge.call(@bridge.global("globalThis"), "removeEventListener", [
+            @bridge.value("beforeunload"),
+            v_guard,
+          ])
+          |> ignore
+          @bridge.remove(
+            @bridge.global("globalThis"),
+            "__moondeskHumanRevisionUnload",
+          )
+          |> ignore
+        }
+        if @bridge.truth(
+            @bridge.alternative(
+              @bridge.value(
+                !@bridge.truth(
+                  @bridge.get(@bridge.global("globalThis"), "location"),
+                ),
+              ),
+              () => {
+                @bridge.value(
+                  !@bridge.truth(
+                    @bridge.get(@bridge.global("globalThis"), "history"),
+                  ),
+                )
+              },
+            ),
+          ) {
+          return @bridge.missing
+        }
+        let v_url : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "location"),
+            "href",
+          ),
+        ])
+        for
+          item_318 in @bridge.entries(
+            @bridge.list([
+              @bridge.value("work_task"),
+              @bridge.value("work_run"),
+              @bridge.value("work_mode"),
+              @bridge.value("work_accepted"),
+              @bridge.value("work_title"),
+              @bridge.value("command"),
+              @bridge.value("book_root"),
+              @bridge.value("return_to"),
+              @bridge.value("work_output_command"),
+              @bridge.value("work_output_path"),
+              @bridge.value("work_output_evidence"),
+            ]),
+          ) {
+          let v_key : @bridge.V = item_318
+          @bridge.call(@bridge.get(v_url, "searchParams"), "delete", [v_key])
+          |> ignore
+        }
+        @bridge.call(
+          @bridge.get(@bridge.global("globalThis"), "history"),
+          "replaceState",
+          [@bridge.null_value, @bridge.value(""), @bridge.get(v_url, "href")],
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn work_output_read_url_raw(
+fn work_output_read_url_raw(
   value : String,
   command : String,
   path : String,
   evidence : String,
-) -> String =
-  #| (value, command, path, evidence) => { const url = new URL(value, 'https://desk.invalid'); for (const [key, value] of [['output_command',command],['output_path',path],['output_evidence',evidence]]) url.searchParams.set(key, value); return url.pathname + url.search; }
+) -> String {
+  @bridge.invoke(
+    @bridge.value((
+      v_value : @bridge.V,
+      v_command : @bridge.V,
+      v_path : @bridge.V,
+      v_evidence : @bridge.V,
+    ) => {
+      let v_url : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+        v_value,
+        @bridge.value("https://desk.invalid"),
+      ])
+      for
+        item_90 in @bridge.entries(
+          @bridge.list([
+            @bridge.list([@bridge.value("output_command"), v_command]),
+            @bridge.list([@bridge.value("output_path"), v_path]),
+            @bridge.list([@bridge.value("output_evidence"), v_evidence]),
+          ]),
+        ) {
+        let group_101 : @bridge.V = item_90
+        let v_key : @bridge.V = @bridge.get(group_101, "0")
+        let v_value : @bridge.V = @bridge.get(group_101, "1")
+        @bridge.call(@bridge.get(v_url, "searchParams"), "set", [v_key, v_value])
+        |> ignore
+      }
+      return @bridge.add(
+        @bridge.get(v_url, "pathname"),
+        @bridge.get(v_url, "search"),
+      )
+    }),
+    [
+      @bridge.value(value),
+      @bridge.value(command),
+      @bridge.value(path),
+      @bridge.value(evidence),
+    ],
+  ).cast()
+}
 
 ///|
 fn work_output_read_url(value : String, output : Json) -> String {
@@ -158,12 +385,62 @@ fn work_output_read_url(value : String, output : Json) -> String {
 
 ///|
 #cfg(target="js")
-extern "js" fn work_output_location_matches_raw(
+fn work_output_location_matches_raw(
   command : String,
   path : String,
   evidence : String,
-) -> Bool =
-  #| (command, path, evidence) => { if (!globalThis.location) return true; const p = new URLSearchParams(globalThis.location.search); return [['work_output_command',command],['work_output_path',path],['work_output_evidence',evidence]].every(([key, value]) => (p.get(key)||'') === value); }
+) -> Bool {
+  @bridge.invoke(
+    @bridge.value((
+      v_command : @bridge.V,
+      v_path : @bridge.V,
+      v_evidence : @bridge.V,
+    ) => {
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.get(@bridge.global("globalThis"), "location"),
+            ),
+          ),
+        ) {
+        return @bridge.value(true)
+      }
+      let v_p : @bridge.V = @bridge.construct(
+        @bridge.global("URLSearchParams"),
+        [
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "location"),
+            "search",
+          ),
+        ],
+      )
+      return @bridge.call(
+        @bridge.list([
+          @bridge.list([@bridge.value("work_output_command"), v_command]),
+          @bridge.list([@bridge.value("work_output_path"), v_path]),
+          @bridge.list([@bridge.value("work_output_evidence"), v_evidence]),
+        ]),
+        "every",
+        [
+          @bridge.value((arg_0 : @bridge.V) => {
+            let group_237 : @bridge.V = arg_0
+            let v_key : @bridge.V = @bridge.get(group_237, "0")
+            let v_value : @bridge.V = @bridge.get(group_237, "1")
+            @bridge.value(
+              @bridge.equal(
+                @bridge.alternative(@bridge.call(v_p, "get", [v_key]), () => {
+                  @bridge.value("")
+                }),
+                v_value,
+              ),
+            )
+          }),
+        ],
+      )
+    }),
+    [@bridge.value(command), @bridge.value(path), @bridge.value(evidence)],
+  ).cast()
+}
 
 ///|
 fn work_output_location_matches(output : Json) -> Bool {

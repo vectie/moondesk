@@ -1,0 +1,43 @@
+{
+  "name": "wiki_docx_runtime_test_mjs",
+  "path": "ui/rabbita-desk/wiki-docx-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./wiki-docx-runtime.js",
+      "items": {
+        "docxParagraphText": "docxParagraphText",
+        "installWikiDocxRuntime": "installWikiDocxRuntime",
+        "matchDocxParagraphs": "matchDocxParagraphs",
+        "docxHeadingTitles": "docxHeadingTitles",
+        "docxProseText": "docxProseText",
+        "docxRenderNode": "docxRenderNode",
+        "docxDisplayXML": "docxDisplayXML"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -288,12 +288,49 @@ fn portable_book_library_transition(message : Msg, model : Model) -> Model {
 
 ///|
 #cfg(target="js")
-extern "js" fn portable_book_new_id() -> String =
-  #| () => {
-  #|   if (!globalThis.crypto?.getRandomValues) return '';
-  #|   const bytes = new Uint8Array(16); globalThis.crypto.getRandomValues(bytes);
-  #|   return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-  #| }
+fn portable_book_new_id() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.get(
+                @bridge.get(@bridge.global("globalThis"), "crypto"),
+                "getRandomValues",
+              ),
+            ),
+          ),
+        ) {
+        return @bridge.value("")
+      }
+      let v_bytes : @bridge.V = @bridge.construct(
+        @bridge.global("Uint8Array"),
+        [@bridge.value(16)],
+      )
+      @bridge.call(
+        @bridge.get(@bridge.global("globalThis"), "crypto"),
+        "getRandomValues",
+        [v_bytes],
+      )
+      |> ignore
+      return @bridge.call(
+        @bridge.call(@bridge.global("Array"), "from", [
+          v_bytes,
+          @bridge.value((v_b : @bridge.V) => {
+            @bridge.call(
+              @bridge.call(v_b, "toString", [@bridge.value(16)]),
+              "padStart",
+              [@bridge.value(2), @bridge.value("0")],
+            )
+          }),
+        ]),
+        "join",
+        [@bridge.value("")],
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 /// Randomness is created only for an explicit click, never during rendering.

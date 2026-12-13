@@ -1,0 +1,62 @@
+{
+  "name": "code_workbench_runtime_test_mjs",
+  "path": "ui/rabbita-desk/code-workbench-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "./test-realms.mjs",
+      "items": {
+        "instantiate": "instantiate"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./workspace-frame.js",
+      "items": {
+        "requestWorkspaceFrame": "requestWorkspaceFrame"
+      }
+    },
+    {
+      "source": "./code-workbench-runtime.js",
+      "items": {
+        "fileEntryLayout": "fileEntryLayout",
+        "contextKey": "contextKey",
+        "normalizeCodeContext": "normalizeCodeContext",
+        "composeCodeContext": "composeCodeContext",
+        "addContextToList": "addContextToList",
+        "navigateTabList": "navigateTabList",
+        "initialWorkbenchLayout": "initialWorkbenchLayout",
+        "resizePrompt": "resizePrompt"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

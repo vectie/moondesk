@@ -1,0 +1,36 @@
+{
+  "name": "mooncode_runtime_control_smoke_mjs",
+  "path": "scripts/mooncode_runtime_control_smoke.mjs",
+  "imports": [
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "./mooncode_live_runtime_smoke_lib.mjs",
+      "items": {
+        "acceptedCommandId": "acceptedCommandId",
+        "assert": "assert",
+        "cleanupProcesses": "cleanupProcesses",
+        "requestJson": "requestJson",
+        "startMoondesk": "startMoondesk",
+        "suiteRoot": "suiteRoot"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": false
+}

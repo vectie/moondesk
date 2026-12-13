@@ -1,0 +1,20 @@
+{
+  "name": "mooncode_compare_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-compare-runtime.js",
+  "imports": [],
+  "exports": [
+    "startComparisonBranches",
+    "comparisonNeedsRefresh",
+    "openMoonCodeCompareFrom",
+    "installMoonCodeCompare"
+  ],
+  "deferred": [
+    "./mooncode-compare-evidence-runtime.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}

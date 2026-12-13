@@ -49,6 +49,39 @@ import {
 supported_targets = "native"
 
 options(
+  "pre-build": [
+    {
+      "input": "../../ui/desk-web/pages/desk-preview.js",
+      "output": "desk_preview.generated.mbt",
+      "command": "moon tool embed --text --name desk_preview_source --input $input --output $output",
+    },
+    {
+      "input": "../../ui/desk-web/pages/desk-living.js",
+      "output": "desk_living.generated.mbt",
+      "command": "moon tool embed --text --name desk_living_source --input $input --output $output",
+    },
+    {
+      "input": "../../ui/desk-web/pages/desk-login.js",
+      "output": "desk_login.generated.mbt",
+      "command": "moon tool embed --text --name desk_login_source --input $input --output $output",
+    },
+    {
+      "input": [
+        "../../ui/portable-runtime/embed.mbtx",
+        "../../ui/portable-runtime/moon.mod",
+        "../../ui/portable-runtime/browser/moon.pkg",
+        "../../ui/portable-runtime/browser/main.mbt",
+        "../../ui/portable-runtime/browser/routes.mbt",
+      ],
+      "output": "portable_runtime.generated.mbt",
+      "command": "moon run $input -- $output",
+    },
+    {
+      "input": "serve.mbtx",
+      "output": "portable_host.generated.mbt",
+      "command": "moon tool embed --text --name portable_host_source --input $input --output $output",
+    },
+  ],
   "native-stub": [ "retained_read.c" ],
   targets: {
     "api_router.mbt": [ "native" ],

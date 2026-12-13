@@ -1,0 +1,147 @@
+{
+  "name": "test_realms_mjs",
+  "path": "ui/rabbita-desk/test-realms.mjs",
+  "imports": [
+    {
+      "source": "./generated/ui_locale_js.js",
+      "items": {
+        "ui-locale": "initialize"
+      }
+    },
+    {
+      "source": "./generated/mooncode_setup_runtime_js.js",
+      "items": {
+        "mooncode-setup-runtime": "initialize"
+      }
+    },
+    {
+      "source": "./generated/book_calendar_runtime_js.js",
+      "items": {
+        "book-calendar-runtime": "initialize"
+      }
+    },
+    {
+      "source": "./generated/task_schedule_runtime_js.js",
+      "items": {
+        "task-schedule-runtime": "initialize"
+      }
+    },
+    {
+      "source": "./generated/workspace_room_runtime_js.js",
+      "items": {
+        "workspace-room-runtime": "initialize"
+      }
+    },
+    {
+      "source": "./generated/mooncode_media_tools_runtime_js.js",
+      "items": {
+        "mooncode-media-tools-runtime": "initialize"
+      }
+    },
+    {
+      "source": "./generated/mooncode_terminal_runtime_js.js",
+      "items": {
+        "mooncode-terminal-runtime": "initialize"
+      }
+    },
+    {
+      "source": "./generated/mooncode_developer_tools_runtime_js.js",
+      "items": {
+        "mooncode-developer-tools-runtime": "initialize"
+      }
+    },
+    {
+      "source": "./generated/code_workbench_runtime_js.js",
+      "items": {
+        "code-workbench-runtime": "initialize"
+      }
+    },
+    {
+      "source": "./generated/interface_locale_js.js",
+      "items": {
+        "interface-locale": "initialize"
+      }
+    },
+    {
+      "source": "./generated/mooncode_compare_runtime_js.js",
+      "items": {
+        "mooncode-compare-runtime": "initialize"
+      }
+    },
+    {
+      "source": "./generated/quiet_controls_runtime_js.js",
+      "items": {
+        "quiet-controls-runtime": "initialize"
+      }
+    },
+    {
+      "source": "./generated/workspace_features_runtime_js.js",
+      "items": {
+        "workspace-features-runtime": "initialize"
+      }
+    },
+    {
+      "source": "./work-journey-runtime.js",
+      "items": {
+        "work-journey-runtime": "*"
+      }
+    },
+    {
+      "source": "./work-results.js",
+      "items": {
+        "work-results": "*"
+      }
+    },
+    {
+      "source": "./current-work.js",
+      "items": {
+        "current-work": "*"
+      }
+    },
+    {
+      "source": "./wiki-research-runtime.js",
+      "items": {
+        "wiki-research-runtime": "*"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "ui-icons": "*"
+      }
+    },
+    {
+      "source": "./mooncode-calendar-runtime.js",
+      "items": {
+        "mooncode-calendar-runtime": "*"
+      }
+    },
+    {
+      "source": "./mooncode-knowledge-runtime.js",
+      "items": {
+        "mooncode-knowledge-runtime": "*"
+      }
+    },
+    {
+      "source": "./mooncode-realtime-client.js",
+      "items": {
+        "mooncode-realtime-client": "*"
+      }
+    },
+    {
+      "source": "./workspace-frame.js",
+      "items": {
+        "workspace-frame": "*"
+      }
+    }
+  ],
+  "exports": [
+    "instantiate"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "meta": false,
+  "tla": false
+}

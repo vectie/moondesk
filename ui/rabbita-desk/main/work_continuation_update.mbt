@@ -467,5 +467,57 @@ fn update_work_continuation(
 
 ///|
 #cfg(target="js")
-extern "js" fn work_continuation_location_matches(target : String) -> Bool =
-  #| target => { if (!globalThis.location) return true; const url = new URL(globalThis.location.href), expected = new URLSearchParams(target); return ['work_task','work_run','session','command','book_root','return_to'].every(key => (url.searchParams.get(key)||'') === (expected.get(key)||'')); }
+fn work_continuation_location_matches(target : String) -> Bool {
+  @bridge.invoke(
+    @bridge.value((v_target : @bridge.V) => {
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.get(@bridge.global("globalThis"), "location"),
+            ),
+          ),
+        ) {
+        return @bridge.value(true)
+      }
+      let v_url : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+        @bridge.get(
+          @bridge.get(@bridge.global("globalThis"), "location"),
+          "href",
+        ),
+      ])
+      let v_expected : @bridge.V = @bridge.construct(
+        @bridge.global("URLSearchParams"),
+        [v_target],
+      )
+      return @bridge.call(
+        @bridge.list([
+          @bridge.value("work_task"),
+          @bridge.value("work_run"),
+          @bridge.value("session"),
+          @bridge.value("command"),
+          @bridge.value("book_root"),
+          @bridge.value("return_to"),
+        ]),
+        "every",
+        [
+          @bridge.value((v_key : @bridge.V) => {
+            @bridge.value(
+              @bridge.equal(
+                @bridge.alternative(
+                  @bridge.call(@bridge.get(v_url, "searchParams"), "get", [
+                    v_key,
+                  ]),
+                  () => @bridge.value(""),
+                ),
+                @bridge.alternative(@bridge.call(v_expected, "get", [v_key]), () => {
+                  @bridge.value("")
+                }),
+              ),
+            )
+          }),
+        ],
+      )
+    }),
+    [@bridge.value(target)],
+  ).cast()
+}

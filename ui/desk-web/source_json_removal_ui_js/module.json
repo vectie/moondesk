@@ -1,0 +1,25 @@
+{
+  "name": "source_json_removal_ui_js",
+  "path": "ui/rabbita-desk/source-json-removal-ui.js",
+  "imports": [
+    {
+      "source": "./source-json-removal.js",
+      "items": {
+        "prepareJsonRemoval": "prepareJsonRemoval",
+        "applyJsonRemoval": "applyJsonRemoval"
+      }
+    }
+  ],
+  "exports": [
+    "createJsonRemovalPanel",
+    "resetJsonRemoval",
+    "syncJsonRemoval",
+    "actJsonRemoval"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

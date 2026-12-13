@@ -1,89 +1,814 @@
-import { prepareJsonInsertion, applyJsonInsertion } from './source-json-insertion.js'
-
-const edits = new WeakMap()
-const field = (panel, name) => panel.querySelector(`[data-json-insert-${name}]`)
-const button = (panel, name) => panel.querySelector(`[data-action="source-json-insert-${name}"]`)
-
-export function createJsonInsertionPanel(panel, makeButton) {
-  const section = document.createElement('div'); section.setAttribute('data-json-insert-section', ''); section.hidden = true
-  const help = document.createElement('p')
-  help.textContent = 'Insert one member or item into the displayed container. Position is zero-based; the child count appends. Object keys are plain text, including empty keys; existing decoded keys are rejected. Preview, then apply to the unsaved draft and use Undo/Redo or Save.'
-  section.append(help)
-  for (const [name, tag, label] of [['key', 'input', 'New object key (plain text)'], ['position', 'input', 'Insertion position (zero-based)'], ['value', 'textarea', 'Inserted JSON value']]) {
-    const item = document.createElement(tag); item.setAttribute(`data-json-insert-${name}`, ''); item.setAttribute('aria-label', label)
-    item.placeholder = label; item.spellcheck = false; section.append(item)
-  }
-  section.append(makeButton('insert-review', 'Preview insertion'), makeButton('insert-apply', 'Apply insertion to draft'), makeButton('insert-cancel', 'Cancel insertion'))
-  for (const name of ['status', 'before', 'after']) {
-    const item = document.createElement(name === 'status' ? 'p' : 'pre'); item.setAttribute(`data-json-insert-${name}`, '')
-    if (name === 'status') item.setAttribute('role', 'status')
-    else { item.setAttribute('aria-label', `${name} insertion`); item.style.maxHeight = '12rem'; item.style.overflow = 'auto'; item.style.whiteSpace = 'pre-wrap' }
-    section.append(item)
-  }
-  panel.append(section)
+// Generated from ui/desk-web/source_json_insertion_ui_js/module.mbt by scripts/build-web.mbtx
+import * as deskImport0 from "./source-json-insertion.js"
+function $compare_int(a, b) {
+  return (a >= b) - (a <= b);
 }
-
-export function resetJsonInsertion(panel) {
-  edits.delete(panel); field(panel, 'section').hidden = true
-  for (const name of ['key', 'position', 'value']) field(panel, name).value = ''
+function _M0TPC16string10StringView(param0, param1, param2) {
+  this.str = param0;
+  this.start = param1;
+  this.end = param2;
 }
-
-function clear(panel, edit, message) {
-  edit.plan = null; button(panel, 'apply').disabled = true
-  field(panel, 'status').textContent = message
-  field(panel, 'before').textContent = ''; field(panel, 'after').textContent = ''
+function _M0TPB5ArrayGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
 }
-
-export function syncJsonInsertion(parts, panel, state) {
-  let edit = edits.get(panel)
-  if (edit && (edit.identity !== state.identity || edit.pointer !== state.pointer)) { resetJsonInsertion(panel); edit = null }
-  if (edit && (edit.text !== state.text || edit.disabled !== parts.editor.disabled)) {
-    clear(panel, edit, 'Draft or editor availability changed. Preview the insertion again.')
-    edit.text = state.text; edit.disabled = parts.editor.disabled
-  }
-  const unavailable = parts.editor.disabled || !['object', 'array'].includes(state.node?.type)
-  field(panel, 'section').hidden = !edit
-  for (const name of ['key', 'position', 'value']) field(panel, name).disabled = unavailable || (name === 'key' && state.node?.type !== 'object')
-  button(panel, 'review').disabled = unavailable
-  button(panel, 'apply').disabled = unavailable || !edit?.plan
+function _M0TPC13ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0) {
+  this.val = param0;
 }
-
-export function changeJsonInsertion(parts) {
-  if (!parts) return
-  const panel = parts.surface.querySelector('[data-json-explorer]'), edit = edits.get(panel)
-  if (edit) clear(panel, edit, 'Insertion changed. Preview it before applying.')
+var _M0FP319moonbit_2dcommunity7rabbita2js15get__globalThis = () => globalThis;
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi = (obj, key) => obj[key];
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value8set__ffi = (obj, key, value) => { obj[key] = value };
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value16apply__self__ffi = (self, args) => self(...args);
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value10apply__ffi = (self, key, args) => self[key](...args);
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value14new__self__ffi = (self, args) => new self(...args);
+var _M0MP319moonbit_2dcommunity7rabbita2js6Object3new = () => new Object();
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value4null = () => null;
+var _M0MP319moonbit_2dcommunity7rabbita2js7Error__9wrap__ffi = (op, on_ok, on_error) => { try { on_ok(op()); } catch (e) { on_error(e); } };
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value9undefined = () => undefined;
+function _M0TPB8MutLocalGRPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__EE(param0) {
+  this.val = param0;
 }
-
-export function actJsonInsertion(parts, panel, state, kind) {
-  let edit = edits.get(panel)
-  if (kind === 'open' && ['object', 'array'].includes(state.node?.type)) {
-    edit = { identity: state.identity, pointer: state.pointer, text: state.text, disabled: parts.editor.disabled, plan: null }
-    edits.set(panel, edit)
-    field(panel, 'key').value = ''; field(panel, 'position').value = String(state.node.children.length); field(panel, 'value').value = ''
-    clear(panel, edit, `Insert into ${state.pointer || '(root)'} (${state.node.type}); positions 0–${state.node.children.length}.`)
-    syncJsonInsertion(parts, panel, state); field(panel, state.node.type === 'object' ? 'key' : 'value').focus(); return
-  }
-  if (!edit || edit.identity !== state.identity || edit.pointer !== state.pointer) return
-  if (kind === 'cancel') { resetJsonInsertion(panel); return }
-  try {
-    const args = [parts.editor.value, state.pointer, field(panel, 'key').value, field(panel, 'position').value, field(panel, 'value').value]
-    if (kind === 'review') {
-      edit.plan = prepareJsonInsertion(...args)
-      field(panel, 'before').textContent = `Before:\n${edit.plan.before.slice(0, 4000)}`
-      field(panel, 'after').textContent = `After:\n${edit.plan.after.slice(0, 4000)}`
-      field(panel, 'status').textContent = `Preview for ${state.pointer || '(root)'}, position ${args[3]}. Existing bytes remain unchanged.` +
-        (edit.plan.after.length > 4000 ? ' Preview shortened at 4,000 units; apply uses the complete value.' : '')
-      button(panel, 'apply').disabled = false
-    } else if (kind === 'apply') {
-      const plan = edit.plan, output = applyJsonInsertion(plan, ...args)
-      const selection = [parts.editor.selectionStart, parts.editor.selectionEnd, parts.editor.selectionDirection]
-      try {
-        parts.editor.setRangeText(plan.insertion, plan.start, plan.start, 'select')
-        if (parts.editor.value !== output) throw new Error('Editor did not retain the prepared insertion.')
-      } catch (error) { parts.editor.value = plan.text; parts.editor.setSelectionRange(...selection); throw error }
-      resetJsonInsertion(panel)
-      parts.editor.dispatchEvent(new Event('input', { bubbles: true })); parts.editor.focus()
-      panel.querySelector('[data-json-status]').textContent = `Inserted at ${state.pointer || '(root)'}, position ${plan.position} in the unsaved draft. Use Undo or Save when ready.`
+function _M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err.prototype.$tag = 0;
+function _M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok.prototype.$tag = 1;
+function _M0DTPC15error5Error54moonbit_2dcommunity_2frabbita_2fjs_2eError___2eError__(param0) {
+  this._0 = param0;
+}
+_M0DTPC15error5Error54moonbit_2dcommunity_2frabbita_2fjs_2eError___2eError__.prototype.$tag = 0;
+function _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err.prototype.$tag = 0;
+function _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok.prototype.$tag = 1;
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value8is__bool = (value) => Object.is(typeof value, 'boolean');
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value8is__null = (n) => Object.is(n, null);
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value13is__undefined = (n) => Object.is(n, undefined);
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number = (n) => Object.is(typeof n, "number");
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string = (n) => Object.is(typeof n, "string");
+function _M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE3Err.prototype.$tag = 0;
+function _M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE2Ok.prototype.$tag = 1;
+function _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0) {
+  this.val = param0;
+}
+function _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None() {}
+_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None.prototype.$tag = 0;
+var _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__ = new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None();
+function _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(param0) {
+  this._0 = param0;
+}
+_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some.prototype.$tag = 1;
+var _M0FP319moonbit_2dcommunity7rabbita2js10globalThis = _M0FP319moonbit_2dcommunity7rabbita2js15get__globalThis();
+var _M0FP36vectie14moondesk_2dweb6bridge7missing = _M0FP36vectie14moondesk_2dweb6bridge6global("undefined");
+const _p = _M0MP319moonbit_2dcommunity7rabbita2js8Nullable4nullGRP319moonbit_2dcommunity7rabbita2js5ValueE();
+var _M0FP36vectie14moondesk_2dweb6bridge11null__value = _p;
+function _M0MPC16string10StringView16lexical__compare(self, other) {
+  const self_len = self.end - self.start | 0;
+  const other_len = other.end - other.start | 0;
+  const min_len = self_len < other_len ? self_len : other_len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < min_len) {
+      const x = self.str.charCodeAt(self.start + i | 0);
+      const y = other.str.charCodeAt(other.start + i | 0);
+      if (x !== y) {
+        return x < y ? -1 : 1;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
     }
-  } catch (error) { clear(panel, edit, error.message) }
+  }
+  return $compare_int(self_len, other_len);
 }
+function _M0MPC16string6String16lexical__compare(self, other) {
+  return _M0MPC16string10StringView16lexical__compare(new _M0TPC16string10StringView(self, 0, self.length), new _M0TPC16string10StringView(other, 0, other.length));
+}
+function _M0MPC15array5Array20unsafe__make__uninitGRP319moonbit_2dcommunity7rabbita2js5ValueE(len) {
+  return new _M0TPB5ArrayGRP319moonbit_2dcommunity7rabbita2js5ValueE(new Array(len), len);
+}
+function _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(x) {
+  return new _M0TPC13ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(x);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value4castGORP319moonbit_2dcommunity7rabbita2js5ValueE(self) {
+  return self;
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGiE(self, key) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi(self, key);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi(self, key);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, index) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi(self, index);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value17set__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key, value) {
+  _M0MP319moonbit_2dcommunity7rabbita2js5Value8set__ffi(self, key, value);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(self, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value16apply__self__ffi(self, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuesE(self, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value16apply__self__ffi(self, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuedE(self, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value16apply__self__ffi(self, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuebE(self, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value16apply__self__ffi(self, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value19apply__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value10apply__ffi(self, key, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value19apply__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValuebE(self, key, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value10apply__ffi(self, key, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value3newGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(self, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value14new__self__ffi(self, args);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js7Error__12wrap_2einnerGORP319moonbit_2dcommunity7rabbita2js5ValueE(op, map_ok) {
+  const res = new _M0TPB8MutLocalGRPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__EE(new _M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok(_M0MP319moonbit_2dcommunity7rabbita2js5Value9undefined()));
+  _M0MP319moonbit_2dcommunity7rabbita2js7Error__9wrap__ffi(op, (v) => {
+    res.val = new _M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok(v);
+  }, (e) => {
+    res.val = new _M0DTPB6ResultGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err(new _M0DTPC15error5Error54moonbit_2dcommunity_2frabbita_2fjs_2eError___2eError__(e));
+  });
+  const _bind = res.val;
+  if (_bind.$tag === 1) {
+    const _Ok = _bind;
+    const _v = _Ok._0;
+    return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E2Ok(map_ok(_v));
+  } else {
+    const _Err = _bind;
+    const _e = _Err._0;
+    return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js7Error__E3Err(_e);
+  }
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js7Error__4wrapGORP319moonbit_2dcommunity7rabbita2js5ValueE(op, map_ok$46$opt) {
+  let map_ok;
+  if (map_ok$46$opt === undefined) {
+    map_ok = _M0MP319moonbit_2dcommunity7rabbita2js5Value4castGORP319moonbit_2dcommunity7rabbita2js5ValueE;
+  } else {
+    const _Some = map_ok$46$opt;
+    map_ok = _Some;
+  }
+  return _M0MP319moonbit_2dcommunity7rabbita2js7Error__12wrap_2einnerGORP319moonbit_2dcommunity7rabbita2js5ValueE(op, map_ok);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js6Object3setGsRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key, value) {
+  _M0MP319moonbit_2dcommunity7rabbita2js5Value8set__ffi(self, key, value);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js8Nullable4nullGRP319moonbit_2dcommunity7rabbita2js5ValueE() {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value4null();
+}
+function _M0FP36vectie14moondesk_2dweb6bridge6global(name) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP319moonbit_2dcommunity7rabbita2js10globalThis, name);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge7present(item) {
+  return !_M0MP319moonbit_2dcommunity7rabbita2js5Value13is__undefined(item) && !_M0MP319moonbit_2dcommunity7rabbita2js5Value8is__null(item);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge3get(target, key) {
+  return _M0FP36vectie14moondesk_2dweb6bridge7present(target) ? _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(target, key) : _M0FP36vectie14moondesk_2dweb6bridge7missing;
+}
+function _M0FP36vectie14moondesk_2dweb6bridge3put(target, key, item) {
+  _M0MP319moonbit_2dcommunity7rabbita2js5Value17set__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(target, key, item);
+  return item;
+}
+function _M0FP36vectie14moondesk_2dweb6bridge4call(target, name, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value19apply__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(target, name, args);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge6invoke(target, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(target, args);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge9construct(target, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value3newGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(target, args);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge4text(item) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string(item) ? item : _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuesE(_M0FP36vectie14moondesk_2dweb6bridge6global("String"), [item]);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge6number(item) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number(item) ? item : _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuedE(_M0FP36vectie14moondesk_2dweb6bridge6global("Number"), [item]);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge5truth(item) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value8is__bool(item) ? item : _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuebE(_M0FP36vectie14moondesk_2dweb6bridge6global("Boolean"), [item]);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge5equal(a, b) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number(a) && _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number(b) ? _M0FP36vectie14moondesk_2dweb6bridge6number(a) === _M0FP36vectie14moondesk_2dweb6bridge6number(b) : _M0MP319moonbit_2dcommunity7rabbita2js5Value19apply__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValuebE(_M0FP36vectie14moondesk_2dweb6bridge6global("Object"), "is", [a, b]);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge3add(a, b) {
+  if (_M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string(a) || _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string(b)) {
+    const _p$2 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(a)}${_M0FP36vectie14moondesk_2dweb6bridge4text(b)}`;
+    return _p$2;
+  } else {
+    const _p$2 = _M0FP36vectie14moondesk_2dweb6bridge6number(a) + _M0FP36vectie14moondesk_2dweb6bridge6number(b);
+    return _p$2;
+  }
+}
+function _M0FP36vectie14moondesk_2dweb6bridge11alternative(item, f) {
+  return _M0FP36vectie14moondesk_2dweb6bridge5truth(item) ? item : f();
+}
+function _M0FP36vectie14moondesk_2dweb6bridge9and__then(item, f) {
+  return _M0FP36vectie14moondesk_2dweb6bridge5truth(item) ? f() : item;
+}
+function _M0FP36vectie14moondesk_2dweb6bridge6object(items) {
+  const obj = _M0MP319moonbit_2dcommunity7rabbita2js6Object3new();
+  const _bind = items.len;
+  const _bind$2 = items.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const _foreach_element = _bind$2[_];
+      const _k = _foreach_element._0;
+      const _v = _foreach_element._1;
+      _M0MP319moonbit_2dcommunity7rabbita2js6Object3setGsRP319moonbit_2dcommunity7rabbita2js5ValueE(obj, _k, _v);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return obj;
+}
+function _M0FP36vectie14moondesk_2dweb6bridge4list(items) {
+  return items;
+}
+function _M0FP36vectie14moondesk_2dweb6bridge7entries(item) {
+  const items = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Array"), "from", [item]);
+  const _p$2 = _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGiE(items, "length");
+  if (_p$2 <= 0) {
+    return new _M0TPB5ArrayGRP319moonbit_2dcommunity7rabbita2js5ValueE([], 0);
+  } else {
+    const _p$3 = _M0MPC15array5Array20unsafe__make__uninitGRP319moonbit_2dcommunity7rabbita2js5ValueE(_p$2);
+    let _tmp = 0;
+    while (true) {
+      const _p$4 = _tmp;
+      if (_p$4 < _p$2) {
+        const _p$5 = _M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(items, _p$4);
+        _p$3.buf[_p$4] = _p$5;
+        _tmp = _p$4 + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return _p$3;
+  }
+}
+function _M0FP36vectie14moondesk_2dweb6bridge6spread(items) {
+  return _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge4list(items), "flat", []);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge7attempt(action) {
+  let result;
+  let _try_err;
+  _L: {
+    _L$2: {
+      const _bind = _M0MP319moonbit_2dcommunity7rabbita2js7Error__4wrapGORP319moonbit_2dcommunity7rabbita2js5ValueE(() => {
+        const _p$2 = action();
+        return _p$2;
+      }, undefined);
+      if (_bind.$tag === 1) {
+        const _ok = _bind;
+        result = _ok._0;
+      } else {
+        const _err = _bind;
+        _try_err = _err._0;
+        break _L$2;
+      }
+      break _L;
+    }
+    const _Error_ = _try_err;
+    const _cause = _Error_._0;
+    return new _M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE3Err(_cause);
+  }
+  return new _M0DTPB6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE2Ok(result);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge12throw__error(error) {
+  const signal = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("AbortSignal"), "abort", [error]);
+  return _M0FP36vectie14moondesk_2dweb6bridge4call(signal, "throwIfAborted", []);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge7compare(a, b, op) {
+  if (_M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string(a) && _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string(b)) {
+    const order = _M0MPC16string6String16lexical__compare(_M0FP36vectie14moondesk_2dweb6bridge4text(a), _M0FP36vectie14moondesk_2dweb6bridge4text(b));
+    switch (op) {
+      case "<": {
+        return order < 0;
+      }
+      case ">": {
+        return order > 0;
+      }
+      case "<=": {
+        return order <= 0;
+      }
+      default: {
+        return order >= 0;
+      }
+    }
+  } else {
+    const x = _M0FP36vectie14moondesk_2dweb6bridge6number(a);
+    const y = _M0FP36vectie14moondesk_2dweb6bridge6number(b);
+    switch (op) {
+      case "<": {
+        return x < y;
+      }
+      case ">": {
+        return x > y;
+      }
+      case "<=": {
+        return x <= y;
+      }
+      default: {
+        return x >= y;
+      }
+    }
+  }
+}
+function _M0FP36vectie14moondesk_2dweb31source__json__insertion__ui__js10initialize(bindings) {
+  const v_edits = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+  const v_field = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+  const v_button = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+  const v_create_json_insertion_panel = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+  const v_reset_json_insertion = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+  const v_clear = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+  const v_sync_json_insertion = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+  const v_change_json_insertion = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+  const v_act_json_insertion = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+  const _p$2 = (v_panel, v_make_button) => {
+    const _tmp = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
+    const _p$3 = "div";
+    const v_section = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp, "createElement", [_p$3]);
+    const _p$4 = "data-json-insert-section";
+    const _p$5 = "";
+    _M0FP36vectie14moondesk_2dweb6bridge4call(v_section, "setAttribute", [_p$4, _p$5]);
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_section, "hidden", true);
+    const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
+    const _p$6 = "p";
+    const v_help = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "createElement", [_p$6]);
+    const _p$7 = "Insert one member or item into the displayed container. Position is zero-based; the child count appends. Object keys are plain text, including empty keys; existing decoded keys are rejected. Preview, then apply to the unsaved draft and use Undo/Redo or Save.";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_help, "textContent", _p$7);
+    _M0FP36vectie14moondesk_2dweb6bridge4call(v_section, "append", [v_help]);
+    const _p$8 = "key";
+    const _p$9 = "input";
+    const _p$10 = "New object key (plain text)";
+    const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge4list([_p$8, _p$9, _p$10]);
+    const _p$11 = "position";
+    const _p$12 = "input";
+    const _p$13 = "Insertion position (zero-based)";
+    const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge4list([_p$11, _p$12, _p$13]);
+    const _p$14 = "value";
+    const _p$15 = "textarea";
+    const _p$16 = "Inserted JSON value";
+    const _bind = _M0FP36vectie14moondesk_2dweb6bridge7entries(_M0FP36vectie14moondesk_2dweb6bridge4list([_tmp$3, _tmp$4, _M0FP36vectie14moondesk_2dweb6bridge4list([_p$14, _p$15, _p$16])]));
+    const _bind$2 = _bind.len;
+    const _bind$3 = _bind.buf;
+    let _tmp$5 = 0;
+    while (true) {
+      const _ = _tmp$5;
+      if (_ < _bind$2) {
+        const item_832 = _bind$3[_];
+        const v_name = _M0FP36vectie14moondesk_2dweb6bridge3get(item_832, "0");
+        const v_tag = _M0FP36vectie14moondesk_2dweb6bridge3get(item_832, "1");
+        const v_label = _M0FP36vectie14moondesk_2dweb6bridge3get(item_832, "2");
+        const v_item = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "createElement", [v_tag]);
+        const _p$17 = `data-json-insert-${_M0FP36vectie14moondesk_2dweb6bridge4text(v_name)}`;
+        const _p$18 = "";
+        _M0FP36vectie14moondesk_2dweb6bridge4call(v_item, "setAttribute", [_p$17, _p$18]);
+        const _p$19 = "aria-label";
+        _M0FP36vectie14moondesk_2dweb6bridge4call(v_item, "setAttribute", [_p$19, v_label]);
+        _M0FP36vectie14moondesk_2dweb6bridge3put(v_item, "placeholder", v_label);
+        _M0FP36vectie14moondesk_2dweb6bridge3put(v_item, "spellcheck", false);
+        _M0FP36vectie14moondesk_2dweb6bridge4call(v_section, "append", [v_item]);
+        _tmp$5 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _p$17 = "insert-review";
+    const _p$18 = "Preview insertion";
+    const _tmp$6 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_make_button, [_p$17, _p$18]);
+    const _p$19 = "insert-apply";
+    const _p$20 = "Apply insertion to draft";
+    const _tmp$7 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_make_button, [_p$19, _p$20]);
+    const _p$21 = "insert-cancel";
+    const _p$22 = "Cancel insertion";
+    _M0FP36vectie14moondesk_2dweb6bridge4call(v_section, "append", [_tmp$6, _tmp$7, _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_make_button, [_p$21, _p$22])]);
+    const _p$23 = "status";
+    const _p$24 = "before";
+    const _p$25 = "after";
+    const _bind$4 = _M0FP36vectie14moondesk_2dweb6bridge7entries(_M0FP36vectie14moondesk_2dweb6bridge4list([_p$23, _p$24, _p$25]));
+    const _bind$5 = _bind$4.len;
+    const _bind$6 = _bind$4.buf;
+    let _tmp$8 = 0;
+    while (true) {
+      const _ = _tmp$8;
+      if (_ < _bind$5) {
+        const item_1412 = _bind$6[_];
+        const _tmp$9 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
+        let _tmp$10;
+        const _p$26 = "status";
+        const _p$27 = _M0FP36vectie14moondesk_2dweb6bridge5equal(item_1412, _p$26);
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$27)) {
+          const _p$28 = "p";
+          _tmp$10 = _p$28;
+        } else {
+          const _p$28 = "pre";
+          _tmp$10 = _p$28;
+        }
+        const v_item = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$9, "createElement", [_tmp$10]);
+        const _p$28 = `data-json-insert-${_M0FP36vectie14moondesk_2dweb6bridge4text(item_1412)}`;
+        const _p$29 = "";
+        _M0FP36vectie14moondesk_2dweb6bridge4call(v_item, "setAttribute", [_p$28, _p$29]);
+        const _p$30 = "status";
+        const _p$31 = _M0FP36vectie14moondesk_2dweb6bridge5equal(item_1412, _p$30);
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$31)) {
+          const _p$32 = "role";
+          const _p$33 = "status";
+          _M0FP36vectie14moondesk_2dweb6bridge4call(v_item, "setAttribute", [_p$32, _p$33]);
+        } else {
+          const _p$32 = "aria-label";
+          const _p$33 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(item_1412)} insertion`;
+          _M0FP36vectie14moondesk_2dweb6bridge4call(v_item, "setAttribute", [_p$32, _p$33]);
+          const _tmp$11 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_item, "style");
+          const _p$34 = "12rem";
+          _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$11, "maxHeight", _p$34);
+          const _tmp$12 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_item, "style");
+          const _p$35 = "auto";
+          _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$12, "overflow", _p$35);
+          const _tmp$13 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_item, "style");
+          const _p$36 = "pre-wrap";
+          _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$13, "whiteSpace", _p$36);
+        }
+        _M0FP36vectie14moondesk_2dweb6bridge4call(v_section, "append", [v_item]);
+        _tmp$8 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    _M0FP36vectie14moondesk_2dweb6bridge4call(v_panel, "append", [v_section]);
+    return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+  };
+  v_create_json_insertion_panel.val = _p$2;
+  const _p$3 = (v_panel) => {
+    _M0FP36vectie14moondesk_2dweb6bridge4call(v_edits.val, "delete", [v_panel]);
+    const _tmp = v_field.val;
+    const _p$4 = "section";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp, [v_panel, _p$4]), "hidden", true);
+    const _p$5 = "key";
+    const _p$6 = "position";
+    const _p$7 = "value";
+    const _bind = _M0FP36vectie14moondesk_2dweb6bridge7entries(_M0FP36vectie14moondesk_2dweb6bridge4list([_p$5, _p$6, _p$7]));
+    const _bind$2 = _bind.len;
+    const _bind$3 = _bind.buf;
+    let _tmp$2 = 0;
+    while (true) {
+      const _ = _tmp$2;
+      if (_ < _bind$2) {
+        const item_1978 = _bind$3[_];
+        const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_field.val, [v_panel, item_1978]);
+        const _p$8 = "";
+        _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$3, "value", _p$8);
+        _tmp$2 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+  };
+  v_reset_json_insertion.val = _p$3;
+  const _p$4 = (v_panel, v_edit, v_message) => {
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_edit, "plan", _M0FP36vectie14moondesk_2dweb6bridge11null__value);
+    const _tmp = v_button.val;
+    const _p$5 = "apply";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp, [v_panel, _p$5]), "disabled", true);
+    const _tmp$2 = v_field.val;
+    const _p$6 = "status";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$2, [v_panel, _p$6]), "textContent", v_message);
+    const _tmp$3 = v_field.val;
+    const _p$7 = "before";
+    const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$3, [v_panel, _p$7]);
+    const _p$8 = "";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$4, "textContent", _p$8);
+    const _tmp$5 = v_field.val;
+    const _p$9 = "after";
+    const _tmp$6 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$5, [v_panel, _p$9]);
+    const _p$10 = "";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$6, "textContent", _p$10);
+    return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+  };
+  v_clear.val = _p$4;
+  const _p$5 = (v_parts, v_panel, v_state) => {
+    const v_edit = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge4call(v_edits.val, "get", [v_panel]));
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_edit.val, () => {
+      const _p$6 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(v_edit.val, "identity"), _M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "identity"));
+      return _M0FP36vectie14moondesk_2dweb6bridge11alternative(_p$6, () => {
+        const _p$7 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(v_edit.val, "pointer"), _M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "pointer"));
+        return _p$7;
+      });
+    }))) {
+      _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_reset_json_insertion.val, [v_panel]);
+      v_edit.val = _M0FP36vectie14moondesk_2dweb6bridge11null__value;
+      v_edit.val;
+    }
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_edit.val, () => {
+      const _p$6 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(v_edit.val, "text"), _M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "text"));
+      return _M0FP36vectie14moondesk_2dweb6bridge11alternative(_p$6, () => {
+        const _p$7 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(v_edit.val, "disabled"), _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "disabled"));
+        return _p$7;
+      });
+    }))) {
+      const _tmp = v_clear.val;
+      const _tmp$2 = v_edit.val;
+      const _p$6 = "Draft or editor availability changed. Preview the insertion again.";
+      _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp, [v_panel, _tmp$2, _p$6]);
+      _M0FP36vectie14moondesk_2dweb6bridge3put(v_edit.val, "text", _M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "text"));
+      _M0FP36vectie14moondesk_2dweb6bridge3put(v_edit.val, "disabled", _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "disabled"));
+    }
+    const v_unavailable = _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "disabled"), () => {
+      const _p$6 = "object";
+      const _p$7 = "array";
+      const _p$8 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge4list([_p$6, _p$7]), "includes", [_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "node"), "type")]));
+      return _p$8;
+    });
+    const _tmp = v_field.val;
+    const _p$6 = "section";
+    const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp, [v_panel, _p$6]);
+    const _p$7 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_edit.val);
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$2, "hidden", _p$7);
+    const _p$8 = "key";
+    const _p$9 = "position";
+    const _p$10 = "value";
+    const _bind = _M0FP36vectie14moondesk_2dweb6bridge7entries(_M0FP36vectie14moondesk_2dweb6bridge4list([_p$8, _p$9, _p$10]));
+    const _bind$2 = _bind.len;
+    const _bind$3 = _bind.buf;
+    let _tmp$3 = 0;
+    while (true) {
+      const _ = _tmp$3;
+      if (_ < _bind$2) {
+        const item_2892 = _bind$3[_];
+        _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge6invoke(v_field.val, [v_panel, item_2892]), "disabled", _M0FP36vectie14moondesk_2dweb6bridge11alternative(v_unavailable, () => {
+          const _p$11 = "key";
+          const _p$12 = _M0FP36vectie14moondesk_2dweb6bridge5equal(item_2892, _p$11);
+          return _M0FP36vectie14moondesk_2dweb6bridge9and__then(_p$12, () => {
+            const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "node"), "type");
+            const _p$13 = "object";
+            const _p$14 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_tmp$4, _p$13);
+            return _p$14;
+          });
+        }));
+        _tmp$3 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _tmp$4 = v_button.val;
+    const _p$11 = "review";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$4, [v_panel, _p$11]), "disabled", v_unavailable);
+    const _tmp$5 = v_button.val;
+    const _p$12 = "apply";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$5, [v_panel, _p$12]), "disabled", _M0FP36vectie14moondesk_2dweb6bridge11alternative(v_unavailable, () => {
+      const _p$13 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(v_edit.val, "plan"));
+      return _p$13;
+    }));
+    return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+  };
+  v_sync_json_insertion.val = _p$5;
+  const _p$6 = (v_parts) => {
+    const _p$7 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_parts);
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$7)) {
+      return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+    }
+    const _tmp = _M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "surface");
+    const _p$8 = "[data-json-explorer]";
+    const v_panel = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp, "querySelector", [_p$8]);
+    const v_edit = _M0FP36vectie14moondesk_2dweb6bridge4call(v_edits.val, "get", [v_panel]);
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_edit)) {
+      const _tmp$2 = v_clear.val;
+      const _p$9 = "Insertion changed. Preview it before applying.";
+      _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$2, [v_panel, v_edit, _p$9]);
+    }
+    return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+  };
+  v_change_json_insertion.val = _p$6;
+  const _p$7 = (v_parts, v_panel, v_state, v_kind) => {
+    const v_edit = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge4call(v_edits.val, "get", [v_panel]));
+    const _p$8 = "open";
+    const _p$9 = _M0FP36vectie14moondesk_2dweb6bridge5equal(v_kind, _p$8);
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_p$9, () => {
+      const _p$10 = "object";
+      const _p$11 = "array";
+      return _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge4list([_p$10, _p$11]), "includes", [_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "node"), "type")]);
+    }))) {
+      v_edit.val = _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "identity", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "identity") }, { _0: "pointer", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "pointer") }, { _0: "text", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "text") }, { _0: "disabled", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "disabled") }, { _0: "plan", _1: _M0FP36vectie14moondesk_2dweb6bridge11null__value }], 5));
+      v_edit.val;
+      _M0FP36vectie14moondesk_2dweb6bridge4call(v_edits.val, "set", [v_panel, v_edit.val]);
+      const _tmp = v_field.val;
+      const _p$10 = "key";
+      const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp, [v_panel, _p$10]);
+      const _p$11 = "";
+      _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$2, "value", _p$11);
+      const _tmp$3 = v_field.val;
+      const _p$12 = "position";
+      _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$3, [v_panel, _p$12]), "value", _M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("String"), [_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "node"), "children"), "length")]));
+      const _tmp$4 = v_field.val;
+      const _p$13 = "value";
+      const _tmp$5 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$4, [v_panel, _p$13]);
+      const _p$14 = "";
+      _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$5, "value", _p$14);
+      const _tmp$6 = v_clear.val;
+      const _tmp$7 = v_edit.val;
+      const _p$15 = `Insert into ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "pointer"), () => {
+        const _p$16 = "(root)";
+        return _p$16;
+      }))} (${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "node"), "type"))}); positions 0–${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "node"), "children"), "length"))}.`;
+      _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$6, [v_panel, _tmp$7, _p$15]);
+      _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_sync_json_insertion.val, [v_parts, v_panel, v_state]);
+      const _tmp$8 = v_field.val;
+      let _tmp$9;
+      const _tmp$10 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "node"), "type");
+      const _p$16 = "object";
+      const _p$17 = _M0FP36vectie14moondesk_2dweb6bridge5equal(_tmp$10, _p$16);
+      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$17)) {
+        const _p$18 = "key";
+        _tmp$9 = _p$18;
+      } else {
+        const _p$18 = "value";
+        _tmp$9 = _p$18;
+      }
+      _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$8, [v_panel, _tmp$9]), "focus", []);
+      return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+    }
+    const _p$10 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_edit.val);
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_p$10, () => {
+      const _p$11 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(v_edit.val, "identity"), _M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "identity"));
+      return _p$11;
+    }), () => {
+      const _p$11 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(v_edit.val, "pointer"), _M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "pointer"));
+      return _p$11;
+    }))) {
+      return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+    }
+    const _p$11 = "cancel";
+    const _p$12 = _M0FP36vectie14moondesk_2dweb6bridge5equal(v_kind, _p$11);
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$12)) {
+      _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_reset_json_insertion.val, [v_panel]);
+      return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+    }
+    const _bind = _M0FP36vectie14moondesk_2dweb6bridge7attempt(() => {
+      const _tmp = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "value");
+      const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "pointer");
+      const _tmp$3 = v_field.val;
+      const _p$13 = "key";
+      const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$3, [v_panel, _p$13]), "value");
+      const _tmp$5 = v_field.val;
+      const _p$14 = "position";
+      const _tmp$6 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$5, [v_panel, _p$14]), "value");
+      const _tmp$7 = v_field.val;
+      const _p$15 = "value";
+      const v_args = _M0FP36vectie14moondesk_2dweb6bridge4list([_tmp, _tmp$2, _tmp$4, _tmp$6, _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$7, [v_panel, _p$15]), "value")]);
+      const _p$16 = "review";
+      const _p$17 = _M0FP36vectie14moondesk_2dweb6bridge5equal(v_kind, _p$16);
+      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$17)) {
+        _M0FP36vectie14moondesk_2dweb6bridge3put(v_edit.val, "plan", _M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "prepareJsonInsertion"), _M0FP36vectie14moondesk_2dweb6bridge6spread([_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Array"), "from", [v_args])])));
+        const _tmp$8 = v_field.val;
+        const _p$18 = "before";
+        const _tmp$9 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$8, [v_panel, _p$18]);
+        const _p$19 = `Before:\n${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_edit.val, "plan"), "before"), "slice", [0, 4000]))}`;
+        _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$9, "textContent", _p$19);
+        const _tmp$10 = v_field.val;
+        const _p$20 = "after";
+        const _tmp$11 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$10, [v_panel, _p$20]);
+        const _p$21 = `After:\n${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_edit.val, "plan"), "after"), "slice", [0, 4000]))}`;
+        _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$11, "textContent", _p$21);
+        const _tmp$12 = v_field.val;
+        const _p$22 = "status";
+        const _tmp$13 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$12, [v_panel, _p$22]);
+        const _p$23 = `Preview for ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "pointer"), () => {
+          const _p$24 = "(root)";
+          return _p$24;
+        }))}, position ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3get(v_args, _M0FP36vectie14moondesk_2dweb6bridge4text(3)))}. Existing bytes remain unchanged.`;
+        let _tmp$14;
+        const _p$24 = _M0FP36vectie14moondesk_2dweb6bridge7compare(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_edit.val, "plan"), "after"), "length"), 4000, ">");
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$24)) {
+          const _p$25 = " Preview shortened at 4,000 units; apply uses the complete value.";
+          _tmp$14 = _p$25;
+        } else {
+          const _p$25 = "";
+          _tmp$14 = _p$25;
+        }
+        _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$13, "textContent", _M0FP36vectie14moondesk_2dweb6bridge3add(_p$23, _tmp$14));
+        const _tmp$15 = v_button.val;
+        const _p$25 = "apply";
+        _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$15, [v_panel, _p$25]), "disabled", false);
+      } else {
+        const _p$18 = "apply";
+        const _p$19 = _M0FP36vectie14moondesk_2dweb6bridge5equal(v_kind, _p$18);
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$19)) {
+          const v_plan = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+          v_plan.val = _M0FP36vectie14moondesk_2dweb6bridge3get(v_edit.val, "plan");
+          const v_output = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "applyJsonInsertion"), _M0FP36vectie14moondesk_2dweb6bridge6spread([_M0FP36vectie14moondesk_2dweb6bridge4list([v_plan.val]), _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Array"), "from", [v_args])]));
+          const v_selection = _M0FP36vectie14moondesk_2dweb6bridge4list([_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "selectionStart"), _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "selectionEnd"), _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "selectionDirection")]);
+          const _bind$2 = _M0FP36vectie14moondesk_2dweb6bridge7attempt(() => {
+            const _tmp$8 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor");
+            const _tmp$9 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_plan.val, "insertion");
+            const _tmp$10 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_plan.val, "start");
+            const _tmp$11 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_plan.val, "start");
+            const _p$20 = "select";
+            _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$8, "setRangeText", [_tmp$9, _tmp$10, _tmp$11, _p$20]);
+            const _p$21 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "value"), v_output);
+            if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$21)) {
+              const _tmp$12 = _M0FP36vectie14moondesk_2dweb6bridge6global("Error");
+              const _p$22 = "Editor did not retain the prepared insertion.";
+              return new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge12throw__error(_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$12, [_p$22])));
+            }
+            return _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__;
+          });
+          if (_bind$2.$tag === 1) {
+            const _Ok = _bind$2;
+            const _x = _Ok._0;
+            if (_x.$tag === 1) {
+              const _Some = _x;
+              const _result = _Some._0;
+              return new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_result);
+            }
+          } else {
+            const _Err = _bind$2;
+            const _failure = _Err._0;
+            _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "value", _M0FP36vectie14moondesk_2dweb6bridge3get(v_plan.val, "text"));
+            _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "setSelectionRange", _M0FP36vectie14moondesk_2dweb6bridge6spread([_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Array"), "from", [v_selection])]));
+            return new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge12throw__error(_failure));
+          }
+          _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_reset_json_insertion.val, [v_panel]);
+          const _tmp$8 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor");
+          const _tmp$9 = _M0FP36vectie14moondesk_2dweb6bridge6global("Event");
+          const _p$20 = "input";
+          _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$8, "dispatchEvent", [_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$9, [_p$20, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "bubbles", _1: true }], 1))])]);
+          _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, "editor"), "focus", []);
+          const _p$21 = "[data-json-status]";
+          const _tmp$10 = _M0FP36vectie14moondesk_2dweb6bridge4call(v_panel, "querySelector", [_p$21]);
+          const _p$22 = `Inserted at ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_state, "pointer"), () => {
+            const _p$23 = "(root)";
+            return _p$23;
+          }))}, position ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3get(v_plan.val, "position"))} in the unsaved draft. Use Undo or Save when ready.`;
+          _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$10, "textContent", _p$22);
+        }
+      }
+      return _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__;
+    });
+    if (_bind.$tag === 1) {
+      const _Ok = _bind;
+      const _x = _Ok._0;
+      if (_x.$tag === 1) {
+        const _Some = _x;
+        const _result = _Some._0;
+        return _result;
+      }
+    } else {
+      const _Err = _bind;
+      const _failure = _Err._0;
+      _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_clear.val, [v_panel, v_edit.val, _M0FP36vectie14moondesk_2dweb6bridge3get(_failure, "message")]);
+    }
+    return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+  };
+  v_act_json_insertion.val = _p$7;
+  v_edits.val = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("WeakMap"), []);
+  const _p$8 = (v_panel, v_name) => {
+    const _p$9 = `[data-json-insert-${_M0FP36vectie14moondesk_2dweb6bridge4text(v_name)}]`;
+    return _M0FP36vectie14moondesk_2dweb6bridge4call(v_panel, "querySelector", [_p$9]);
+  };
+  v_field.val = _p$8;
+  const _p$9 = (v_panel, v_name) => {
+    const _p$10 = `[data-action=\"source-json-insert-${_M0FP36vectie14moondesk_2dweb6bridge4text(v_name)}\"]`;
+    return _M0FP36vectie14moondesk_2dweb6bridge4call(v_panel, "querySelector", [_p$10]);
+  };
+  v_button.val = _p$9;
+  return _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "createJsonInsertionPanel", _1: v_create_json_insertion_panel.val }, { _0: "resetJsonInsertion", _1: v_reset_json_insertion.val }, { _0: "syncJsonInsertion", _1: v_sync_json_insertion.val }, { _0: "changeJsonInsertion", _1: v_change_json_insertion.val }, { _0: "actJsonInsertion", _1: v_act_json_insertion.val }], 5));
+}
+
+const deskModule = _M0FP36vectie14moondesk_2dweb31source__json__insertion__ui__js10initialize({"prepareJsonInsertion": deskImport0["prepareJsonInsertion"], "applyJsonInsertion": deskImport0["applyJsonInsertion"]});
+export const createJsonInsertionPanel = deskModule["createJsonInsertionPanel"];
+export const resetJsonInsertion = deskModule["resetJsonInsertion"];
+export const syncJsonInsertion = deskModule["syncJsonInsertion"];
+export const changeJsonInsertion = deskModule["changeJsonInsertion"];
+export const actJsonInsertion = deskModule["actJsonInsertion"];

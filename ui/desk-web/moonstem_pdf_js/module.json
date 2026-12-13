@@ -1,0 +1,23 @@
+{
+  "name": "moonstem_pdf_js",
+  "path": "ui/rabbita-desk/moonstem-pdf.js",
+  "imports": [
+    {
+      "source": "./moonleaf-pdf-canvas.js",
+      "items": {
+        "paintPage": "paintPage"
+      }
+    }
+  ],
+  "exports": [
+    "loadPdf"
+  ],
+  "deferred": [],
+  "workers": [
+    "./moonleaf-pdf-worker.js"
+  ],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

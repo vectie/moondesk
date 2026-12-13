@@ -83,8 +83,31 @@ test "captured learning rejects stale generation and mismatched source identitie
 }
 
 ///|
-extern "js" fn learning_work_install_location(query : String) -> @js.Value =
-  #| query => { const previous = globalThis.location; const url = new URL(query, 'https://desk.example/'); globalThis.location = {href:url.href, search:url.search}; return previous; }
+fn learning_work_install_location(query : String) -> @js.Value {
+  @bridge.invoke(
+    @bridge.value((v_query : @bridge.V) => {
+      let v_previous : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "location",
+      )
+      let v_url : @bridge.V = @bridge.construct(@bridge.global("URL"), [
+        v_query,
+        @bridge.value("https://desk.example/"),
+      ])
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "location",
+        @bridge.object([
+          ("href", @bridge.get(v_url, "href")),
+          ("search", @bridge.get(v_url, "search")),
+        ]),
+      )
+      |> ignore
+      return v_previous
+    }),
+    [@bridge.value(query)],
+  ).cast()
+}
 
 ///|
 fn learning_work_payload_at_query(model : Model, query : String) -> Json? {

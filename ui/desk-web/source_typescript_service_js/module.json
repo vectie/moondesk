@@ -1,0 +1,21 @@
+{
+  "name": "source_typescript_service_js",
+  "path": "ui/rabbita-desk/source-typescript-service.js",
+  "imports": [
+    {
+      "source": "typescript",
+      "items": {
+        "ts": "default"
+      }
+    }
+  ],
+  "exports": [
+    "createOpenBufferTypeScriptService"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

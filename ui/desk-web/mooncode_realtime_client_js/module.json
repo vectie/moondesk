@@ -1,0 +1,14 @@
+{
+  "name": "mooncode_realtime_client_js",
+  "path": "ui/rabbita-desk/mooncode-realtime-client.js",
+  "imports": [],
+  "exports": [
+    "MoonCodeRealtimeClient"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

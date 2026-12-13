@@ -214,8 +214,27 @@ fn wiki_focus_test_model(warnings : Array[String]) -> Model {
 }
 
 ///|
-extern "js" fn wiki_visible_text(loader : @js.Value, markup : String) -> String =
-  #| (load, markup) => load('jsdom').JSDOM.fragment(markup).textContent || ''
+fn wiki_visible_text(loader : @js.Value, markup : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_load : @bridge.V, v_markup : @bridge.V) => {
+      @bridge.alternative(
+        @bridge.get(
+          @bridge.call(
+            @bridge.get(
+              @bridge.invoke(v_load, [@bridge.value("jsdom")]),
+              "JSDOM",
+            ),
+            "fragment",
+            [v_markup],
+          ),
+          "textContent",
+        ),
+        () => @bridge.value(""),
+      )
+    }),
+    [@bridge.value(loader), @bridge.value(markup)],
+  ).cast()
+}
 
 ///|
 test "Wiki is a quiet chat and Office viewer without operator navigation" {

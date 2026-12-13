@@ -1,0 +1,50 @@
+{
+  "name": "mooncode_compare_runtime_test_mjs",
+  "path": "ui/rabbita-desk/mooncode-compare-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "./test-realms.mjs",
+      "items": {
+        "instantiate": "instantiate"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./mooncode-compare-runtime.js",
+      "items": {
+        "startComparisonBranches": "startComparisonBranches",
+        "comparisonNeedsRefresh": "comparisonNeedsRefresh"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

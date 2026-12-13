@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/desk-browser-smoke/driver"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub async fn pointer_click_test_id(@js.Value, @js.Value) -> @js.Value
+
+pub async fn run_moon_code_prompt_smoke(@js.Value) -> @js.Value
+
+pub async fn set_input_by_placeholder(@js.Value, @js.Value, @js.Value) -> @js.Value
+
+// Errors
+
+// Types and methods
+type CdpSession
+
+type PendingResponse
+
+// Type aliases
+
+// Traits

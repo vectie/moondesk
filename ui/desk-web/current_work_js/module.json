@@ -1,0 +1,39 @@
+{
+  "name": "current_work_js",
+  "path": "ui/rabbita-desk/current-work.js",
+  "imports": [
+    {
+      "source": "./work-results.js",
+      "items": {
+        "pendingResults": "pendingResults",
+        "resultBundles": "resultBundles",
+        "resultTimestamp": "resultTimestamp",
+        "runtimeFile": "runtimeFile"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup"
+      }
+    },
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText",
+        "userContent": "userContent"
+      }
+    }
+  ],
+  "exports": [
+    "workVisit",
+    "currentWork",
+    "renderCurrentWork"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

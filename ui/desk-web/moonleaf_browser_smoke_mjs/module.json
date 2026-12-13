@@ -1,0 +1,51 @@
+{
+  "name": "moonleaf_browser_smoke_mjs",
+  "path": "ui/rabbita-desk/moonleaf-browser-smoke.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "mkdirSync": "mkdirSync",
+        "readdirSync": "readdirSync",
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "node:module",
+      "items": {
+        "createRequire": "createRequire"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    },
+    {
+      "source": "./fixtures/moonleaf/graphics.mjs",
+      "items": {
+        "graphicsPDF": "graphicsPDF"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

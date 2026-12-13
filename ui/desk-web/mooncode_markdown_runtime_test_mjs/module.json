@@ -1,0 +1,46 @@
+{
+  "name": "mooncode_markdown_runtime_test_mjs",
+  "path": "ui/rabbita-desk/mooncode-markdown-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "./mooncode-markdown-runtime.js",
+      "items": {
+        "bookReference": "bookReference",
+        "markdownLineOffset": "markdownLineOffset",
+        "installMoonCodeMarkdownRuntime": "installMoonCodeMarkdownRuntime",
+        "resumeReading": "resumeReading"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

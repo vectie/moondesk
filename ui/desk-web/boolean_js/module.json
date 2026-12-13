@@ -1,0 +1,12 @@
+{
+  "name": "boolean_js",
+  "path": "ui/rabbita-desk/fixtures/boolean.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

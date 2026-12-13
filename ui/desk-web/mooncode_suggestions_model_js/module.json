@@ -1,0 +1,15 @@
+{
+  "name": "mooncode_suggestions_model_js",
+  "path": "ui/rabbita-desk/mooncode-suggestions-model.js",
+  "imports": [],
+  "exports": [
+    "conversationSuggestions",
+    "suggestionSignature"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

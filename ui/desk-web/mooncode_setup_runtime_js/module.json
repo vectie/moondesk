@@ -1,0 +1,45 @@
+{
+  "name": "mooncode_setup_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-setup-runtime.js",
+  "imports": [
+    {
+      "source": "./mooncode-knowledge-runtime.js",
+      "items": {
+        "captureKnowledgeDraft": "captureKnowledgeDraft",
+        "renderKnowledge": "renderKnowledge",
+        "renderKnowledgeEmbeddingSettings": "renderKnowledgeEmbeddingSettings",
+        "knowledgeAction": "knowledgeAction",
+        "syncKnowledgeActions": "syncKnowledgeActions"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup",
+        "setIconButton": "setIconButton"
+      }
+    },
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText"
+      }
+    }
+  ],
+  "exports": [
+    "setupTabForKey",
+    "normalizeSkillImport",
+    "applyCodingPreset",
+    "retainCodingSetupDraft",
+    "restoreCodingSetupDraft",
+    "syncSetupActions",
+    "installCodingSetupRuntime"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}

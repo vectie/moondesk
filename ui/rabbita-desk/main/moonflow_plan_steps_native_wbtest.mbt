@@ -1,6 +1,26 @@
 ///|
-extern "js" fn steps_http_evidence() -> String =
-  #| () => { const p=globalThis.process?.env?.MOONDESK_STEPS_HTTP_EVIDENCE;return p?process.getBuiltinModule('fs').readFileSync(p,'utf8'):''; }
+fn steps_http_evidence() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_p : @bridge.V = @bridge.get(
+        @bridge.get(@bridge.get(@bridge.global("globalThis"), "process"), "env"),
+        "MOONDESK_STEPS_HTTP_EVIDENCE",
+      )
+      return if @bridge.truth(v_p) {
+        @bridge.call(
+          @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+            @bridge.value("fs"),
+          ]),
+          "readFileSync",
+          [v_p, @bridge.value("utf8")],
+        )
+      } else {
+        @bridge.value("")
+      }
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 test "compiled step UI renders actual native HTTP preparation and imported revision recovery" {

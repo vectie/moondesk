@@ -1,0 +1,24 @@
+{
+  "name": "mooncode_markdown_runtime_js",
+  "path": "ui/rabbita-desk/mooncode-markdown-runtime.js",
+  "imports": [
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText"
+      }
+    }
+  ],
+  "exports": [
+    "bookReference",
+    "markdownLineOffset",
+    "resumeReading",
+    "installMoonCodeMarkdownRuntime"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

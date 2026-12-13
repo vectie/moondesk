@@ -1,0 +1,47 @@
+{
+  "name": "specialist_task_csv_test_mjs",
+  "path": "ui/rabbita-desk/specialist-task-csv.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv",
+        "inspectTaskCsv": "inspectTaskCsv",
+        "taskCsvLimits": "taskCsvLimits"
+      }
+    },
+    {
+      "source": "./specialist-builder.js",
+      "items": {
+        "createSpecialistController": "createSpecialistController",
+        "specialistStorageKeyFor": "specialistStorageKeyFor",
+        "specialistBrief": "specialistBrief"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

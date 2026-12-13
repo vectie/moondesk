@@ -1,0 +1,40 @@
+{
+  "name": "provider_connection_runtime_test_mjs",
+  "path": "ui/rabbita-desk/provider-connection-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "./provider-connection-runtime.js",
+      "items": {
+        "parseProviderConnection": "parseProviderConnection",
+        "connectionPreview": "connectionPreview",
+        "providerConnectionRequest": "providerConnectionRequest",
+        "decodeProviderConnection": "decodeProviderConnection"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

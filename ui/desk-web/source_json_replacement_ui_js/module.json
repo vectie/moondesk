@@ -1,0 +1,26 @@
+{
+  "name": "source_json_replacement_ui_js",
+  "path": "ui/rabbita-desk/source-json-replacement-ui.js",
+  "imports": [
+    {
+      "source": "./source-json-replacement.js",
+      "items": {
+        "prepareJsonReplacement": "prepareJsonReplacement",
+        "applyJsonReplacement": "applyJsonReplacement"
+      }
+    }
+  ],
+  "exports": [
+    "createJsonReplacementPanel",
+    "resetJsonReplacement",
+    "syncJsonReplacement",
+    "changeJsonReplacement",
+    "actJsonReplacement"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

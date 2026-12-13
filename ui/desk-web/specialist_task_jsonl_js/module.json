@@ -1,0 +1,22 @@
+{
+  "name": "specialist_task_jsonl_js",
+  "path": "ui/rabbita-desk/specialist-task-jsonl.js",
+  "imports": [
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv",
+        "taskCsvLimits": "taskCsvLimits"
+      }
+    }
+  ],
+  "exports": [
+    "parseTaskJsonl"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

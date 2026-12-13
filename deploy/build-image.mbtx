@@ -1,0 +1,374 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+/// Offline builder for trusted, locally exported OCI layouts. No container
+/// daemon, registry, privileges or running service is involved.
+async fn output(cmd : String, args : Array[String]) -> String {
+  let result = @shell.Cmd(cmd, args).output()
+  result.check()
+  result.stdout().trim_end(chars="\n\r").to_owned()
+}
+
+///|
+async fn hash(file : String) -> String {
+  let sum = output("sha256sum", [file])
+  guard sum.length() >= 64 else { fail("Missing SHA-256 output") }
+  "sha256:" + sum[:64].to_owned()
+}
+
+///|
+fn blob(root : String, id : String) -> String raise {
+  guard id.length() == 71 &&
+    id.has_prefix("sha256:") &&
+    id[7:].to_owned().all(ch => ch is ('0'..<='9' | 'a'..<='f')) else {
+    fail("Invalid OCI SHA-256 digest")
+  }
+  root + "/blobs/sha256/" + id[7:].to_owned()
+}
+
+///|
+async fn checked(root : String, descriptor : Json) -> String {
+  guard descriptor is { "digest": String(id), .. } else {
+    fail("Missing OCI digest")
+  }
+  let path = blob(root, id)
+  guard @fs.kind(path, follow_symlink=false) == Regular && hash(path) == id else {
+    fail("Invalid base image blob " + id)
+  }
+  path
+}
+
+///|
+async fn read_json(root : String, d : Json) -> Json {
+  @json.parse(@fs.read_file(checked(root, d)).text())
+}
+
+///|
+async fn store(root : String, file : String, media : String) -> Json {
+  let id = hash(file)
+  let input = @fs.open(file, mode=ReadOnly)
+  let length = input.size().to_double()
+  input.close()
+  let target = blob(root, id)
+  if @fs.exists(target) {
+    guard hash(target) == id else { fail("Conflicting blob") }
+    @fs.remove(file)
+  } else {
+    @fs.rename(file, target)
+  }
+  { "digest": id, "size": length, "mediaType": media }
+}
+
+///|
+async fn store_json(
+  root : String,
+  scratch : String,
+  value : Json,
+  media : String,
+) -> Json {
+  let path = scratch + "/descriptor.json"
+  @fs.write_file(path, value.stringify(), create_mode=CreateNew)
+  store(root, path, media)
+}
+
+///|
+fn bounded(path : String) -> Bool {
+  path != "" &&
+  !path.contains("\n") &&
+  !path.contains("\r") &&
+  !path.has_prefix("-") &&
+  path
+  .split("/")
+  .all(part => {
+    part != "" && part != "." && part != ".." && !part.has_prefix(".wh.")
+  })
+}
+
+///|
+fn basename(path : String) -> String {
+  match path.rev_find("/") {
+    None => path
+    Some(i) => path[i + 1:].to_owned()
+  }
+}
+
+///|
+async fn ui_files(
+  src : String,
+  dest : String,
+  files : Map[String, String],
+) -> Unit {
+  for name in @fs.readdir(src, include_hidden=true, sort=true) {
+    if name.has_prefix("._") || name == ".DS_Store" {
+      continue
+    }
+    let path = src + "/" + name
+    let target = dest + "/" + name
+    guard bounded(target) else { fail("Invalid layer path " + target) }
+    match @fs.kind(path, follow_symlink=false) {
+      Directory => ui_files(path, target, files)
+      Regular => files[target] = path
+      _ => fail("UI symlinks and special files are unsupported: " + path)
+    }
+  }
+}
+
+///|
+async fn hosted_files(
+  dir : String,
+  extra : String?,
+  files : Map[String, String],
+) -> Int32 {
+  let binaries = ["moondesk", "moonclaw", "moongate"].map(name => {
+    dir + "/" + name
+  })
+  if extra is Some(path) {
+    binaries.push(path)
+  }
+  let libraries : Set[String] = Set([])
+  for path in binaries {
+    let name = basename(path)
+    let dest = "usr/local/bin/" + name
+    guard bounded(name) &&
+      !files.contains(dest) &&
+      !path.has_prefix("-") &&
+      @fs.kind(path, follow_symlink=true) == Regular else {
+      fail("Missing or duplicate binary " + path)
+    }
+    files[dest] = path
+    for line in output("ldd", [path]).split("\n") {
+      guard !line.contains("=> not found") else {
+        fail("Missing library for " + name)
+      }
+      for token in line.trim().split(" ") {
+        if token.has_prefix("/") {
+          guard bounded(token[1:].to_owned()) else {
+            fail("Invalid library path")
+          }
+          libraries.insert(token.to_owned())
+          break
+        }
+      }
+    }
+  }
+  for
+    name in [
+      "libnss_dns.so.2", "libnss_files.so.2", "libssl.so.1.1", "libcrypto.so.1.1",
+    ] {
+    let lib = "/lib/x86_64-linux-gnu/" + name
+    if @fs.exists(lib) {
+      libraries.insert(lib)
+    }
+  }
+  for lib in libraries {
+    let dest = lib[1:].to_owned()
+    guard !files.contains(dest) else { fail("Layer path collision: " + lib) }
+    files[dest] = lib
+  }
+  libraries.length()
+}
+
+///|
+/// Assemble in a private directory. Pass a null-delimited list so spaces and
+/// non-ASCII UI filenames do not change the set of archived files.
+async fn layer(
+  scratch : String,
+  files : Map[String, String],
+  ui : String,
+) -> String {
+  let dir = scratch + "/tree"
+  @fs.mkdir(dir)
+  let entries = files.keys().to_array()
+  entries.sort_by(String::lexical_compare)
+  for name in entries {
+    let dst = dir + "/" + name
+    @fs.mkdir(
+      dst[:dst.rev_find("/").unwrap()],
+      recursive=true,
+      allow_exist=true,
+    )
+    let mode = if name.has_prefix(ui + "/") { "644" } else { "755" }
+    @shell.Cmd("install", ["-m", mode, files[name], dst]).run()
+    @shell.Cmd("touch", ["-t", "197001010000.00", dst], env={ "TZ": "UTC" }).run()
+  }
+  let list = scratch + "/files"
+  @fs.write_file(list, entries.join("\u{0}") + "\u{0}")
+  let tar = scratch + "/layer.tar"
+  let opts = if output("uname", ["-s"]) == "Darwin" {
+    ["--uid=0", "--gid=0", "--uname=root", "--gname=root", "--no-xattrs"]
+  } else {
+    ["--owner=0", "--group=0"]
+  }
+  @shell.Cmd("tar", [..opts, "-cf", tar, "-C", dir, "--null", "-T", list], env={
+    "COPYFILE_DISABLE": "1",
+  }).run()
+  tar
+}
+
+///|
+fn required(opts : Map[String, String], key : String) -> String raise {
+  guard opts.get(key) is Some(s) && s != "" && !s.has_prefix("-") else {
+    fail("Expected " + key)
+  }
+  s
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, profile, .. args] && profile is ("hosted" | "ui") else {
+    fail(
+      "Usage: moon run deploy/build-image.mbtx -- hosted|ui --base-oci BASE --ui-dir UI --tag TAG --output ARCHIVE --work NEW_DIR [--binary-dir DIR --extra-binary FILE | --target-root PATH]",
+    )
+  }
+  let hosted = profile == "hosted"
+  let opts : Map[String, String] = Map([])
+  for i = 0; i < args.length(); i = i + 2 {
+    let key = args[i]
+    guard i + 1 < args.length() &&
+      !opts.contains(key) &&
+      (
+        ["--base-oci", "--ui-dir", "--tag", "--work", "--output"].contains(key) ||
+        (hosted && (key == "--binary-dir" || key == "--extra-binary")) ||
+        (!hosted && key == "--target-root")
+      ) else {
+      fail("Invalid option " + key)
+    }
+    opts[key] = args[i + 1]
+  }
+  let base = required(opts, "--base-oci")
+  let src = required(opts, "--ui-dir")
+  let tag = required(opts, "--tag")
+  let root = required(opts, "--work")
+  let archive = required(opts, "--output")
+  guard !@fs.exists(root) && !@fs.exists(archive) else {
+    fail("Use fresh work and output paths")
+  }
+  let ui = opts
+    .get("--target-root")
+    .unwrap_or("opt/moondesk/ui")
+    .trim(chars="/")
+    .to_owned()
+  guard bounded(ui) else {
+    fail("Target root must be a bounded image-relative path")
+  }
+  let files : Map[String, String] = Map([])
+  ui_files(src, ui, files)
+  guard files.keys().any(k => basename(k) == "index.html") &&
+    (!hosted || files.contains(ui + "/index.html")) else {
+    fail("Missing UI index.html")
+  }
+  let libs = if hosted {
+    hosted_files(
+      required(opts, "--binary-dir"),
+      opts.get("--extra-binary"),
+      files,
+    )
+  } else {
+    0
+  }
+  @fs.mkdir(root, recursive=true, permission=0o700)
+  @shell.Cmd("tar", ["-xf", base, "-C", root], env={ "COPYFILE_DISABLE": "1" }).run()
+  for path in ["index.json", "oci-layout"] {
+    guard @fs.kind(root + "/" + path, follow_symlink=false) == Regular else {
+      fail("Expected OCI layout")
+    }
+  }
+  for path in ["blobs", "blobs/sha256"] {
+    guard @fs.kind(root + "/" + path, follow_symlink=false) == Directory else {
+      fail("Invalid OCI blobs directory")
+    }
+  }
+  let index = @json.parse(@fs.read_file(root + "/index.json").text())
+  guard index is Object(top) && index is { "manifests": [one], .. } else {
+    fail("Expected one OCI export")
+  }
+  let first = read_json(root, one)
+  let manifest = if first
+    is {
+      "mediaType": "application/vnd.oci.image.index.v1+json",
+      "manifests": Array(items),
+      ..
+    } {
+    guard items
+      .iter()
+      .find_first(d => {
+        d is { "platform": { "architecture": "amd64", "os": "linux", .. }, .. }
+      })
+      is Some(d) else {
+      fail("No linux/amd64 manifest")
+    }
+    read_json(root, d)
+  } else {
+    first
+  }
+  guard manifest is Object(fields) &&
+    manifest is { "config": desc, "layers": Array(layers), .. } else {
+    fail("Invalid manifest")
+  }
+  let config = read_json(root, desc)
+  guard config is Object(settings) &&
+    config
+    is {
+      "architecture": "amd64",
+      "os": "linux",
+      "rootfs": { "diff_ids": Array(ids), .. },
+      ..
+    } &&
+    ids.length() == layers.length() else {
+    fail("Expected a linux/amd64 base with matching layer count")
+  }
+  for entry in layers {
+    ignore(checked(root, entry))
+  }
+  let temp = root + "/.moondesk-stage"
+  @fs.mkdir(temp, permission=0o700)
+  defer @fs.rmdir(temp, recursive=true)
+  let raw = layer(temp, files, ui)
+  ids.push(Json::string(hash(raw)))
+  @shell.Cmd("gzip", ["-n", raw]).run()
+  layers.push(
+    store(root, raw + ".gz", "application/vnd.oci.image.layer.v1.tar+gzip"),
+  )
+  if hosted {
+    let runtime = settings.get("config").unwrap_or(Json::object(Map([])))
+    guard runtime is Object(values) else { fail("Invalid runtime config") }
+    values["User"] = "1000:1000"
+    values["WorkingDir"] = "/workspace"
+    values["Env"] = ["HOME=/workspace", "LANG=C.UTF-8"]
+    values["Entrypoint"] = Json::null()
+    values["Cmd"] = [
+      "/usr/local/bin/moondesk", "serve", "/workspace", "--ui", "/opt/moondesk/ui",
+      "--host", "0.0.0.0", "--port", "4188",
+    ]
+    settings["config"] = runtime
+  }
+  fields["config"] = store_json(
+    root, temp, config, "application/vnd.oci.image.config.v1+json",
+  )
+  guard store_json(
+      root, temp, manifest, "application/vnd.oci.image.manifest.v1+json",
+    )
+    is Object(entry) else {
+    fail("Invalid descriptor")
+  }
+  entry["annotations"] = { "org.opencontainers.image.ref.name": tag }
+  top["manifests"] = [Json::object(entry)]
+  @fs.write_file(root + "/index.json", index.stringify())
+  @shell.Cmd(
+    "tar",
+    ["-cf", archive, "-C", root, "index.json", "oci-layout", "blobs"],
+    env={ "COPYFILE_DISABLE": "1" },
+  ).run()
+  let digest = entry["digest"].stringify()
+  println("image=" + tag + " digest=" + digest.trim(chars="\"").to_owned())
+  if hosted {
+    println("libraries=\{libs} archive=\{archive}")
+  }
+}

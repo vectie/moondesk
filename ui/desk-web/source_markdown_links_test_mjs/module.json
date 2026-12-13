@@ -1,0 +1,40 @@
+{
+  "name": "source_markdown_links_test_mjs",
+  "path": "ui/rabbita-desk/source-markdown-links.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "./source-markdown-links.js",
+      "items": {
+        "markdownLinks": "markdownLinks",
+        "prepareMarkdownLinkReplacement": "prepareMarkdownLinkReplacement",
+        "applyMarkdownLinkReplacement": "applyMarkdownLinkReplacement",
+        "MARKDOWN_LINK_LIMITS": "MARKDOWN_LINK_LIMITS"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

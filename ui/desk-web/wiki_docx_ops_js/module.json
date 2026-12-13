@@ -1,0 +1,25 @@
+{
+  "name": "wiki_docx_ops_js",
+  "path": "ui/rabbita-desk/wiki-docx-ops.js",
+  "imports": [
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText"
+      }
+    }
+  ],
+  "exports": [
+    "parseDocxSourceInfo",
+    "extractDocxOpsFromText",
+    "syncDocxMetadata",
+    "renderCommentBadges",
+    "installDocxOpsToolbar"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

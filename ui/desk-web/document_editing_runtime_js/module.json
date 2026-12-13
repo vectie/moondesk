@@ -1,0 +1,15 @@
+{
+  "name": "document_editing_runtime_js",
+  "path": "ui/rabbita-desk/document-editing-runtime.js",
+  "imports": [],
+  "exports": [
+    "formatMarkdownSelection",
+    "enhanceDocumentEditors"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -150,20 +150,53 @@ test "line authoring no-op preserves redo and disabled source states do not muta
 }
 
 ///|
-extern "js" fn line_authoring_mock_selection(
+fn line_authoring_mock_selection(
   text : String,
   start : Int32,
   end : Int32,
-) -> @js.Value =
-  #| (text, start, end) => {
-  #|   const previous = globalThis.document;
-  #|   globalThis.document = { querySelector: () => ({ value: text, selectionStart: start, selectionEnd: end }) };
-  #|   return previous;
-  #| }
+) -> @js.Value {
+  @bridge.invoke(
+    @bridge.value((v_text : @bridge.V, v_start : @bridge.V, v_end : @bridge.V) => {
+      let v_previous : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "document",
+      )
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "document",
+        @bridge.object([
+          (
+            "querySelector",
+            @bridge.value(() => {
+              @bridge.object([
+                ("value", v_text),
+                ("selectionStart", v_start),
+                ("selectionEnd", v_end),
+              ])
+            }),
+          ),
+        ]),
+      )
+      |> ignore
+      return v_previous
+    }),
+    [@bridge.value(text), @bridge.value(start), @bridge.value(end)],
+  ).cast()
+}
 
 ///|
-extern "js" fn line_authoring_restore_selection(previous : @js.Value) -> Unit =
-  #| previous => { globalThis.document = previous; }
+fn line_authoring_restore_selection(previous : @js.Value) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_previous : @bridge.V) => {
+        @bridge.put(@bridge.global("globalThis"), "document", v_previous)
+        |> ignore
+        @bridge.missing
+      }),
+      [@bridge.value(previous)],
+    ),
+  )
+}
 
 ///|
 test "line actions capture current textarea UTF16 selection before reducing" {

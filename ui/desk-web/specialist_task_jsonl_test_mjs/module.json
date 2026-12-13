@@ -1,0 +1,37 @@
+{
+  "name": "specialist_task_jsonl_test_mjs",
+  "path": "ui/rabbita-desk/specialist-task-jsonl.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./specialist-task-jsonl.js",
+      "items": {
+        "parseTaskJsonl": "parseTaskJsonl"
+      }
+    },
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "inspectTaskCsv": "inspectTaskCsv"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

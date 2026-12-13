@@ -1,0 +1,27 @@
+{
+  "name": "check_scope_mjs",
+  "path": "docs/design/work-continuity/check-scope.mjs",
+  "imports": [
+    {
+      "source": "node:fs",
+      "items": {
+        "readdirSync": "readdirSync",
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "join": "join",
+        "resolve": "resolve"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": false
+}

@@ -1,0 +1,14 @@
+{
+  "name": "graphics_mjs",
+  "path": "ui/rabbita-desk/fixtures/moonleaf/graphics.mjs",
+  "imports": [],
+  "exports": [
+    "graphicsPDF"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

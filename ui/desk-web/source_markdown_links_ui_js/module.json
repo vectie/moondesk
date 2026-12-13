@@ -1,0 +1,31 @@
+{
+  "name": "source_markdown_links_ui_js",
+  "path": "ui/rabbita-desk/source-markdown-links-ui.js",
+  "imports": [
+    {
+      "source": "./source-markdown-links.js",
+      "items": {
+        "markdownLinks": "markdownLinks",
+        "prepareMarkdownLinkReplacement": "prepareMarkdownLinkReplacement",
+        "applyMarkdownLinkReplacement": "applyMarkdownLinkReplacement"
+      }
+    },
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText"
+      }
+    }
+  ],
+  "exports": [
+    "syncMarkdownLinks",
+    "changeMarkdownLinks",
+    "actMarkdownLinks"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

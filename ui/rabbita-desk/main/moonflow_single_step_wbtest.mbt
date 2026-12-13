@@ -71,8 +71,33 @@ test "native v3 projection can select the exact Mold operation before adapter bi
 }
 
 ///|
-extern "js" fn step_ui_write_fixture_request(body : String) =
-  #| body => { const p = globalThis.process?.env?.MOONDESK_FLOW_STEP_UI_REQUEST; if (p) process.getBuiltinModule('fs').writeFileSync(p,body); }
+fn step_ui_write_fixture_request(body : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_body : @bridge.V) => {
+        let v_p : @bridge.V = @bridge.get(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "process"),
+            "env",
+          ),
+          "MOONDESK_FLOW_STEP_UI_REQUEST",
+        )
+        if @bridge.truth(v_p) {
+          @bridge.call(
+            @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+              @bridge.value("fs"),
+            ]),
+            "writeFileSync",
+            [v_p, v_body],
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(body)],
+    ),
+  )
+}
 
 ///|
 test "single step UI persists before send and double clicks retain one identity" {
@@ -359,8 +384,34 @@ test "single step UI another tab preserves original action instead of creating o
 }
 
 ///|
-extern "js" fn step_ui_disable_storage() =
-  #| () => { globalThis.localStorage = {getItem:()=>null,setItem:()=>{throw new Error('unavailable')}}; }
+fn step_ui_disable_storage() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "localStorage",
+          @bridge.object([
+            ("getItem", @bridge.value(() => @bridge.null_value)),
+            (
+              "setItem",
+              @bridge.value(() => {
+                return @bridge.throw_error(
+                  @bridge.construct(@bridge.global("Error"), [
+                    @bridge.value("unavailable"),
+                  ]),
+                )
+              }),
+            ),
+          ]),
+        )
+        |> ignore
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
 
 ///|
 test "single step UI failed local identity save blocks execution and retains setup detail" {

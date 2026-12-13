@@ -301,14 +301,59 @@ fn mooncode_client_turn_id_with_page_nonce(
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_mooncode_page_nonce() -> String =
-  #| () => {
-  #|   if (!globalThis.__moondeskMoonCodePageNonce) {
-  #|     globalThis.__moondeskMoonCodePageNonce = globalThis.crypto?.randomUUID?.()
-  #|       || `page-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-  #|   }
-  #|   return globalThis.__moondeskMoonCodePageNonce;
-  #| }
+fn browser_mooncode_page_nonce() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      if @bridge.truth(
+          @bridge.value(
+            !@bridge.truth(
+              @bridge.get(
+                @bridge.global("globalThis"),
+                "__moondeskMoonCodePageNonce",
+              ),
+            ),
+          ),
+        ) {
+        @bridge.put(
+          @bridge.global("globalThis"),
+          "__moondeskMoonCodePageNonce",
+          @bridge.alternative(
+            @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "crypto"),
+              "randomUUID",
+              [],
+            ),
+            () => {
+              @bridge.value(
+                "page-" +
+                @bridge.text(@bridge.call(@bridge.global("Date"), "now", [])) +
+                "-" +
+                @bridge.text(
+                  @bridge.call(
+                    @bridge.call(
+                      @bridge.call(@bridge.global("Math"), "random", []),
+                      "toString",
+                      [@bridge.value(16)],
+                    ),
+                    "slice",
+                    [@bridge.value(2)],
+                  ),
+                ) +
+                "",
+              )
+            },
+          ),
+        )
+        |> ignore
+      }
+      return @bridge.get(
+        @bridge.global("globalThis"),
+        "__moondeskMoonCodePageNonce",
+      )
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 fn mooncode_selected_runtime_model(

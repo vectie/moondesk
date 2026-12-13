@@ -1,0 +1,96 @@
+{
+  "name": "source_editor_runtime_js",
+  "path": "ui/rabbita-desk/source-editor-runtime.js",
+  "imports": [
+    {
+      "source": "./source-markdown-links-ui.js",
+      "items": {
+        "syncMarkdownLinks": "syncMarkdownLinks",
+        "changeMarkdownLinks": "changeMarkdownLinks",
+        "actMarkdownLinks": "actMarkdownLinks"
+      }
+    },
+    {
+      "source": "./source-json-explorer.js",
+      "items": {
+        "syncJsonExplorer": "syncJsonExplorer",
+        "actJsonExplorer": "actJsonExplorer",
+        "changeJsonReplacement": "changeJsonReplacement",
+        "changeJsonInsertion": "changeJsonInsertion",
+        "changeJsonMove": "changeJsonMove",
+        "changeJsonCopy": "changeJsonCopy",
+        "changeJsonOrder": "changeJsonOrder"
+      }
+    },
+    {
+      "source": "./source-json-comparison-ui.js",
+      "items": {
+        "syncJsonComparison": "syncJsonComparison",
+        "changeJsonComparison": "changeJsonComparison",
+        "actJsonComparison": "actJsonComparison"
+      }
+    },
+    {
+      "source": "./source-code-outline.js",
+      "items": {
+        "codeOutline": "codeOutline"
+      }
+    },
+    {
+      "source": "./source-navigation.js",
+      "items": {
+        "parseSourceLocation": "parseSourceLocation",
+        "SourceNavigation": "SourceNavigation"
+      }
+    },
+    {
+      "source": "./source-position-memory.js",
+      "items": {
+        "SourcePositionMemory": "SourcePositionMemory"
+      }
+    },
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "setUiText": "setUiText"
+      }
+    },
+    {
+      "source": "./source-table-derive-ui.js",
+      "items": {
+        "syncTableDerive": "syncTableDerive",
+        "changeTableDerive": "changeTableDerive",
+        "actTableDerive": "actTableDerive"
+      }
+    },
+    {
+      "source": "./source-table-deduplicate-ui.js",
+      "items": {
+        "syncTableDeduplicate": "syncTableDeduplicate",
+        "changeTableDeduplicate": "changeTableDeduplicate",
+        "actTableDeduplicate": "actTableDeduplicate"
+      }
+    },
+    {
+      "source": "./source-table-reshape-ui.js",
+      "items": {
+        "syncTableReshape": "syncTableReshape",
+        "changeTableReshape": "changeTableReshape",
+        "actTableReshape": "actTableReshape"
+      }
+    }
+  ],
+  "exports": [
+    "semanticLocations",
+    "installSourceEditorRuntime"
+  ],
+  "deferred": [
+    "./source-typescript-service.js",
+    "./moonstem-preview-runtime.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

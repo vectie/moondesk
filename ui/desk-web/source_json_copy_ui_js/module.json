@@ -1,0 +1,32 @@
+{
+  "name": "source_json_copy_ui_js",
+  "path": "ui/rabbita-desk/source-json-copy-ui.js",
+  "imports": [
+    {
+      "source": "./source-json-copy.js",
+      "items": {
+        "prepareJsonCopy": "prepareJsonCopy",
+        "applyJsonCopy": "applyJsonCopy"
+      }
+    },
+    {
+      "source": "./source-json-values.js",
+      "items": {
+        "jsonPointerTokens": "jsonPointerTokens"
+      }
+    }
+  ],
+  "exports": [
+    "createJsonCopyPanel",
+    "resetJsonCopy",
+    "syncJsonCopy",
+    "changeJsonCopy",
+    "actJsonCopy"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

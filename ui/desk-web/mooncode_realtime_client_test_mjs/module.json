@@ -1,0 +1,31 @@
+{
+  "name": "mooncode_realtime_client_test_mjs",
+  "path": "ui/rabbita-desk/mooncode-realtime-client.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./mooncode-realtime-client.js",
+      "items": {
+        "MoonCodeRealtimeClient": "MoonCodeRealtimeClient"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

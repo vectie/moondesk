@@ -14,19 +14,58 @@ struct AgentImportRecovery {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_agent_import_saved() -> String =
-  #| () => {
-  #|   try { return globalThis.localStorage?.getItem('moondesk.agent-import.recovery.v1') || '[]'; }
-  #|   catch { return '[]'; }
-  #| }
+fn browser_agent_import_saved() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      match
+        @bridge.attempt(() => {
+          return Some(
+            @bridge.alternative(
+              @bridge.method_if(
+                @bridge.get(@bridge.global("globalThis"), "localStorage"),
+                "getItem",
+                [@bridge.value("moondesk.agent-import.recovery.v1")],
+              ),
+              () => @bridge.value("[]"),
+            ),
+          )
+        }) {
+        Ok(Some(result)) => return result
+        Ok(None) => ()
+        Err(_) => return @bridge.value("[]")
+      }
+      @bridge.missing
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_agent_import_save(value : String) -> Unit =
-  #| value => {
-  #|   try { globalThis.localStorage?.setItem('moondesk.agent-import.recovery.v1', value); }
-  #|   catch { /* Server retains the operation even if browser storage is unavailable. */ }
-  #| }
+fn browser_agent_import_save(value : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_value : @bridge.V) => {
+        match
+          @bridge.attempt(() => {
+            @bridge.method_if(
+              @bridge.get(@bridge.global("globalThis"), "localStorage"),
+              "setItem",
+              [@bridge.value("moondesk.agent-import.recovery.v1"), v_value],
+            )
+            |> ignore
+            None
+          }) {
+          Ok(Some(result)) => return result
+          Ok(None) => ()
+          Err(_) => ()
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(value)],
+    ),
+  )
+}
 
 ///|
 fn agent_import_restore_sessions(text : String) -> Array[AgentImportSession] {

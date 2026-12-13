@@ -1,0 +1,38 @@
+{
+  "name": "specialist_stage_journey_test_mjs",
+  "path": "ui/rabbita-desk/specialist-stage-journey.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./specialist-builder.js",
+      "items": {
+        "createSpecialistController": "createSpecialistController"
+      }
+    },
+    {
+      "source": "./specialist-composition.js",
+      "items": {
+        "compositionContract": "compositionContract",
+        "compositionSelections": "compositionSelections"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

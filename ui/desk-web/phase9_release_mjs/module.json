@@ -1,0 +1,52 @@
+{
+  "name": "phase9_release_mjs",
+  "path": "scripts/phase9_release.mjs",
+  "imports": [
+    {
+      "source": "node:crypto",
+      "items": {
+        "createHash": "createHash",
+        "createPrivateKey": "createPrivateKey",
+        "sign": "sign"
+      }
+    },
+    {
+      "source": "node:fs/promises",
+      "items": {
+        "mkdir": "mkdir",
+        "readFile": "readFile",
+        "rename": "rename",
+        "rm": "rm",
+        "stat": "stat",
+        "writeFile": "writeFile"
+      }
+    },
+    {
+      "source": "node:path",
+      "items": {
+        "path": "default"
+      }
+    },
+    {
+      "source": "node:child_process",
+      "items": {
+        "spawnSync": "spawnSync"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    }
+  ],
+  "exports": [
+    "credentialedCommandPlan"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

@@ -1,0 +1,17 @@
+{
+  "name": "living_artifacts_runtime_js",
+  "path": "ui/rabbita-desk/living-artifacts-runtime.js",
+  "imports": [],
+  "exports": [
+    "installLivingArtifactBridge",
+    "livingArtifactMessage",
+    "livingArtifactPath",
+    "livingArtifactTransition"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

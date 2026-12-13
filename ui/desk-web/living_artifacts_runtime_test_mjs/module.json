@@ -1,0 +1,33 @@
+{
+  "name": "living_artifacts_runtime_test_mjs",
+  "path": "ui/rabbita-desk/living-artifacts-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./living-artifacts-runtime.js",
+      "items": {
+        "livingArtifactMessage": "livingArtifactMessage",
+        "livingArtifactPath": "livingArtifactPath",
+        "livingArtifactTransition": "livingArtifactTransition"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

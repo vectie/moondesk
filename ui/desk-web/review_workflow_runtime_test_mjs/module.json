@@ -1,0 +1,43 @@
+{
+  "name": "review_workflow_runtime_test_mjs",
+  "path": "ui/rabbita-desk/review-workflow-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./review-workflow-runtime.js",
+      "items": {
+        "reviewDiffSections": "reviewDiffSections",
+        "reviewDiffPairs": "reviewDiffPairs",
+        "reviewFindingPrompt": "reviewFindingPrompt",
+        "reviewJsonChanges": "reviewJsonChanges",
+        "reviewChangedTokens": "reviewChangedTokens",
+        "reviewAgentPrompt": "reviewAgentPrompt"
+      }
+    },
+    {
+      "source": "./review-findings.js",
+      "items": {
+        "linkSubmittedFindings": "linkSubmittedFindings",
+        "reconcileReviewFinding": "reconcileReviewFinding"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

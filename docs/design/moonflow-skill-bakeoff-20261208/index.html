@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoonFlow design trial</title>
+<link rel="stylesheet" href="./gallery.css">
+<main>
+  <header>
+    <div>
+      <h1>MoonFlow design trial</h1>
+      <p>Nine passes on the same run. Recover the draft, review it, and find the exported file.</p>
+    </div>
+    <a href="./RESULTS.md">Scorecard</a>
+  </header>
+  <div class="controls">
+    <label>Design
+      <select id="design">
+        <option value="baseline">Baseline reference</option>
+        <option value="frontend">1. Anthropic Frontend Design</option>
+        <option value="pro-max">2. UI/UX Pro Max</option>
+        <option value="taste">3. Taste Skill</option>
+        <option value="impeccable" selected>4. Impeccable</option>
+        <option value="hallmark">5. Hallmark</option>
+        <option value="emil">6. Emil Design Engineering</option>
+        <option value="vercel">7. Vercel Web Design Guidelines</option>
+        <option value="jakub">8. Jakub’s Interface Skills</option>
+        <option value="ui-skills">9. UI Skills</option>
+      </select>
+    </label>
+    <label>Scenario
+      <select id="scenario">
+        <option value="ready">Draft failed</option>
+        <option value="loading">Loading</option>
+        <option value="empty">Empty</option>
+        <option value="unavailable">Run unavailable</option>
+      </select>
+    </label>
+    <label>View
+      <select id="viewport">
+        <option value="wide">Desktop</option>
+        <option value="narrow">Narrow · 390 px</option>
+        <option value="compare">Side by side</option>
+      </select>
+    </label>
+    <label id="compare-field" hidden>Compare with
+      <select id="compare"></select>
+    </label>
+    <button id="reset" type="button">Reset run</button>
+    <a id="open" href="./run.html?design=impeccable" target="_blank" rel="noopener">Open full size</a>
+  </div>
+  <div class="frames" id="frames" data-view="wide">
+    <section>
+      <h2 id="left-title">4. Impeccable</h2>
+      <iframe id="left" title="Impeccable preview" src="./run.html?design=impeccable"></iframe>
+    </section>
+    <section id="right-pane" hidden>
+      <h2 id="right-title">Baseline reference</h2>
+      <iframe id="right" title="Comparison preview" loading="lazy"></iframe>
+    </section>
+  </div>
+</main>
+<script type="module" src="./gallery.js"></script>
+</html>

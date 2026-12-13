@@ -1,0 +1,39 @@
+{
+  "name": "source_json_copy_test_mjs",
+  "path": "ui/rabbita-desk/source-json-copy.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./source-json-copy.js",
+      "items": {
+        "prepareJsonCopy": "prepareJsonCopy",
+        "applyJsonCopy": "applyJsonCopy"
+      }
+    },
+    {
+      "source": "./source-json-values.js",
+      "items": {
+        "parseJsonDocument": "parseJsonDocument",
+        "resolveJsonPointer": "resolveJsonPointer"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

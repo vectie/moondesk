@@ -680,17 +680,46 @@ fn run_standing_goal_now(
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_workspace_feature_signal(
-  action : String,
-  value : String,
-) =
-  #| (action, value) => {
-  #|   if (globalThis.__moondeskWorkspaceFeatureSignal) {
-  #|     globalThis.__moondeskWorkspaceFeatureSignal(action, value);
-  #|   } else {
-  #|     (globalThis.__moondeskPendingWorkspaceFeatureSignals ||= []).push([action, value]);
-  #|   }
-  #| }
+fn browser_workspace_feature_signal(action : String, value : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_action : @bridge.V, v_value : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.get(
+              @bridge.global("globalThis"),
+              "__moondeskWorkspaceFeatureSignal",
+            ),
+          ) {
+          @bridge.call(
+            @bridge.global("globalThis"),
+            "__moondeskWorkspaceFeatureSignal",
+            [v_action, v_value],
+          )
+          |> ignore
+        } else {
+          @bridge.call(
+            @bridge.put(
+              @bridge.global("globalThis"),
+              "__moondeskPendingWorkspaceFeatureSignals",
+              @bridge.alternative(
+                @bridge.get(
+                  @bridge.global("globalThis"),
+                  "__moondeskPendingWorkspaceFeatureSignals",
+                ),
+                () => @bridge.list([]),
+              ),
+            ),
+            "push",
+            [@bridge.list([v_action, v_value])],
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(action), @bridge.value(value)],
+    ),
+  )
+}
 
 ///|
 fn workspace_feature_signal_cmd(

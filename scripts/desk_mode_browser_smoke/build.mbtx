@@ -1,0 +1,61 @@
+----
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/async/shell",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Browser probes are compiled once. CDP supplies only structured arguments
+/// to the compiler's dispatch function. Never serialize user input as code.
+async fn main {
+  let check = match @env.args() {
+    [_] => false
+    [_, "--check"] => true
+    _ => fail("Usage: moon run build.mbtx [-- --check]")
+  }
+  @shell.Cmd("moon", ["build", "--target", "js", "--release", "page"]).run()
+  let root = "_build/js/release/build/"
+  let source = @fs.read_file_to_string(root + "page/page.js")
+  guard source.rev_find("export { ") is Some(begin) else {
+    fail("Missing browser export")
+  }
+  let entry = source[begin + 9:].trim()
+  guard entry.has_suffix(" as dispatch }") else {
+    fail("Unexpected browser export")
+  }
+  let symbol = entry.split(" ").next().unwrap().to_owned()
+  let body = source[:begin].to_owned()
+  guard body.find("function " + symbol + "(") is Some(start) &&
+    body[start:].find("\n}") is Some(stop) else {
+    fail("Missing compiled browser entry")
+  }
+  let handler = body[start:start + stop + 2].to_owned()
+  for (name, text) in [("page_program", body), ("page_entry", handler)] {
+    let file = root + name + ".txt"
+    @fs.write_string_to_file(file, text)
+    @shell.Cmd("moon", [
+      "tool",
+      "embed",
+      "--text",
+      "--input",
+      file,
+      "--name",
+      name,
+      "--output",
+      "driver/" + name + ".generated.mbt",
+    ]).run()
+  }
+  @shell.Cmd("moon", ["build", "--target", "js", "--release", "driver"]).run()
+  let output = "../desk_mode_browser_smoke.mjs"
+  let artifact = "// Generated from MoonBit. Rebuild inside scripts/desk_mode_browser_smoke with moon run build.mbtx.\n" +
+    @fs.read_file_to_string(root + "driver/driver.js")
+  if check {
+    guard @fs.read_file_to_string(output) == artifact else {
+      fail("Browser smoke runner changed. Rebuild it with moon run build.mbtx.")
+    }
+  } else {
+    @fs.write_string_to_file(output, artifact)
+  }
+}

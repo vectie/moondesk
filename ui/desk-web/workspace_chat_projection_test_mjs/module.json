@@ -1,0 +1,34 @@
+{
+  "name": "workspace_chat_projection_test_mjs",
+  "path": "ui/rabbita-desk/workspace-chat-projection.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./workspace-features-runtime.js",
+      "items": {
+        "chatProjectionFingerprint": "chatProjectionFingerprint",
+        "projectChatFromDom": "projectChatFromDom"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [
+    "./workspace-features-runtime.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

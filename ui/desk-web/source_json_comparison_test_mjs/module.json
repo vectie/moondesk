@@ -1,0 +1,38 @@
+{
+  "name": "source_json_comparison_test_mjs",
+  "path": "ui/rabbita-desk/source-json-comparison.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "./source-json-comparison.js",
+      "items": {
+        "compareJsonDocuments": "compareJsonDocuments",
+        "jsonComparisonReport": "jsonComparisonReport"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

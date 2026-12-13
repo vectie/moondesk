@@ -1,0 +1,198 @@
+----
+import {
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/path",
+  "moonbitlang/async@0.22.11/shell",
+}
+----
+
+///|
+/// Keep lexical paths (e.g. /var on macOS) identical to the API.
+fn normalize(path : String) -> String {
+  let parts : Array[String] = []
+  for part in path.split("/") {
+    if part == "" || part == "." {
+      continue
+    }
+    if part == ".." {
+      if parts.last() is Some(last) && last != ".." {
+        ignore(parts.pop())
+        continue
+      }
+      if path.has_prefix("/") {
+        continue
+      }
+    }
+    parts.push(part.to_owned())
+  }
+  if path.has_prefix("/") {
+    "/" + parts.join("/")
+  } else if parts.is_empty() {
+    "."
+  } else {
+    parts.join("/")
+  }
+}
+
+///|
+fn upload(path : String, content : String, mime : String) -> Json {
+  {
+    "filename": path.split("/").to_array().last().unwrap().to_owned(),
+    "relative_path": "Uploaded Folder Desk/" + path,
+    "content": content,
+    "content_type": mime,
+  }
+}
+
+///|
+fn check_lepusa_command(
+  label : String,
+  command : Json,
+  root : String,
+  sidecar : String,
+  bundled : String,
+  source : String,
+) -> Unit raise {
+  let args : Array[String] = @json.from_json(command)
+  let args = args.map(arg => {
+    if arg.has_prefix("/") {
+      normalize(arg)
+    } else {
+      arg
+    }
+  })
+  if !args.contains(sidecar) || !args.contains("serve") || !args.contains(root) {
+    fail(
+      label +
+      " does not launch bundled sidecar against fresh root: " +
+      command.stringify(),
+    )
+  }
+  if !args.contains(bundled) || args.contains(source) {
+    fail(
+      label + " does not launch sidecar with bundled UI: " + command.stringify(),
+    )
+  }
+}
+
+///|
+/// Verify both declarations, including the actual bundled file. Resolve
+/// lexical path segments without following the host's /var symlink.
+async fn check_lepusa(
+  project_path : String,
+  manifest_path : String,
+  root_path : String,
+  sidecar_path : String,
+  port : String,
+  ui_path : String,
+) -> Unit {
+  let root = @path.Path(root_path).resolve().to_string()
+  let sidecar = @path.Path(sidecar_path).resolve()
+  let app = sidecar.dirname().dirname().dirname()
+  let bundled = app
+    .join(@path.Path("Contents/Resources/lepusa/assets/main"))
+    .to_string()
+  let source = @path.Path(ui_path).resolve().to_string()
+  let project = @json.parse(
+    @fs.read_file(project_path).text(),
+    reject_duplicate_keys=true,
+  )
+  guard project
+    is {
+      "window": { "source": { "localhost": { "command": live, .. }, .. }, .. },
+      ..
+    } else {
+    fail("Missing live project localhost command")
+  }
+  check_lepusa_command(
+    "live project",
+    live,
+    root,
+    sidecar.to_string(),
+    bundled,
+    source,
+  )
+  let manifest = @json.parse(
+    @fs.read_file(manifest_path).text(),
+    reject_duplicate_keys=true,
+  )
+  guard manifest is { "runtime": { "localServices": Array(services), .. }, .. } &&
+    services.iter().find_first(item => item is { "name": String("main"), .. })
+    is Some({ "command": service, "readinessUrl": String(url), .. }) else {
+    fail(
+      "runtime manifest is missing the main local service or its readiness URL",
+    )
+  }
+  check_lepusa_command(
+    "runtime service",
+    service,
+    root,
+    sidecar.to_string(),
+    bundled,
+    source,
+  )
+  if !@fs.exists(bundled + "/index.html") {
+    fail("bundled UI entrypoint missing: " + bundled + "/index.html")
+  }
+  if url != "http://127.0.0.1:" + port + "/__moondesk_health" {
+    fail("runtime service readiness URL mismatch: " + url)
+  }
+}
+
+///|
+async fn main {
+  match @env.args() {
+    [_, "lepusa", project, manifest, root, sidecar, port, ui] =>
+      check_lepusa(project, manifest, root, sidecar, port, ui)
+    [_, "normalize", path] => println(normalize(path))
+    [_, "zip", dir, dest] => {
+      // Use an independent ZIP producer for the stored-entry import sandbox.
+      let source = normalize(dir)
+      let name = source.split("/").to_array().last().unwrap().to_owned()
+      guard source.has_prefix("/") &&
+        dest.has_prefix("/") &&
+        !@fs.exists(dest) &&
+        !name.has_prefix("-") else {
+        fail("Expected absolute fixture paths and a fresh destination")
+      }
+      let parent = source[:source.length() - name.length()].to_owned()
+      @shell.Cmd("zip", ["-q", "-0", "-X", "-r", dest, name], cwd=parent).run()
+    }
+    [_, "archive", path] => {
+      let data = @base64.encode(@fs.read_file(path).binary(), padding=true)
+      let upload : Json = {
+        "filename": "uploaded-desk-smoke.zip",
+        "content_type": "application/zip",
+        "data_url": "data:application/zip;base64," + data,
+      }
+      println(upload.stringify())
+    }
+    [_, "folder"] => {
+      let folder : Json = {
+        "files": [
+          upload(
+            "book.json", "{\"id\":\"uploaded-folder-desk\",\"name\":\"Uploaded Folder Desk\"}\n",
+            "application/json",
+          ),
+          upload(
+            "wiki/index.md", "# Uploaded Folder Desk\n\nimported from folder picker\n",
+            "text/markdown",
+          ),
+          upload("raw/evidence.txt", "uploaded folder evidence\n", "text/plain"),
+          upload(".git/config", "skip\n", "text/plain"),
+        ],
+      }
+      println(folder.stringify())
+    }
+    [_, "trash-path", entry] => {
+      guard @json.parse(entry) is { "trash_path": String(path), .. } else {
+        fail("Missing trash_path")
+      }
+      println(path)
+    }
+    _ => fail("Expected lepusa, normalize, zip, archive, folder, or trash-path")
+  }
+}

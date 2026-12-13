@@ -1,0 +1,30 @@
+{
+  "name": "shell_runtime_js",
+  "path": "ui/rabbita-desk/shell-runtime.js",
+  "imports": [
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "setUiText": "setUiText"
+      }
+    },
+    {
+      "source": "./workspace-frame.js",
+      "items": {
+        "requestWorkspaceFrame": "requestWorkspaceFrame"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [
+    "./source-editor-runtime.js",
+    "./mooncode-markdown-runtime.js",
+    "./wiki-docx-runtime.js",
+    "./wiki-pptx-runtime.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

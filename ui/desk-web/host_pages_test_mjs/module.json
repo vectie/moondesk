@@ -1,0 +1,49 @@
+{
+  "name": "host_pages_test_mjs",
+  "path": "ui/rabbita-desk/host-pages.test.mjs",
+  "imports": [
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:vm",
+      "items": {
+        "vm": "default"
+      }
+    },
+    {
+      "source": "jsdom",
+      "items": {
+        "JSDOM": "JSDOM"
+      }
+    },
+    {
+      "source": "./workspace-artifact-export.js",
+      "items": {
+        "standaloneArtifactHtml": "standaloneArtifactHtml"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

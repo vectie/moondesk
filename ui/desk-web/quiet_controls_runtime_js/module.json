@@ -1,0 +1,17 @@
+{
+  "name": "quiet_controls_runtime_js",
+  "path": "ui/rabbita-desk/quiet-controls-runtime.js",
+  "imports": [],
+  "exports": [
+    "tooltipPosition",
+    "dismissPopup",
+    "installQuietControls"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}

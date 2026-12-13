@@ -1,0 +1,23 @@
+{
+  "name": "code_workbench_resize_js",
+  "path": "ui/rabbita-desk/code-workbench-resize.js",
+  "imports": [
+    {
+      "source": "./column-resize-control.js",
+      "items": {
+        "createColumnResizeControl": "createColumnResizeControl"
+      }
+    }
+  ],
+  "exports": [
+    "columnSizes",
+    "chatColumn",
+    "createWorkbenchResizing"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

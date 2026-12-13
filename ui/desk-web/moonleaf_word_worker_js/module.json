@@ -1,0 +1,19 @@
+{
+  "name": "moonleaf_word_worker_js",
+  "path": "ui/rabbita-desk/moonleaf-word-worker.js",
+  "imports": [
+    {
+      "source": "@moonleaf-view/docx_view/docx_view.js",
+      "items": {
+        "read_word": "read_word"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

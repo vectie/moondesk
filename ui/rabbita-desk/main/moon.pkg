@@ -1,4 +1,6 @@
 import {
+  "vectie/moondesk-web/bridge",
+  "vectie/moondesk-web/pickers",
   "moonbit-community/rabbita/cmd",
   "moonbit-community/rabbita",
   "moonbit-community/rabbita/dom",

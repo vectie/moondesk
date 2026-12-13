@@ -1,0 +1,25 @@
+{
+  "name": "moonstem_preview_runtime_js",
+  "path": "ui/rabbita-desk/moonstem-preview-runtime.js",
+  "imports": [
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "setIconButton": "setIconButton"
+      }
+    }
+  ],
+  "exports": [
+    "latexErrorLocations",
+    "restoreMoonStemPreview",
+    "buildMoonStemPreview"
+  ],
+  "deferred": [
+    "./moonstem-pdf.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

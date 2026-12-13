@@ -1,0 +1,30 @@
+{
+  "name": "specialist_task_explorer_js",
+  "path": "ui/rabbita-desk/specialist-task-explorer.js",
+  "imports": [
+    {
+      "source": "./specialist-task-form.js",
+      "items": {
+        "taskInputKeys": "taskInputKeys"
+      }
+    },
+    {
+      "source": "./specialist-task-results.js",
+      "items": {
+        "sameObservedTask": "sameObservedTask"
+      }
+    }
+  ],
+  "exports": [
+    "defaultTaskExploration",
+    "taskExplorationStatuses",
+    "validateTaskExploration",
+    "exploreTaskRows"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -75,11 +75,11 @@ fn app_tool_portable_readme(
     "- Runtime: served static bundle",
     "- Status: \{status}",
     "- Local launcher: `run-local.command`",
-    "- Static server: `python3 serve.py`",
+    "- Install the MoonBit toolchain and use `moon run serve.mbtx` for the local server. The first run may download moonbitlang/async 0.22.11.",
     "- Portable runtime: `portable-runtime.js`",
     "- API snapshot: `portable-api-snapshot.json`",
     "",
-    "Run `./run-local.command` from this folder, or run `python3 serve.py`, then open the printed `http://127.0.0.1:<port>/index.html` URL. A raw `file://` open is not a supported runtime because generated JavaScript modules, fetch calls, and relative assets need one served origin.",
+    "Run `./run-local.command` from this folder, or run `moon run serve.mbtx`, then open the printed `http://127.0.0.1:<port>/index.html` URL. A raw `file://` open is not a supported runtime because generated JavaScript modules, fetch calls, and relative assets need one served origin.",
     "",
   ].join("\n")
 }

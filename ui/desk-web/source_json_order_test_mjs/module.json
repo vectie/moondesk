@@ -1,0 +1,32 @@
+{
+  "name": "source_json_order_test_mjs",
+  "path": "ui/rabbita-desk/source-json-order.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./source-json-order.js",
+      "items": {
+        "preview": "prepareJsonOrder",
+        "apply": "applyJsonOrder"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

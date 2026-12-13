@@ -1,0 +1,33 @@
+{
+  "name": "verify_maturity_manifests_test_mjs",
+  "path": "scripts/verify_maturity_manifests.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./verify_maturity_manifests.mjs",
+      "items": {
+        "maturityStages": "maturityStages",
+        "validateCapabilityManifest": "validateCapabilityManifest",
+        "validateIntegrationManifest": "validateIntegrationManifest"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

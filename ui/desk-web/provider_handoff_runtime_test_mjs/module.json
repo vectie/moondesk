@@ -1,0 +1,35 @@
+{
+  "name": "provider_handoff_runtime_test_mjs",
+  "path": "ui/rabbita-desk/provider-handoff-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./provider-handoff-runtime.js",
+      "items": {
+        "connectedWorkspaceUrl": "connectedWorkspaceUrl",
+        "parseProviderHandoff": "parseProviderHandoff",
+        "providerHandoffPercent": "providerHandoffPercent",
+        "providerHandoffRequest": "providerHandoffRequest",
+        "providerHandoffSteps": "providerHandoffSteps"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

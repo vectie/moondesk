@@ -1,0 +1,53 @@
+{
+  "name": "mooncode_developer_tools_runtime_test_mjs",
+  "path": "ui/rabbita-desk/mooncode-developer-tools-runtime.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "./mooncode-developer-tools-runtime.js",
+      "items": {
+        "moonCodeCommandRequest": "moonCodeCommandRequest",
+        "moonCodeToolStateOpens": "moonCodeToolStateOpens",
+        "normalizeDeveloperBrowserUrl": "normalizeDeveloperBrowserUrl",
+        "composerSettingsSummary": "composerSettingsSummary",
+        "installComposerControls": "installComposerControls"
+      }
+    },
+    {
+      "source": "./mooncode-compare-evidence-runtime.js",
+      "items": {
+        "comparisonRequestIdentity": "comparisonRequestIdentity",
+        "comparisonSessionProjection": "comparisonSessionProjection",
+        "loadComparison": "loadComparison",
+        "moonCodeComparisonBranches": "moonCodeComparisonBranches",
+        "moonCodeComparisonRequest": "moonCodeComparisonRequest",
+        "saveComparison": "saveComparison"
+      }
+    },
+    {
+      "source": "./mooncode-browser-evidence-runtime.js",
+      "items": {
+        "moonCodeBrowserEvidencePayload": "moonCodeBrowserEvidencePayload",
+        "moonCodeBrowserEvidenceRequestId": "moonCodeBrowserEvidenceRequestId"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

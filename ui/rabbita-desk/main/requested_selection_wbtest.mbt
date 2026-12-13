@@ -11,14 +11,44 @@ fn requested_selection_test_model() -> Model {
 }
 
 ///|
-extern "js" fn requested_selection_install_test_location(
-  search : String,
-) -> @js.Value =
-  #| (search) => { const previous = globalThis.location; globalThis.location = { search }; return previous; }
+fn requested_selection_install_test_location(search : String) -> @js.Value {
+  @bridge.invoke(
+    @bridge.value((v_search : @bridge.V) => {
+      let v_previous : @bridge.V = @bridge.get(
+        @bridge.global("globalThis"),
+        "location",
+      )
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "location",
+        @bridge.object([("search", v_search)]),
+      )
+      |> ignore
+      return v_previous
+    }),
+    [@bridge.value(search)],
+  ).cast()
+}
 
 ///|
-extern "js" fn requested_selection_restore_test_location(previous : @js.Value) =
-  #| (previous) => { if (previous === undefined) delete globalThis.location; else globalThis.location = previous; }
+fn requested_selection_restore_test_location(previous : @js.Value) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_previous : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.value(@bridge.equal(v_previous, @bridge.missing)),
+          ) {
+          @bridge.remove(@bridge.global("globalThis"), "location") |> ignore
+        } else {
+          @bridge.put(@bridge.global("globalThis"), "location", v_previous)
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(previous)],
+    ),
+  )
+}
 
 ///|
 test "requested URL restores exact escaped identities on each reload" {
@@ -652,7 +682,7 @@ fn test_scheduler_cmd_each(
 
 ///|
 #cfg(target="js")
-extern "js" fn test_scheduler_run_cmd_js(
+fn test_scheduler_run_cmd_js(
   scheduler : &@cmd.Scheduler,
   command : @rabbita.Cmd,
   each_cmd : (Array[@rabbita.Cmd], (@rabbita.Cmd) -> Unit) -> Unit,
@@ -665,80 +695,383 @@ extern "js" fn test_scheduler_run_cmd_js(
     String,
   ) -> @rabbita.Cmd,
   deliver_json : ((Result[Json, @http.HttpError]) -> @rabbita.Cmd, Bool, String) -> @rabbita.Cmd,
-) -> Unit =
-  #| (scheduler, command, eachCmd, bodyHas, bodyText, bodyCt, deliverText, deliverJson) => {
-  #|   const deliver = (expect, ok, payload) => {
-  #|     if (!expect || typeof expect._0 !== "function") return null;
-  #|     if (expect.$tag === 0) {
-  #|       return deliverJson(expect._0, ok, payload);
-  #|     }
-  #|     return deliverText(expect._0, ok, payload);
-  #|   };
-  #|   const walk = c => {
-  #|     if (!c || typeof c !== "object") return;
-  #|     if (c.$tag === 0) {
-  #|       eachCmd(c._0, walk);
-  #|       return;
-  #|     }
-  #|     const ext = c._1;
-  #|     const cname = ext && ext.constructor && ext.constructor.name ? ext.constructor.name : "";
-  #|     if (cname.endsWith("Extension_2eLegacyEffect")) {
-  #|       if (typeof ext._1 === "function") ext._1(scheduler);
-  #|       return;
-  #|     }
-  #|     if (cname.endsWith("Extension_2eLegacyMessage")) {
-  #|       if (typeof ext._0 === "function") ext._0(scheduler);
-  #|       return;
-  #|     }
-  #|     if (cname.endsWith("Extension_2eDelay")) {
-  #|       if (typeof globalThis.setTimeout === "function") {
-  #|         globalThis.setTimeout(() => walk(ext._0), ext._1);
-  #|       }
-  #|       return;
-  #|     }
-  #|     let httpMethod = null;
-  #|     let hasBodyArg = false;
-  #|     if (cname.endsWith("Extension_2eGet")) { httpMethod = "GET"; }
-  #|     else if (cname.endsWith("Extension_2eDelete")) { httpMethod = "DELETE"; }
-  #|     else if (cname.endsWith("Extension_2ePost")) { httpMethod = "POST"; hasBodyArg = true; }
-  #|     else if (cname.endsWith("Extension_2ePut")) { httpMethod = "PUT"; hasBodyArg = true; }
-  #|     else if (cname.endsWith("Extension_2ePatch")) { httpMethod = "PATCH"; hasBodyArg = true; }
-  #|     if (httpMethod !== null) {
-  #|       const url = ext._0;
-  #|       const expect = hasBodyArg ? ext._2 : ext._1;
-  #|       const config = { method: httpMethod };
-  #|       if (hasBodyArg && bodyHas(ext._1)) {
-  #|         config.body = bodyText(ext._1);
-  #|         const ct = bodyCt(ext._1);
-  #|         if (ct) config.headers = { "Content-Type": ct };
-  #|       }
-  #|       if (typeof globalThis.fetch !== "function") return;
-  #|       const p = globalThis.fetch(url, config);
-  #|       if (p && typeof p.then === "function") {
-  #|         const p2 = p.then(res => {
-  #|           if (res && typeof res.text === "function") {
-  #|             const tp = res.text();
-  #|             if (tp && typeof tp.then === "function") {
-  #|               tp.then(text => {
-  #|                 const follow = deliver(expect, true, String(text));
-  #|                 if (follow) walk(follow);
-  #|               });
-  #|             }
-  #|           }
-  #|         });
-  #|         if (p2 && typeof p2.catch === "function") {
-  #|           p2.catch(err => {
-  #|             const msg = err && err.message ? String(err.message) : String(err);
-  #|             const follow = deliver(expect, false, msg);
-  #|             if (follow) walk(follow);
-  #|           });
-  #|         }
-  #|       }
-  #|       return;
-  #|     }
-  #|   };
-  #|   walk(command);
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_scheduler : @bridge.V,
+        v_command : @bridge.V,
+        v_each_cmd : @bridge.V,
+        v_body_has : @bridge.V,
+        v_body_text : @bridge.V,
+        v_body_ct : @bridge.V,
+        v_deliver_text : @bridge.V,
+        v_deliver_json : @bridge.V,
+      ) => {
+        let v_walk : Ref[@bridge.V] = Ref(@bridge.missing)
+        let v_deliver : @bridge.V = @bridge.value((
+          v_expect : @bridge.V,
+          v_ok : @bridge.V,
+          v_payload : @bridge.V,
+        ) => {
+          if @bridge.truth(
+              @bridge.alternative(@bridge.value(!@bridge.truth(v_expect)), () => {
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.value(@bridge.kind(@bridge.get(v_expect, "_0"))),
+                    @bridge.value("function"),
+                  ),
+                )
+              }),
+            ) {
+            return @bridge.null_value
+          }
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(@bridge.get(v_expect, "$tag"), @bridge.value(0)),
+              ),
+            ) {
+            return @bridge.invoke(v_deliver_json, [
+              @bridge.get(v_expect, "_0"),
+              v_ok,
+              v_payload,
+            ])
+          }
+          return @bridge.invoke(v_deliver_text, [
+            @bridge.get(v_expect, "_0"),
+            v_ok,
+            v_payload,
+          ])
+        })
+        v_walk.val = @bridge.value((v_c : @bridge.V) => {
+          if @bridge.truth(
+              @bridge.alternative(@bridge.value(!@bridge.truth(v_c)), () => {
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.value(@bridge.kind(v_c)),
+                    @bridge.value("object"),
+                  ),
+                )
+              }),
+            ) {
+            return @bridge.missing
+          }
+          if @bridge.truth(
+              @bridge.value(
+                @bridge.equal(@bridge.get(v_c, "$tag"), @bridge.value(0)),
+              ),
+            ) {
+            @bridge.invoke(v_each_cmd, [@bridge.get(v_c, "_0"), v_walk.val])
+            |> ignore
+            return @bridge.missing
+          }
+          let v_ext : @bridge.V = @bridge.get(v_c, "_1")
+          let v_cname : @bridge.V = if @bridge.truth(
+              @bridge.and_then(
+                @bridge.and_then(v_ext, () => @bridge.get(v_ext, "constructor")),
+                () => @bridge.get(@bridge.get(v_ext, "constructor"), "name"),
+              ),
+            ) {
+            @bridge.get(@bridge.get(v_ext, "constructor"), "name")
+          } else {
+            @bridge.value("")
+          }
+          if @bridge.truth(
+              @bridge.call(v_cname, "endsWith", [
+                @bridge.value("Extension_2eLegacyEffect"),
+              ]),
+            ) {
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.value(@bridge.kind(@bridge.get(v_ext, "_1"))),
+                    @bridge.value("function"),
+                  ),
+                ),
+              ) {
+              @bridge.call(v_ext, "_1", [v_scheduler]) |> ignore
+            }
+            return @bridge.missing
+          }
+          if @bridge.truth(
+              @bridge.call(v_cname, "endsWith", [
+                @bridge.value("Extension_2eLegacyMessage"),
+              ]),
+            ) {
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.value(@bridge.kind(@bridge.get(v_ext, "_0"))),
+                    @bridge.value("function"),
+                  ),
+                ),
+              ) {
+              @bridge.call(v_ext, "_0", [v_scheduler]) |> ignore
+            }
+            return @bridge.missing
+          }
+          if @bridge.truth(
+              @bridge.call(v_cname, "endsWith", [
+                @bridge.value("Extension_2eDelay"),
+              ]),
+            ) {
+            if @bridge.truth(
+                @bridge.value(
+                  @bridge.equal(
+                    @bridge.value(
+                      @bridge.kind(
+                        @bridge.get(@bridge.global("globalThis"), "setTimeout"),
+                      ),
+                    ),
+                    @bridge.value("function"),
+                  ),
+                ),
+              ) {
+              @bridge.call(@bridge.global("globalThis"), "setTimeout", [
+                @bridge.value(() => {
+                  @bridge.invoke(v_walk.val, [@bridge.get(v_ext, "_0")])
+                }),
+                @bridge.get(v_ext, "_1"),
+              ])
+              |> ignore
+            }
+            return @bridge.missing
+          }
+          let mut v_http_method : @bridge.V = @bridge.null_value
+          let mut v_has_body_arg : @bridge.V = @bridge.value(false)
+          if @bridge.truth(
+              @bridge.call(v_cname, "endsWith", [
+                @bridge.value("Extension_2eGet"),
+              ]),
+            ) {
+            ({
+              v_http_method = @bridge.value("GET")
+              v_http_method
+            })
+            |> ignore
+          } else if @bridge.truth(
+              @bridge.call(v_cname, "endsWith", [
+                @bridge.value("Extension_2eDelete"),
+              ]),
+            ) {
+            ({
+              v_http_method = @bridge.value("DELETE")
+              v_http_method
+            })
+            |> ignore
+          } else if @bridge.truth(
+              @bridge.call(v_cname, "endsWith", [
+                @bridge.value("Extension_2ePost"),
+              ]),
+            ) {
+            ({
+              v_http_method = @bridge.value("POST")
+              v_http_method
+            })
+            |> ignore
+            ({
+              v_has_body_arg = @bridge.value(true)
+              v_has_body_arg
+            })
+            |> ignore
+          } else if @bridge.truth(
+              @bridge.call(v_cname, "endsWith", [
+                @bridge.value("Extension_2ePut"),
+              ]),
+            ) {
+            ({
+              v_http_method = @bridge.value("PUT")
+              v_http_method
+            })
+            |> ignore
+            ({
+              v_has_body_arg = @bridge.value(true)
+              v_has_body_arg
+            })
+            |> ignore
+          } else if @bridge.truth(
+              @bridge.call(v_cname, "endsWith", [
+                @bridge.value("Extension_2ePatch"),
+              ]),
+            ) {
+            ({
+              v_http_method = @bridge.value("PATCH")
+              v_http_method
+            })
+            |> ignore
+            ({
+              v_has_body_arg = @bridge.value(true)
+              v_has_body_arg
+            })
+            |> ignore
+          }
+          if @bridge.truth(
+              @bridge.value(!@bridge.equal(v_http_method, @bridge.null_value)),
+            ) {
+            let v_url : @bridge.V = @bridge.get(v_ext, "_0")
+            let v_expect : @bridge.V = if @bridge.truth(v_has_body_arg) {
+              @bridge.get(v_ext, "_2")
+            } else {
+              @bridge.get(v_ext, "_1")
+            }
+            let v_config : @bridge.V = @bridge.object([
+              ("method", v_http_method),
+            ])
+            if @bridge.truth(
+                @bridge.and_then(v_has_body_arg, () => {
+                  @bridge.invoke(v_body_has, [@bridge.get(v_ext, "_1")])
+                }),
+              ) {
+              @bridge.put(
+                v_config,
+                "body",
+                @bridge.invoke(v_body_text, [@bridge.get(v_ext, "_1")]),
+              )
+              |> ignore
+              let v_ct : @bridge.V = @bridge.invoke(v_body_ct, [
+                @bridge.get(v_ext, "_1"),
+              ])
+              if @bridge.truth(v_ct) {
+                @bridge.put(
+                  v_config,
+                  "headers",
+                  @bridge.object([("Content-Type", v_ct)]),
+                )
+                |> ignore
+              }
+            }
+            if @bridge.truth(
+                @bridge.value(
+                  !@bridge.equal(
+                    @bridge.value(
+                      @bridge.kind(
+                        @bridge.get(@bridge.global("globalThis"), "fetch"),
+                      ),
+                    ),
+                    @bridge.value("function"),
+                  ),
+                ),
+              ) {
+              return @bridge.missing
+            }
+            let v_p : @bridge.V = @bridge.call(
+              @bridge.global("globalThis"),
+              "fetch",
+              [v_url, v_config],
+            )
+            if @bridge.truth(
+                @bridge.and_then(v_p, () => {
+                  @bridge.value(
+                    @bridge.equal(
+                      @bridge.value(@bridge.kind(@bridge.get(v_p, "then"))),
+                      @bridge.value("function"),
+                    ),
+                  )
+                }),
+              ) {
+              let v_p2 : @bridge.V = @bridge.call(v_p, "then", [
+                @bridge.value((v_res : @bridge.V) => {
+                  if @bridge.truth(
+                      @bridge.and_then(v_res, () => {
+                        @bridge.value(
+                          @bridge.equal(
+                            @bridge.value(
+                              @bridge.kind(@bridge.get(v_res, "text")),
+                            ),
+                            @bridge.value("function"),
+                          ),
+                        )
+                      }),
+                    ) {
+                    let v_tp : @bridge.V = @bridge.call(v_res, "text", [])
+                    if @bridge.truth(
+                        @bridge.and_then(v_tp, () => {
+                          @bridge.value(
+                            @bridge.equal(
+                              @bridge.value(
+                                @bridge.kind(@bridge.get(v_tp, "then")),
+                              ),
+                              @bridge.value("function"),
+                            ),
+                          )
+                        }),
+                      ) {
+                      @bridge.call(v_tp, "then", [
+                        @bridge.value((v_text : @bridge.V) => {
+                          let v_follow : @bridge.V = @bridge.invoke(v_deliver, [
+                            v_expect,
+                            @bridge.value(true),
+                            @bridge.invoke(@bridge.global("String"), [v_text]),
+                          ])
+                          if @bridge.truth(v_follow) {
+                            @bridge.invoke(v_walk.val, [v_follow]) |> ignore
+                          }
+                          @bridge.missing
+                        }),
+                      ])
+                      |> ignore
+                    }
+                  }
+                  @bridge.missing
+                }),
+              ])
+              if @bridge.truth(
+                  @bridge.and_then(v_p2, () => {
+                    @bridge.value(
+                      @bridge.equal(
+                        @bridge.value(@bridge.kind(@bridge.get(v_p2, "catch"))),
+                        @bridge.value("function"),
+                      ),
+                    )
+                  }),
+                ) {
+                @bridge.call(v_p2, "catch", [
+                  @bridge.value((v_err : @bridge.V) => {
+                    let v_msg : @bridge.V = if @bridge.truth(
+                        @bridge.and_then(v_err, () => {
+                          @bridge.get(v_err, "message")
+                        }),
+                      ) {
+                      @bridge.invoke(@bridge.global("String"), [
+                        @bridge.get(v_err, "message"),
+                      ])
+                    } else {
+                      @bridge.invoke(@bridge.global("String"), [v_err])
+                    }
+                    let v_follow : @bridge.V = @bridge.invoke(v_deliver, [
+                      v_expect,
+                      @bridge.value(false),
+                      v_msg,
+                    ])
+                    if @bridge.truth(v_follow) {
+                      @bridge.invoke(v_walk.val, [v_follow]) |> ignore
+                    }
+                    @bridge.missing
+                  }),
+                ])
+                |> ignore
+              }
+            }
+            return @bridge.missing
+          }
+          @bridge.missing
+        })
+        @bridge.invoke(v_walk.val, [v_command]) |> ignore
+        @bridge.missing
+      }),
+      [
+        @bridge.value(scheduler),
+        @bridge.value(command),
+        @bridge.value(each_cmd),
+        @bridge.value(body_has),
+        @bridge.value(body_text),
+        @bridge.value(body_ct),
+        @bridge.value(deliver_text),
+        @bridge.value(deliver_json),
+      ],
+    ),
+  )
+}
 
 ///|
 fn test_scheduler_run_cmd(
@@ -758,20 +1091,97 @@ fn test_scheduler_run_cmd(
 }
 
 ///|
-extern "js" fn requested_selection_install_test_history() -> @js.Value =
-  #| () => {
-  #|   const previous = [globalThis.location, globalThis.history];
-  #|   globalThis.location = new URL("https://example.test/?activity=code&workspace=book-requested&session=session-requested");
-  #|   globalThis.history = { replaceState: (_state, _title, url) => { globalThis.location = new URL(url); } };
-  #|   return previous;
-  #| }
+fn requested_selection_install_test_history() -> @js.Value {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_previous : @bridge.V = @bridge.list([
+        @bridge.get(@bridge.global("globalThis"), "location"),
+        @bridge.get(@bridge.global("globalThis"), "history"),
+      ])
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "location",
+        @bridge.construct(@bridge.global("URL"), [
+          @bridge.value(
+            "https://example.test/?activity=code&workspace=book-requested&session=session-requested",
+          ),
+        ]),
+      )
+      |> ignore
+      @bridge.put(
+        @bridge.global("globalThis"),
+        "history",
+        @bridge.object([
+          (
+            "replaceState",
+            @bridge.value((
+              _v__state : @bridge.V,
+              _v__title : @bridge.V,
+              v_url : @bridge.V,
+            ) => {
+              @bridge.put(
+                @bridge.global("globalThis"),
+                "location",
+                @bridge.construct(@bridge.global("URL"), [v_url]),
+              )
+              |> ignore
+              @bridge.missing
+            }),
+          ),
+        ]),
+      )
+      |> ignore
+      return v_previous
+    }),
+    [],
+  ).cast()
+}
 
 ///|
-extern "js" fn requested_selection_restore_test_history(previous : @js.Value) =
-  #| (previous) => {
-  #|   if (previous[0] === undefined) delete globalThis.location; else globalThis.location = previous[0];
-  #|   if (previous[1] === undefined) delete globalThis.history; else globalThis.history = previous[1];
-  #| }
+fn requested_selection_restore_test_history(previous : @js.Value) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_previous : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.get(v_previous, @bridge.text(@bridge.value(0))),
+                @bridge.missing,
+              ),
+            ),
+          ) {
+          @bridge.remove(@bridge.global("globalThis"), "location") |> ignore
+        } else {
+          @bridge.put(
+            @bridge.global("globalThis"),
+            "location",
+            @bridge.get(v_previous, @bridge.text(@bridge.value(0))),
+          )
+          |> ignore
+        }
+        if @bridge.truth(
+            @bridge.value(
+              @bridge.equal(
+                @bridge.get(v_previous, @bridge.text(@bridge.value(1))),
+                @bridge.missing,
+              ),
+            ),
+          ) {
+          @bridge.remove(@bridge.global("globalThis"), "history") |> ignore
+        } else {
+          @bridge.put(
+            @bridge.global("globalThis"),
+            "history",
+            @bridge.get(v_previous, @bridge.text(@bridge.value(1))),
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(previous)],
+    ),
+  )
+}
 
 ///|
 test "requested session cancellation clears URL before a reload" {

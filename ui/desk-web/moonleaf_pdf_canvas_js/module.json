@@ -1,0 +1,14 @@
+{
+  "name": "moonleaf_pdf_canvas_js",
+  "path": "ui/rabbita-desk/moonleaf-pdf-canvas.js",
+  "imports": [],
+  "exports": [
+    "paintPage"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

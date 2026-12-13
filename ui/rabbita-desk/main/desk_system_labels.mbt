@@ -57,5 +57,21 @@ fn desk_outline_label_i18n_key(
 }
 
 ///|
-extern "js" fn interface_label(key : String, fallback : String) -> String =
-  #|(key, fallback) => globalThis.window?.MoonSuiteI18n?.message?.(key) || fallback
+fn interface_label(key : String, fallback : String) -> String {
+  @bridge.invoke(
+    @bridge.value((v_key : @bridge.V, v_fallback : @bridge.V) => {
+      @bridge.alternative(
+        @bridge.method_if(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "window"),
+            "MoonSuiteI18n",
+          ),
+          "message",
+          [v_key],
+        ),
+        () => v_fallback,
+      )
+    }),
+    [@bridge.value(key), @bridge.value(fallback)],
+  ).cast()
+}

@@ -1,0 +1,33 @@
+{
+  "name": "specialist_variants_test_mjs",
+  "path": "ui/rabbita-desk/specialist-variants.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./specialist-builder.js",
+      "items": {
+        "createSpecialistController": "createSpecialistController",
+        "specialistBrief": "specialistBrief",
+        "specialistStorageKeyFor": "specialistStorageKeyFor"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

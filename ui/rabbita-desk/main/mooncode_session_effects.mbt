@@ -70,15 +70,46 @@ fn mooncode_after_user_submit_cmd(
 }
 
 ///|
-extern "js" fn browser_code_context_submitted(
+fn browser_code_context_submitted(
   workspace : String,
   source_session : String,
   session : String,
   turn : String,
-) =
-  #| (workspace, sourceSession, session, turn) => {
-  #|   if (typeof window !== 'undefined') window.__moonDeskContextSubmitted?.(workspace, sourceSession, session, turn);
-  #| }
+) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((
+        v_workspace : @bridge.V,
+        v_source_session : @bridge.V,
+        v_session : @bridge.V,
+        v_turn : @bridge.V,
+      ) => {
+        if @bridge.truth(
+            @bridge.value(
+              !@bridge.equal(
+                @bridge.value(@bridge.kind(@bridge.global("window"))),
+                @bridge.value("undefined"),
+              ),
+            ),
+          ) {
+          @bridge.method_if(
+            @bridge.global("window"),
+            "__moonDeskContextSubmitted",
+            [v_workspace, v_source_session, v_session, v_turn],
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [
+        @bridge.value(workspace),
+        @bridge.value(source_session),
+        @bridge.value(session),
+        @bridge.value(turn),
+      ],
+    ),
+  )
+}
 
 ///|
 fn mooncode_session_mutation_effects(

@@ -1,0 +1,25 @@
+{
+  "name": "page_js",
+  "path": "ui/rabbita-desk/fixtures/moonleaf/page.js",
+  "imports": [
+    {
+      "source": "/__wiki-docx-runtime__",
+      "items": {
+        "installWikiDocxRuntime": "installWikiDocxRuntime"
+      }
+    },
+    {
+      "source": "/__moonstem-preview-runtime__",
+      "items": {
+        "buildMoonStemPreview": "buildMoonStemPreview"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": true,
+  "meta": false
+}

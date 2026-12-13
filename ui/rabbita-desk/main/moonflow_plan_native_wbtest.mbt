@@ -1,9 +1,26 @@
 ///|
-extern "js" fn moonflow_plan_native_evidence_text() -> String =
-  #| () => {
-  #|   const path = globalThis.process?.env?.MOONDESK_FLOW_PLAN_EVIDENCE;
-  #|   return path ? process.getBuiltinModule('fs').readFileSync(path, 'utf8') : '';
-  #| }
+fn moonflow_plan_native_evidence_text() -> String {
+  @bridge.invoke(
+    @bridge.value(() => {
+      let v_path : @bridge.V = @bridge.get(
+        @bridge.get(@bridge.get(@bridge.global("globalThis"), "process"), "env"),
+        "MOONDESK_FLOW_PLAN_EVIDENCE",
+      )
+      return if @bridge.truth(v_path) {
+        @bridge.call(
+          @bridge.call(@bridge.global("process"), "getBuiltinModule", [
+            @bridge.value("fs"),
+          ]),
+          "readFileSync",
+          [v_path, @bridge.value("utf8")],
+        )
+      } else {
+        @bridge.value("")
+      }
+    }),
+    [],
+  ).cast()
+}
 
 ///|
 test "plan UI renders actual native preparation import and migration receipts" {

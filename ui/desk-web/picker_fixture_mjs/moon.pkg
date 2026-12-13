@@ -1,0 +1,12 @@
+import {
+  "vectie/moondesk-web/pickers",
+  "vectie/moondesk-web/bridge",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

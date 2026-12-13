@@ -1,0 +1,24 @@
+{
+  "name": "source_json_comparison_ui_js",
+  "path": "ui/rabbita-desk/source-json-comparison-ui.js",
+  "imports": [
+    {
+      "source": "./source-json-comparison.js",
+      "items": {
+        "compareJsonDocuments": "compareJsonDocuments",
+        "jsonComparisonReport": "jsonComparisonReport"
+      }
+    }
+  ],
+  "exports": [
+    "syncJsonComparison",
+    "changeJsonComparison",
+    "actJsonComparison"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

@@ -1,0 +1,38 @@
+{
+  "name": "source_json_replacement_test_mjs",
+  "path": "ui/rabbita-desk/source-json-replacement.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:fs",
+      "items": {
+        "readFileSync": "readFileSync"
+      }
+    },
+    {
+      "source": "./source-json-replacement.js",
+      "items": {
+        "prepareJsonReplacement": "prepareJsonReplacement",
+        "applyJsonReplacement": "applyJsonReplacement"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

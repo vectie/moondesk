@@ -1,0 +1,44 @@
+{
+  "name": "specialist_task_refinement_test_mjs",
+  "path": "ui/rabbita-desk/specialist-task-refinement.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./specialist-task-refinement.js",
+      "items": {
+        "beginTaskRefinement": "beginTaskRefinement",
+        "refinedTaskBrief": "refinedTaskBrief"
+      }
+    },
+    {
+      "source": "./specialist-builder.js",
+      "items": {
+        "specialistBrief": "specialistBrief"
+      }
+    },
+    {
+      "source": "./specialist-task-files.js",
+      "items": {
+        "withTaskFiles": "withTaskFiles"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

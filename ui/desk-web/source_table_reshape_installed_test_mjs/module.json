@@ -1,0 +1,37 @@
+{
+  "name": "source_table_reshape_installed_test_mjs",
+  "path": "ui/rabbita-desk/source-table-reshape-installed.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./source-editor-runtime.js",
+      "items": {
+        "installSourceEditorRuntime": "installSourceEditorRuntime"
+      }
+    },
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

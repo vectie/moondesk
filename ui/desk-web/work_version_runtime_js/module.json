@@ -1,0 +1,41 @@
+{
+  "name": "work_version_runtime_js",
+  "path": "ui/rabbita-desk/work-version-runtime.js",
+  "imports": [
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "t": "uiText",
+        "uiLocale": "uiLocale",
+        "userContent": "userContent"
+      }
+    },
+    {
+      "source": "./specialist-task-csv.js",
+      "items": {
+        "parseTaskCsv": "parseTaskCsv"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup",
+        "setIconButton": "setIconButton"
+      }
+    }
+  ],
+  "exports": [
+    "occurrences",
+    "columnEvidence",
+    "compareProof",
+    "downloadVersion",
+    "revisionRule",
+    "renderVersions"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

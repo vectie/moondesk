@@ -1,0 +1,25 @@
+{
+  "name": "desk_browser_fixture_mjs",
+  "path": "scripts/desk_browser_fixture.mjs",
+  "imports": [
+    {
+      "source": "node:fs",
+      "items": {
+        "fs": "default"
+      }
+    },
+    {
+      "source": "node:crypto",
+      "items": {
+        "crypto": "default"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

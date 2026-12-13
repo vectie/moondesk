@@ -1,0 +1,33 @@
+{
+  "name": "vite_config_js",
+  "path": "ui/rabbita-desk/vite.config.js",
+  "imports": [
+    {
+      "source": "vite",
+      "items": {
+        "defineConfig": "defineConfig"
+      }
+    },
+    {
+      "source": "node:url",
+      "items": {
+        "fileURLToPath": "fileURLToPath"
+      }
+    },
+    {
+      "source": "@rabbita/vite",
+      "items": {
+        "rabbita": "default"
+      }
+    }
+  ],
+  "exports": [
+    "default"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": true
+}

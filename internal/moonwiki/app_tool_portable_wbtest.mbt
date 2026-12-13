@@ -180,12 +180,14 @@ async test "app tool portable export copies a direct toolbook bundle" {
       @pathx.join(book_root, "portable/app-tool/app/chunks/side-effect.js"),
     ),
   )
-  assert_true(@fs.exists(@pathx.join(book_root, "portable/app-tool/serve.py")))
+  assert_true(
+    @fs.exists(@pathx.join(book_root, "portable/app-tool/serve.mbtx")),
+  )
   let server_script = @fs.read_file(
-    @pathx.join(book_root, "portable/app-tool/serve.py"),
+    @pathx.join(book_root, "portable/app-tool/serve.mbtx"),
   ).text()
-  assert_true(server_script.contains("def choose_port(preferred):"))
-  assert_true(server_script.contains("ReusableTCPServer"))
+  assert_eq(server_script, portable_host_source)
+  assert_true(server_script.contains("@http.Server::Server"))
   assert_true(
     @fs.exists(@pathx.join(book_root, "portable/app-tool/run-local.command")),
   )
@@ -197,7 +199,7 @@ async test "app tool portable export copies a direct toolbook bundle" {
   let readme = @fs.read_file(
     @pathx.join(book_root, "portable/app-tool/README.md"),
   ).text()
-  assert_true(readme.contains("python3 serve.py"))
+  assert_true(readme.contains("moon run serve.mbtx"))
   assert_eq(json_string(result, "entrypoint", default=""), "app/index.html")
   assert_eq(
     json_string(result, "standalone_runtime", default=""),
@@ -209,7 +211,7 @@ async test "app tool portable export copies a direct toolbook bundle" {
   )
   assert_eq(
     json_string(result, "server_script_path", default=""),
-    "portable/app-tool/serve.py",
+    "portable/app-tool/serve.mbtx",
   )
   assert_true(
     json_string_array_items(result, "api_dependency_paths").contains(
@@ -445,7 +447,9 @@ async test "app tool portable export supports research-book tool manifests and e
     json_string(result, "api_offline_mode", default=""),
     "offline-snapshot-runtime",
   )
-  assert_true(@fs.exists(@pathx.join(book_root, "portable/app-tool/serve.py")))
+  assert_true(
+    @fs.exists(@pathx.join(book_root, "portable/app-tool/serve.mbtx")),
+  )
   assert_true(
     @fs.exists(@pathx.join(book_root, "portable/app-tool/run-local.command")),
   )
@@ -457,12 +461,12 @@ async test "app tool portable export supports research-book tool manifests and e
     @pathx.join(book_root, "portable/app-tool/portable-runtime.js"),
   ).text()
   assert_true(runtime.contains("/api/books/patterns"))
-  assert_true(runtime.contains("portableWorkspaceResponse"))
-  assert_true(runtime.contains("contentKind(path)"))
-  assert_true(runtime.contains("bundleBaseUrl"))
-  assert_true(runtime.contains("new URL(clean, bundleBaseUrl).href"))
-  assert_true(runtime.contains("function staticFetch(path)"))
-  assert_true(runtime.contains("return target ? originalFetch(target)"))
+  assert_false(runtime.contains("__MOONDESK_PORTABLE_SNAPSHOT_V1__"))
+  assert_true(runtime.contains("__PORTABLE_APP_API_SNAPSHOT__"))
+  assert_true(runtime.contains("x-portable-api-snapshot"))
+  assert_true(runtime.contains("invalid_path"))
+  assert_true(runtime.contains("not_found"))
+  assert_true(runtime.contains("spreadsheet"))
   assert_true(runtime.contains("offline_snapshot_miss"))
   let snapshot = @fs.read_file(
     @pathx.join(book_root, "portable/app-tool/portable-api-snapshot.json"),
@@ -656,7 +660,9 @@ async test "app tool portable export detects generated app books without metadat
   assert_true(
     @fs.exists(@pathx.join(book_root, "portable/app-tool/app/index.html")),
   )
-  assert_true(@fs.exists(@pathx.join(book_root, "portable/app-tool/serve.py")))
+  assert_true(
+    @fs.exists(@pathx.join(book_root, "portable/app-tool/serve.mbtx")),
+  )
   assert_true(
     @fs.exists(@pathx.join(book_root, "portable/app-tool/run-local.command")),
   )
@@ -894,4 +900,24 @@ async test "app tool portable export all discovers every app-tool book only" {
     json_bool(status, "operatable_without_moondesk_api", default=false),
   )
   assert_eq(json_string_array_items(status, "standalone_blockers").length(), 0)
+}
+
+///|
+test "portable runtime safely serializes snapshot data into the compiler template" {
+  let value = "</script> \u{2028} \u{2029} \"\\ $& 中文"
+  let snapshot : Json = { "responses": { "/api/example": value } }
+  let compiled = app_tool_portable_api_runtime_js(snapshot)
+  assert_false(compiled.contains("</script>"))
+  assert_false(compiled.contains("\u{2028}"))
+  assert_false(compiled.contains("\u{2029}"))
+  let parts = portable_runtime_source
+    .split("\"__MOONDESK_PORTABLE_SNAPSHOT_V1__\"")
+    .to_array()
+  assert_eq(parts.length(), 2)
+  let start = compiled.find(parts[0]).unwrap() + parts[0].length()
+  let end = compiled.length() - parts[1].length()
+  guard @json.parse(compiled[start:end].to_owned()) is String(data) else {
+    fail("Expected a safely quoted snapshot")
+  }
+  assert_eq(@json.parse(data), snapshot)
 }

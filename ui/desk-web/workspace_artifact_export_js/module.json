@@ -1,0 +1,15 @@
+{
+  "name": "workspace_artifact_export_js",
+  "path": "ui/rabbita-desk/workspace-artifact-export.js",
+  "imports": [],
+  "exports": [
+    "standaloneArtifactHtml",
+    "downloadArtifact"
+  ],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

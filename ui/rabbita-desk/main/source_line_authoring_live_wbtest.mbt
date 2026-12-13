@@ -1,9 +1,41 @@
 ///|
-extern "js" fn source_line_authoring_evidence(html : String) -> Unit =
-  #| html => {
-  #|   const output = globalThis.process?.env?.MOONDESK_LINE_EVIDENCE;
-  #|   if (output) require('node:fs').writeFileSync(output + '/line-authoring-rendered.html', html);
-  #| }
+fn source_line_authoring_evidence(html : String) -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value((v_html : @bridge.V) => {
+        let v_output : @bridge.V = @bridge.get(
+          @bridge.get(
+            @bridge.get(@bridge.global("globalThis"), "process"),
+            "env",
+          ),
+          "MOONDESK_LINE_EVIDENCE",
+        )
+        if @bridge.truth(v_output) {
+          @bridge.call(
+            @bridge.invoke(
+              @bridge.loader(
+                @bridge.text(@bridge.call(@bridge.global("process"), "cwd", [])) +
+                "/package.json",
+              ),
+              [@bridge.value("node:fs")],
+            ),
+            "writeFileSync",
+            [
+              @bridge.add(
+                v_output,
+                @bridge.value("/line-authoring-rendered.html"),
+              ),
+              v_html,
+            ],
+          )
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [@bridge.value(html)],
+    ),
+  )
+}
 
 ///|
 #skip("Requires the isolated line-authoring fixture host; see docs/LINE_AUTHORING.md")

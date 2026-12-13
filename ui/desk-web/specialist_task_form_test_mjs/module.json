@@ -1,0 +1,40 @@
+{
+  "name": "specialist_task_form_test_mjs",
+  "path": "ui/rabbita-desk/specialist-task-form.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./specialist-task-form.js",
+      "items": {
+        "taskInputKeys": "taskInputKeys",
+        "validTaskForm": "validTaskForm",
+        "fillTaskForm": "fillTaskForm"
+      }
+    },
+    {
+      "source": "./specialist-builder.js",
+      "items": {
+        "createSpecialistController": "createSpecialistController",
+        "specialistStorageKeyFor": "specialistStorageKeyFor"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

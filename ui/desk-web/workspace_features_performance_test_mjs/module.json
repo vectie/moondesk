@@ -1,0 +1,40 @@
+{
+  "name": "workspace_features_performance_test_mjs",
+  "path": "ui/rabbita-desk/workspace-features-performance.test.mjs",
+  "imports": [
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:perf_hooks",
+      "items": {
+        "performance": "performance"
+      }
+    },
+    {
+      "source": "./workspace-features-runtime.js",
+      "items": {
+        "chatProjectionFingerprint": "chatProjectionFingerprint",
+        "conversationPersistenceFingerprint": "conversationPersistenceFingerprint",
+        "projectChatFromDom": "projectChatFromDom",
+        "typedSourceEntries": "typedSourceEntries"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

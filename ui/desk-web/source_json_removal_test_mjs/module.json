@@ -1,0 +1,32 @@
+{
+  "name": "source_json_removal_test_mjs",
+  "path": "ui/rabbita-desk/source-json-removal.test.mjs",
+  "imports": [
+    {
+      "source": "node:test",
+      "items": {
+        "test": "default"
+      }
+    },
+    {
+      "source": "node:assert/strict",
+      "items": {
+        "assert": "default"
+      }
+    },
+    {
+      "source": "./source-json-removal.js",
+      "items": {
+        "prepareJsonRemoval": "prepareJsonRemoval",
+        "applyJsonRemoval": "applyJsonRemoval"
+      }
+    }
+  ],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

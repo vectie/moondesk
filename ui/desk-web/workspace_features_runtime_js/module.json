@@ -1,0 +1,100 @@
+{
+  "name": "workspace_features_runtime_js",
+  "path": "ui/rabbita-desk/workspace-features-runtime.js",
+  "imports": [
+    {
+      "source": "./work-journey-runtime.js",
+      "items": {
+        "workPanelItems": "workPanelItems",
+        "renderTaskDraft": "renderTaskDraft",
+        "installPackWorkspace": "installPackWorkspace",
+        "mergeTaskThreads": "mergeTaskThreads",
+        "taskPosition": "taskPosition",
+        "taskResultPackage": "taskResultPackage",
+        "taskArtifacts": "taskArtifacts",
+        "taskSources": "taskSources",
+        "downloadTaskFile": "downloadTaskFile"
+      }
+    },
+    {
+      "source": "./work-results.js",
+      "items": {
+        "hasConversation": "hasConversation",
+        "resultBundles": "resultBundles",
+        "resultTimestamp": "resultTimestamp"
+      }
+    },
+    {
+      "source": "./current-work.js",
+      "items": {
+        "currentWork": "currentWork",
+        "renderCurrentWork": "renderCurrentWork",
+        "workVisit": "workVisit"
+      }
+    },
+    {
+      "source": "./wiki-research-runtime.js",
+      "items": {
+        "renderResearchTab": "renderResearchTab"
+      }
+    },
+    {
+      "source": "./ui-locale.js",
+      "items": {
+        "uiText": "uiText",
+        "uiLocale": "uiLocale",
+        "userContent": "userContent"
+      }
+    },
+    {
+      "source": "./ui-icons.js",
+      "items": {
+        "iconMarkup": "iconMarkup",
+        "setIconButton": "setIconButton"
+      }
+    }
+  ],
+  "exports": [
+    "boundedText",
+    "changeCategory",
+    "chatProjectionFingerprint",
+    "chatProjectionReady",
+    "conversationPersistenceFingerprint",
+    "historyChanges",
+    "learningProposalCounts",
+    "learningBookState",
+    "learningRequestMatches",
+    "learningProposalTransition",
+    "mergeFollowupQueues",
+    "modeLabel",
+    "officeReviewChanges",
+    "projectChatFromDom",
+    "reviewPackageFromState",
+    "reviewPackageHtml",
+    "reviewRoomProjection",
+    "shouldAutoSendFollowup",
+    "shouldRestoreDocumentThread",
+    "sourceSubscriptionCounts",
+    "sourceSubscriptionTransition",
+    "taskRecipeMissingFields",
+    "typedSourceEntries",
+    "typedLocationLabel"
+  ],
+  "deferred": [
+    "./work-version-runtime.js",
+    "./living-artifacts-runtime.js",
+    "./task-schedule-runtime.js",
+    "./workspace-artifact-export.js",
+    "./workspace-results-runtime.js",
+    "./workspace-room-runtime.js",
+    "./book-calendar-runtime.js",
+    "./document-table-runtime.js",
+    "./specialist-builder.js"
+  ],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false,
+  "split": true
+}
