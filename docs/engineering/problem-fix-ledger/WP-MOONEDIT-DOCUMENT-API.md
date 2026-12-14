@@ -128,13 +128,13 @@ The existing-regular-file positive is generic, resolver-wide coverage. MoonClaw 
 
 - **Defect:** A failed child lookup was treated as nonexistence, including the one-level-missing case, without proof.
 - **Root cause:** Broad error handling conflated absence with permission, I/O, or unsupported-kind errors.
-- **Patch:** Track the exact failed child, canonicalize/find its existing parent, enumerate that parent, and accept the missing suffix only when the child name is absent.
+- **Remediation:** Track the exact failed child, canonicalize/find its existing parent, enumerate that parent, and accept the missing suffix only when the child name is absent.
 - **Verification:** One-level and deeper missing-descendant positives pass, while existing/error cases are not silently classified as missing.
 - **Residual:** A TOCTOU window remains between enumeration/canonicalization and later use.
 
 ### 12. Wrong every-component topology made negatives vacuous
 
-- **Failure:** Tests used a `suite/book` shape inconsistent with the resolver fixture, so some negative checks could pass without exercising the intended component.
+- **Symptom:** Tests used a `suite/book` shape inconsistent with the resolver fixture, so some negative checks could pass without exercising the intended component.
 - **Root cause:** The test topology did not match the expected three-level document shape.
 - **Patch:** Corrected it to `suite/books/research`.
 - **Verification:** Every-component negatives now reach and validate each intended component.
@@ -142,17 +142,17 @@ The existing-regular-file positive is generic, resolver-wide coverage. MoonClaw 
 
 ### 13. Repeated MoonCode sessions lost edit/test tool binding
 
-- **Failure:** Recovery sessions repeatedly lacked the required edit/test binding and could not safely complete or verify changes.
+- **Symptom:** Recovery sessions repeatedly lacked the required edit/test binding and could not safely complete or verify changes.
 - **Root cause:** Tool capability binding was not retained across those sessions.
-- **Patch:** Started a new session with edit and test tools bound, no manual code edit was used as a workaround.
+- **Remediation:** Started a new session with edit and test tools bound, no manual code edit was used as a workaround.
 - **Verification:** Changes were applied and all final gates were run through the bound tools.
 - **Residual:** Session capability continuity is operational instead of code-enforced.
 
 ### 14. FIFO, device, and `Unknown` kinds were accepted
 
-- **Failure:** Logic that merely excluded symlinks could accept FIFOs, devices, or `Unknown` filesystem kinds as valid existing targets.
+- **Incident:** Logic that merely excluded symlinks could accept FIFOs, devices, or `Unknown` filesystem kinds as valid existing targets.
 - **Root cause:** The policy used a denylist instead of defining the complete accepted set.
-- **Patch:** Changed existing-target validation to the explicit allowlist `Regular | Directory` and added a native FIFO regression.
+- **Mitigation:** Changed existing-target validation to the explicit allowlist `Regular | Directory` and added a native FIFO regression.
 - **Verification:** The FIFO case is rejected and normal file/directory positives pass.
 - **Residual:** The FIFO fixture is POSIX-only, platform coverage differs on Windows.
 
