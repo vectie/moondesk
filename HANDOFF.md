@@ -1,5 +1,9 @@
 # MoonDesk handoff notes
 
+## Editable MoonBit research drafts, 2026-12-15
+
+For a code proposal containing MoonBit, stage the exact source beside its JSON specification in a digest-named inbox subdirectory. Re-delivery must preserve edits to both files. The source is a draft. The worker compiles a pinned copy in a temporary project without granting the Book build or execution privileges. Wiki and formula receipts keep their original shape.
+
 ## Wiki and Code proposals, 2026-12-15
 
 `book propose BOOK REQUEST.json` can stage a source note under wiki/reviews or a declarative tool draft in the same Book's inbox. It uses the workspace write boundary and a content-derived filename. Never infer acceptance, an interactive MoonCode session, execution or pack activation from its draft receipt. Existing local edits must survive delivery retries.

@@ -1,5 +1,5 @@
 ///|
-/// Stage a reference or a declarative tool for the source editor. The
+/// Stage a reference, formula or MoonBit tool for the source editor. The
 /// address comes from the selected Book and content, never the caller.
 /// No file is promoted into the Book's installed tools by this operation.
 ///
@@ -60,6 +60,49 @@ pub async fn stage_book_extension(root : String, payload : String) -> Json {
   } else {
     proposal.stringify(indent=2) + "\n"
   }
+  let source = if mode == "code" &&
+    proposal is { "draft": { "moonbit": String(src), .. }, .. } {
+    guard !src.trim().is_empty() else { fail("Empty MoonBit draft") }
+    let filename = if proposal is { "draft": { "entry": "report", .. }, .. } {
+      "/report.mbt"
+    } else {
+      "/score.mbt"
+    }
+    let file = "inbox/" + hash + filename
+    stage_extension_file(root, file, src)
+    Json::string(file)
+  } else {
+    Json::null()
+  }
+  stage_extension_file(root, path, body)
+  let receipt : Json = {
+    "contract": "moondesk.book-extension-receipt.v1",
+    "book": book,
+    "mode": mode,
+    "origin": origin,
+    "product": product,
+    "digest": hash,
+    "path": path,
+    "status": "draft",
+    "adopted": false,
+    "draft": if proposal is { "draft": draft, .. } {
+      draft
+    } else {
+      Json::null()
+    },
+  }
+  if source is String(_) && receipt is Object(fields) {
+    fields["source"] = source
+  }
+  receipt
+}
+
+///|
+async fn stage_extension_file(
+  root : String,
+  path : String,
+  body : String,
+) -> Unit {
   guard resolve_workspace_write_path(root, path) is Some((target, clean)) &&
     clean == path else {
     fail("Invalid Book path")
@@ -75,21 +118,5 @@ pub async fn stage_book_extension(root : String, payload : String) -> Json {
   }
   guard @fsx.read_confined_text(root, path) == Some(body) else {
     fail("A local revision exists, preserving it")
-  }
-  {
-    "contract": "moondesk.book-extension-receipt.v1",
-    "book": book,
-    "mode": mode,
-    "origin": origin,
-    "product": product,
-    "digest": hash,
-    "path": path,
-    "status": "draft",
-    "adopted": false,
-    "draft": if proposal is { "draft": draft, .. } {
-      draft
-    } else {
-      Json::null()
-    },
   }
 }
