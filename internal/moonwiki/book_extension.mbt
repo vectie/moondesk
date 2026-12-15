@@ -37,6 +37,36 @@ pub async fn stage_book_extension(root : String, payload : String) -> Json {
   let hash = @crypto.bytes_to_hex_string(
     @crypto.sha256(@encoding/utf8.encode(proposal.stringify())),
   )
+  // Keep one discoverable pointer per Book. The research worker retains
+  // the versioned sources, not a second growing inbox of code and results.
+  if proposal is { "delivery": "registry", "draft": draft, .. } {
+    guard mode == "code" &&
+      product == "moonfish" &&
+      draft is { "operation": "diagnostic" | "diagnostic-result", .. } else {
+      fail("Invalid registry delivery")
+    }
+    let path = "inbox/moonfish-tools.json"
+    let link : Json = {
+      "contract": "moonfish.tools.v1",
+      "book": book,
+      "product": "moonfish",
+      "command": "moonfish station tools",
+    }
+    stage_extension_file(root, path, link.stringify(indent=2) + "\n")
+    return {
+      "contract": "moondesk.book-extension-receipt.v1",
+      "book": book,
+      "mode": mode,
+      "origin": origin,
+      "product": product,
+      "digest": hash,
+      "path": path,
+      "delivery": "registry",
+      "status": "draft",
+      "adopted": false,
+      "draft": draft,
+    }
+  }
   let path = if mode == "wiki" {
     "wiki/reviews/" + hash + ".md"
   } else {

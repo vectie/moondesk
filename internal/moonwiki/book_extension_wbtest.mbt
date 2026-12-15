@@ -78,3 +78,35 @@ async test "MoonBit source is editable beside its proposal and never overwritten
   assert_true(refused)
   assert_eq(@fs.read_file(root + "/" + path).text(), "local edit")
 }
+
+///|
+async test "a registered tool library adds one pointer and no growing inbox" {
+  let root = @fs.tmpdir(prefix="desk-registry")
+  defer @fs.rmdir(root, recursive=true)
+  @fs.write_file(root + "/book.json", "{\"id\":\"finance\"}")
+  for i in 0..<3 {
+    let input : Json = {
+      "contract": "moondesk.book-extension.v1",
+      "book": "finance",
+      "title": "q",
+      "mode": "code",
+      "origin": i.to_string(),
+      "product": "moonfish",
+      "delivery": "registry",
+      "draft": {
+        "operation": "diagnostic",
+        "moonbit": "candidate " + i.to_string(),
+      },
+    }
+    assert_true(
+      stage_book_extension(root, input.stringify())
+      is { "delivery": "registry", "adopted": false, .. },
+    )
+  }
+  assert_eq(@fs.readdir(root + "/inbox"), ["moonfish-tools.json"])
+  assert_false(
+    @fs.read_file(root + "/inbox/moonfish-tools.json")
+    .text()
+    .contains("candidate"),
+  )
+}

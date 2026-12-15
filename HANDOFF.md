@@ -1,5 +1,9 @@
 # MoonDesk handoff notes
 
+## 2026-12-15 · MoonFish registered tools
+
+For automated MoonFish code proposals only, set `delivery` to `registry`. Code and result acknowledgements share one Book pointer at `inbox/moonfish-tools.json`. A proposal receipt acknowledges the exact draft, it does not mean MoonFish accepted that version. Read the registered version from MoonFish after the two matching MoonProj receipts. Ordinary interactive proposals still produce editable drafts. Preserve existing drafts and prior records.
+
 ## Editable MoonBit research drafts, 2026-12-15
 
 For a code proposal containing MoonBit, stage the exact source beside its JSON specification in a digest-named inbox subdirectory. Re-delivery must preserve edits to both files. The source is a draft. The worker compiles a pinned copy in a temporary project without granting the Book build or execution privileges. Wiki and formula receipts keep their original shape.
