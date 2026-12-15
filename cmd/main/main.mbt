@@ -2,6 +2,10 @@
 async fn main {
   let args = @env.args()
   match args[1:] {
+    ["book", "propose", root, input] =>
+      println(
+        @moonwiki.stage_book_extension(root, @fs.read_file(input).text()).stringify(),
+      )
     ["serve", .. rest] => run_serve(rest.to_owned())
     ["desktop", .. rest] => run_desktop(rest.to_owned())
     ["bundle", .. rest] => if !run_bundle(rest.to_owned()) { @env.exit(1) }

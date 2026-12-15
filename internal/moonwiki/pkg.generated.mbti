@@ -42,6 +42,8 @@ pub async fn prepare_moonclaw_private_control(String) -> Result[Unit, String]
 
 pub async fn prepare_moonsuite_workspace_root(String) -> Bool
 
+pub async fn stage_book_extension(String, String) -> @json.Json
+
 pub fn town_service_config_path(String) -> String
 
 pub async fn town_service_descriptor(String, String) -> @json.Json

@@ -1,5 +1,9 @@
 # MoonDesk handoff notes
 
+## Wiki and Code proposals, 2026-12-15
+
+`book propose BOOK REQUEST.json` can stage a source note under wiki/reviews or a declarative tool draft in the same Book's inbox. It uses the workspace write boundary and a content-derived filename. Never infer acceptance, an interactive MoonCode session, execution or pack activation from its draft receipt. Existing local edits must survive delivery retries.
+
 ## MoonBit web and utility sources, 2026-12-13
 
 The web app and Node commands keep their launch paths. Edit the packages and
