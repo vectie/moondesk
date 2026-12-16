@@ -12,8 +12,7 @@
 /// }
 /// ```
 pub async fn stage_book_extension(root : String, payload : String) -> Json {
-  guard payload.length() <= 131072 &&
-    @fsx.read_confined_text(root, "book.json") is Some(manifest) &&
+  guard @fsx.read_confined_text(root, "book.json") is Some(manifest) &&
     @json.parse(manifest) is { "id": String(book), .. } else {
     fail("Select an existing Book")
   }
@@ -67,6 +66,9 @@ pub async fn stage_book_extension(root : String, payload : String) -> Json {
       "draft": draft,
     }
   }
+  // Registry submissions above are file-backed. Their only inbox
+  // write is a fixed link, independent of the resident's source size.
+  guard payload.length() <= 131072 else { fail("Book inbox draft too large") }
   let path = if mode == "wiki" {
     "wiki/reviews/" + hash + ".md"
   } else {

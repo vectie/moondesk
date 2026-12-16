@@ -1,5 +1,9 @@
 # MoonDesk handoff notes
 
+## 2026-12-17 · File-backed MoonFish submissions
+
+The inbox size check also applied to the registry path, even though the Book only gets a link. Validate the Book and the registry envelope first, then return the exact draft receipt. Apply inbox size checks only to ordinary editable drafts. Test with source larger than the inbox budget and check that the Book still contains a single link.
+
 ## 2026-12-15 · MoonFish registered tools
 
 For automated MoonFish code proposals only, set `delivery` to `registry`. Code and result acknowledgements share one Book pointer at `inbox/moonfish-tools.json`. A proposal receipt acknowledges the exact draft, it does not mean MoonFish accepted that version. Read the registered version from MoonFish after the two matching MoonProj receipts. Ordinary interactive proposals still produce editable drafts. Preserve existing drafts and prior records.

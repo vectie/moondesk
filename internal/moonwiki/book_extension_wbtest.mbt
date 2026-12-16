@@ -85,6 +85,7 @@ async test "a registered tool library adds one pointer and no growing inbox" {
   defer @fs.rmdir(root, recursive=true)
   @fs.write_file(root + "/book.json", "{\"id\":\"finance\"}")
   for i in 0..<3 {
+    let src = "// measured input\n".repeat(10000) + "candidate " + i.to_string()
     let input : Json = {
       "contract": "moondesk.book-extension.v1",
       "book": "finance",
@@ -93,14 +94,17 @@ async test "a registered tool library adds one pointer and no growing inbox" {
       "origin": i.to_string(),
       "product": "moonfish",
       "delivery": "registry",
-      "draft": {
-        "operation": "diagnostic",
-        "moonbit": "candidate " + i.to_string(),
-      },
+      "draft": { "operation": "diagnostic", "moonbit": src },
     }
     assert_true(
       stage_book_extension(root, input.stringify())
-      is { "delivery": "registry", "adopted": false, .. },
+      is {
+        "delivery": "registry",
+        "adopted": false,
+        "draft": { "moonbit": String(body), .. },
+        ..
+      } &&
+      body == src,
     )
   }
   assert_eq(@fs.readdir(root + "/inbox"), ["moonfish-tools.json"])
