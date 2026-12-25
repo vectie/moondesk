@@ -1867,6 +1867,11 @@
   color: #1f2937;
   font-size: 17px;
   line-height: 1.2;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wiki-document-chip {
@@ -2234,6 +2239,16 @@
   border-top: 2px solid var(--ms-ai-mark, #0d9488);
   border-left: 2px solid var(--ms-ai-mark, #0d9488);
   border-radius: 1px 0 0 0;
+}
+
+.wiki-chat-message.assistant.failed::before {
+  border-top-color: #dc2626;
+  border-left-color: #dc2626;
+}
+
+.wiki-chat-message.assistant.failed::after {
+  border-bottom-color: #dc2626;
+  border-right-color: #dc2626;
 }
 
 .wiki-chat-message.assistant::after,

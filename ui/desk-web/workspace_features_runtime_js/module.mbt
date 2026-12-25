@@ -16289,7 +16289,14 @@ fn wire_render_search(
       ]),
       @bridge.invoke(v_utility_button.val, [
         @bridge.value("close"),
-        @bridge.value("Close Find and Add"),
+        @bridge.value(
+          "Close " +
+          @bridge.text(
+            @bridge.invoke(v_purpose_title.val, [
+              @bridge.get(v_state, "purpose"),
+            ]),
+          ),
+        ),
         @bridge.value("close-search"),
       ]),
     ])
@@ -27208,49 +27215,77 @@ fn wire_enhance_chat_messages(
           break
         }
       }
-      @bridge.call(v_actions, "append", [
-        @bridge.invoke(v_utility_button.val, [
-          @bridge.value("copy"),
-          @bridge.invoke(@bridge.get(bindings, "uiText"), [
-            @bridge.value("Copy answer as Markdown"),
+      let v_entry_status : @bridge.V = @bridge.get(v_entry, "status")
+      let v_entry_body : String = @bridge.text(@bridge.get(v_entry, "text")) +
+        " " +
+        @bridge.text(@bridge.get(v_entry, "content")) +
+        " " +
+        @bridge.text(@bridge.get(v_node, "textContent"))
+      let v_is_failed : Bool = @bridge.text(v_entry_status) == "failed" ||
+        @bridge.text(v_entry_status) == "error" ||
+        v_entry_body.contains("temporarily unavailable") ||
+        v_entry_body.contains("could not complete the request")
+      if v_is_failed {
+        @bridge.call(@bridge.get(v_node, "classList"), "add", [
+          @bridge.value("failed"),
+        ])
+        |> ignore
+        @bridge.call(v_actions, "append", [
+          @bridge.invoke(v_utility_button.val, [
+            @bridge.value("refresh"),
+            @bridge.invoke(@bridge.get(bindings, "uiText"), [
+              @bridge.value("Try another version"),
+            ]),
+            @bridge.value("try-another"),
+            @bridge.list([v_encoded]),
           ]),
-          @bridge.value("copy-answer"),
-          @bridge.list([v_encoded]),
-        ]),
-        @bridge.invoke(v_utility_button.val, [
-          @bridge.value("pin"),
-          @bridge.invoke(@bridge.get(bindings, "uiText"), [
-            @bridge.value("Pin answer to synthesis"),
+        ])
+        |> ignore
+      } else {
+        @bridge.call(v_actions, "append", [
+          @bridge.invoke(v_utility_button.val, [
+            @bridge.value("copy"),
+            @bridge.invoke(@bridge.get(bindings, "uiText"), [
+              @bridge.value("Copy answer as Markdown"),
+            ]),
+            @bridge.value("copy-answer"),
+            @bridge.list([v_encoded]),
           ]),
-          @bridge.value("pin-answer"),
-          @bridge.list([v_encoded]),
-        ]),
-        @bridge.invoke(v_utility_button.val, [
-          @bridge.value("refresh"),
-          @bridge.invoke(@bridge.get(bindings, "uiText"), [
-            @bridge.value("Try another version"),
+          @bridge.invoke(v_utility_button.val, [
+            @bridge.value("pin"),
+            @bridge.invoke(@bridge.get(bindings, "uiText"), [
+              @bridge.value("Pin answer to synthesis"),
+            ]),
+            @bridge.value("pin-answer"),
+            @bridge.list([v_encoded]),
           ]),
-          @bridge.value("try-another"),
-          @bridge.list([v_encoded]),
-        ]),
-        @bridge.invoke(v_button.val, [
-          @bridge.value("answer-action"),
-          @bridge.invoke(@bridge.get(bindings, "uiText"), [
-            @bridge.value("Use in document"),
+          @bridge.invoke(v_utility_button.val, [
+            @bridge.value("refresh"),
+            @bridge.invoke(@bridge.get(bindings, "uiText"), [
+              @bridge.value("Try another version"),
+            ]),
+            @bridge.value("try-another"),
+            @bridge.list([v_encoded]),
           ]),
-          @bridge.value("use-answer"),
-          @bridge.list([v_encoded]),
-        ]),
-        @bridge.invoke(v_button.val, [
-          @bridge.value("answer-action"),
-          @bridge.invoke(@bridge.get(bindings, "uiText"), [
-            @bridge.value("Teach this book"),
+          @bridge.invoke(v_button.val, [
+            @bridge.value("answer-action"),
+            @bridge.invoke(@bridge.get(bindings, "uiText"), [
+              @bridge.value("Use in document"),
+            ]),
+            @bridge.value("use-answer"),
+            @bridge.list([v_encoded]),
           ]),
-          @bridge.value("teach-answer"),
-          @bridge.list([v_encoded]),
-        ]),
-      ])
-      |> ignore
+          @bridge.invoke(v_button.val, [
+            @bridge.value("answer-action"),
+            @bridge.invoke(@bridge.get(bindings, "uiText"), [
+              @bridge.value("Teach this book"),
+            ]),
+            @bridge.value("teach-answer"),
+            @bridge.list([v_encoded]),
+          ]),
+        ])
+        |> ignore
+      }
       @bridge.call(v_node, "append", [v_actions]) |> ignore
       let v_citations : @bridge.V = @bridge.invoke(v_source_entries.val, [
         {

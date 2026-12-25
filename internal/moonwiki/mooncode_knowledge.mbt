@@ -254,7 +254,7 @@ async fn handle_mooncode_knowledge(
     })
   } else if action != "remove" {
     send_api_error(
-      conn, method_, 400, "Bad Request", "Choose a knowledge action",
+      conn, method_, 400, "Bad Request", "Choose a knowledge action: index, save-text, search, remove",
     )
     return
   }
@@ -263,4 +263,39 @@ async fn handle_mooncode_knowledge(
     "records": Json::array(next),
     "embeddings": mooncode_knowledge_embeddings_public(workspace.root_path),
   })
+}
+
+///|
+/// Automatically index saved `wiki/*.md` and `raw/*.md` documents into the
+/// MoonBook knowledge library (`book/knowledge/library.json`) so captured
+/// notes and sources are immediately searchable for later reuse.
+async fn mooncode_knowledge_auto_index_markdown(
+  book_root : String,
+  path : String,
+  content : String,
+) -> Unit {
+  let clean_path = path.trim().to_owned()
+  if !clean_path.has_suffix(".md") || content.trim().is_empty() {
+    return
+  }
+  let state_path = mooncode_knowledge_path(book_root)
+  let records = read_json_array_file(state_path)
+  let title = clean_path
+  let id = @desk.stable_id("knowledge", clean_path + title)
+  let next = records.filter(record => {
+    json_string(record, "id", default="") != id &&
+    json_string(record, "path", default="") != clean_path
+  })
+  next.push({
+    "id": id,
+    "path": clean_path,
+    "title": title,
+    "extracted_text": content,
+    "chunks": Json::array(mooncode_knowledge_chunks(content)),
+    "enabled": true,
+    "indexed_at": @async.now().to_string(),
+    "embedding_key": "",
+    "semantic_error": "",
+  })
+  mooncode_setup_write(state_path, Json::array(next).stringify(indent=2))
 }

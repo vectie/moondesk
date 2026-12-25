@@ -636,7 +636,7 @@ function _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js10initial
       return _p$5;
     })]);
     const _tmp = _M0FP36vectie14moondesk_2dweb6bridge6global("RegExp");
-    const _p$5 = "(`[^`\\n]+`|\\*\\*[^*\\n]+\\*\\*|~~[^~\\n]+~~|!?\\[[^\\]\\n]*\\]\\([^\\s)]+\\)|https?:\\/\\/[^\\s<]+)";
+    const _p$5 = "(`[^`\\n]+`|\\*\\*[^*\\n]+\\*\\*|\\*[^*\\n]+\\*|~~[^~\\n]+~~|!?\\[[^\\]\\n]*\\]\\([^\\s)]+\\)|https?:\\/\\/[^\\s<]+)";
     const _p$6 = "";
     const v_token = _M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp, [_p$5, _p$6]);
     while (true) {
@@ -673,77 +673,88 @@ function _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js10initial
             _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$3, [v_strong, _M0FP36vectie14moondesk_2dweb6bridge4call(v_value, "slice", [2, _p$12]), v_context]);
             _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [v_strong]);
           } else {
-            const _p$11 = "~~";
+            const _p$11 = "*";
             if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(v_value, "startsWith", [_p$11]))) {
               const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-              const _p$12 = "del";
-              const v_deleted = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "createElement", [_p$12]);
+              const _p$12 = "em";
+              const v_em = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "createElement", [_p$12]);
               const _tmp$3 = v_append_inline.val;
-              const _p$13 = -_M0FP36vectie14moondesk_2dweb6bridge6number(2);
-              _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$3, [v_deleted, _M0FP36vectie14moondesk_2dweb6bridge4call(v_value, "slice", [2, _p$13]), v_context]);
-              _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [v_deleted]);
+              const _p$13 = -_M0FP36vectie14moondesk_2dweb6bridge6number(1);
+              _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$3, [v_em, _M0FP36vectie14moondesk_2dweb6bridge4call(v_value, "slice", [1, _p$13]), v_context]);
+              _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [v_em]);
             } else {
-              const _p$12 = "![";
+              const _p$12 = "~~";
               if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(v_value, "startsWith", [_p$12]))) {
-                const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("RegExp");
-                const _p$13 = "^!\\[([^\\]]*)\\]\\(([^)]+)\\)$";
-                const _p$14 = "";
-                const v_parts = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$2, [_p$13, _p$14]), "exec", [v_value]);
-                const v_href = _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_book_reference.val, [_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(2)), v_context]);
-                const _p$15 = "/api/workspaces/";
-                if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(v_href, "startsWith", [_p$15]))) {
-                  const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-                  const _p$16 = "img";
-                  const v_image = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "createElement", [_p$16]);
-                  _M0FP36vectie14moondesk_2dweb6bridge3put(v_image, "src", v_href);
-                  _M0FP36vectie14moondesk_2dweb6bridge3put(v_image, "alt", _M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(1)));
-                  const _p$17 = "lazy";
-                  _M0FP36vectie14moondesk_2dweb6bridge3put(v_image, "loading", _p$17);
-                  _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [v_image]);
-                } else {
-                  _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "createTextNode", [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(1)), () => v_value)])]);
-                }
+                const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
+                const _p$13 = "del";
+                const v_deleted = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "createElement", [_p$13]);
+                const _tmp$3 = v_append_inline.val;
+                const _p$14 = -_M0FP36vectie14moondesk_2dweb6bridge6number(2);
+                _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$3, [v_deleted, _M0FP36vectie14moondesk_2dweb6bridge4call(v_value, "slice", [2, _p$14]), v_context]);
+                _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [v_deleted]);
               } else {
-                const _p$13 = "[";
+                const _p$13 = "![";
                 if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(v_value, "startsWith", [_p$13]))) {
                   const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("RegExp");
-                  const _p$14 = "^\\[([^\\]]*)\\]\\(([^)]+)\\)$";
+                  const _p$14 = "^!\\[([^\\]]*)\\]\\(([^)]+)\\)$";
                   const _p$15 = "";
                   const v_parts = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$2, [_p$14, _p$15]), "exec", [v_value]);
-                  const v_href = _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_safe_link.val, [_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(2)), v_context]);
-                  if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_href)) {
+                  const v_href = _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_book_reference.val, [_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(2)), v_context]);
+                  const _p$16 = "/api/workspaces/";
+                  if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(v_href, "startsWith", [_p$16]))) {
                     const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-                    const _p$16 = "a";
-                    const v_link = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "createElement", [_p$16]);
-                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "href", v_href);
-                    let _tmp$4;
-                    const _p$17 = "#";
-                    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge4call(v_href, "startsWith", [_p$17]), () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_book_reference.val, [_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(2)), v_context])), () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_local_book_route.val, [v_href, v_context])))) {
-                      const _p$18 = "_self";
-                      _tmp$4 = _p$18;
-                    } else {
-                      const _p$18 = "_blank";
-                      _tmp$4 = _p$18;
-                    }
-                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "target", _tmp$4);
-                    const _p$18 = "noopener noreferrer";
-                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "rel", _p$18);
-                    _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_append_inline.val, [v_link, _M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(1)), v_context]);
-                    _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [v_link]);
+                    const _p$17 = "img";
+                    const v_image = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "createElement", [_p$17]);
+                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_image, "src", v_href);
+                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_image, "alt", _M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(1)));
+                    const _p$18 = "lazy";
+                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_image, "loading", _p$18);
+                    _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [v_image]);
                   } else {
                     _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "createTextNode", [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(1)), () => v_value)])]);
                   }
                 } else {
-                  const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-                  const _p$14 = "a";
-                  const v_link = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "createElement", [_p$14]);
-                  _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "href", v_value);
-                  const _p$15 = "_blank";
-                  _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "target", _p$15);
-                  const _p$16 = "noopener noreferrer";
-                  _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "rel", _p$16);
-                  _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "textContent", v_value);
-                  _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [v_link]);
+                  const _p$14 = "[";
+                  if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(v_value, "startsWith", [_p$14]))) {
+                    const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("RegExp");
+                    const _p$15 = "^\\[([^\\]]*)\\]\\(([^)]+)\\)$";
+                    const _p$16 = "";
+                    const v_parts = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$2, [_p$15, _p$16]), "exec", [v_value]);
+                    const v_href = _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_safe_link.val, [_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(2)), v_context]);
+                    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_href)) {
+                      const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
+                      const _p$17 = "a";
+                      const v_link = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "createElement", [_p$17]);
+                      _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "href", v_href);
+                      let _tmp$4;
+                      const _p$18 = "#";
+                      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge4call(v_href, "startsWith", [_p$18]), () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_book_reference.val, [_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(2)), v_context])), () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_local_book_route.val, [v_href, v_context])))) {
+                        const _p$19 = "_self";
+                        _tmp$4 = _p$19;
+                      } else {
+                        const _p$19 = "_blank";
+                        _tmp$4 = _p$19;
+                      }
+                      _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "target", _tmp$4);
+                      const _p$19 = "noopener noreferrer";
+                      _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "rel", _p$19);
+                      _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_append_inline.val, [v_link, _M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(1)), v_context]);
+                      _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [v_link]);
+                    } else {
+                      _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "createTextNode", [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(1)), () => v_value)])]);
+                    }
+                  } else {
+                    const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
+                    const _p$15 = "a";
+                    const v_link = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "createElement", [_p$15]);
+                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "href", v_value);
+                    const _p$16 = "_blank";
+                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "target", _p$16);
+                    const _p$17 = "noopener noreferrer";
+                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "rel", _p$17);
+                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_link, "textContent", v_value);
+                    _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [v_link]);
+                  }
                 }
               }
             }
@@ -1646,7 +1657,7 @@ function _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js10initial
         const v_parts = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "createDocumentFragment", []);
         let v_last = 0;
         const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("RegExp");
-        const _p$19 = "\\d+(?:\\.\\d+)?";
+        const _p$19 = "\\d+\\.\\d+|\\d+(?:,\\d{3})+";
         const _p$20 = "g";
         const _bind$4 = _M0FP36vectie14moondesk_2dweb6bridge7entries(_M0FP36vectie14moondesk_2dweb6bridge4call(v_text, "matchAll", [_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$2, [_p$19, _p$20])]));
         const _bind$5 = _bind$4.len;

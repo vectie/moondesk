@@ -369,7 +369,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     ])
     let v_token : @bridge.V = @bridge.construct(@bridge.global("RegExp"), [
       @bridge.value(
-        "(`[^`\\n]+`|\\*\\*[^*\\n]+\\*\\*|~~[^~\\n]+~~|!?\\[[^\\]\\n]*\\]\\([^\\s)]+\\)|https?:\\/\\/[^\\s<]+)",
+        "(`[^`\\n]+`|\\*\\*[^*\\n]+\\*\\*|\\*[^*\\n]+\\*|~~[^~\\n]+~~|!?\\[[^\\]\\n]*\\]\\([^\\s)]+\\)|https?:\\/\\/[^\\s<]+)",
       ),
       @bridge.value(""),
     ])
@@ -443,6 +443,24 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ])
         |> ignore
         @bridge.call(v_parent, "append", [v_strong]) |> ignore
+      } else if @bridge.truth(
+          @bridge.call(v_value, "startsWith", [@bridge.value("*")]),
+        ) {
+        let v_em : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "createElement",
+          [@bridge.value("em")],
+        )
+        @bridge.invoke(v_append_inline.val, [
+          v_em,
+          @bridge.call(v_value, "slice", [
+            @bridge.value(1),
+            @bridge.value(-@bridge.number(@bridge.value(1))),
+          ]),
+          v_context,
+        ])
+        |> ignore
+        @bridge.call(v_parent, "append", [v_em]) |> ignore
       } else if @bridge.truth(
           @bridge.call(v_value, "startsWith", [@bridge.value("~~")]),
         ) {
@@ -2187,7 +2205,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         item_18941 in @bridge.entries(
           @bridge.call(v_text, "matchAll", [
             @bridge.construct(@bridge.global("RegExp"), [
-              @bridge.value("\\d+(?:\\.\\d+)?"),
+              @bridge.value("\\d+\\.\\d+|\\d+(?:,\\d{3})+"),
               @bridge.value("g"),
             ]),
           ]),

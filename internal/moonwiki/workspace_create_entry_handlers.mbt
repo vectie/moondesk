@@ -21,7 +21,22 @@ async fn handle_workspace_create_entry(
     }
   }
   match create_workspace_entry(workspace, payload) {
-    Ok(response) => send_json(conn, method_, response)
+    Ok(response) => {
+      let saved_path = json_string(
+        response,
+        "path",
+        default=json_string(payload, "path", default=""),
+      )
+      let saved_content = json_string(payload, "content", default="")
+      if saved_path != "" && saved_content != "" {
+        mooncode_knowledge_auto_index_markdown(
+          workspace.root_path,
+          saved_path,
+          saved_content,
+        )
+      }
+      send_json(conn, method_, response)
+    }
     Err(error) =>
       send_api_json_error(
         conn,
