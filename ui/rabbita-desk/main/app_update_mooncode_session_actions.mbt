@@ -249,11 +249,23 @@ fn update_mooncode_session_actions(
         (@rabbita.none, model)
       }
     SendMoonCodeMessage(prompt) =>
-      mooncode_send_composer(dispatch, { ..model, mooncode_prompt: prompt, })
+      mooncode_send_composer(
+        dispatch,
+        mooncode_preserve_window_on_send({ ..model, mooncode_prompt: prompt, }),
+      )
     SendMoonCodeGuidance(message) =>
-      mooncode_send_guidance(dispatch, model, message)
+      mooncode_send_guidance(
+        dispatch,
+        mooncode_preserve_window_on_send(model),
+        message,
+      )
     RetryMoonCodeTurn(session_id, prompt) =>
-      mooncode_retry_turn(dispatch, model, session_id, prompt)
+      mooncode_retry_turn(
+        dispatch,
+        mooncode_preserve_window_on_send(model),
+        session_id,
+        prompt,
+      )
     CancelMoonCodeWork(session_id, target_command_id) =>
       mooncode_cancel_work(dispatch, model, session_id, target_command_id)
     DecideMoonCodeTool(approval, decision) =>

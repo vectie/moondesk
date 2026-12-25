@@ -226,7 +226,12 @@ fn render_mooncode_activity_disclosure(
     ""
   }
   let disclosure_class = "mooncode-activity-disclosure" + disclosure_suffix
-  @html.node("details", @html.Attrs::build().class(disclosure_class), [
+  let auto_open = row.status == "failed" ||
+    row.evidence.any(item => item.state == "failed")
+  @html.node(
+    "details",
+    @html.Attrs::build().class(disclosure_class).open(auto_open),
+    [
     @html.node(
       "summary",
       @html.Attrs::build().class("mooncode-activity-summary"),
@@ -383,7 +388,8 @@ fn render_mooncode_evidence(
     )
     .data_set("testid", "mooncode-evidence")
     .data_set("kind", row.kind)
-    .data_set("state", row.state),
+    .data_set("state", row.state)
+    .open(row.state == "failed" && has_detail),
     children,
   )
 }

@@ -19,6 +19,25 @@ struct MoonCodeTranscriptItem {
 const MOONCODE_TRANSCRIPT_PAGE_SIZE : Int32 = 24
 
 ///|
+fn mooncode_preserve_window_on_send(model : Model) -> Model {
+  let sid = model.selected_mooncode_session_id
+  if sid == "" {
+    return model
+  }
+  let base = if model.mooncode_visible_window_session_id == sid &&
+    model.mooncode_visible_item_limit > MOONCODE_TRANSCRIPT_PAGE_SIZE {
+    model.mooncode_visible_item_limit
+  } else {
+    MOONCODE_TRANSCRIPT_PAGE_SIZE
+  }
+  {
+    ..model,
+    mooncode_visible_window_session_id: sid,
+    mooncode_visible_item_limit: base + 3,
+  }
+}
+
+///|
 fn mooncode_transcript_visible_start(
   model : Model,
   session_id : String,

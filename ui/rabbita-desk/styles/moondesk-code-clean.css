@@ -490,6 +490,7 @@ html[data-embedded="moonproj"] .title-bar {
 
 .code-workbench .mooncode-transcript-list > .mooncode-load-earlier {
   align-self: center;
+  overflow-anchor: none;
   min-height: 28px;
   padding: 4px 12px;
   border-radius: 999px;
@@ -500,6 +501,38 @@ html[data-embedded="moonproj"] .title-bar {
   font-weight: 560;
   cursor: pointer;
   transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.mooncode-exploration-group {
+  border: 1px solid var(--mooncode-line, #e4e7ec);
+  border-radius: 8px;
+  background: rgba(248, 250, 252, 0.72);
+  margin: 4px 0;
+}
+
+.mooncode-exploration-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mooncode-muted, #667085);
+  cursor: pointer;
+  list-style: none;
+}
+
+.mooncode-exploration-summary::-webkit-details-marker {
+  display: none;
+}
+
+.mooncode-exploration-summary:hover {
+  color: var(--mooncode-ink, #1f2937);
+}
+
+.mooncode-exploration-body {
+  padding: 4px 8px 8px;
+  border-top: 1px solid var(--mooncode-line, #e4e7ec);
 }
 
 .code-workbench .mooncode-transcript-list > .mooncode-load-earlier:hover {

@@ -1,4 +1,79 @@
 ///|
+fn mooncode_batch_is_readonly_exploration(
+  ops : Array[Json],
+  evidence : Map[String, MoonCodeEvidenceRow],
+) -> Bool {
+  if ops.is_empty() {
+    return false
+  }
+  for operation in ops {
+    let status = json_field_string(operation, "status", default="")
+    if status == "failed" || status == "running" || status == "queued" {
+      return false
+    }
+    let id = json_field_string(operation, "id", default="")
+    match evidence.get(id) {
+      Some(item) => {
+        if item.state == "failed" ||
+          item.approval is Some(_) ||
+          item.diff != "" {
+          return false
+        }
+        if item.kind != "read" && item.kind != "search" && item.kind != "web" {
+          return false
+        }
+      }
+      None => {
+        let tool = json_field_string(operation, "tool", default="")
+        if tool != "read" &&
+          tool != "search" &&
+          tool != "list" &&
+          tool != "glob" &&
+          tool != "grep" &&
+          tool != "web" {
+          return false
+        }
+      }
+    }
+  }
+  true
+}
+
+///|
+fn flush_exploration_batches(
+  groups : Array[@rabbita.Html],
+  pending : Array[@rabbita.Html],
+  op_count : Int32,
+) -> Unit {
+  if pending.is_empty() {
+    return
+  }
+  if pending.length() == 1 {
+    groups.push(pending[0])
+    return
+  }
+  let step_count = pending.length()
+  let label = "Explored \{step_count} steps (\{op_count} reads/searches)"
+  let inner = pending.copy()
+  groups.push(
+    @html.node(
+      "details",
+      @html.Attrs::build()
+      .class("mooncode-exploration-group")
+      .data_set("testid", "mooncode-exploration-group"),
+      [
+        @html.node(
+          "summary",
+          @html.Attrs::build().class("mooncode-exploration-summary"),
+          [ui_icon("search"), span(label)],
+        ),
+        div(class="mooncode-exploration-body", inner),
+      ],
+    ),
+  )
+}
+
+///|
 /// Render the canonical graph using the existing evidence cards and file action.
 /// Batch branches mean selection, not ordering or inferred dependencies.
 fn render_mooncode_work_content(
@@ -54,13 +129,16 @@ fn render_mooncode_work_content(
     }
   }
   let groups : Array[@rabbita.Html] = []
+  let mut pending_exploration : Array[@rabbita.Html] = []
+  let mut pending_exploration_ops = 0
   for batch in nodes {
     if json_field_string(batch, "kind", default="") != "batch" {
       continue
     }
     let batch_id = json_field_string(batch, "id", default="")
+    let batch_ops = operations.get(batch_id).unwrap_or([])
     let calls : Array[@rabbita.Html] = []
-    for operation in operations.get(batch_id).unwrap_or([]) {
+    for operation in batch_ops {
       let id = json_field_string(operation, "id", default="")
       let children : Array[@rabbita.Html] = []
       match evidence.get(id) {
@@ -131,19 +209,31 @@ fn render_mooncode_work_content(
         ),
       )
     }
-    groups.push(
-      div(class="mooncode-graph-batch", [
-        p(class="mooncode-graph-step", [
-          span(
-            attrs=@html.Attrs::build().data_set("i18n", "code.execution_step"),
-            "Step",
-          ),
-          span(json_field_int(batch, "step", default=0).to_string()),
-        ]),
-        div(class="mooncode-graph-branches", calls),
+    let batch_el = div(class="mooncode-graph-batch", [
+      p(class="mooncode-graph-step", [
+        span(
+          attrs=@html.Attrs::build().data_set("i18n", "code.execution_step"),
+          "Step",
+        ),
+        span(json_field_int(batch, "step", default=0).to_string()),
       ]),
-    )
+      div(class="mooncode-graph-branches", calls),
+    ])
+    if mooncode_batch_is_readonly_exploration(batch_ops, evidence) {
+      pending_exploration.push(batch_el)
+      pending_exploration_ops += batch_ops.length()
+    } else {
+      flush_exploration_batches(
+        groups, pending_exploration, pending_exploration_ops,
+      )
+      pending_exploration = []
+      pending_exploration_ops = 0
+      groups.push(batch_el)
+    }
   }
+  flush_exploration_batches(
+    groups, pending_exploration, pending_exploration_ops,
+  )
   groups.push(
     render_mooncode_evidence_list(
       dispatch,
