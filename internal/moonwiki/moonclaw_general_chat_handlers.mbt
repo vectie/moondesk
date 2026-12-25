@@ -505,10 +505,9 @@ async fn handle_moonclaw_general_chat(
           return
         }
         if !moonclaw_general_existing_task_is_routed(existing) {
-          send_api_error(
-            conn, method_, 409, "Conflict", "This conversation predates MoonGate routing. Start a new chat.",
-          )
-          return
+          // Transparently start a fresh MoonGate-routed task so document chats
+          // created before MoonGate routing are not stranded on a 409 dead-end.
+          active_task_id = ""
         }
       }
       Err(error) if moonclaw_general_task_is_missing_error(error) =>
