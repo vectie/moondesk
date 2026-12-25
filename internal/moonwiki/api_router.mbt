@@ -49,6 +49,11 @@ async fn handle_api_request(
     ) {
     return
   }
+  if route_moonsuite_traces_api(
+      workspace_root, segments, method_, request_path, body, conn,
+    ) {
+    return
+  }
   send_api_error(conn, method_, 404, "Not Found", "Not Found")
 }
 
