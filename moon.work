@@ -1,7 +1,6 @@
 members = [
   ".",
   "../moonleaf",
-  "../pdflite",
   "../moonlib",
   "vendor/moonzip",
 ]

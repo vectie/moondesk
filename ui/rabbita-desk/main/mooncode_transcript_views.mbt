@@ -196,7 +196,7 @@ fn render_mooncode_transcript_row(
       .data_set("client-turn-id", row.client_turn_id),
     [
       body,
-      if row.role == "assistant" {
+      if row.role == "assistant" && row.status != "failed" {
         div(class="mooncode-message-actions", [
           button(
             class="mooncode-inline-action moon-icon-button",

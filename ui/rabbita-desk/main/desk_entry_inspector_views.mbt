@@ -485,7 +485,13 @@ fn desk_entry_count_label_for_model(
       if model.desk_filter_query.trim().to_owned() == "" {
         desk_entry_count_label(counts)
       } else {
-        "\{visible_count} of \{model.entries.length()} shown"
+        let mut total_visible = 0
+        for entry in model.entries {
+          if !entry.display_name.has_prefix(".") {
+            total_visible += 1
+          }
+        }
+        "\{visible_count} of \{total_visible} shown"
       }
   }
 }

@@ -3,7 +3,6 @@ members = [
   ".",
   "../..",
   "../../../moonleaf",
-  "../../../pdflite",
   "../../../moonlib",
   "../../../moonedit",
   "../../vendor/moonzip",

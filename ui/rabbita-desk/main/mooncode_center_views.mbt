@@ -224,15 +224,21 @@ fn render_mooncode_center(
             render_requested_selection(dispatch, model),
             match session {
               Some(active) =>
-                details(class="code-task-inspector", [
-                  summary("Task, queue and agents"),
-                  div(
-                    attrs=@html.Attrs::build()
-                      .data_set("mooncode-task-controls", "true")
-                      .data_set("session-id", active.id),
-                    @html.nothing,
-                  ),
-                ])
+                details(
+                  class="code-task-inspector",
+                  attrs=@html.Attrs::build()
+                    .id("code-task-inspector-" + active.id)
+                    .data_set("session-id", active.id),
+                  [
+                    summary("Task, queue and agents"),
+                    div(
+                      attrs=@html.Attrs::build()
+                        .data_set("mooncode-task-controls", "true")
+                        .data_set("session-id", active.id),
+                      @html.nothing,
+                    ),
+                  ],
+                )
               None => @html.nothing
             },
             match session {

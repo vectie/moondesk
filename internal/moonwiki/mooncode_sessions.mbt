@@ -253,11 +253,29 @@ fn moonclaw_runtime_full_session_from_record(
   let session = moonclaw_runtime_full_session_base(
     workspace_root, listing, record,
   )
+  let conversation = json_object_field_or_empty(record, "mooncode_conversation")
+  let mut diff_count = 0
+  let mut test_count = 0
+  for turn in json_array_items(conversation, "turns") {
+    let work = json_object_field_or_empty(turn, "work")
+    for step in json_array_items(work, "steps") {
+      let lane = json_string(step, "lane", default="")
+      let kind = json_string(step, "kind", default="")
+      if lane == "diff" || kind == "edit" {
+        diff_count += 1
+      } else if lane == "test" || kind == "test" {
+        test_count += 1
+      }
+    }
+  }
+  let event_count = json_int(record, "event_log_count", default=0)
+    .max(json_int(record, "event_count", default=0))
+    .max(json_int(conversation, "source_event_count", default=0))
   mooncode_session_response_defaults(session)
   |> mooncode_session_with_field("mooncode_summary", {
-    "event_count": json_int(record, "event_log_count", default=0),
-    "verified_test_count": 0,
-    "pending_diff_count": 0,
+    "event_count": event_count,
+    "verified_test_count": test_count,
+    "pending_diff_count": diff_count,
   })
   |> mooncode_session_with_field(
     "mooncode_journal_path",

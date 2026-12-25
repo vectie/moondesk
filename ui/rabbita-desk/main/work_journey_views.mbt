@@ -98,14 +98,15 @@ fn render_work_shortcuts(
     attrs=@html.Attrs::build().role("toolbar").aria_label("Current work"),
     [
       match model.work_return {
-        Some(origin) =>
+        Some(origin) if !(model.workspace_mode == Desk &&
+          origin.title == "Files") =>
           work_icon_action(
             dispatch,
             "Back to " + origin.title,
             "chevron-left",
             ReturnToWork,
           )
-        None => @html.nothing
+        _ => @html.nothing
       },
       work_icon_action(
         dispatch,
@@ -134,9 +135,10 @@ fn render_work_shortcuts(
         ),
         div(class="work-tools-options", [
           match model.work_return {
-            Some(origin) =>
+            Some(origin) if !(model.workspace_mode == Desk &&
+              origin.title == "Files") =>
               button(on_click=dispatch(ReturnToWork), "Back to " + origin.title)
-            None => @html.nothing
+            _ => @html.nothing
           },
           button(
             class="work-menu-shortcut",

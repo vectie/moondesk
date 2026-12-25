@@ -16,7 +16,16 @@ async fn handle_mooncode_schedules(
           bind_work_schedules(workspace_root, payload, Json::null()),
         )
       Err(error) =>
-        send_api_error(conn, method_, 503, "Service Unavailable", error)
+        if error.contains("MoonTown is not configured") {
+          send_json(conn, method_, {
+            "ok": true,
+            "configured": false,
+            "schedules": [],
+            "message": error,
+          })
+        } else {
+          send_api_error(conn, method_, 503, "Service Unavailable", error)
+        }
     }
     return
   }
@@ -40,7 +49,16 @@ async fn handle_mooncode_schedules(
           bind_work_schedules(workspace_root, response, payload),
         )
       Err(error) =>
-        send_api_error(conn, method_, 503, "Service Unavailable", error)
+        if error.contains("MoonTown is not configured") {
+          send_json(conn, method_, {
+            "ok": true,
+            "configured": false,
+            "schedules": [],
+            "message": error,
+          })
+        } else {
+          send_api_error(conn, method_, 503, "Service Unavailable", error)
+        }
     }
     return
   }

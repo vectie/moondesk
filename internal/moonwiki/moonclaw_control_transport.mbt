@@ -67,6 +67,30 @@ fn moonclaw_control_response_text(
   guard response.code >= 200 && response.code <= 299 else {
     // A hostile or stale localhost service must not be able to reflect the
     // private request credential through its error body into browser state.
+    let raw = data.text() catch { _ => "" }
+    let detail = if raw != "" &&
+      raw.length() <= 4096 &&
+      !raw.contains(config.auth_token) {
+      let parsed = @json.parse(raw) catch { _ => Json::null() }
+      let msg = match parsed {
+        Object(fields) =>
+          match fields.get("error") {
+            Some(Object(err_obj)) =>
+              json_string(Json::object(err_obj), "message", default="")
+            Some(String(s)) => s
+            _ => json_string(parsed, "message", default="")
+          }
+        _ => ""
+      }
+      msg.trim().to_owned()
+    } else {
+      ""
+    }
+    if detail != "" {
+      return Err(
+        "MoonClaw \{operation} returned HTTP \{response.code}: \{detail}",
+      )
+    }
     return Err("MoonClaw \{operation} returned HTTP \{response.code}")
   }
   let text = data.text() catch {

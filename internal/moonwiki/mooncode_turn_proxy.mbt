@@ -162,8 +162,18 @@ async fn submit_mooncode_turn(
       native_body,
     ) {
     Ok(response) => response
-    Err(error) =>
-      return Err(mooncode_turn_proxy_error(502, "Bad Gateway", error))
+    Err(error) => {
+      let (code, reason) = if error.contains("returned HTTP 400") {
+        (400, "Bad Request")
+      } else if error.contains("returned HTTP 404") {
+        (404, "Not Found")
+      } else if error.contains("returned HTTP 409") {
+        (409, "Conflict")
+      } else {
+        (502, "Bad Gateway")
+      }
+      return Err(mooncode_turn_proxy_error(code, reason, error))
+    }
   }
   if !json_bool(response, "accepted", default=false) {
     return Err(

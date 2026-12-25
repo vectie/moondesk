@@ -598,7 +598,11 @@ fn mooncode_session_project_line(session : MoonCodeSession) -> String {
 
 ///|
 fn mooncode_session_status_line(session : MoonCodeSession) -> String {
-  if session.queued_count > 0 || session.status == "queued" {
+  if session.status == "waiting" ||
+    session.status == "waiting_input" ||
+    session.status == "needs_approval" {
+    "Waiting for input"
+  } else if session.queued_count > 0 || session.status == "queued" {
     "Queued"
   } else if session.status == "running" {
     "Working"

@@ -277,10 +277,13 @@ fn mooncode_canonical_work_evidence(
     let state = if evidence.kind == "approval" { "" } else { state }
     if evidence.kind != "approval" &&
       state != "pending" &&
+      state != "failed" &&
       evidence.path == "" &&
       evidence.diff == "" &&
       evidence.command == "" &&
-      evidence.output == "" {
+      evidence.output == "" &&
+      evidence.detail == "" &&
+      evidence.exit_code == 0 {
       continue
     }
     rows.push({

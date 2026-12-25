@@ -153,7 +153,7 @@ fn moonclaw_model_readiness_from_probe(probe : Result[Json, String]) -> Json {
         },
         "default_model": moonclaw_moongate_default_model(payload),
         "models": Json::array(moonclaw_moongate_models(payload)),
-        "error": "",
+        "error": json_string(payload, "error", default=""),
       }
     }
     Err(error) => moonclaw_model_readiness_unknown("route-unavailable", error~)
@@ -1340,15 +1340,43 @@ fn moonclaw_daemon_with_message(daemon : Json, message : String) -> Json {
 }
 
 ///|
+let moonclaw_probe_cache : Map[String, (Int64, Json)] = Map([])
+
+///|
+fn moonclaw_probe_cache_ttl_ms(path : String) -> Int64 {
+  if path == "/v1/moongate-route" ||
+    path == "/v1/auth/status" ||
+    path == "/v1/code/capabilities" {
+    5000L
+  } else {
+    0L
+  }
+}
+
+///|
 async fn moonclaw_get_json(
   daemon : Json,
   path : String,
 ) -> Result[Json, String] {
+  let ttl_ms = moonclaw_probe_cache_ttl_ms(path)
+  let port = json_int(daemon, "port", default=0)
+  let cache_key = "\{port}:\{path}"
+  let now_ms = @async.now()
+  if ttl_ms > 0L && port > 0 {
+    match moonclaw_probe_cache.get(cache_key) {
+      Some((expires_at, cached)) if now_ms < expires_at => return Ok(cached)
+      _ => ()
+    }
+  }
   let config = match moonclaw_load_control_config(daemon) {
     Ok(value) => value
     Err(error) => return Err(error)
   }
-  moonclaw_get_json_with_control_config(daemon, path, config)
+  let result = moonclaw_get_json_with_control_config(daemon, path, config)
+  if ttl_ms > 0L && port > 0 && result is Ok(payload) {
+    moonclaw_probe_cache[cache_key] = (now_ms + ttl_ms, payload)
+  }
+  result
 }
 
 ///|

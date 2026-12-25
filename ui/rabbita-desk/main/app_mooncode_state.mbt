@@ -211,26 +211,40 @@ fn mooncode_preserve_selected_listing_conversation(
   incoming : Array[MoonCodeSession],
 ) -> Array[MoonCodeSession] {
   let selected = model.selected_mooncode_session_id
-  match mooncode_find_session(model.mooncode_sessions, selected) {
-    Some(existing) => {
-      let next : Array[MoonCodeSession] = []
-      let mut preserved = false
-      for listed in incoming {
-        if listed.id == selected &&
-          mooncode_should_preserve_selected_conversation(existing, listed) {
-          next.push(mooncode_merge_selected_listing_session(existing, listed))
-          preserved = true
+  let next : Array[MoonCodeSession] = []
+  for listed in incoming {
+    match mooncode_find_session(model.mooncode_sessions, listed.id) {
+      Some(existing) if listed.id == selected &&
+        mooncode_should_preserve_selected_conversation(existing, listed) =>
+        next.push(mooncode_merge_selected_listing_session(existing, listed))
+      Some(existing) => {
+        let keep_summary = listed.mooncode_summary.event_count == 0 &&
+          existing.mooncode_summary.event_count > 0
+        let keep_status = (listed.status == "" || listed.status == "durable") &&
+          existing.status != "" &&
+          existing.status != "durable"
+        if keep_summary || keep_status {
+          next.push({
+            ..listed,
+            status: if keep_status {
+              existing.status
+            } else {
+              listed.status
+            },
+            mooncode_summary: if keep_summary {
+              existing.mooncode_summary
+            } else {
+              listed.mooncode_summary
+            },
+          })
         } else {
           next.push(listed)
         }
       }
-      if preserved {
-        return next
-      }
-      incoming
+      None => next.push(listed)
     }
-    None => incoming
   }
+  next
 }
 
 ///|

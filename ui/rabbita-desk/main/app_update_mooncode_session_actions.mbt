@@ -36,6 +36,7 @@ fn update_mooncode_session_actions(
         ]),
         {
           ..next,
+          selected_path: "",
           git_projection_workspace_id: workspace_id,
           git_projection_generation: model.git_projection_generation + 1,
           git_projection: None,

@@ -552,7 +552,7 @@ html[data-embedded="moonproj"] .title-bar {
 
 .code-workbench .mooncode-transcript-list > .mooncode-message.assistant::before {
   top: 4px;
-  left: -10px;
+  left: -8px;
   border-top: 2px solid var(--ms-ai-mark, #0d9488);
   border-left: 2px solid var(--ms-ai-mark, #0d9488);
   border-radius: 1px 0 0 0;
@@ -564,6 +564,16 @@ html[data-embedded="moonproj"] .title-bar {
   border-bottom: 2px solid var(--ms-ai-mark, #0d9488);
   border-right: 2px solid var(--ms-ai-mark, #0d9488);
   border-radius: 0 0 1px 0;
+}
+
+.code-workbench .mooncode-transcript-list > .mooncode-message.assistant.failed::before {
+  border-top-color: #dc2626;
+  border-left-color: #dc2626;
+}
+
+.code-workbench .mooncode-transcript-list > .mooncode-message.assistant.failed::after {
+  border-bottom-color: #dc2626;
+  border-right-color: #dc2626;
 }
 
 .code-workbench .mooncode-transcript-list > .mooncode-message.user {

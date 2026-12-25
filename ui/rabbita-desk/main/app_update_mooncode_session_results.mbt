@@ -67,17 +67,24 @@ fn update_mooncode_session_results(
       )
     LoadedMoonClawDaemon(Ok(status)) => {
       let ready = moonclaw_model_ready(Some(status))
+      let was_running = match model.moonclaw_daemon {
+        Some(prev) => prev.running
+        None => false
+      }
       let commands : Array[@rabbita.Cmd] = []
       let mut next_probes = model.moonclaw_startup_probes
       if status.running {
-        commands.push(fetch_moonclaw_models_cmd(dispatch))
-        commands.push(fetch_moonclaw_auth_cmd(dispatch))
-        commands.push(fetch_mooncode_capability_cmd(dispatch))
-        if (model.workspace_mode == MoonCode || model.workspace_mode == Desk) &&
-          model.selected_workspace_id != "" {
-          commands.push(
-            fetch_mooncode_sessions_cmd(dispatch, model.selected_workspace_id),
-          )
+        if !was_running || model.mooncode_models.is_empty() {
+          commands.push(fetch_moonclaw_models_cmd(dispatch))
+          commands.push(fetch_moonclaw_auth_cmd(dispatch))
+          commands.push(fetch_mooncode_capability_cmd(dispatch))
+          if (model.workspace_mode == MoonCode || model.workspace_mode == Desk) &&
+            model.selected_workspace_id != "" &&
+            model.mooncode_sessions.is_empty() {
+            commands.push(
+              fetch_mooncode_sessions_cmd(dispatch, model.selected_workspace_id),
+            )
+          }
         }
         if moonclaw_model_readiness_allows_sessions(ready) {
           next_probes = 0
@@ -143,7 +150,9 @@ fn update_mooncode_session_results(
         result.daemon
       }
       (
-        if ready && model.workspace_mode == MoonCode {
+        if ready &&
+          model.workspace_mode == MoonCode &&
+          model.mooncode_sessions.is_empty() {
           fetch_mooncode_sessions_cmd(dispatch, "")
         } else {
           @rabbita.none
@@ -689,6 +698,16 @@ fn mooncode_after_session_listing_result(
   result : (@rabbita.Cmd, Model),
 ) -> (@rabbita.Cmd, Model) {
   let (cmd, model) = result
+  let has_active_session = model.mooncode_sessions.any(s => {
+    s.status == "running" || s.status == "queued" || s.queued_count > 0
+  })
+  let daemon_ready = match model.moonclaw_daemon {
+    Some(status) => status.running && !model.mooncode_models.is_empty()
+    None => false
+  }
+  if daemon_ready && !has_active_session {
+    return (cmd, model)
+  }
   let generation = model.mooncode_metadata_generation + 1
   (
     @rabbita.batch([

@@ -195,18 +195,14 @@ MoonSuite product-home descriptor at
 Without that file, daemon start/tick and town LaunchAgent creation return
 `not-configured` instead of assuming the workspace is a MoonTown source tree.
 
-MoonCode can also launch MoonClaw from an explicit MoonSuite product-home
-descriptor at `.moonsuite/products/moonclaw/service.json`, or from an explicit
-`MOONCLAW_ROOT` development override:
+MoonCode launches MoonClaw from a MoonDesk-managed service descriptor at
+`.moonsuite/products/moonclaw/service.json` (legacy `cwd` / `daemon.command`
+fields are rejected for security):
 
 ```json
 {
   "kind": "moondesk-moonclaw-service.v1",
-  "cwd": "/absolute/path/to/moonclaw-runtime",
-  "daemon": {
-    "command": "/usr/local/bin/moonclaw",
-    "args": ["daemon", "--port", "0"]
-  }
+  "version": "0.1.7-acp.5"
 }
 ```
 

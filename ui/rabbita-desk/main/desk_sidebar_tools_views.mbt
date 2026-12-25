@@ -116,10 +116,11 @@ fn render_desk_library_diagnostics(
   dispatch : Dispatch[Msg],
   model : Model,
 ) -> @rabbita.Html {
-  desk_disclosure(
-    "desk-library-diagnostics",
-    "desk-library-storage-details",
-    "Storage & services",
+  div(
+    class="desk-library-diagnostics",
+    attrs=@html.Attrs::build().data_set(
+      "testid", "desk-library-storage-details",
+    ),
     [
       div(class="desk-technical-list", [
         info_row("Library", workspace_moonbook_library_path(model)),
