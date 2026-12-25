@@ -707,8 +707,8 @@ function _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js10initial
                     const v_image = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "createElement", [_p$17]);
                     _M0FP36vectie14moondesk_2dweb6bridge3put(v_image, "src", v_href);
                     _M0FP36vectie14moondesk_2dweb6bridge3put(v_image, "alt", _M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(1)));
-                    const _p$18 = "lazy";
-                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_image, "loading", _p$18);
+                    const _p$18 = "async";
+                    _M0FP36vectie14moondesk_2dweb6bridge3put(v_image, "decoding", _p$18);
                     _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [v_image]);
                   } else {
                     _M0FP36vectie14moondesk_2dweb6bridge4call(v_parent, "append", [_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "createTextNode", [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_parts, _M0FP36vectie14moondesk_2dweb6bridge4text(1)), () => v_value)])]);
@@ -1657,7 +1657,7 @@ function _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js10initial
         const v_parts = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "createDocumentFragment", []);
         let v_last = 0;
         const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("RegExp");
-        const _p$19 = "\\d+\\.\\d+|\\d+(?:,\\d{3})+";
+        const _p$19 = "(?<![A-Za-z0-9._-])(?:\\d+\\.\\d+|\\d+(?:,\\d{3})+)(?![A-Za-z0-9.])";
         const _p$20 = "g";
         const _bind$4 = _M0FP36vectie14moondesk_2dweb6bridge7entries(_M0FP36vectie14moondesk_2dweb6bridge4call(v_text, "matchAll", [_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$2, [_p$19, _p$20])]));
         const _bind$5 = _bind$4.len;

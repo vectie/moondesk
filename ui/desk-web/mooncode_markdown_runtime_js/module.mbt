@@ -511,7 +511,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             @bridge.get(v_parts, @bridge.text(@bridge.value(1))),
           )
           |> ignore
-          @bridge.put(v_image, "loading", @bridge.value("lazy")) |> ignore
+          @bridge.put(v_image, "decoding", @bridge.value("async")) |> ignore
           @bridge.call(v_parent, "append", [v_image]) |> ignore
         } else {
           @bridge.call(v_parent, "append", [
@@ -2205,7 +2205,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         item_18941 in @bridge.entries(
           @bridge.call(v_text, "matchAll", [
             @bridge.construct(@bridge.global("RegExp"), [
-              @bridge.value("\\d+\\.\\d+|\\d+(?:,\\d{3})+"),
+              @bridge.value("(?<![A-Za-z0-9._-])(?:\\d+\\.\\d+|\\d+(?:,\\d{3})+)(?![A-Za-z0-9.])"),
               @bridge.value("g"),
             ]),
           ]),

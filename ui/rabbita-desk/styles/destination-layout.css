@@ -138,8 +138,9 @@
   display: flex; flex: 0 0 auto; flex-direction: row; align-items: center; flex-wrap: nowrap;
   min-height: 48px; padding: 6px 12px; gap: 8px; border-bottom: 1px solid var(--workspace-line);
 }
+.wiki-chat-header > .work-task-title { min-width: 0; flex: 1 1 auto; overflow: hidden; padding-right: 6px; }
 .wiki-chat-header h2, .wiki-viewer-header h2 { font-size: 13px; font-weight: 600; margin: 0; }
-.wiki-chat-header-actions { gap: 2px; margin-left: auto; }
+.wiki-chat-header-actions { flex: 0 0 auto; gap: 2px; margin-left: auto; }
 .wiki-header-action.moon-icon-button,
 .wiki-viewer-actions .moon-icon-button { width: 32px; min-width: 32px; min-height: 32px; height: 32px; padding: 0; border: 0; }
 .wiki-document-chip { max-width: 100px; font-size: 11px; background: transparent; padding: 2px 4px; }
