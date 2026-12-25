@@ -288,11 +288,13 @@ async fn create_workspace_entry(
           )
       }
       let title = markdown_title_from_path(relative)
-      @fsx.write_to_file(
-        absolute,
-        "# \{if title == "" { "Untitled" } else { title }}\n\n",
-        create=0o644,
-      ) catch {
+      let requested_content = json_string(payload, "content", default="")
+      let initial_content = if requested_content != "" {
+        requested_content
+      } else {
+        "# \{if title == "" { "Untitled" } else { title }}\n\n"
+      }
+      @fsx.write_to_file(absolute, initial_content, create=0o644) catch {
         _ =>
           return Err(
             workspace_entry_create_error(
