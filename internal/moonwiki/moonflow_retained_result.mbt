@@ -352,13 +352,19 @@ async fn handle_moonflow_retained_result(
   } catch {
     error => {
       if expected_digest is Some(_) {
-        send_api_error(conn, method_, 409, "Conflict", error.to_string())
+        send_api_error(
+          conn,
+          method_,
+          409,
+          "Conflict",
+          moonflow_public_error_message(error),
+        )
       } else {
         send_json(conn, method_, {
           "contract_id": "moondesk.flow-retained-result.v1",
           "status": "unavailable",
           "identity": identity,
-          "message": error.to_string(),
+          "message": moonflow_public_error_message(error),
         })
       }
       return

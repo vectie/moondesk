@@ -113,6 +113,11 @@
   max-height: calc(100dvh - 112px); overflow: auto; border: 1px solid var(--workspace-line);
   border-right: 0; background: #fff; box-shadow: -8px 8px 24px #0000000c;
 }
+@media (min-width: 960px) {
+  .desk-browser:has(.desk-inspector[open]) .desk-file-table {
+    padding-right: calc(var(--desk-details-width, 300px) + 8px);
+  }
+}
 .desk-details .pane-heading { min-height: 48px; padding: 8px 16px; }
 .desk-details .pane-heading .eyebrow { display: none; }
 .desk-details h2, .desk-details h3 { font-size: 13px; font-weight: 600; }

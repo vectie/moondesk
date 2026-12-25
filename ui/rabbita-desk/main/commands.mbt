@@ -1946,6 +1946,33 @@ fn sync_mooncode_context_cmd(
 
 ///|
 #cfg(target="js")
+fn browser_close_desk_new_menu() -> Unit {
+  ignore(
+    @bridge.invoke(
+      @bridge.value(() => {
+        let v_menu : @bridge.V = @bridge.call(
+          @bridge.global("document"),
+          "querySelector",
+          [@bridge.value("[data-testid=\"desk-new-menu\"]")],
+        )
+        if @bridge.truth(v_menu) {
+          @bridge.call(v_menu, "removeAttribute", [@bridge.value("open")])
+          |> ignore
+        }
+        @bridge.missing
+      }),
+      [],
+    ),
+  )
+}
+
+///|
+fn close_desk_new_menu_cmd() -> @rabbita.Cmd {
+  @cmd.custom_cmd(_ => browser_close_desk_new_menu(), kind=AfterRender)
+}
+
+///|
+#cfg(target="js")
 fn browser_clear_mooncode_composer() -> Unit {
   ignore(
     @bridge.invoke(

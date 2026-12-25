@@ -308,7 +308,7 @@ test "Flow capability limits preparation without erasing run history" {
   assert_eq(
     markup
     .split(
-      "Existing run evidence stays visible. Declared-plan editing and one digital Mold step use separate host setup; generic execution remains unavailable.",
+      "Existing run evidence stays visible. Declared-plan editing and single-step execution use separate host setup; generic execution remains unavailable.",
     )
     .count(),
     3,

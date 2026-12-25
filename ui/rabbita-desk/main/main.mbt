@@ -554,6 +554,12 @@ fn browser_set_activity(slug : String) -> Unit {
           v_slug,
         ])
         |> ignore
+        if slug == "flow" {
+          @bridge.call(@bridge.get(v_url, "searchParams"), "delete", [
+            @bridge.value("path"),
+          ])
+          |> ignore
+        }
         @bridge.call(
           @bridge.get(@bridge.global("globalThis"), "history"),
           "replaceState",

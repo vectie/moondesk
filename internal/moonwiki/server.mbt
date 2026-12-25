@@ -223,7 +223,12 @@ async fn handle_file_request(
   match resolve_request_path(root, path) {
     Some(file_path) =>
       if @fs.exists(file_path) {
-        send_file(conn, method_, file_path, 200, "OK")
+        let cache_control = if path.has_prefix("/assets/") {
+          "public, max-age=31536000, immutable"
+        } else {
+          "no-cache"
+        }
+        send_file(conn, method_, file_path, 200, "OK", cache_control~)
       } else {
         send_status(conn, 404, "Not Found", "Not Found\n")
       }

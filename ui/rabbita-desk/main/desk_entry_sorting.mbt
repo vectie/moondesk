@@ -206,7 +206,9 @@ fn render_desk_file_row(
     .data_set("i18n-preserve", "title")
     .data_set("path", entry.path)
     .role("option")
+    .aria_label(entry.display_name)
     .aria_selected(selected_value)
+    .tabindex(if entry.path == model.selected_path { 0 } else { -1 })
     .on_mousedown(fn(event) {
       dispatch(desk_mouse_event_msg(entry.path, event))
     })
@@ -242,7 +244,7 @@ fn render_desk_file_row(
       ],
     ),
     span(desk_entry_kind_label(entry)),
-    span(optional_text(entry.modified_at, "—")),
+    span(format_desk_modified_at(entry.modified_at, "—")),
     span(size_label(entry.size_bytes)),
   ])
 }
@@ -420,7 +422,13 @@ fn render_desk_details(
           Some(entry) =>
             section(class="desk-detail-panel", [
               div(class="desk-detail-title", [
-                span(class="tree-icon", icon_for_kind(entry.kind)),
+                ui_icon(
+                  if entry.kind is Directory {
+                    "folder"
+                  } else {
+                    "files"
+                  },
+                ),
                 h3(
                   attrs=desk_name_attrs(desk_system_entry_i18n_key(entry)),
                   entry.display_name,
@@ -429,7 +437,7 @@ fn render_desk_details(
               div(class="info-row", [span("Type"), span(kind_label(entry.kind))]),
               info_row(
                 "Modified",
-                optional_text(entry.modified_at, "Not available"),
+                format_desk_modified_at(entry.modified_at, "Not available"),
               ),
               info_row("Size", size_label(entry.size_bytes)),
               div(class="info-row", [
@@ -457,7 +465,11 @@ fn render_desk_details(
               div(class="desk-detail-actions", [
                 input(
                   class="line-input",
-                  attrs=@html.Attrs::build().data_set("i18n-scope", "content"),
+                  attrs=@html.Attrs::build()
+                    .id("desk-rename-input")
+                    .name("desk-rename-name")
+                    .aria_label("Rename selected item")
+                    .data_set("i18n-scope", "content"),
                   value=model.desk_rename_name,
                   placeholder=entry.display_name,
                   on_input=fn(value) { dispatch(SetDeskRenameName(value)) },
@@ -487,6 +499,12 @@ fn render_desk_details(
                     on_click=dispatch(OpenDirectory(entry.path)),
                     "Browse folder",
                   )
+                } else if entry.kind is Markdown {
+                  button(
+                    class="secondary-button full",
+                    on_click=dispatch(OpenWorkFile(entry.path)),
+                    "Open in Wiki",
+                  )
                 } else if wiki_document_path_supported(entry.path) {
                   button(
                     class="secondary-button full",
@@ -496,7 +514,7 @@ fn render_desk_details(
                 } else {
                   button(
                     class="secondary-button full",
-                    title="This file is available in the Desk preview; the Wiki document workspace supports Office, PDF, and living artifacts",
+                    title="This file is available in the Desk preview; the Wiki document workspace supports Markdown, Office, PDF, and living artifacts",
                     on_click=dispatch(SelectPath(entry.path)),
                     "Preview in Desk",
                   )
@@ -510,14 +528,14 @@ fn render_desk_details(
             if desk_workspace_action_disabled(model) {
               section(class="desk-detail-panel desk-detail-panel-empty", [
                 div(class="desk-detail-title", [
-                  span(class="tree-icon", "D"),
+                  ui_icon("folder"),
                   h3("No MoonBook selected"),
                 ]),
               ])
             } else {
               section(class="desk-detail-panel", [
                 div(class="desk-detail-title", [
-                  span(class="tree-icon", "D"),
+                  ui_icon("folder"),
                   h3(workspace_name(model)),
                 ]),
                 info_row("Folder", empty_root_path(model.current_directory)),

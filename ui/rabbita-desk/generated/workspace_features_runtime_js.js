@@ -12061,7 +12061,7 @@ function _M0FP36vectie14moondesk_2dweb32workspace__features__runtime__js27wire__
     const _p$19 = "div";
     const _p$20 = "document-review-map-dots";
     const v_dots = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$7, [_p$19, _p$20]);
-    const _bind$3 = _M0FP36vectie14moondesk_2dweb6bridge7entries(_M0FP36vectie14moondesk_2dweb6bridge4call(v_markers, "slice", [0, 28]));
+    const _bind$3 = _M0FP36vectie14moondesk_2dweb6bridge7entries(_M0FP36vectie14moondesk_2dweb6bridge4call(v_markers, "slice", [0, 10]));
     const _bind$4 = _bind$3.len;
     const _bind$5 = _bind$3.buf;
     let _tmp$8 = 0;

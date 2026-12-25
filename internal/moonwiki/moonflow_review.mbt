@@ -127,7 +127,11 @@ async fn moonflow_review_inspection(
     ) {
     let evidence = moonflow_review_evidence(workspace.root_path, review) catch {
       error =>
-        ({ "status": "unavailable", "message": error.to_string() } : Json)
+        (
+          {
+            "status": "unavailable",
+            "message": moonflow_public_error_message(error),
+          } : Json)
     }
     reviews.push({
       "review": review,
@@ -478,14 +482,24 @@ async fn handle_moonflow_review(
     None => moonflow_plan_read_body(body) catch { _ => Json::null() }
   }
   let selected = json_object_field(request, "identity").unwrap_or(Json::null())
-  let result = try {
-    guard find_workspace(
-        workspace_root,
-        json_string(selected, "workspace_id", default=""),
-      )
-      is Some(workspace) else {
-      fail("Select a registered Book before reviewing a retained result")
+  let workspace = match
+    find_workspace(
+      workspace_root,
+      json_string(selected, "workspace_id", default=""),
+    ) {
+    Some(value) => value
+    None => {
+      send_api_json_error(conn, method_, 400, "Bad Request", {
+        "contract_id": "moondesk.exact-result-review.v1",
+        "status": "unavailable",
+        "identity": selected,
+        "mutation_id": json_string(request, "mutation_id", default=""),
+        "message": "Select a registered Book before reviewing a retained result",
+      })
+      return
     }
+  }
+  let result = try {
     let runtime = match @trusted_host.moonflow_review_runtime() {
       Ok(value) => value
       Err(message) => fail(message)
@@ -499,7 +513,7 @@ async fn handle_moonflow_review(
       let mut unavailable = ""
       let principal = Some(moonflow_review_principal(cookie, workspace.id)) catch {
         error => {
-          unavailable = error.to_string()
+          unavailable = moonflow_public_error_message(error)
           None
         }
       }
@@ -527,7 +541,7 @@ async fn handle_moonflow_review(
           "status": "unavailable",
           "identity": selected,
           "mutation_id": json_string(request, "mutation_id", default=""),
-          "message": error.to_string(),
+          "message": moonflow_public_error_message(error),
         } : Json)
   }
   send_json(conn, method_, result)

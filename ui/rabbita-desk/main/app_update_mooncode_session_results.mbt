@@ -94,11 +94,24 @@ fn update_mooncode_session_results(
             @rabbita.delay(dispatch(RetryMoonClawStartupProbe), 900),
           )
         }
-      } else if model.moonclaw_startup_probes < 6 &&
-        model.moonclaw_operation == "" &&
-        !model.moonclaw_installing {
-        next_probes = model.moonclaw_startup_probes + 1
-        commands.push(@rabbita.delay(dispatch(RetryMoonClawStartupProbe), 900))
+      } else {
+        if model.workspace_mode == MoonCode &&
+          model.selected_workspace_id != "" &&
+          model.mooncode_sessions.is_empty() &&
+          model.moonclaw_startup_probes == 0 {
+          commands.push(
+            fetch_mooncode_sessions_cmd(dispatch, model.selected_workspace_id),
+          )
+        }
+        if status.status != Some("daemon_info_missing") &&
+          model.moonclaw_startup_probes < 6 &&
+          model.moonclaw_operation == "" &&
+          !model.moonclaw_installing {
+          next_probes = model.moonclaw_startup_probes + 1
+          commands.push(
+            @rabbita.delay(dispatch(RetryMoonClawStartupProbe), 900),
+          )
+        }
       }
       (
         @rabbita.batch(commands),

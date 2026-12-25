@@ -14,10 +14,18 @@ async fn send_file(
   path : String,
   code : Int32,
   reason : String,
+  cache_control~ : String = "",
 ) -> Unit {
-  conn.send_response(code, reason, extra_headers={
-    "content-type": @preview.content_type(path),
-  })
+  if cache_control != "" {
+    conn.send_response(code, reason, extra_headers={
+      "content-type": @preview.content_type(path),
+      "cache-control": cache_control,
+    })
+  } else {
+    conn.send_response(code, reason, extra_headers={
+      "content-type": @preview.content_type(path),
+    })
+  }
   if method_ is Head {
     conn.end_response()
     return

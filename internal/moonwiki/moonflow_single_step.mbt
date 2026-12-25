@@ -114,7 +114,8 @@ async fn moonflow_single_step_handle_with(
       return moonflow_single_step_response(
         payload,
         "reconcile-required",
-        "The host could not confirm the original action: " + error.to_string(),
+        "The host could not confirm the original action: " +
+        moonflow_public_error_message(error),
       )
   }
   let raw = match outcome {
@@ -249,21 +250,48 @@ async fn handle_moonflow_single_step(
 ) -> Unit {
   let payload = moonflow_plan_read_body(body) catch {
     error => {
-      send_api_error(conn, method_, 400, "Bad Request", error.to_string())
+      send_api_error(
+        conn,
+        method_,
+        400,
+        "Bad Request",
+        moonflow_public_error_message(error),
+      )
+      return
+    }
+  }
+  if !moonflow_single_step_payload_valid(payload) {
+    send_api_json_error(
+      conn,
+      method_,
+      400,
+      "Bad Request",
+      moonflow_single_step_response(
+        payload, "blocked", "Invalid digital-step request fields",
+      ),
+    )
+    return
+  }
+  let workspace = match
+    find_workspace(
+      workspace_root,
+      json_string(payload, "workspace_id", default=""),
+    ) {
+    Some(value) => value
+    None => {
+      send_api_json_error(
+        conn,
+        method_,
+        400,
+        "Bad Request",
+        moonflow_single_step_response(
+          payload, "blocked", "Select a Book before running one digital step",
+        ),
+      )
       return
     }
   }
   let result = try {
-    guard moonflow_single_step_payload_valid(payload) else {
-      fail("Invalid digital-step request fields")
-    }
-    guard find_workspace(
-        workspace_root,
-        json_string(payload, "workspace_id", default=""),
-      )
-      is Some(workspace) else {
-      fail("Select a Book before running one digital step")
-    }
     let runtime = match @trusted_host.moonflow_single_step_runtime() {
       Ok(runtime) => runtime
       Err(message) => {
@@ -287,7 +315,11 @@ async fn handle_moonflow_single_step(
     )
   } catch {
     error =>
-      moonflow_single_step_response(payload, "blocked", error.to_string())
+      moonflow_single_step_response(
+        payload,
+        "blocked",
+        moonflow_public_error_message(error),
+      )
   }
   send_json(conn, method_, result)
 }

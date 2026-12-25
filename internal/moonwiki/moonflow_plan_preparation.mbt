@@ -228,7 +228,7 @@ async fn moonflow_plan_handle_with(
         if action == "inspect" {
           Json::null()
         } else {
-          fail(error.to_string())
+          fail(moonflow_public_error_message(error))
         }
     }
   }
@@ -416,16 +416,46 @@ async fn handle_moonflow_plan(
 ) -> Unit {
   let payload = moonflow_plan_read_body(body) catch {
     error => {
-      send_api_error(conn, method_, 400, "Bad Request", error.to_string())
+      send_api_error(
+        conn,
+        method_,
+        400,
+        "Bad Request",
+        moonflow_public_error_message(error),
+      )
       return
     }
   }
   let workspace_id = json_string(payload, "workspace_id", default="")
   let request_id = json_string(payload, "request_id", default="")
-  let result = try {
-    guard find_workspace(workspace_root, workspace_id) is Some(workspace) else {
-      fail("Select a Book before preparing a plan")
+  let workspace = match find_workspace(workspace_root, workspace_id) {
+    Some(value) => value
+    None => {
+      send_api_json_error(conn, method_, 400, "Bad Request", {
+        "contract_id": "moondesk.flow-plan-result.v1",
+        "ok": false,
+        "status": "blocked",
+        "message": "Select a Book before preparing a plan",
+        "workspace_id": workspace_id,
+        "request_id": request_id,
+        "dispatched": false,
+      })
+      return
     }
+  }
+  if !moonflow_plan_request_id_valid(request_id) {
+    send_api_json_error(conn, method_, 400, "Bad Request", {
+      "contract_id": "moondesk.flow-plan-result.v1",
+      "ok": false,
+      "status": "blocked",
+      "message": "Invalid plan request identity",
+      "workspace_id": workspace_id,
+      "request_id": request_id,
+      "dispatched": false,
+    })
+    return
+  }
+  let result = try {
     let suite_root = @fs.realpath(workspace_context(workspace_root).suite_root)
     moonflow_plan_handle_with(
       suite_root,
@@ -447,13 +477,38 @@ async fn handle_moonflow_plan(
           "contract_id": "moondesk.flow-plan-result.v1",
           "ok": false,
           "status": "blocked",
-          "message": error.to_string(),
+          "message": moonflow_public_error_message(error),
           "workspace_id": workspace_id,
           "request_id": request_id,
           "dispatched": false,
         } : Json)
   }
   send_json(conn, method_, result)
+}
+
+///|
+fn moonflow_public_error_message(error : Error) -> String {
+  let raw = error.to_string().trim().to_owned()
+  match raw.find("FAILED: ") {
+    Some(index) => {
+      let cleaned = raw[index + 8:].to_owned().trim().to_owned()
+      if cleaned != "" {
+        return cleaned
+      }
+    }
+    None => ()
+  }
+  if raw.has_prefix("Failure: ") {
+    let without_prefix = raw[9:].to_owned().trim().to_owned()
+    if !without_prefix.contains(".mbt:") {
+      return without_prefix
+    }
+    return "MoonFlow request failed"
+  }
+  if raw.contains(".mbt:") && raw.contains("internal/") {
+    return "MoonFlow request failed"
+  }
+  raw
 }
 
 ///|

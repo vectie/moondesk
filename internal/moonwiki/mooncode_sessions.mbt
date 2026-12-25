@@ -349,7 +349,9 @@ async fn moonclaw_runtime_session_record(
     action="read-session",
   )
   if !json_bool(daemon, "running", default=false) {
-    return Json::object({})
+    return moonclaw_offline_persisted_session_record(
+      workspace_root, session_id, book_root,
+    )
   }
   let endpoint = @mooncode.moonclaw_native_session_show_endpoint(
     session_id, book_root,
@@ -490,6 +492,14 @@ async fn moonclaw_runtime_session_listing_result(
     action="list-sessions",
   )
   if !json_bool(daemon, "running", default=false) {
+    if !archived {
+      let offline = moonclaw_offline_persisted_listing_rows(
+        workspace_root, book_root, workspace_id, workspaces,
+      )
+      if !offline.is_empty() {
+        return Ok(offline)
+      }
+    }
     return Err(
       json_string(
         daemon,
@@ -564,4 +574,211 @@ fn moonclaw_runtime_listing_row_with_workspace(
   row
   |> mooncode_session_with_field("workspace_id", ToJson::to_json(""))
   |> mooncode_session_with_field("workspace_name", ToJson::to_json(""))
+}
+
+///|
+fn moonclaw_offline_conversations_dir(workspace_root : String) -> String {
+  @pathx.join(
+    workspace_context(workspace_root).state_dir,
+    "products/moonclaw/conversations",
+  )
+}
+
+///|
+async fn moonclaw_offline_persisted_listing_rows(
+  workspace_root : String,
+  book_root : String,
+  workspace_id : String,
+  workspaces : Array[@desk.DeskWorkspace],
+) -> Array[Json] {
+  let dir = moonclaw_offline_conversations_dir(workspace_root)
+  if !is_directory(dir) {
+    return []
+  }
+  let normalized_filter = @pathx.normalize(book_root)
+  let rows : Array[Json] = []
+  for name in read_directory_names(dir, include_hidden=false) {
+    if !name.has_suffix(".json") {
+      continue
+    }
+    let path = @pathx.join(dir, name)
+    let raw = @fs.read_file(path).text() catch { _ => continue }
+    let parsed = @json.parse(raw) catch { _ => continue }
+    let source_kind = json_string(parsed, "source_kind", default="")
+    if source_kind == "moondesk.general" {
+      continue
+    }
+    let session_id = json_string(parsed, "id", default="")
+    if session_id == "" {
+      continue
+    }
+    let cwd = @pathx.normalize(json_string(parsed, "cwd", default=""))
+    if workspace_id != "" && cwd != normalized_filter {
+      continue
+    }
+    let title = json_string(parsed, "name", default=session_id)
+    let updated_at = json_string(
+      parsed,
+      "updated_at",
+      default=json_int(parsed, "updated_at", default=0).to_string(),
+    )
+    let row : Json = {
+      "id": session_id,
+      "title": title,
+      "updated_at": updated_at,
+      "workspace_root": cwd,
+      "book_root": cwd,
+      "cwd": cwd,
+      "status": "durable",
+      "model": "",
+      "queued_count": 0,
+      "last_message": title,
+      "mooncode_runtime_session_id": session_id,
+      "source": "moonclaw",
+      "protocol": @mooncode.protocol_version(),
+      "component": "mooncode",
+    }
+    rows.push(moonclaw_runtime_listing_row_with_workspace(row, workspaces))
+  }
+  rows
+}
+
+///|
+async fn moonclaw_offline_persisted_session_record(
+  workspace_root : String,
+  session_id : String,
+  book_root : String,
+) -> Json {
+  let path = @pathx.join(
+    moonclaw_offline_conversations_dir(workspace_root),
+    session_id + ".json",
+  )
+  if !@fs.exists(path) {
+    return Json::object({})
+  }
+  let raw = @fs.read_file(path).text() catch { _ => return Json::object({}) }
+  let parsed = @json.parse(raw) catch { _ => return Json::object({}) }
+  if json_string(parsed, "id", default="") != session_id {
+    return Json::object({})
+  }
+  let cwd = @pathx.normalize(json_string(parsed, "cwd", default=book_root))
+  let title = json_string(parsed, "name", default=session_id)
+  let updated_at = json_string(
+    parsed,
+    "updated_at",
+    default=json_int(parsed, "updated_at", default=0).to_string(),
+  )
+  let events = json_array_items(parsed, "events")
+  let turns : Array[Json] = []
+  let mut pending_user = ""
+  let mut pending_user_id = ""
+  let mut first_prompt = ""
+  let mut turn_index = 0
+  let build_turn = fn(
+    idx : Int32,
+    user_id : String,
+    user_text : String,
+    assistant_id : String,
+    assistant_text : String,
+  ) -> Json {
+    let tid = "turn-\{idx}"
+    let user_json : Json = if user_text == "" {
+      Json::null()
+    } else {
+      {
+        "item_id": if user_id == "" {
+          "user-\{idx}"
+        } else {
+          user_id
+        },
+        "role": "user",
+        "content": user_text,
+        "status": "durable",
+        "command_id": tid,
+        "client_turn_id": tid,
+      }
+    }
+    let assistant_json : Json = if assistant_text == "" {
+      Json::null()
+    } else {
+      {
+        "item_id": if assistant_id == "" {
+          "assistant-\{idx}"
+        } else {
+          assistant_id
+        },
+        "role": "assistant",
+        "content": assistant_text,
+        "status": "durable",
+        "command_id": tid,
+        "client_turn_id": tid,
+      }
+    }
+    {
+      "kind": @mooncode.conversation_turn_kind(),
+      "turn_id": tid,
+      "client_turn_id": tid,
+      "command_id": tid,
+      "ordinal": idx,
+      "status": "durable",
+      "started_at": updated_at,
+      "updated_at": updated_at,
+      "user": user_json,
+      "work": { "steps": [] },
+      "assistant": assistant_json,
+    }
+  }
+  for event in events {
+    let ev_id = json_string(event, "id", default="ev-\{turn_index}")
+    let desc = json_object_field_or_empty(event, "desc")
+    let msg = json_string(desc, "msg", default="")
+    let content = json_string(desc, "content", default="")
+    if msg == "UserMessage" {
+      if pending_user != "" {
+        turn_index += 1
+        turns.push(
+          build_turn(turn_index, pending_user_id, pending_user, "", ""),
+        )
+      }
+      pending_user = content
+      pending_user_id = ev_id
+      if first_prompt == "" {
+        first_prompt = content
+      }
+    } else if msg == "AssistantMessage" {
+      turn_index += 1
+      turns.push(
+        build_turn(turn_index, pending_user_id, pending_user, ev_id, content),
+      )
+      pending_user = ""
+      pending_user_id = ""
+    }
+  }
+  if pending_user != "" {
+    turn_index += 1
+    turns.push(build_turn(turn_index, pending_user_id, pending_user, "", ""))
+  }
+  {
+    "session_id": session_id,
+    "book_root": cwd,
+    "custom_title": title,
+    "event_count": events.length(),
+    "snapshot": {
+      "first_user_prompt": first_prompt,
+      "last_updated": updated_at,
+    },
+    "mooncode_conversation": {
+      "kind": @mooncode.conversation_kind(),
+      "protocol": @mooncode.protocol_version(),
+      "contract_id": @mooncode.conversation_contract_id(),
+      "session_id": session_id,
+      "workspace_id": "",
+      "workspace_name": "",
+      "turn_count": turns.length(),
+      "revision": "1",
+      "last_sequence": events.length().to_string(),
+      "source_event_count": events.length(),
+      "turns": Json::array(turns),
+    },
+  }
 }

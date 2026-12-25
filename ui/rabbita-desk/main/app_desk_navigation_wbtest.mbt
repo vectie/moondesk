@@ -2324,6 +2324,7 @@ test "desk selection offers a destination that can display each file type" {
     @desk.file_entry(workspace_id="book-demo", path="wiki", is_directory=true),
     @desk.file_entry(workspace_id="book-demo", path="wiki/index.md"),
     @desk.file_entry(workspace_id="book-demo", path="wiki/brief.docx"),
+    @desk.file_entry(workspace_id="book-demo", path="wiki/data.bin"),
   ]
   let base = {
     ..init_model(),
@@ -2337,8 +2338,14 @@ test "desk selection offers a destination that can display each file type" {
       render_desk_details(dispatch, { ..base, selected_path: "wiki/index.md", }),
     ),
   )
-  assert_true(markdown.contains("Preview in Desk"))
-  assert_false(markdown.contains("Open in Wiki"))
+  assert_true(markdown.contains("Open in Wiki"))
+  let binary = render_test_dom(
+    component_of_html(
+      render_desk_details(dispatch, { ..base, selected_path: "wiki/data.bin", }),
+    ),
+  )
+  assert_true(binary.contains("Preview in Desk"))
+  assert_false(binary.contains("Open in Wiki"))
   let document = render_test_dom(
     component_of_html(
       render_desk_details(dispatch, {

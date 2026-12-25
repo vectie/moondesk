@@ -26790,7 +26790,7 @@ fn wire_render_document_map(
     ])
     for
       item_194013 in @bridge.entries(
-        @bridge.call(v_markers, "slice", [@bridge.value(0), @bridge.value(28)]),
+        @bridge.call(v_markers, "slice", [@bridge.value(0), @bridge.value(10)]),
       ) {
       let v_marker : @bridge.V = item_194013
       @bridge.call(v_dots, "append", [

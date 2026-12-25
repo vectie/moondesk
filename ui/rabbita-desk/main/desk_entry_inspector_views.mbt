@@ -15,7 +15,7 @@ fn render_desk_folder_more_actions(
         on_click=dispatch(PasteDeskClipboard),
         "Paste Here",
       ),
-      p(class="status-line", model.desk_clipboard_status),
+      render_desk_operation_status("status-line", model.desk_clipboard_status),
       button(
         class="secondary-button full",
         attrs=@html.Attrs::build().data_set("testid", "desk-copy-path"),
@@ -23,14 +23,14 @@ fn render_desk_folder_more_actions(
         on_click=dispatch(CopyDeskPath),
         "Copy Folder Path",
       ),
-      p(class="status-line", model.desk_path_status),
+      render_desk_operation_status("status-line", model.desk_path_status),
       button(
         class="secondary-button full",
         title="Restore the most recently trashed item",
         on_click=dispatch(RestoreLastTrashedDeskEntry),
         "Restore Last",
       ),
-      p(class="status-line", model.desk_trash_status),
+      render_desk_operation_status("status-line", model.desk_trash_status),
       render_desk_trash_panel(dispatch, model),
     ],
   )
@@ -49,6 +49,10 @@ fn render_desk_single_selection_more_actions(
     [
       input(
         class="line-input",
+        attrs=@html.Attrs::build()
+          .id("desk-move-target-directory")
+          .name("desk-move-target-directory")
+          .aria_label("Move to folder"),
         value=model.desk_move_target_directory,
         placeholder="Move to folder",
         on_input=fn(value) { dispatch(SetDeskMoveTargetDirectory(value)) },
@@ -59,14 +63,14 @@ fn render_desk_single_selection_more_actions(
         on_click=dispatch(MoveDeskSelection),
         "Move",
       ),
-      p(class="status-line", model.desk_move_status),
+      render_desk_operation_status("status-line", model.desk_move_status),
       button(
         class="secondary-button full",
         title="Duplicate selected item",
         on_click=dispatch(DuplicateDeskSelection),
         "Duplicate",
       ),
-      p(class="status-line", model.desk_copy_status),
+      render_desk_operation_status("status-line", model.desk_copy_status),
       div(class="desk-disclosure-actions", [
         button(
           class="secondary-button compact-button",
@@ -91,7 +95,7 @@ fn render_desk_single_selection_more_actions(
           "Paste",
         ),
       ]),
-      p(class="status-line", model.desk_clipboard_status),
+      render_desk_operation_status("status-line", model.desk_clipboard_status),
       button(
         class=desk_favorite_button_class(model, entry.path),
         attrs=@html.Attrs::build().data_set("testid", "desk-toggle-favorite"),
@@ -106,7 +110,7 @@ fn render_desk_single_selection_more_actions(
         on_click=dispatch(CopyDeskPath),
         "Copy Path",
       ),
-      p(class="status-line", model.desk_path_status),
+      render_desk_operation_status("status-line", model.desk_path_status),
       button(
         class="secondary-button full",
         title="Move selected item to Trash",
@@ -119,7 +123,7 @@ fn render_desk_single_selection_more_actions(
         on_click=dispatch(RestoreLastTrashedDeskEntry),
         "Restore Last",
       ),
-      p(class="status-line", model.desk_trash_status),
+      render_desk_operation_status("status-line", model.desk_trash_status),
       render_desk_trash_panel(dispatch, model),
       button(
         class="secondary-button full",

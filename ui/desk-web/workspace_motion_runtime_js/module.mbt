@@ -208,15 +208,15 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     if @bridge.truth(@bridge.value(!@bridge.truth(v_list))) {
       return @bridge.missing
     }
-    @bridge.put(v_list, "scrollTop", @bridge.get(v_list, "scrollHeight"))
-    |> ignore
+    let v_target_height : @bridge.V = @bridge.get(v_list, "scrollHeight")
+    @bridge.put(v_list, "scrollTop", v_target_height) |> ignore
     ({
-      v_previous_scroll_top.val = @bridge.get(v_list, "scrollTop")
+      v_previous_scroll_top.val = v_target_height
       v_previous_scroll_top.val
     })
     |> ignore
     ({
-      v_last_transcript_scroll_height.val = @bridge.get(v_list, "scrollHeight")
+      v_last_transcript_scroll_height.val = v_target_height
       v_last_transcript_scroll_height.val
     })
     |> ignore
@@ -235,7 +235,6 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       ) {
       return @bridge.missing
     }
-    @bridge.invoke(v_scroll_list_to_bottom.val, [v_list]) |> ignore
     @bridge.invoke(@bridge.global("requestAnimationFrame"), [
       @bridge.value(() => {
         if @bridge.truth(

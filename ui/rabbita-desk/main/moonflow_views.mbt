@@ -295,7 +295,8 @@ fn render_moonflow_workspace(
         !model.moonflow_composition_load_failed &&
         (
           moonflow_runs_state_shows_empty_action(runs_state) ||
-          runs_state is Some(Loading)
+          runs_state is Some(Loading) ||
+          (runs_state is Some(CapabilityLimited) && selected_runs.is_empty())
         )
       ) {
       render_moonflow_composition_canvas(dispatch, model)

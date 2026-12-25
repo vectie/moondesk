@@ -104,6 +104,8 @@ fn render_desk_file_browser(
             input(
               class="line-input compact-input desk-filter-input",
               attrs=@html.Attrs::build()
+                .id("desk-filter-query")
+                .name("desk-filter-query")
                 .data_set("testid", "desk-filter-query")
                 .aria_label("Search this folder")
                 .disabled(desk_workspace_action_disabled(model)),
@@ -299,6 +301,8 @@ fn render_desk_new_item_disclosure(
     input(
       class="line-input compact-input",
       attrs=@html.Attrs::build()
+        .id("desk-new-item-name")
+        .name("desk-new-item-name")
         .data_set("testid", "desk-new-item-name")
         .aria_label("New item name")
         .disabled(desk_workspace_action_disabled(model)),
@@ -357,14 +361,27 @@ fn render_desk_operation_status(
   class_name : String,
   status : String,
 ) -> @rabbita.Html {
-  if status == "" || status.has_prefix("ready to ") {
+  let trimmed = status.trim().to_owned()
+  if trimmed == "" ||
+    trimmed.has_prefix("ready to ") ||
+    trimmed == "trash empty" {
     span(class="desk-status-empty", "")
   } else {
     p(
       class=class_name,
       attrs=@html.Attrs::build().role("status").aria_live("polite"),
-      status,
+      trimmed,
     )
+  }
+}
+
+///|
+fn format_desk_modified_at(modified_at : String?, fallback : String) -> String {
+  let text = optional_text(modified_at, fallback)
+  if text.length() >= 16 && text.contains("T") && text.has_suffix("Z") {
+    text[0:10].to_owned() + " " + text[11:16].to_owned()
+  } else {
+    text
   }
 }
 
@@ -446,11 +463,26 @@ fn desk_sort_header_button(
   key : DeskSortKey,
   label : String,
 ) -> @rabbita.Html {
+  let children : Array[@rabbita.Html] = [span(label)]
+  if model.desk_sort_key == key {
+    children.push(
+      ui_icon(if model.desk_sort_desc { "chevron-down" } else { "chevron-up" }),
+    )
+  }
   button(
     class=desk_sort_header_class(model, key),
     title="Sort by " + label,
+    attrs=@html.Attrs::build().aria_label(
+      if model.desk_sort_key != key {
+        "Sort by " + label
+      } else if model.desk_sort_desc {
+        "Sort by " + label + " descending"
+      } else {
+        "Sort by " + label + " ascending"
+      },
+    ),
     on_click=dispatch(SetDeskSort(key)),
-    desk_sort_header_label(model, key, label),
+    children,
   )
 }
 
@@ -464,6 +496,7 @@ fn desk_sort_header_class(model : Model, key : DeskSortKey) -> String {
 }
 
 ///|
+#warnings("-unused_value")
 fn desk_sort_header_label(
   model : Model,
   key : DeskSortKey,

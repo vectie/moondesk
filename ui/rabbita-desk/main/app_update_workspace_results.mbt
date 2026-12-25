@@ -190,7 +190,9 @@ fn update_workspace_results(
       }
       let selected_workspace_changed = selected_workspace_id !=
         model.selected_workspace_id
-      let selected_path = if model.workspace_mode == Desk {
+      let selected_path = if model.workspace_mode == Desk ||
+        model.workspace_mode == MoonCode ||
+        model.workspace_mode == MoonFlow {
         if selected_known || !selected_workspace_changed {
           model.selected_path
         } else {
@@ -997,6 +999,7 @@ fn update_workspace_results(
         @rabbita.batch([
           fetch_entries_cmd(dispatch, result.workspace_id, result.directory),
           fetch_preview_cmd(dispatch, result.workspace_id, result.path),
+          close_desk_new_menu_cmd(),
         ]),
         {
           ..model,

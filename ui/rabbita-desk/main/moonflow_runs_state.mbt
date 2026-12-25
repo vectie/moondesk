@@ -30,6 +30,11 @@ fn moonflow_capability_technical_detail(model : Model) -> String {
         Some(value) => value.reason
         None => "unknown"
       }
+      let root_detail = if evidence.root.trim().is_empty() {
+        "not configured"
+      } else {
+        evidence.root
+      }
       "Reason: " +
       evidence.reason +
       "; platform: " +
@@ -39,7 +44,7 @@ fn moonflow_capability_technical_detail(model : Model) -> String {
       "; configuration: " +
       configuration +
       "; root: " +
-      evidence.root
+      root_detail
     }
     None => model.moonflow_capability_error.unwrap_or("")
   }
@@ -102,7 +107,11 @@ fn moonflow_runs_state_detail(
       "The last successful run list remains visible. Retry to check for newer work."
     Disconnected => "Reconnect, then retry this book’s executable work."
     CapabilityLimited =>
-      "Existing run evidence stays visible. Declared-plan editing and one digital Mold step use separate host setup; generic execution remains unavailable."
+      if has_records {
+        "Existing run evidence stays visible. Declared-plan editing and single-step execution use separate host setup; generic execution remains unavailable."
+      } else {
+        "No runs are recorded for this MoonBook yet. Configure the native Flow runtime to start or control governed runs."
+      }
     RecoverableError => "Retry without leaving the selected book."
     TerminalError => "Return Home and choose another book."
   }

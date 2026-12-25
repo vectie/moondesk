@@ -1161,6 +1161,12 @@
   position: relative;
 }
 
+.wiki-document-viewer:has(.document-review-map) .wiki-viewer-body,
+.wiki-document-viewer:has(.document-review-map) .document-preview,
+.wiki-document-viewer:has(.document-review-map) .work-document-preview {
+  padding-right: 52px;
+}
+
 .document-review-map {
   position: absolute;
   z-index: 35;
@@ -1936,6 +1942,8 @@
 }
 
 .wiki-chat-message {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
   width: fit-content;
   max-width: 88%;
 }
