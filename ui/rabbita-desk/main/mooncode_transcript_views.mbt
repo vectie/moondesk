@@ -24,16 +24,19 @@ fn mooncode_preserve_window_on_send(model : Model) -> Model {
   if sid == "" {
     return model
   }
-  let base = if model.mooncode_visible_window_session_id == sid &&
-    model.mooncode_visible_item_limit > MOONCODE_TRANSCRIPT_PAGE_SIZE {
-    model.mooncode_visible_item_limit
-  } else {
-    MOONCODE_TRANSCRIPT_PAGE_SIZE
+  if model.mooncode_visible_window_session_id == sid &&
+    model.mooncode_visible_window_start >= 0 {
+    return model
   }
+  let total = match model.mooncode_sessions.iter().find_first(s => s.id == sid) {
+    Some(session) => mooncode_transcript_items(model, session).length()
+    None => 0
+  }
+  let pinned_start = mooncode_transcript_visible_start(model, sid, total)
   {
     ..model,
     mooncode_visible_window_session_id: sid,
-    mooncode_visible_item_limit: base + 3,
+    mooncode_visible_window_start: pinned_start,
   }
 }
 
@@ -43,6 +46,10 @@ fn mooncode_transcript_visible_start(
   session_id : String,
   total : Int32,
 ) -> Int32 {
+  if model.mooncode_visible_window_session_id == session_id &&
+    model.mooncode_visible_window_start >= 0 {
+    return model.mooncode_visible_window_start.min(total)
+  }
   let limit = if model.mooncode_visible_window_session_id == session_id &&
     model.mooncode_visible_item_limit > MOONCODE_TRANSCRIPT_PAGE_SIZE {
     model.mooncode_visible_item_limit

@@ -2185,6 +2185,12 @@ fn update_mooncode_actions(
       )
     RetryMoonClawStartupProbe => (fetch_moonclaw_daemon_cmd(dispatch), model)
     LoadEarlierMoonCodeMessages(session_id) => {
+      let next_start = if model.mooncode_visible_window_session_id == session_id &&
+        model.mooncode_visible_window_start >= 0 {
+        (model.mooncode_visible_window_start - 24).max(0)
+      } else {
+        -1
+      }
       let next_limit = if model.mooncode_visible_window_session_id == session_id {
         model.mooncode_visible_item_limit + 24
       } else {
@@ -2196,6 +2202,7 @@ fn update_mooncode_actions(
           ..model,
           mooncode_visible_window_session_id: session_id,
           mooncode_visible_item_limit: next_limit,
+          mooncode_visible_window_start: next_start,
         },
       )
     }

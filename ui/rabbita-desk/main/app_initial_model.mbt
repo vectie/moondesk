@@ -140,6 +140,7 @@ fn init_model() -> Model {
     moonclaw_startup_probes: 0,
     mooncode_visible_window_session_id: "",
     mooncode_visible_item_limit: 24,
+    mooncode_visible_window_start: -1,
     mooncode_capability: CapabilityPending,
     moonclaw_installing: false,
     moonclaw_install_feedback: "",

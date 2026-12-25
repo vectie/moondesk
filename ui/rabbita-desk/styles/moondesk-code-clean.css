@@ -541,21 +541,15 @@ html[data-embedded="moonproj"] .title-bar {
   background: var(--mooncode-field, #f8fafc);
 }
 
-/* Flush alignment & progressive virtualization for long conversations.
-   Keep the latest 6 rows eagerly laid out so scrollHeight is always exact on
-   new/streaming messages; virtualize only older off-screen history above them. */
+/* Flush alignment for windowed conversations (DOM windowing already caps rendered
+   items, so avoiding content-visibility: auto prevents nth-last-child height snaps). */
 .code-workbench .mooncode-transcript-list > .mooncode-message {
   box-sizing: border-box;
 }
 
-.code-workbench .mooncode-transcript-list > .mooncode-message:nth-last-child(n + 7) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 88px;
-}
-
-.code-workbench .mooncode-transcript-list > .mooncode-activity-row:nth-last-child(n + 7) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 64px;
+.code-workbench .mooncode-transcript-list > .mooncode-activity-row.running,
+.code-workbench .mooncode-transcript-list > .mooncode-activity-row.queued {
+  overflow-anchor: none;
 }
 
 .code-workbench .mooncode-transcript-list > .mooncode-message[data-md-new="true"],
@@ -696,10 +690,9 @@ html[data-embedded="moonproj"] .title-bar {
 
 .code-workbench .mooncode-composer .mooncode-input {
   max-height: min(32dvh, 220px);
-  transition: height 110ms ease;
 }
 
-/* --- GPU-composited live working pulse & shimmer --- */
+/* --- GPU-composited live working pulse --- */
 .mooncode-activity-row.running .mooncode-activity-dot,
 .mooncode-activity-row.queued .mooncode-activity-dot {
   animation: md-work-beacon 1.5s cubic-bezier(.4, 0, .6, 1) infinite;
@@ -708,17 +701,9 @@ html[data-embedded="moonproj"] .title-bar {
 
 .mooncode-activity-row.running .mooncode-activity-title,
 .mooncode-thinking-card[data-running="true"] .mooncode-thinking-label {
-  background: linear-gradient(
-    90deg,
-    var(--mooncode-ink, #0f172a) 0%,
-    var(--mooncode-accent, #2563eb) 48%,
-    var(--mooncode-ink, #0f172a) 100%
-  );
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: md-thinking-shimmer 2.2s linear infinite;
+  color: var(--mooncode-ink, #0f172a);
+  animation: md-thinking-pulse 1.8s ease-in-out infinite;
+  will-change: opacity;
 }
 
 /* --- Dedicated Thinking / Reasoning block --- */
@@ -924,12 +909,12 @@ html[data-embedded="moonproj"] .title-bar {
   }
 }
 
-@keyframes md-thinking-shimmer {
-  0% {
-    background-position: 100% 0;
+@keyframes md-thinking-pulse {
+  0%, 100% {
+    opacity: 1;
   }
-  100% {
-    background-position: -120% 0;
+  50% {
+    opacity: 0.52;
   }
 }
 
