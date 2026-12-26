@@ -213,7 +213,23 @@ fn mooncode_watch_cmd(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Cmd {
   let sequence = cursor.sequence()
   let url = @desk.mooncode_session_watch_url(session_id, revision, sequence)
   @rabbita.perform(
-    fn(result) { dispatch(LoadedMoonCodeWatch(generation, session_id, result)) },
+    fn(result : @mooncode_core.MoonCodeWatchResult) {
+      // WKWebView can be occluded even as the watch delivers new work.
+      // Give only a changed conversation a bounded paint deadline.
+      if result is Snapshot(..) {
+        let document = @bridge.global("document")
+        if @bridge.present(document) &&
+          @bridge.truth(@bridge.get(document, "hidden")) {
+          @bridge.call(document, "dispatchEvent", [
+            @bridge.construct(@bridge.global("Event"), [
+              @bridge.value("moondesk:conversation-changed"),
+            ]),
+          ])
+          |> ignore
+        }
+      }
+      dispatch(LoadedMoonCodeWatch(generation, session_id, result))
+    },
     async fn() noraise {
       // Keep the transport in JS. Re-encoding and parsing an escaped copy
       // of the entire snapshot was blocking the UI before decoding began.
@@ -230,9 +246,15 @@ fn mooncode_watch_cmd(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Cmd {
           reason=@bridge.text(@bridge.get(envelope, "error")),
         )
       }
-      let body = mooncode_parse_snapshot(@bridge.get(envelope, "body").cast()) catch {
+      let text : String = @bridge.get(envelope, "body").cast()
+      let body = mooncode_parse_snapshot(text) catch {
         error =>
           return Malformed(cursor~, reason="invalid watch response: \{error}")
+      }
+      // Yield between the browser JSON conversion and protocol validation
+      // for large snapshots. The next watch still waits for this result.
+      if text.length() >= 262144 {
+        @async.sleep(0)
       }
       @mooncode_core.decode_mooncode_watch_result(
         body,

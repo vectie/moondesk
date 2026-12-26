@@ -800,21 +800,28 @@ fn mooncode_session_from_watch_snapshot(
   summary : @mooncode_core.MoonCodeSessionSummary,
   conversation : @mooncode_core.MoonCodeConversation,
 ) -> MoonCodeSession {
+  // A watch snapshot carries the same extensions as a selected session.
+  // A projection of only the required fields left edit and test counts
+  // stuck at the values from the initial command receipt.
+  let incoming = mooncode_local_session_from_summary(
+    summary,
+    Some(conversation),
+  )
   {
-    ..existing,
-    workspace_id: summary.workspace_id,
-    workspace_name: summary.workspace_name,
-    cwd: summary.cwd,
-    source: summary.source,
-    mooncode_runtime_session_id: summary.runtime_session_id,
-    title: summary.title,
-    updated_at: summary.updated_at,
-    model: summary.model,
-    status: summary.status.to_string(),
-    queued_count: summary.queued_count,
-    last_message: summary.last_message,
-    mooncode_conversation: Some(conversation),
-    archived: summary.archived,
+    ..incoming,
+    canonical_unchanged: Some(false),
+    mooncode_runtime_detail: if summary.extensions.contains(
+        "mooncode_runtime_detail",
+      ) {
+      incoming.mooncode_runtime_detail
+    } else {
+      existing.mooncode_runtime_detail
+    },
+    mooncode_summary: if summary.extensions.contains("mooncode_summary") {
+      incoming.mooncode_summary
+    } else {
+      existing.mooncode_summary
+    },
   }
 }
 

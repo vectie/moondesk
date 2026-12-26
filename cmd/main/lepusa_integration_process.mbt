@@ -128,6 +128,20 @@ fn moondesk_launcher_with_bundled_service_path(
   target : String,
   launcher : String,
 ) -> String? {
+  // Earlier desktop bundles supplied a legacy file even on a fresh install.
+  // Leave the variable unset for normal workspace-bound pairing. An operator
+  // override always takes priority, including one which fails validation.
+  let launcher = if target == "macos" {
+    let legacy =
+      #|export MOONDESK_EXECUTION_SANDBOX_CONFIG="${MOONDESK_EXECUTION_SANDBOX_CONFIG:-$LEPUSA_APP_DATA_DIR/control/execution-sandbox/moonclaw.json}"
+    let conditional =
+      #|if [ -z "${MOONDESK_EXECUTION_SANDBOX_CONFIG:-}" ] && [ -f "$LEPUSA_APP_DATA_DIR/control/execution-sandbox/moonclaw.json" ]; then
+      #|  export MOONDESK_EXECUTION_SANDBOX_CONFIG="$LEPUSA_APP_DATA_DIR/control/execution-sandbox/moonclaw.json"
+      #|fi
+    launcher.replace(old=legacy, new=conditional)
+  } else {
+    launcher
+  }
   let (marker, path_export) = if target == "macos" {
     (
       "APP_DIR=$(CDPATH= cd -- \"$(dirname -- \"$0\")/..\" && pwd)\n", "PATH=\"$APP_DIR/MacOS:$PATH\"\nexport PATH\nexport MOONDESK_MOONFLOW_BIN=\"$APP_DIR/MacOS/moonflow\"\ncd \"$APP_DIR/Resources\" || exit 1\n",
@@ -139,8 +153,11 @@ fn moondesk_launcher_with_bundled_service_path(
   } else {
     return Some(launcher)
   }
+  let prior = "PATH=\"$APP_DIR/MacOS:$PATH\"\nexport PATH\ncd \"$APP_DIR/Resources\" || exit 1\n"
   if launcher.contains(path_export) {
     Some(launcher)
+  } else if target == "macos" && launcher.contains(marker + prior) {
+    Some(launcher.replace(old=marker + prior, new=marker + path_export))
   } else if launcher.contains(marker) {
     Some(launcher.replace(old=marker, new=marker + path_export))
   } else {

@@ -85,6 +85,8 @@ function _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE(param0, para
 }
 var _M0FP319moonbit_2dcommunity7rabbita2js10globalThis = _M0FP319moonbit_2dcommunity7rabbita2js15get__globalThis();
 var _M0FP36vectie14moondesk_2dweb6bridge7missing = _M0FP36vectie14moondesk_2dweb6bridge6global("undefined");
+var _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js27mooncode__copy__code__labelN5tupleS134 = { _0: "code.copied_answer", _1: "code.copied_code_aria" };
+var _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js27mooncode__copy__code__labelN5tupleS135 = { _0: "code.copy_answer", _1: "code.copy_code_aria" };
 function _M0MPC16string10StringView16lexical__compare(self, other) {
   const self_len = self.end - self.start | 0;
   const other_len = other.end - other.start | 0;
@@ -352,6 +354,22 @@ function _M0FP36vectie14moondesk_2dweb6bridge4bits(a) {
 function _M0FP36vectie14moondesk_2dweb6bridge15unsigned__shift(a, b) {
   const _p = $f64_convert_i32_u(_M0FP36vectie14moondesk_2dweb6bridge4bits(a) >>> (_M0FP36vectie14moondesk_2dweb6bridge4bits(b) & 31) | 0);
   return _p;
+}
+function _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js27mooncode__copy__code__labelN5labelS133(key, fallback) {
+  const i18n = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("window"), "MoonSuiteI18n");
+  const text = _M0FP36vectie14moondesk_2dweb6bridge10method__if(i18n, "message", [key]);
+  return _M0FP36vectie14moondesk_2dweb6bridge5truth(text) && !_M0FP36vectie14moondesk_2dweb6bridge5equal(text, key) ? text : fallback;
+}
+function _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js27mooncode__copy__code__label(button, copied) {
+  const keys = copied ? _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js27mooncode__copy__code__labelN5tupleS134 : _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js27mooncode__copy__code__labelN5tupleS135;
+  const dataset = _M0FP36vectie14moondesk_2dweb6bridge3get(button, "dataset");
+  const _p = keys._0;
+  _M0FP36vectie14moondesk_2dweb6bridge3put(dataset, "i18n", _p);
+  const _p$2 = keys._1;
+  _M0FP36vectie14moondesk_2dweb6bridge3put(dataset, "i18nAriaLabel", _p$2);
+  const _p$3 = "aria-label";
+  _M0FP36vectie14moondesk_2dweb6bridge4call(button, "setAttribute", [_p$3, _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js27mooncode__copy__code__labelN5labelS133(keys._1, copied ? "Copied code" : "Copy code")]);
+  _M0FP36vectie14moondesk_2dweb6bridge3put(button, "textContent", _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js27mooncode__copy__code__labelN5labelS133(keys._0, copied ? "Copied" : "Copy"));
 }
 function _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js10initialize(bindings) {
   const v_installed = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
@@ -772,25 +790,17 @@ function _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js10initial
   v_append_inline.val = _p$4;
   const _p$5 = (v_value, v_button) => {
     const _p$6 = () => {
-      const _p$7 = "Copied";
-      _M0FP36vectie14moondesk_2dweb6bridge3put(v_button, "textContent", _p$7);
-      const _p$8 = "aria-label";
-      const _p$9 = "Copied code";
-      _M0FP36vectie14moondesk_2dweb6bridge4call(v_button, "setAttribute", [_p$8, _p$9]);
+      _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js27mooncode__copy__code__label(v_button, true);
       const _tmp = _M0FP36vectie14moondesk_2dweb6bridge6global("setTimeout");
-      const _p$10 = () => {
-        const _p$11 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(v_button, "isConnected"));
-        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$11)) {
+      const _p$7 = () => {
+        const _p$8 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(v_button, "isConnected"));
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$8)) {
           return _M0FP36vectie14moondesk_2dweb6bridge7missing;
         }
-        const _p$12 = "Copy";
-        _M0FP36vectie14moondesk_2dweb6bridge3put(v_button, "textContent", _p$12);
-        const _p$13 = "aria-label";
-        const _p$14 = "Copy code";
-        _M0FP36vectie14moondesk_2dweb6bridge4call(v_button, "setAttribute", [_p$13, _p$14]);
+        _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js27mooncode__copy__code__label(v_button, false);
         return _M0FP36vectie14moondesk_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp, [_p$10, 1600]);
+      _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp, [_p$7, 1600]);
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     };
     const v_copied = _p$6;
@@ -852,24 +862,20 @@ function _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js10initial
     const _tmp$6 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_copy, "dataset");
     const _p$16 = "mooncode-copy-code";
     _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$6, "testid", _p$16);
-    const _p$17 = "aria-label";
-    const _p$18 = "Copy code";
-    _M0FP36vectie14moondesk_2dweb6bridge4call(v_copy, "setAttribute", [_p$17, _p$18]);
-    const _p$19 = "Copy";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_copy, "textContent", _p$19);
-    const _p$20 = "click";
-    const _p$21 = () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_copy_text.val, [v_content, v_copy]);
-    _M0FP36vectie14moondesk_2dweb6bridge4call(v_copy, "addEventListener", [_p$20, _p$21]);
+    _M0FP36vectie14moondesk_2dweb31mooncode__markdown__runtime__js27mooncode__copy__code__label(v_copy, false);
+    const _p$17 = "click";
+    const _p$18 = () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_copy_text.val, [v_content, v_copy]);
+    _M0FP36vectie14moondesk_2dweb6bridge4call(v_copy, "addEventListener", [_p$17, _p$18]);
     _M0FP36vectie14moondesk_2dweb6bridge4call(v_toolbar, "append", [v_label, v_copy]);
     const _tmp$7 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-    const _p$22 = "pre";
-    const v_pre = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$7, "createElement", [_p$22]);
+    const _p$19 = "pre";
+    const v_pre = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$7, "createElement", [_p$19]);
     const _tmp$8 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-    const _p$23 = "code";
-    const v_code = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$8, "createElement", [_p$23]);
+    const _p$20 = "code";
+    const v_code = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$8, "createElement", [_p$20]);
     if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_language)) {
-      const _p$24 = `language-${_M0FP36vectie14moondesk_2dweb6bridge4text(v_language)}`;
-      _M0FP36vectie14moondesk_2dweb6bridge3put(v_code, "className", _p$24);
+      const _p$21 = `language-${_M0FP36vectie14moondesk_2dweb6bridge4text(v_language)}`;
+      _M0FP36vectie14moondesk_2dweb6bridge3put(v_code, "className", _p$21);
     }
     _M0FP36vectie14moondesk_2dweb6bridge3put(v_code, "textContent", v_content);
     _M0FP36vectie14moondesk_2dweb6bridge4call(v_pre, "append", [v_code]);

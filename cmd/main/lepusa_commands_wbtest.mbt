@@ -200,6 +200,31 @@ test "lepusa integration launcher exposes bundled services on PATH" {
 }
 
 ///|
+test "existing macOS launcher leaves fresh pairing to MoonDesk" {
+  let original =
+    #|#!/bin/sh
+    #|APP_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+    #|PATH="$APP_DIR/MacOS:$PATH"
+    #|export PATH
+    #|cd "$APP_DIR/Resources" || exit 1
+    #|export MOONDESK_EXECUTION_SANDBOX_CONFIG="${MOONDESK_EXECUTION_SANDBOX_CONFIG:-$LEPUSA_APP_DATA_DIR/control/execution-sandbox/moonclaw.json}"
+  let result = moondesk_launcher_with_bundled_service_path("macos", original).unwrap()
+  assert_true(
+    result.contains(
+      "[ -f \"$LEPUSA_APP_DATA_DIR/control/execution-sandbox/moonclaw.json\" ]",
+    ),
+  )
+  assert_true(
+    result.contains("[ -z \"${MOONDESK_EXECUTION_SANDBOX_CONFIG:-}\" ]"),
+  )
+  assert_eq(result.split("export PATH").count(), 2)
+  assert_eq(
+    moondesk_launcher_with_bundled_service_path("macos", result),
+    Some(result),
+  )
+}
+
+///|
 test "lepusa integration launcher check requires bundled runtime preference" {
   assert_true(
     lepusa_integration_launcher_uses_bundled_runtime(

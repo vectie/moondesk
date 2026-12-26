@@ -30,6 +30,8 @@ struct MoonCodeTranscriptCache {
   mut optimistic : Array[MoonCodeOptimisticRow]
   mut items : Array[MoonCodeTranscriptItem]
   mut versions : Map[String, (MoonCodeTranscriptItem, Int32)]
+  mut live_evidence : Map[String, (MoonCodeEvidenceRow, Int32)]
+  mut evidence_serial : Int32
   mut serial : Int32
   mut copied : String
 }
@@ -42,6 +44,8 @@ fn mooncode_transcript_cache() -> MoonCodeTranscriptCache {
     optimistic: [],
     items: [],
     versions: Map([]),
+    live_evidence: Map([]),
+    evidence_serial: 0,
     serial: 0,
     copied: "",
   }
@@ -64,6 +68,7 @@ fn mooncode_visible_projection(
     cache.optimistic != model.mooncode_optimistic_rows {
     if cache.session_id != session.id {
       cache.versions = Map([])
+      cache.live_evidence = Map([])
     }
     cache.session_id = session.id
     cache.turns = turns
@@ -154,6 +159,7 @@ fn render_mooncode_transcript(
     let cache = model.mooncode_transcript_cache
     let versions : Map[String, (MoonCodeTranscriptItem, Int32)] = Map([])
     let same_copy = cache.copied == model.mooncode_copied_item_id
+    let live_evidence : Map[String, (MoonCodeEvidenceRow, Int32)] = Map([])
     if start_index > 0 {
       children["earlier"] = button(
         class="mooncode-load-earlier",
@@ -188,6 +194,24 @@ fn render_mooncode_transcript(
         row.evidence.any(e => {
           e.sandbox_receipt is Some(_) || e.approval is Some(_)
         })
+      // Streaming changes the outer work row on every update. Keep only
+      // the visible live rows, and compare their full values before reuse.
+      if item.activity is Some(row) && row.status == "running" {
+        for entry in row.evidence {
+          if entry.approval is Some(_) || entry.sandbox_receipt is Some(_) {
+            continue
+          }
+          let version = match cache.live_evidence.get(entry.item_id) {
+            Some((old, v)) if same_copy &&
+              (physical_equal(old, entry) || old == entry) => v
+            _ => {
+              cache.evidence_serial += 1
+              cache.evidence_serial
+            }
+          }
+          live_evidence[entry.item_id] = (entry, version)
+        }
+      }
       let version = match cache.versions.get(key) {
         Some((old, v)) if same_copy &&
           !interactive &&
@@ -211,6 +235,7 @@ fn render_mooncode_transcript(
         by=fn(_) { version },
       )
     }
+    cache.live_evidence = live_evidence
     cache.versions = versions
     cache.copied = model.mooncode_copied_item_id
     div(class="mooncode-transcript-list mooncode-transcript", children)
@@ -280,7 +305,20 @@ fn render_mooncode_transcript_row(
   } else {
     row.item_id
   }
-  let body = if row.role == "assistant" {
+  let body = if row.role == "assistant" &&
+    row.status == "failed" &&
+    row.content ==
+    "MoonCode could not complete this request. Review the failed work details and try again." {
+    // .mooncode-message-body is reserved for verbatim user/model content
+    // and deliberately skipped by the locale observer.
+    p(
+      class="mooncode-request-error",
+      attrs=@html.Attrs::build()
+        .role("alert")
+        .data_set("i18n", "code.request_failed_recovery"),
+      "Request failed. Check your model and MoonGate sign-in, then retry.",
+    )
+  } else if row.role == "assistant" {
     div(
       class="mooncode-message-body mooncode-markdown",
       mooncode_markdown_nodes(

@@ -170,3 +170,168 @@ test "creation after leaving Code cannot steal focus or adopt another book's dra
     assert_eq(next.selected_mooncode_session_id, "")
   }
 }
+
+///|
+test "live evidence reuses stable rows and invalidates output, copy and session state" {
+  let model = init_model()
+  let cache = model.mooncode_transcript_cache
+  let render = fn(
+    sid : String,
+    output : String,
+    copied : String,
+    status : String,
+  ) {
+    let steps : Array[Json] = []
+    for i in 0..<2 {
+      steps.push({
+        "item_id": "shell-\{i}",
+        "source_kind": "tool",
+        "title": "Checked context",
+        "summary": "run",
+        "evidence": {
+          "kind": "tool",
+          "tool": "shell",
+          "command": "pwd",
+          "output": if i == 0 {
+            "stable"
+          } else {
+            output
+          },
+          "exit_code": 0,
+        },
+      })
+    }
+    let session = {
+      ..code_mode_test_session(sid, status~),
+      mooncode_conversation: Some(
+        code_mode_test_conversation(sid, [
+          code_mode_test_turn("turn", "question", steps~, status~),
+        ]),
+      ),
+    }
+    render_test_dom(
+      component_of_html(
+        render_mooncode_transcript(
+          code_mode_test_dispatch,
+          { ..model, mooncode_copied_item_id: copied, },
+          session,
+        ),
+      ),
+    )
+  }
+  let html = render("a", "first", "", "running")
+  assert_true(html.contains("code.work_checked"))
+  assert_eq(cache.live_evidence.length(), 2)
+  let first = cache.evidence_serial
+  let updated = render("a", "second", "", "running")
+  assert_true(updated.contains("second"))
+  assert_false(updated.contains("first"))
+  assert_eq(cache.evidence_serial, first + 1)
+  ignore(render("a", "second", "shell-0:output", "running"))
+  assert_eq(cache.evidence_serial, first + 3)
+  ignore(render("b", "second", "shell-0:output", "running"))
+  assert_eq(cache.evidence_serial, first + 5)
+  ignore(render("b", "second", "", "done"))
+  assert_true(cache.live_evidence.is_empty())
+}
+
+///|
+test "failed command explains an unavailable executor while retaining the raw error" {
+  let output = "native execution refused: no configured ExecutionSandbox route is available"
+  let row = { ..mooncode_tool_detail_test_row("failed"), output, }
+  let html = render_test_dom(
+    component_of_html(
+      render_mooncode_evidence(code_mode_test_dispatch, init_model(), "a", row),
+    ),
+  )
+  assert_true(html.contains("code.shell_unavailable"))
+  assert_true(html.contains(output))
+  for
+    status in [
+      "MoonCode message sent", "message queued for MoonCode", "MoonCode session started",
+    ] {
+    assert_true(mooncode_composer_status_hidden(status))
+  }
+}
+
+///|
+test "only the runtime fallback receives model recovery guidance" {
+  let content = "MoonCode could not complete this request. Review the failed work details and try again."
+  let render = fn(role : String, status : String, content : String) {
+    render_test_dom(
+      component_of_html(
+        render_mooncode_transcript_row(
+          code_mode_test_dispatch,
+          init_model(),
+          "s",
+          {
+            role,
+            status,
+            content,
+            item_id: "reply",
+            command_id: "run",
+            client_turn_id: "turn",
+            content_parts: [],
+          },
+        ),
+      ),
+    )
+  }
+  let key = "code.request_failed_recovery"
+  let fallback = render("assistant", "failed", content)
+  assert_true(fallback.contains(key))
+  assert_false(fallback.contains("mooncode-message-body"))
+  assert_false(render("assistant", "done", content).contains(key))
+  assert_false(render("user", "failed", content).contains(key))
+  assert_true(
+    render("assistant", "failed", "real error text").contains("real error text"),
+  )
+}
+
+///|
+test "live summary follows watch and survives a delayed compact session list" {
+  let existing = {
+    ..code_mode_test_session("a", status="running"),
+    canonical_unchanged: Some(true),
+    mooncode_conversation: Some(
+      code_mode_test_conversation("a", [code_mode_test_turn("t", "ask")]),
+    ),
+  }
+  guard code_mode_test_watch_snapshot(existing, "2")
+    is Snapshot(session=summary, conversation~, ..) else {
+    fail("expected snapshot")
+  }
+  let counts : Json = {
+    "event_count": 235,
+    "pending_diff_count": 3,
+    "verified_test_count": 1,
+  }
+  let current = mooncode_session_from_watch_snapshot(
+    existing,
+    { ..summary, extensions: Map([("mooncode_summary", counts)]), },
+    conversation,
+  )
+  assert_false(mooncode_session_canonical_unchanged(current))
+  assert_eq(current.mooncode_summary.event_count, 235)
+  assert_eq(current.mooncode_summary.pending_diff_count, 3)
+  assert_eq(current.mooncode_summary.verified_test_count, 1)
+  let compact = mooncode_merge_selected_listing_session(current, existing)
+  assert_eq(compact.mooncode_summary.pending_diff_count, 3)
+  let missing = mooncode_session_from_watch_snapshot(
+    current, summary, conversation,
+  )
+  assert_eq(missing.mooncode_summary.event_count, 235)
+}
+
+///|
+test "planner failure guidance is localizable but other work output stays verbatim" {
+  let detail = "Started working on the request.\nThe model plan was unavailable, so MoonClaw continued with a bounded local plan."
+  let render = fn(text : String) {
+    render_test_dom(component_of_html(mooncode_activity_detail(text)))
+  }
+  assert_true(render(detail).contains("code.planner_fallback"))
+  assert_true(render(detail).has_prefix("<p"))
+  let raw = render(detail + "\ncheck.sh")
+  assert_true(raw.has_prefix("<pre"))
+  assert_true(raw.contains("check.sh"))
+}

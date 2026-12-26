@@ -153,7 +153,14 @@ fn mooncode_canonical_work_item(
 ) -> MoonCodeTranscriptItem? {
   let summary = work.summary
   let status = work.status
-  let detail = work.detail
+  // These protocol-only progress lines duplicate the status header and
+  // can outlive the step, including after a planner failure.
+  let detail = match work.detail {
+    "Started working on the request."
+    | "Started working on the request.\nChoosing the tools needed for this request." =>
+      ""
+    _ => work.detail
+  }
   let reasoning = work.reasoning()
   let evidence = mooncode_canonical_work_evidence(work, approvals)
   match mooncode_canonical_usage_evidence(usage, command_id) {

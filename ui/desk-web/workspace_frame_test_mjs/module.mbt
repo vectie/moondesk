@@ -202,12 +202,16 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   |> ignore
   @bridge.invoke(@bridge.get(bindings, "test"), [
     @bridge.value(
-      "native input can release a pending paint even before WebKit reports visible",
+      "input and live conversation snapshots release a pending paint while WebKit reports hidden",
     ),
     @bridge.value(() => {
       for
         item_1866 in @bridge.entries(
-          @bridge.list([@bridge.value("keydown"), @bridge.value("click")]),
+          @bridge.list([
+            @bridge.value("keydown"),
+            @bridge.value("click"),
+            @bridge.value("moondesk:conversation-changed"),
+          ]),
         ) {
         let v_type : @bridge.V = item_1866
         let v_f : @bridge.V = @bridge.invoke(v_fixture.val, [

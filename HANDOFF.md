@@ -1,5 +1,23 @@
 # MoonDesk handoff notes
 
+## Packaged MoonCode follow-ups and WebKit paints
+
+A responsive watch and an advancing journal do not prove the chat was painted.
+In a covered macOS window, wait past the three-second input grace period,
+then complete a turn without interacting with the window. Inspect the work
+row and composer before clicking. A click releases pending paints and can
+hide the failure. A changed snapshot now wakes the workspace scheduler.
+Keep heartbeats out of the wake path and test both hidden and visible windows.
+Do not move evidence nodes outside Rabbita or reuse approval handlers.
+
+If the coding service will not start, check which process owns the workspace
+and whether its health endpoint responds. An older external daemon can own
+the lock. On macOS, exporting a path to a nonexistent legacy sandbox config
+also prevented default workspace pairing. Preserve explicit operator config.
+Model discovery does not prove a provider accepts a request. Test a real
+skill read and follow-up separately from shell execution. The latter requires
+a configured MoonFort route. See the [live checks](docs/qualification/MOONCODE_LIVE_a4cf5822.md).
+
 ## MoonCode live replay and composer ownership
 
 Keep the composer model raw. The submit getter serializes attachments. Calling it during render previously copied selected code into the draft, where it survived removal. Test incremental typing and paste, inspect the command body and switch sessions after a delayed receipt. The first send changes the draft storage key when the service assigns an ID. Verify a follow-up survives a round trip through another chat, and that the response cannot pull a user back from Packs.

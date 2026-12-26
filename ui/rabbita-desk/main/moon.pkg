@@ -13,11 +13,8 @@ import {
   "vectie/moondesk/core" @desk,
   "vectie/moonedit/src/core" @edit,
   "vectie/moondesk/mooncode/core" @mooncode_core,
-}
-
-import {
   "moonbitlang/async",
-} for "wbtest"
+}
 
 supported_targets = "js"
 

@@ -56,6 +56,13 @@ fn mooncode_work_summary_i18n_key(title : String) -> String {
     "Work interrupted" => "code.work_summary_interrupted"
     "Completed work" => "code.work_summary_completed"
     "Working on request" => "code.work_summary_working"
+    "Planning next steps" => "code.work_planning"
+    "Checked context" => "code.work_checked"
+    "Command failed" => "code.work_command_failed"
+    "Updated files" => "code.work_updated"
+    "Starting request" => "code.work_starting"
+    "Plan ready" => "code.work_plan_ready"
+    "Model usage" => "code.work_usage"
     _ => ""
   }
 }
@@ -224,12 +231,19 @@ fn render_mooncode_activity_disclosure(
   model : Model,
   row : MoonCodeActivityRow,
 ) -> @rabbita.Html {
-  let disclosure_suffix = if row.detail == "" && row.evidence.length() == 0 {
-    " empty-detail"
-  } else {
-    ""
+  if row.detail == "" &&
+    row.evidence.is_empty() &&
+    json_field_json_array_items(row.graph, "nodes").is_empty() {
+    return p(
+      class="mooncode-activity-title",
+      attrs=@html.Attrs::build().data_set(
+        "i18n",
+        mooncode_work_summary_i18n_key(row.title),
+      ),
+      row.title,
+    )
   }
-  let disclosure_class = "mooncode-activity-disclosure" + disclosure_suffix
+  let disclosure_class = "mooncode-activity-disclosure"
   let auto_open = row.status == "failed" ||
     row.evidence.any(item => item.state == "failed")
   @html.node(
@@ -281,9 +295,44 @@ fn render_mooncode_evidence_list(
   }
   let children : Array[@rabbita.Html] = []
   for row in evidence {
-    children.push(render_mooncode_evidence(dispatch, model, session_id, row))
+    children.push(
+      render_mooncode_live_evidence(dispatch, model, session_id, row),
+    )
   }
   div(class="mooncode-evidence-list", children)
+}
+
+///|
+fn render_mooncode_live_evidence(
+  dispatch : Dispatch[Msg],
+  model : Model,
+  session_id : String,
+  row : MoonCodeEvidenceRow,
+  hide_path~ : Bool = false,
+) -> @rabbita.Html {
+  let render = fn(entry : MoonCodeEvidenceRow) {
+    render_mooncode_evidence(
+      dispatch,
+      model,
+      session_id,
+      if hide_path {
+        { ..entry, path: "", }
+      } else {
+        entry
+      },
+    )
+  }
+  match model.mooncode_transcript_cache.live_evidence.get(row.item_id) {
+    Some((entry, version)) if physical_equal(entry, row) =>
+      @html.memo_by(row, render, by=fn(_) {
+        if hide_path {
+          -version
+        } else {
+          version
+        }
+      })
+    _ => render(row)
+  }
 }
 
 ///|
@@ -317,6 +366,15 @@ fn render_mooncode_evidence(
       ),
       span(
         class="mooncode-evidence-title",
+        attrs=if row.path == "" &&
+          mooncode_work_summary_i18n_key(row.title) != "" {
+          @html.Attrs::build().data_set(
+            "i18n",
+            mooncode_work_summary_i18n_key(row.title),
+          )
+        } else {
+          @html.Attrs::build()
+        },
         if row.path == "" {
           row.title
         } else {
@@ -334,7 +392,17 @@ fn render_mooncode_evidence(
     ],
   )
   let children : Array[@rabbita.Html] = [summary]
-  if row.detail != "" && row.detail != row.title {
+  if row.state == "failed" &&
+    row.output ==
+    "native execution refused: no configured ExecutionSandbox route is available" {
+    children.push(
+      p(
+        class="mooncode-evidence-detail",
+        attrs=@html.Attrs::build().data_set("i18n", "code.shell_unavailable"),
+        "Shell commands need a configured MoonFort executor. File tools are still available.",
+      ),
+    )
+  } else if row.detail != "" && row.detail != row.title {
     children.push(
       p(class="mooncode-evidence-detail mooncode-tool-context", row.detail),
     )
@@ -425,7 +493,8 @@ fn render_mooncode_evidence(
 ///|
 fn mooncode_evidence_state_key(state : String) -> String {
   match state {
-    "recorded"
+    "measured"
+    | "recorded"
     | "passed"
     | "applied"
     | "reverted"

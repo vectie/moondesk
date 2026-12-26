@@ -480,6 +480,9 @@ fn mooncode_composer_status_hidden(status : String) -> Bool {
   trimmed == "retrying" ||
   trimmed == "Nothing to retry" ||
   trimmed == "MoonCode workspace ready" ||
+  trimmed == "message queued for MoonCode" ||
+  trimmed == "MoonCode session started" ||
+  trimmed == "MoonCode message sent" ||
   trimmed == "MoonCode is not running" ||
   trimmed == "Cancellation requested" ||
   trimmed == "Reconnecting to MoonCode" ||

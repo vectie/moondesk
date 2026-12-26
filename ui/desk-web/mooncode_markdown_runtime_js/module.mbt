@@ -619,12 +619,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   })
   v_copy_text.val = @bridge.value((v_value : @bridge.V, v_button : @bridge.V) => {
     let v_copied : @bridge.V = @bridge.value(() => {
-      @bridge.put(v_button, "textContent", @bridge.value("Copied")) |> ignore
-      @bridge.call(v_button, "setAttribute", [
-        @bridge.value("aria-label"),
-        @bridge.value("Copied code"),
-      ])
-      |> ignore
+      mooncode_copy_code_label(v_button, true)
       @bridge.invoke(@bridge.global("setTimeout"), [
         @bridge.value(() => {
           if @bridge.truth(
@@ -634,12 +629,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             ) {
             return @bridge.missing
           }
-          @bridge.put(v_button, "textContent", @bridge.value("Copy")) |> ignore
-          @bridge.call(v_button, "setAttribute", [
-            @bridge.value("aria-label"),
-            @bridge.value("Copy code"),
-          ])
-          |> ignore
+          mooncode_copy_code_label(v_button, false)
           @bridge.missing
         }),
         @bridge.value(1600),
@@ -751,12 +741,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.value("mooncode-copy-code"),
     )
     |> ignore
-    @bridge.call(v_copy, "setAttribute", [
-      @bridge.value("aria-label"),
-      @bridge.value("Copy code"),
-    ])
-    |> ignore
-    @bridge.put(v_copy, "textContent", @bridge.value("Copy")) |> ignore
+    mooncode_copy_code_label(v_copy, false)
     @bridge.call(v_copy, "addEventListener", [
       @bridge.value("click"),
       @bridge.value(() => @bridge.invoke(v_copy_text.val, [v_content, v_copy])),
@@ -2205,7 +2190,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         item_18941 in @bridge.entries(
           @bridge.call(v_text, "matchAll", [
             @bridge.construct(@bridge.global("RegExp"), [
-              @bridge.value("(?<![A-Za-z0-9._-])(?:\\d+\\.\\d+|\\d+(?:,\\d{3})+)(?![A-Za-z0-9.])"),
+              @bridge.value(
+                "(?<![A-Za-z0-9._-])(?:\\d+\\.\\d+|\\d+(?:,\\d{3})+)(?![A-Za-z0-9.])",
+              ),
               @bridge.value("g"),
             ]),
           ]),
@@ -2899,4 +2886,38 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     ("resumeReading", v_resume_reading.val),
     ("installMoonCodeMarkdownRuntime", v_install_moon_code_markdown_runtime.val),
   ])
+}
+
+///|
+fn mooncode_copy_code_label(button : @bridge.V, copied : Bool) -> Unit {
+  let keys = if copied {
+    ("code.copied_answer", "code.copied_code_aria")
+  } else {
+    ("code.copy_answer", "code.copy_code_aria")
+  }
+  // Markdown is user content and intentionally outside the automatic
+  // translator. Resolve only the controls we create inside its toolbar.
+  fn label(key : String, fallback : String) -> @bridge.V {
+    let i18n = @bridge.get(@bridge.global("window"), "MoonSuiteI18n")
+    let text = @bridge.method_if(i18n, "message", [@bridge.value(key)])
+    if @bridge.truth(text) && !@bridge.equal(text, @bridge.value(key)) {
+      text
+    } else {
+      @bridge.value(fallback)
+    }
+  }
+  let dataset = @bridge.get(button, "dataset")
+  @bridge.put(dataset, "i18n", @bridge.value(keys.0)) |> ignore
+  @bridge.put(dataset, "i18nAriaLabel", @bridge.value(keys.1)) |> ignore
+  @bridge.call(button, "setAttribute", [
+    @bridge.value("aria-label"),
+    label(keys.1, if copied { "Copied code" } else { "Copy code" }),
+  ])
+  |> ignore
+  @bridge.put(
+    button,
+    "textContent",
+    label(keys.0, if copied { "Copied" } else { "Copy" }),
+  )
+  |> ignore
 }

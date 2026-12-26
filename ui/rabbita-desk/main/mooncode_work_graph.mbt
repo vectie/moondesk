@@ -93,11 +93,7 @@ fn render_mooncode_work_content(
   let nodes = json_field_json_array_items(row.graph, "nodes")
   if nodes.is_empty() {
     return div(class="mooncode-work-content", [
-      if row.detail == "" {
-        @html.nothing
-      } else {
-        pre(class="mooncode-activity-detail", row.detail)
-      },
+      mooncode_activity_detail(row.detail),
       render_mooncode_evidence_list(
         dispatch,
         model,
@@ -154,10 +150,19 @@ fn render_mooncode_work_content(
         Some(item) => {
           shown[id] = true
           children.push(
-            render_mooncode_evidence(dispatch, model, row.session_id, {
-              ..item,
-              path: "",
-            }),
+            render_mooncode_live_evidence(
+              dispatch,
+              model,
+              row.session_id,
+              item,
+              hide_path=item.path != "" &&
+                resources
+                .get(id)
+                .unwrap_or([])
+                .any(resource => {
+                  json_field_string(resource, "path", default="") == item.path
+                }),
+            ),
           )
         }
         None => {
@@ -256,4 +261,20 @@ fn render_mooncode_work_content(
     attrs=@html.Attrs::build().data_set("testid", "mooncode-work-graph"),
     groups,
   )
+}
+
+///|
+/// Only replace the exact runtime status. Keep actual tool text verbatim.
+fn mooncode_activity_detail(detail : String) -> @rabbita.Html {
+  match detail {
+    "" => @html.nothing
+    "Started working on the request.\nThe model plan was unavailable, so MoonClaw continued with a bounded local plan."
+    | "The model plan was unavailable, so MoonClaw continued with a bounded local plan." =>
+      p(
+        class="mooncode-activity-detail",
+        attrs=@html.Attrs::build().data_set("i18n", "code.planner_fallback"),
+        "The model could not plan this request. MoonClaw tried a local plan.",
+      )
+    _ => pre(class="mooncode-activity-detail", detail)
+  }
 }

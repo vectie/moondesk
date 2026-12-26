@@ -401,8 +401,20 @@ fn render_mooncode_session_row(
                 .data_set("session-id", session.id)
                 .data_set("workspace-id", session.workspace_id)
                 .data_set("status", session.status)
+                .data_set(
+                  "event-count",
+                  session.mooncode_summary.event_count.to_string(),
+                )
+                .data_set(
+                  "pending-diffs",
+                  session.mooncode_summary.pending_diff_count.to_string(),
+                )
+                .data_set(
+                  "verified-tests",
+                  session.mooncode_summary.verified_test_count.to_string(),
+                )
                 .aria_current(if selected { "page" } else { "false" }),
-              title=mooncode_session_accessibility_title(session),
+              title=session.title,
               on_click=dispatch(SelectMoonCodeSession(session.id)),
               [
                 strong(session.title),
@@ -642,14 +654,4 @@ fn mooncode_session_status_i18n_key(session : MoonCodeSession) -> String {
       _ => "code.session_ready"
     }
   }
-}
-
-///|
-fn mooncode_session_accessibility_title(session : MoonCodeSession) -> String {
-  let runtime = match session.mooncode_runtime_session_id {
-    Some(id) if id != "" => id
-    _ => session.id
-  }
-  let summary = session.mooncode_summary
-  "\{mooncode_session_project_line(session)} / \{session.status} / \{runtime} / events \{summary.event_count} / diffs \{summary.pending_diff_count} / tests \{summary.verified_test_count}"
 }

@@ -335,7 +335,13 @@ fn mooncode_merge_selected_listing_session(
     } else {
       existing.mooncode_runtime_detail
     },
-    mooncode_summary: listed.mooncode_summary,
+    // A compact or older listing can arrive after a newer watch.
+    mooncode_summary: if listed.mooncode_summary.event_count <
+      existing.mooncode_summary.event_count {
+      existing.mooncode_summary
+    } else {
+      listed.mooncode_summary
+    },
   }
 }
 

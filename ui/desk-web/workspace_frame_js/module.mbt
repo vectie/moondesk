@@ -76,6 +76,14 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       @bridge.value(true),
     ])
     |> ignore
+    // WKWebView can withhold frames well past the last input. A new
+    // conversation snapshot needs the same one-shot deadline as a click.
+    // There is no timer between updates when the window is covered.
+    @bridge.call(v_doc.val, "addEventListener", [
+      @bridge.value("moondesk:conversation-changed"),
+      v_on_input.val,
+    ])
+    |> ignore
     let v_state : @bridge.V = @bridge.object([
       ("pending", v_pending.val),
       ("update", v_update.val),

@@ -279,6 +279,9 @@ function _M0FP36vectie14moondesk_2dweb20workspace__frame__js10initialize(_bindin
     const _tmp$3 = v_doc.val;
     const _p$8 = "keydown";
     _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "addEventListener", [_p$8, v_on_input.val, true]);
+    const _tmp$4 = v_doc.val;
+    const _p$9 = "moondesk:conversation-changed";
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$4, "addEventListener", [_p$9, v_on_input.val]);
     const v_state = _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "pending", _1: v_pending.val }, { _0: "update", _1: v_update.val }], 2));
     _M0FP36vectie14moondesk_2dweb6bridge4call(v_windows.val, "set", [v_win, v_state]);
     return v_state;

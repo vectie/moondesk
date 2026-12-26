@@ -2848,11 +2848,12 @@ function _M0FP36vectie14moondesk_2dweb27workspace__frame__test__mjs10initialize(
   };
   _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$3, [_p$4, _p$5]);
   const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "test");
-  const _p$6 = "native input can release a pending paint even before WebKit reports visible";
+  const _p$6 = "input and live conversation snapshots release a pending paint while WebKit reports hidden";
   const _p$7 = () => {
     const _p$8 = "keydown";
     const _p$9 = "click";
-    const _bind$3 = _M0FP36vectie14moondesk_2dweb6bridge7entries(_M0FP36vectie14moondesk_2dweb6bridge4list([_p$8, _p$9]));
+    const _p$10 = "moondesk:conversation-changed";
+    const _bind$3 = _M0FP36vectie14moondesk_2dweb6bridge7entries(_M0FP36vectie14moondesk_2dweb6bridge4list([_p$8, _p$9, _p$10]));
     const _bind$4 = _bind$3.len;
     const _bind$5 = _bind$3.buf;
     let _tmp$5 = 0;
