@@ -1,7 +1,14 @@
 {
   "name": "workspace_motion_runtime_js",
   "path": "ui/rabbita-desk/workspace-motion-runtime.js",
-  "imports": [],
+  "imports": [
+    {
+      "source": "./workspace-frame.js",
+      "items": {
+        "requestWorkspaceFrame": "requestWorkspaceFrame"
+      }
+    }
+  ],
   "exports": [
     "isEmbeddedInHost",
     "syncModeIndicator",

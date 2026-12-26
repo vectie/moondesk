@@ -72,6 +72,9 @@ function _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(
   this._0 = param0;
 }
 _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some.prototype.$tag = 1;
+function _M0TPB8MutLocalGiE(param0) {
+  this.val = param0;
+}
 function _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0) {
   this.val = param0;
 }
@@ -114,6 +117,9 @@ function _M0MP319moonbit_2dcommunity7rabbita2js5Value4castGORP319moonbit_2dcommu
 }
 function _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key) {
   return _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi(self, key);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, index) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi(self, index);
 }
 function _M0MP319moonbit_2dcommunity7rabbita2js5Value17set__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key, value) {
   _M0MP319moonbit_2dcommunity7rabbita2js5Value8set__ffi(self, key, value);
@@ -562,11 +568,20 @@ function _M0FP36vectie14moondesk_2dweb43workspace__features__performance__test__
       let v_chat = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$12, [_tmp$13, _tmp$14, _p$17]);
       let v_fingerprint = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "chatProjectionFingerprint"), [v_state]);
       _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [_M0FP36vectie14moondesk_2dweb6bridge3get(v_chat, "length"), 240]);
-      const _p$18 = "x";
-      const _p$19 = _M0FP36vectie14moondesk_2dweb6bridge6number(1024) * _M0FP36vectie14moondesk_2dweb6bridge6number(1024);
-      const v_large = _M0FP36vectie14moondesk_2dweb6bridge4call(_p$18, "repeat", [_p$19]);
-      const _p$20 = -_M0FP36vectie14moondesk_2dweb6bridge6number(1);
-      _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge4call(v_nodes, "at", [_p$20]), "content", v_large);
+      const first = _M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(v_nodes, 0);
+      const classes = _M0FP36vectie14moondesk_2dweb6bridge3get(first, "classList");
+      const contains = _M0FP36vectie14moondesk_2dweb6bridge3get(classes, "contains");
+      const scans = new _M0TPB8MutLocalGiE(0);
+      const _p$18 = (name) => {
+        scans.val = scans.val + 1 | 0;
+        return _M0FP36vectie14moondesk_2dweb6bridge6invoke(contains, [name]);
+      };
+      _M0FP36vectie14moondesk_2dweb6bridge3put(classes, "contains", _p$18);
+      const _p$19 = "x";
+      const _p$20 = _M0FP36vectie14moondesk_2dweb6bridge6number(1024) * _M0FP36vectie14moondesk_2dweb6bridge6number(1024);
+      const v_large = _M0FP36vectie14moondesk_2dweb6bridge4call(_p$19, "repeat", [_p$20]);
+      const _p$21 = -_M0FP36vectie14moondesk_2dweb6bridge6number(1);
+      _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge4call(v_nodes, "at", [_p$21]), "content", v_large);
       const object_3495 = _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
       _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Object"), "assign", [object_3495, v_state]);
       _M0FP36vectie14moondesk_2dweb6bridge3put(object_3495, "chat_tail_bytes", _M0FP36vectie14moondesk_2dweb6bridge3get(v_large, "length"));
@@ -575,12 +590,12 @@ function _M0FP36vectie14moondesk_2dweb43workspace__features__performance__test__
       const v_started = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "performance"), "now", []);
       let v_index = 0;
       while (true) {
-        const _p$21 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_index, 1000, "<");
-        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$21)) {
-          const _p$22 = -_M0FP36vectie14moondesk_2dweb6bridge6number(1);
-          const _tmp$15 = _M0FP36vectie14moondesk_2dweb6bridge4call(v_nodes, "at", [_p$22]);
-          const _p$23 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(v_large)}${_M0FP36vectie14moondesk_2dweb6bridge4text(v_index)}`;
-          _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$15, "content", _p$23);
+        const _p$22 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_index, 1000, "<");
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$22)) {
+          const _p$23 = -_M0FP36vectie14moondesk_2dweb6bridge6number(1);
+          const _tmp$15 = _M0FP36vectie14moondesk_2dweb6bridge4call(v_nodes, "at", [_p$23]);
+          const _p$24 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(v_large)}${_M0FP36vectie14moondesk_2dweb6bridge4text(v_index)}`;
+          _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$15, "content", _p$24);
           const object_3691 = _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([], 0));
           _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Object"), "assign", [object_3691, v_state]);
           _M0FP36vectie14moondesk_2dweb6bridge3put(object_3691, "chat_revision", _M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("String"), [_M0FP36vectie14moondesk_2dweb6bridge3add(v_index, 1)]));
@@ -599,18 +614,21 @@ function _M0FP36vectie14moondesk_2dweb43workspace__features__performance__test__
           break;
         }
       }
-      const _p$21 = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "performance"), "now", [])) - _M0FP36vectie14moondesk_2dweb6bridge6number(v_started);
-      const v_elapsed = _p$21;
+      const _p$22 = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "performance"), "now", [])) - _M0FP36vectie14moondesk_2dweb6bridge6number(v_started);
+      const v_elapsed = _p$22;
       const _tmp$15 = _M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert");
       const _tmp$16 = v_chat;
-      const _p$22 = -_M0FP36vectie14moondesk_2dweb6bridge6number(1);
-      const _tmp$17 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$16, "at", [_p$22]), "content");
-      const _p$23 = "999";
-      _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$15, "equal", [_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$17, "endsWith", [_p$23]), true]);
+      const _p$23 = -_M0FP36vectie14moondesk_2dweb6bridge6number(1);
+      const _tmp$17 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$16, "at", [_p$23]), "content");
+      const _p$24 = "999";
+      _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$15, "equal", [_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$17, "endsWith", [_p$24]), true]);
       const _tmp$18 = _M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert");
-      const _p$24 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_elapsed, 250, "<");
-      const _p$25 = `tail projection took ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge4call(v_elapsed, "toFixed", [1]))} ms`;
-      _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$18, "ok", [_p$24, _p$25]);
+      const _p$25 = scans.val;
+      _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$18, "equal", [_p$25, 0]);
+      const _tmp$19 = _M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert");
+      const _p$26 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_elapsed, 250, "<");
+      const _p$27 = `tail projection took ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge4call(v_elapsed, "toFixed", [1]))} ms`;
+      _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$19, "ok", [_p$26, _p$27]);
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     };
     _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$6, [v_nodes, _p$10]);

@@ -95,6 +95,13 @@ clean-machine validation, and long-running reliability proof.
 
 ## Run Locally
 
+Source builds use adjacent MoonLib, MoonLeaf, MoonEdit and pdflite checkouts.
+Use the commits in the [workspace action](.github/actions/checkout-moonbit-workspace/action.yml).
+MoonLeaf needs the repaired pdflite decoder to restore the previous font
+after a PDF graphics state change. The two private dependencies require
+read access. CI uses `MOONEDIT_CONTENTS_READ_TOKEN` and
+`PDFLITE_CONTENTS_READ_TOKEN` respectively for MoonEdit and pdflite.
+
 Build the UI:
 
 ```sh

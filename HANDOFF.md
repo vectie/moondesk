@@ -9,6 +9,20 @@ Measure at the bottom, then scroll up during updates and verify the reader
 keeps their place. Keep accessibility snapshots out of the frame-only pass.
 See [packaged replay measurements](docs/qualification/MOONCODE_WEBKIT_ea362e03.md).
 
+Retest with the normal book list too. A collapsed disclosure still creates
+virtual nodes for every book. Only reuse inactive, empty headings with the
+same ordered IDs and labels. Keep review actions live when reusing tool cards.
+On Send, resume following in capture before the button changes to Stop.
+Composer resizing can change the viewport without changing scrollHeight.
+Observe the viewport and the tail after layout, and use the shared frame
+deadline for pending work if WebKit suspends frames. Preserve explicit scroll
+gestures and the anchor when loading older messages.
+
+Record visibility and separate keydown delivery from input-to-frame timing.
+Pasting, injecting a burst of keys and typing at a steady rate produce
+different queues. A covered window can keep receiving session updates while
+animation callbacks stop. See the [live check](docs/qualification/MOONCODE_LIVE_e17d54b6.md).
+
 The watch worker and the UI must share the same preceding turn positions.
 Scope both to one session and watch generation. Release them together on
 failure or after 30 seconds of inactivity. Only the worker can send an
@@ -143,11 +157,11 @@ directory containing Playwright when it lives outside the app. Keep `TMPDIR`
 inside the test workspace. Screenshots land under `_build/leaf-check`. The
 test isolates the shell bootstrap so it can run without workspace credentials.
 
-Since 7f41d040 the two MoonDesk workspaces omit the sibling pdflite module.
-MoonLeaf's own workspace still selects its repaired copy. Nested workspace
-choices do not propagate. The saved-font q/Q test can pass in MoonLeaf and
-fail in the desktop workspace. See MoonLeaf's `docs/PDF_TEXT_EXTRACTION.md`
-and check the decoder under both outer workspaces from this repository root.
+Keep pdflite in both MoonDesk workspaces. Removing the sibling in 7f41d040
+silently selected the registry decoder. Nested workspace choices do not
+propagate, so the saved-font q/Q test passed inside MoonLeaf and failed
+in the desktop workspace. The checkout action pins MoonLeaf 0.1.54 and the
+repaired pdflite 0.3.6. Verify both from this repository root.
 
 ```sh
 moon test --target native ../moonleaf/pdf_text

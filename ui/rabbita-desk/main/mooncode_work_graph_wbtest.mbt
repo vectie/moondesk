@@ -61,7 +61,9 @@ test "work graph reuses evidence once, retains failed output and links resources
       render_mooncode_activity_body(code_mode_test_dispatch, init_model(), row),
     ),
   )
-  assert_true(markup.has_prefix("<details"))
+  assert_true(
+    markup.contains("<details class=\"mooncode-activity-disclosure\" open"),
+  )
   assert_true(markup.contains("mooncode-work-graph"))
   assert_eq(markup.split("data-testid=\"mooncode-evidence\"").count(), 2)
   assert_true(markup.contains("data-state=\"failed\""))
@@ -75,6 +77,13 @@ test "work graph reuses evidence once, retains failed output and links resources
     backend: "LocalOs",
   }
   let sandboxed = { ..evidence, sandbox_receipt: Some(receipt), }
+  assert_false(mooncode_evidence_needs_review_state(sandboxed))
+  assert_true(
+    mooncode_evidence_needs_review_state({
+      ..evidence,
+      sandbox_receipt: Some(sandbox_ui_test_receipt()),
+    }),
+  )
   let revised = render_test_dom(
     component_of_html(
       render_mooncode_activity_body(code_mode_test_dispatch, init_model(), {
@@ -131,6 +140,9 @@ test "activity body renders live thinking card and typed search/web/read tool ba
     ),
   )
   assert_true(markup.contains("data-testid=\"mooncode-thinking\""))
+  assert_true(markup.contains("mooncode-activity-disclosure"))
+  assert_true(markup.contains("mooncode-activity-title"))
+  assert_false(markup.contains("code.show_details"))
   assert_true(markup.contains("data-running=\"true\""))
   assert_true(
     markup.contains(

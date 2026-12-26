@@ -33,6 +33,7 @@ jobs:
         uses: ./.github/actions/checkout-moonbit-workspace
         with:
           moonedit-token: ${{ secrets.MOONEDIT_CONTENTS_READ_TOKEN }}
+          pdflite-token: ${{ secrets.PDFLITE_CONTENTS_READ_TOKEN }}
       - name: Checkout pinned MoonClaw integration revision
         uses: actions/checkout@v5
         with:
@@ -98,6 +99,7 @@ jobs:
         uses: ./.github/actions/checkout-moonbit-workspace
         with:
           moonedit-token: ${{ secrets.MOONEDIT_CONTENTS_READ_TOKEN }}
+          pdflite-token: ${{ secrets.PDFLITE_CONTENTS_READ_TOKEN }}
       - name: Checkout pinned Lepusa preview host
         uses: actions/checkout@v5
         with:

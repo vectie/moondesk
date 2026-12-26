@@ -422,6 +422,21 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             @bridge.value(240),
           ])
           |> ignore
+          // A time budget alone can pass on a fast machine even when every
+          // revision walks all 239 earlier messages.
+          let first = v_nodes.get_with_index(0)
+          let classes = @bridge.get(first, "classList")
+          let contains = @bridge.get(classes, "contains")
+          let mut scans = 0
+          @bridge.put(
+            classes,
+            "contains",
+            @bridge.value((name : @bridge.V) => {
+              scans += 1
+              @bridge.invoke(contains, [name])
+            }),
+          )
+          |> ignore
           let v_large : @bridge.V = @bridge.call(@bridge.value("x"), "repeat", [
             @bridge.value(
               @bridge.number(@bridge.value(1024)) *
@@ -550,6 +565,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               [@bridge.value("999")],
             ),
             @bridge.value(true),
+          ])
+          |> ignore
+          @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+            @bridge.value(scans),
+            @bridge.value(0),
           ])
           |> ignore
           @bridge.call(@bridge.get(bindings, "assert"), "ok", [

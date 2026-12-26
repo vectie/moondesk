@@ -4,6 +4,9 @@ inputs:
   moonedit-token:
     description: Read-only credential for vectie/moonedit
     required: true
+  pdflite-token:
+    description: Read-only credential for the patched vectie/pdflite
+    required: true
 runs:
   using: composite
   steps:
@@ -16,7 +19,7 @@ runs:
     - uses: actions/checkout@v5
       with:
         repository: vectie/moonleaf
-        ref: 3ac4509ac938be88f874b2fbaa57d34b05038a3c
+        ref: f7a3d412efd51fd56e249378602ac94ca10a7633
         path: _integration/moonleaf
         persist-credentials: false
     - uses: actions/checkout@v5
@@ -26,9 +29,17 @@ runs:
         path: _integration/moonedit
         token: ${{ inputs.moonedit-token }}
         persist-credentials: false
+    - uses: actions/checkout@v5
+      with:
+        repository: vectie/pdflite
+        ref: 041473d89e9439450b7f48dde522257608b3cece
+        path: _integration/pdflite
+        token: ${{ inputs.pdflite-token }}
+        persist-credentials: false
     - name: Link sibling workspace members
       shell: bash
       run: |
         ln -s "${GITHUB_WORKSPACE}/_integration/moonlib" "${GITHUB_WORKSPACE}/../moonlib"
         ln -s "${GITHUB_WORKSPACE}/_integration/moonleaf" "${GITHUB_WORKSPACE}/../moonleaf"
+        ln -s "${GITHUB_WORKSPACE}/_integration/pdflite" "${GITHUB_WORKSPACE}/../pdflite"
         ln -s "${GITHUB_WORKSPACE}/_integration/moonedit" "${GITHUB_WORKSPACE}/../moonedit"

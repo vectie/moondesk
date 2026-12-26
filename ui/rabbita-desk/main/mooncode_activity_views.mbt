@@ -221,33 +221,39 @@ fn render_mooncode_activity_body(
   model : Model,
   row : MoonCodeActivityRow,
 ) -> @rabbita.Html {
-  if row.folded {
-    if row.reasoning.trim().is_empty() {
+  // A live row already owns the final disclosure. Keep the same parent
+  // and child positions when it folds so WebKit retains the tool nodes,
+  // including manual expansion, selected text and terminal evidence.
+  let has_work = row.detail != "" ||
+    !row.evidence.is_empty() ||
+    !json_field_json_array_items(row.graph, "nodes").is_empty()
+  div(class="mooncode-activity-body", [
+    if row.folded && has_work {
+      @html.nothing
+    } else {
+      mooncode_activity_title(row)
+    },
+    render_mooncode_thinking_card(row),
+    if has_work {
       render_mooncode_activity_disclosure(dispatch, model, row)
     } else {
-      div(class="mooncode-activity-body", [
-        render_mooncode_thinking_card(row),
-        render_mooncode_activity_disclosure(dispatch, model, row),
-      ])
-    }
-  } else {
-    div(class="mooncode-activity-body", [
-      p(
-        class="mooncode-activity-title",
-        attrs=if mooncode_work_summary_i18n_key(row.title) == "" {
-          @html.Attrs::build()
-        } else {
-          @html.Attrs::build().data_set(
-            "i18n",
-            mooncode_work_summary_i18n_key(row.title),
-          )
-        },
-        row.title,
-      ),
-      render_mooncode_thinking_card(row),
-      render_mooncode_work_content(dispatch, model, row),
-    ])
-  }
+      @html.nothing
+    },
+  ])
+}
+
+///|
+fn mooncode_activity_title(row : MoonCodeActivityRow) -> @rabbita.Html {
+  let key = mooncode_work_summary_i18n_key(row.title)
+  p(
+    class="mooncode-activity-title",
+    attrs=if key == "" {
+      @html.Attrs::build()
+    } else {
+      @html.Attrs::build().data_set("i18n", key)
+    },
+    row.title,
+  )
 }
 
 ///|
@@ -256,53 +262,45 @@ fn render_mooncode_activity_disclosure(
   model : Model,
   row : MoonCodeActivityRow,
 ) -> @rabbita.Html {
-  if row.detail == "" &&
-    row.evidence.is_empty() &&
-    json_field_json_array_items(row.graph, "nodes").is_empty() {
-    return p(
-      class="mooncode-activity-title",
-      attrs=@html.Attrs::build().data_set(
-        "i18n",
-        mooncode_work_summary_i18n_key(row.title),
-      ),
-      row.title,
-    )
-  }
-  let disclosure_class = "mooncode-activity-disclosure"
-  let auto_open = row.status == "failed" ||
+  let auto_open = !row.folded ||
+    row.status == "failed" ||
     row.evidence.any(item => item.state == "failed")
   @html.node(
     "details",
-    @html.Attrs::build().class(disclosure_class).open(auto_open),
+    @html.Attrs::build().class("mooncode-activity-disclosure").open(auto_open),
     [
-      @html.node(
-        "summary",
-        @html.Attrs::build().class("mooncode-activity-summary"),
-        [
-          span(
-            class="mooncode-activity-summary-text",
-            attrs=if mooncode_work_summary_i18n_key(row.title) == "" {
-              @html.Attrs::build()
-            } else {
-              @html.Attrs::build().data_set(
-                "i18n",
-                mooncode_work_summary_i18n_key(row.title),
-              )
-            },
-            row.title,
-          ),
-          span(
-            class="mooncode-activity-summary-action when-closed",
-            attrs=@html.Attrs::build().data_set("i18n", "code.show_details"),
-            "Show details",
-          ),
-          span(
-            class="mooncode-activity-summary-action when-open",
-            attrs=@html.Attrs::build().data_set("i18n", "code.hide_details"),
-            "Hide details",
-          ),
-        ],
-      ),
+      if !row.folded {
+        @html.node("summary", @html.Attrs::build().hidden(true), [@html.nothing])
+      } else {
+        @html.node(
+          "summary",
+          @html.Attrs::build().class("mooncode-activity-summary"),
+          [
+            span(
+              class="mooncode-activity-summary-text",
+              attrs=if mooncode_work_summary_i18n_key(row.title) == "" {
+                @html.Attrs::build()
+              } else {
+                @html.Attrs::build().data_set(
+                  "i18n",
+                  mooncode_work_summary_i18n_key(row.title),
+                )
+              },
+              row.title,
+            ),
+            span(
+              class="mooncode-activity-summary-action when-closed",
+              attrs=@html.Attrs::build().data_set("i18n", "code.show_details"),
+              "Show details",
+            ),
+            span(
+              class="mooncode-activity-summary-action when-open",
+              attrs=@html.Attrs::build().data_set("i18n", "code.hide_details"),
+              "Hide details",
+            ),
+          ],
+        )
+      },
       render_mooncode_work_content(dispatch, model, row),
     ],
   )
@@ -356,7 +354,15 @@ fn render_mooncode_live_evidence(
           version
         }
       })
-    _ => render(row)
+    // Keep the same VDOM type as the live card. A plain node here would
+    // replace the entire subtree when the live cache is released. Use a
+    // fresh key for interactive handlers and changed historical rows.
+    _ => {
+      let cache = model.mooncode_transcript_cache
+      cache.evidence_serial += 1
+      let version = cache.evidence_serial
+      @html.memo_by(row, render, by=fn(_) { version })
+    }
   }
 }
 

@@ -272,7 +272,7 @@ function _M0FP36vectie14moondesk_2dweb35code__workbench__runtime__test__mjs10ini
   const _p$2 = "prompt grows, shrinks after clearing, and reflows only when its draft or width changes";
   const _p$3 = () => {
     const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "JSDOM");
-    const _p$4 = "<textarea></textarea>";
+    const _p$4 = "<div class=\"mooncode-chat-surface\"><textarea></textarea></div>";
     const v_dom = _M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$2, [_p$4]);
     const outcome = _M0FP36vectie14moondesk_2dweb6bridge7attempt(() => {
       const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_dom, "window"), "document");
@@ -316,6 +316,23 @@ function _M0FP36vectie14moondesk_2dweb35code__workbench__runtime__test__mjs10ini
       const _p$13 = "40px";
       _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$8, "equal", [_tmp$9, _p$13]);
       _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [v_reads.val, 3]);
+      const surface = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_input, "parentElement"), "style");
+      const _p$14 = "--code-composer-height";
+      const _p$15 = "117";
+      _M0FP36vectie14moondesk_2dweb6bridge4call(surface, "setProperty", [_p$14, _p$15]);
+      _M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "resizePrompt"), [v_input]);
+      const _tmp$10 = _M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert");
+      const _tmp$11 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_input, "style"), "height");
+      const _p$16 = "117px";
+      _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$10, "equal", [_tmp$11, _p$16]);
+      _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [v_reads.val, 3]);
+      const _p$17 = "--code-composer-height";
+      _M0FP36vectie14moondesk_2dweb6bridge4call(surface, "removeProperty", [_p$17]);
+      _M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "resizePrompt"), [v_input]);
+      const _tmp$12 = _M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert");
+      const _tmp$13 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_input, "style"), "height");
+      const _p$18 = "40px";
+      _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$12, "equal", [_tmp$13, _p$18]);
       return _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__;
     });
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(v_dom, "window"), "close", []);

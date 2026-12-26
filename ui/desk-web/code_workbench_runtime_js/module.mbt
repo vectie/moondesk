@@ -897,12 +897,18 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       [@bridge.value("[data-testid=\"mooncode-input\"]")],
     )
   })
-  // versions without field-sizing. Do not remeasure unchanged drafts on polling.
+  // Native field sizing follows wraps, programmatic changes and width
+  // changes without a forced layout in the input handler.
+  let field_sizing = @bridge.truth(
+    @bridge.method_if(@bridge.global("CSS"), "supports", [
+      @bridge.value("field-sizing"),
+      @bridge.value("content"),
+    ]),
+  )
   v_resize_prompt.val = @bridge.value((v_input : @bridge.V) => {
     if @bridge.truth(@bridge.value(!@bridge.truth(v_input))) {
       return @bridge.missing
     }
-    let v_width : @bridge.V = @bridge.get(v_input, "clientWidth")
     let v_manual : @bridge.V = @bridge.alternative(
       @bridge.method_if(
         @bridge.get(
@@ -916,40 +922,31 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ),
       () => @bridge.value(""),
     )
+    if field_sizing || @bridge.truth(v_manual) {
+      let height = if @bridge.truth(v_manual) {
+        @bridge.text(v_manual) + "px"
+      } else {
+        ""
+      }
+      let style = @bridge.get(v_input, "style")
+      if !@bridge.equal(@bridge.get(style, "height"), @bridge.value(height)) {
+        @bridge.put(style, "height", @bridge.value(height)) |> ignore
+      }
+      @bridge.call(v_prompt_sizes.val, "delete", [v_input]) |> ignore
+      return @bridge.missing
+    }
+    let v_width : @bridge.V = @bridge.get(v_input, "clientWidth")
     let v_previous : @bridge.V = @bridge.call(v_prompt_sizes.val, "get", [
       v_input,
     ])
-    if @bridge.truth(
-        @bridge.and_then(
-          @bridge.and_then(
-            @bridge.value(
-              @bridge.equal(
-                @bridge.get(v_previous, "value"),
-                @bridge.get(v_input, "value"),
-              ),
-            ),
-            () => {
-              @bridge.value(
-                @bridge.equal(@bridge.get(v_previous, "width"), v_width),
-              )
-            },
-          ),
-          () => {
-            @bridge.value(
-              @bridge.equal(@bridge.get(v_previous, "manual"), v_manual),
-            )
-          },
-        ),
-      ) {
+    let value = @bridge.get(v_input, "value")
+    if @bridge.equal(@bridge.get(v_previous, "value"), value) &&
+      @bridge.equal(@bridge.get(v_previous, "width"), v_width) {
       return @bridge.missing
     }
     @bridge.call(v_prompt_sizes.val, "set", [
       v_input,
-      @bridge.object([
-        ("value", @bridge.get(v_input, "value")),
-        ("width", v_width),
-        ("manual", v_manual),
-      ]),
+      @bridge.object([("value", value), ("width", v_width)]),
     ])
     |> ignore
     @bridge.put(@bridge.get(v_input, "style"), "height", @bridge.value("0px"))
@@ -958,13 +955,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.get(v_input, "style"),
       "height",
       @bridge.value(
-        "" +
-        @bridge.text(
-          @bridge.alternative(v_manual, () => {
-            @bridge.get(v_input, "scrollHeight")
-          }),
-        ) +
-        "px",
+        "" + @bridge.text(@bridge.get(v_input, "scrollHeight")) + "px",
       ),
     )
     |> ignore

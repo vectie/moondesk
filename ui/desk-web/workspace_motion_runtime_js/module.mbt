@@ -11,9 +11,27 @@ fn leave_transcript_tail(
 }
 
 ///|
+fn mutations_inside_tail(tail : @bridge.V, records : @bridge.V) -> Bool {
+  let size = @bridge.get(records, "length")
+  if !size.is_number() {
+    return false
+  }
+  let count : Int32 = size.cast()
+  for i in 0..<count {
+    let target = @bridge.get(records.get_with_index(i), "target")
+    if !@bridge.truth(@bridge.method_if(tail, "contains", [target])) {
+      return false
+    }
+  }
+  count > 0
+}
+
+///|
 /// ui/rabbita-desk/workspace-motion-runtime.js
 #export_name("initialize")
-pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
+pub fn initialize(bindings : @bridge.V) -> @bridge.V {
+  let request_frame = @bridge.get(bindings, "requestWorkspaceFrame")
+  let last_viewport_height = Ref(@bridge.missing)
   let v_scheduled : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_last_surface_key : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_pinned_to_bottom : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -37,7 +55,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
   let v_trigger_progressive_load_earlier : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_sync_transcript_scroll : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_bind_smooth_disclosures : Ref[@bridge.V] = Ref(@bridge.missing)
-  let v_sync_composer_auto_grow : Ref[@bridge.V] = Ref(@bridge.missing)
+  let v_bind_composer_send : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_is_embedded_in_host : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_prefers_reduced_motion : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_sync_mode_indicator : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -219,8 +237,9 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
   // user scroll up when another tool card arrived in the meantime.
   v_scroll_list_to_bottom.val = @bridge.value((list : @bridge.V) => {
     let height = @bridge.get(list, "scrollHeight")
+    last_viewport_height.val = @bridge.get(list, "clientHeight")
     let bottom = (@bridge.number(height) -
-    @bridge.number(@bridge.get(list, "clientHeight"))).max(0.0)
+    @bridge.number(last_viewport_height.val)).max(0.0)
     let top = @bridge.number(@bridge.get(list, "scrollTop"))
     if (top - bottom).abs() >= 1.0 {
       @bridge.put(list, "scrollTop", @bridge.value(bottom)) |> ignore
@@ -229,23 +248,28 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     v_last_transcript_scroll_height.val = height
     @bridge.missing
   })
-  // Tail resize, container resize and a DOM patch often describe the same
-  // update. Only one scroll write should reach the next frame. Recheck the
-  // user's position because they can scroll away before it runs.
+  // ResizeObserver runs after layout. Use that layout before paint instead
+  // of waiting one more WebKit frame. A queued pin for this list is redundant.
+  let pin_after_layout = (list : @bridge.V) => {
+    if physical_equal(pending_pin.val, list) {
+      pending_pin.val = @bridge.missing
+    }
+    if @bridge.truth(v_pinned_to_bottom.val) &&
+      !@bridge.truth(v_prepend_anchor.val) &&
+      @bridge.truth(@bridge.get(list, "isConnected")) {
+      @bridge.invoke(v_scroll_list_to_bottom.val, [list]) |> ignore
+    }
+  }
   let pin_bottom = @bridge.value((list : @bridge.V) => {
     if physical_equal(pending_pin.val, list) {
       return @bridge.missing
     }
     pending_pin.val = list
-    @bridge.invoke(@bridge.global("requestAnimationFrame"), [
+    @bridge.invoke(request_frame, [
+      @bridge.global("window"),
       @bridge.value(() => {
         if physical_equal(pending_pin.val, list) {
-          pending_pin.val = @bridge.missing
-          if @bridge.truth(v_pinned_to_bottom.val) &&
-            !@bridge.truth(v_prepend_anchor.val) &&
-            @bridge.truth(@bridge.get(list, "isConnected")) {
-            @bridge.invoke(v_scroll_list_to_bottom.val, [list]) |> ignore
-          }
+          pin_after_layout(list)
         }
         @bridge.missing
       }),
@@ -293,16 +317,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
         @bridge.global("ResizeObserver"),
         [
           @bridge.value(() => {
-            if @bridge.truth(
-                @bridge.and_then(
-                  @bridge.and_then(v_pinned_to_bottom.val, () => {
-                    @bridge.value(!@bridge.truth(v_prepend_anchor.val))
-                  }),
-                  () => @bridge.get(v_list, "isConnected"),
-                ),
-              ) {
-              @bridge.invoke(pin_bottom, [v_list]) |> ignore
-            }
+            pin_after_layout(v_list)
             @bridge.missing
           }),
         ],
@@ -508,7 +523,11 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
           } else if leave_transcript_tail(
               @bridge.truth(v_scrolled_up),
               @bridge.truth(v_recent_user_gesture),
-              !@bridge.equal(height, v_last_transcript_scroll_height.val),
+              !@bridge.equal(height, v_last_transcript_scroll_height.val) ||
+              !@bridge.equal(
+                @bridge.get(v_list, "clientHeight"),
+                last_viewport_height.val,
+              ),
             ) {
             ({
               v_pinned_to_bottom.val = @bridge.value(false)
@@ -577,13 +596,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       @bridge.call(
         @bridge.construct(@bridge.global("ResizeObserver"), [
           @bridge.value(() => {
-            if @bridge.truth(
-                @bridge.and_then(v_pinned_to_bottom.val, () => {
-                  @bridge.value(!@bridge.truth(v_prepend_anchor.val))
-                }),
-              ) {
-              @bridge.invoke(pin_bottom, [v_list]) |> ignore
-            }
+            pin_after_layout(v_list)
             @bridge.missing
           }),
         ]),
@@ -902,102 +915,48 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     |> ignore
     @bridge.missing
   })
-  v_sync_composer_auto_grow.val = @bridge.value((arg_0 : @bridge.V) => {
-    let v_doc : @bridge.V = @bridge.defaulted(arg_0, () => {
-      @bridge.get(@bridge.global("globalThis"), "document")
-    })
-    let v_input : @bridge.V = @bridge.method_if(v_doc, "querySelector", [
+  // Sending a new turn is an explicit return to the live output. Capture
+  // before Rabbita replaces Send with Stop or resets the composer height.
+  let resume_tail = () => {
+    v_pinned_to_bottom.val = @bridge.value(true)
+    v_user_scrolled_up.val = @bridge.value(false)
+    v_prepend_anchor.val = @bridge.null_value
+    v_last_user_scroll_gesture_at.val = @bridge.value(0)
+    let list = @bridge.method_if(@bridge.global("document"), "querySelector", [
+      @bridge.value(".code-workbench .mooncode-transcript-list"),
+    ])
+    if @bridge.truth(list) {
+      @bridge.invoke(pin_bottom, [list]) |> ignore
+    }
+  }
+  // The workbench owns sizing (including manual height and draft restore).
+  // A second auto/scrollHeight cycle here forced layout on each keystroke.
+  v_bind_composer_send.val = @bridge.value((doc : @bridge.V) => {
+    let input = @bridge.method_if(doc, "querySelector", [
       @bridge.value(".code-workbench .mooncode-input"),
     ])
-    if @bridge.truth(@bridge.value(!@bridge.truth(v_input))) {
+    if !@bridge.truth(input) ||
+      @bridge.truth(@bridge.get(@bridge.get(input, "dataset"), "mdSendBound")) {
       return @bridge.missing
     }
-    let v_resize : @bridge.V = @bridge.value(() => {
-      @bridge.put(
-        @bridge.get(v_input, "style"),
-        "height",
-        @bridge.value("auto"),
-      )
-      |> ignore
-      let v_next : @bridge.V = @bridge.call(@bridge.global("Math"), "max", [
-        @bridge.value(40),
-        @bridge.call(@bridge.global("Math"), "min", [
-          @bridge.value(220),
-          @bridge.alternative(@bridge.get(v_input, "scrollHeight"), () => {
-            @bridge.value(40)
-          }),
-        ]),
-      ])
-      @bridge.put(
-        @bridge.get(v_input, "style"),
-        "height",
-        @bridge.value("" + @bridge.text(v_next) + "px"),
-      )
-      |> ignore
-      @bridge.missing
-    })
-    if @bridge.truth(
-        @bridge.value(
-          !@bridge.truth(
-            @bridge.get(@bridge.get(v_input, "dataset"), "mdGrowBound"),
-          ),
-        ),
-      ) {
-      @bridge.put(
-        @bridge.get(v_input, "dataset"),
-        "mdGrowBound",
-        @bridge.value("true"),
-      )
-      |> ignore
-      @bridge.call(v_input, "addEventListener", [
-        @bridge.value("input"),
-        v_resize,
-      ])
-      |> ignore
-      @bridge.call(v_input, "addEventListener", [
-        @bridge.value("keydown"),
-        @bridge.value((v_e : @bridge.V) => {
-          if @bridge.truth(
-              @bridge.and_then(
-                @bridge.and_then(
-                  @bridge.value(
-                    @bridge.equal(
-                      @bridge.get(v_e, "key"),
-                      @bridge.value("Enter"),
-                    ),
-                  ),
-                  () => {
-                    @bridge.value(!@bridge.truth(@bridge.get(v_e, "shiftKey")))
-                  },
-                ),
-                () => {
-                  @bridge.value(!@bridge.truth(@bridge.get(v_e, "isComposing")))
-                },
-              ),
-            ) {
-            ({
-              v_pinned_to_bottom.val = @bridge.value(true)
-              v_pinned_to_bottom.val
-            })
-            |> ignore
-          }
-          @bridge.missing
-        }),
-      ])
-      |> ignore
-      @bridge.invoke(v_resize, []) |> ignore
-    } else if @bridge.truth(
-        @bridge.value(
-          @bridge.equal(@bridge.get(v_input, "value"), @bridge.value("")),
-        ),
-      ) {
-      @bridge.put(
-        @bridge.get(v_input, "style"),
-        "height",
-        @bridge.value("40px"),
-      )
-      |> ignore
-    }
+    @bridge.put(
+      @bridge.get(input, "dataset"),
+      "mdSendBound",
+      @bridge.value("true"),
+    )
+    |> ignore
+    @bridge.call(input, "addEventListener", [
+      @bridge.value("keydown"),
+      @bridge.value((event : @bridge.V) => {
+        if @bridge.equal(@bridge.get(event, "key"), @bridge.value("Enter")) &&
+          !@bridge.truth(@bridge.get(event, "shiftKey")) &&
+          !@bridge.truth(@bridge.get(event, "isComposing")) {
+          resume_tail()
+        }
+        @bridge.missing
+      }),
+    ])
+    |> ignore
     @bridge.missing
   })
   v_is_embedded_in_host.val = @bridge.value((arg_0 : @bridge.V) => {
@@ -1398,7 +1357,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     |> ignore
     @bridge.invoke(v_sync_wiki_chat_scroll.val, [@bridge.global("document")])
     |> ignore
-    @bridge.invoke(v_sync_composer_auto_grow.val, [@bridge.global("document")])
+    @bridge.invoke(v_bind_composer_send.val, [@bridge.global("document")])
     |> ignore
     @bridge.invoke(v_bind_smooth_disclosures.val, [@bridge.global("document")])
     |> ignore
@@ -1413,7 +1372,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       v_scheduled.val
     })
     |> ignore
-    @bridge.invoke(@bridge.global("requestAnimationFrame"), [v_enhance.val])
+    @bridge.invoke(request_frame, [@bridge.global("window"), v_enhance.val])
     |> ignore
     @bridge.missing
   })
@@ -1457,7 +1416,21 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
         }),
       ) {
       @bridge.call(
-        @bridge.construct(@bridge.global("MutationObserver"), [v_schedule.val]),
+        @bridge.construct(@bridge.global("MutationObserver"), [
+          @bridge.value((records : @bridge.V) => {
+            // ResizeObserver tracks changes inside the current row. New
+            // siblings and prepends still need to bind or restore the tail.
+            let tail = v_last_observed_tail.val
+            if @bridge.truth(v_tail_resize_observer.val) &&
+              !@bridge.truth(@bridge.get(@bridge.global("document"), "hidden")) &&
+              !@bridge.truth(v_prepend_anchor.val) &&
+              @bridge.truth(@bridge.get(tail, "isConnected")) &&
+              mutations_inside_tail(tail, records) {
+              return @bridge.missing
+            }
+            @bridge.invoke(v_schedule.val, [])
+          }),
+        ]),
         "observe",
         [
           v_root,
@@ -1480,6 +1453,21 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       )
       |> ignore
     }
+    @bridge.call(@bridge.global("document"), "addEventListener", [
+      @bridge.value("click"),
+      @bridge.value((event : @bridge.V) => {
+        if @bridge.truth(
+            @bridge.method_if(@bridge.get(event, "target"), "closest", [
+              @bridge.value("[data-testid=\"mooncode-send\"]:not(:disabled)"),
+            ]),
+          ) {
+          resume_tail()
+        }
+        @bridge.missing
+      }),
+      @bridge.value(true),
+    ])
+    |> ignore
     @bridge.call(@bridge.global("document"), "addEventListener", [
       @bridge.value("click"),
       @bridge.value((v_event : @bridge.V) => {
@@ -1508,27 +1496,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
           }
           return @bridge.missing
         }
-        if @bridge.truth(
-            @bridge.method_if(@bridge.get(v_event, "target"), "closest", [
-              @bridge.value("[data-testid=\"mooncode-send\"]"),
-            ]),
-          ) {
-          ({
-            v_pinned_to_bottom.val = @bridge.value(true)
-            v_pinned_to_bottom.val
-          })
-          |> ignore
-          ({
-            v_user_scrolled_up.val = @bridge.value(false)
-            v_user_scrolled_up.val
-          })
-          |> ignore
-          ({
-            v_prepend_anchor.val = @bridge.null_value
-            v_prepend_anchor.val
-          })
-          |> ignore
-        }
+
         if @bridge.truth(
             @bridge.method_if(@bridge.get(v_event, "target"), "closest", [
               @bridge.value(".wiki-chat-composer button[type=\"submit\"]"),

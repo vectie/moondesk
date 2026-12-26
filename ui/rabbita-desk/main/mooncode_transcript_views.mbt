@@ -25,6 +25,8 @@ const MOONCODE_TRANSCRIPT_PAGE_SIZE : Int32 = 24
 // closure or HTML tree here. The session decoder replaces the turns array
 // on every new snapshot, even when the backend reuses a turn identifier.
 struct MoonCodeTranscriptCache {
+  mut other_books : Array[(String, String)]
+  mut books_version : Int32
   mut history : MoonCodeWatchHistory?
   mut session_id : String
   mut turns : Array[@mooncode_core.MoonCodeTurn]?
@@ -40,6 +42,8 @@ struct MoonCodeTranscriptCache {
 ///|
 fn mooncode_transcript_cache() -> MoonCodeTranscriptCache {
   {
+    other_books: [],
+    books_version: 0,
     history: None,
     session_id: "",
     turns: None,
@@ -127,6 +131,18 @@ fn mooncode_transcript_visible_start(
 }
 
 ///|
+// The read-only local receipt renders solely from its evidence. Rebuilding
+// every historical command on each draft change is costly in a real book.
+// Promotion and approval controls must always read the latest review state.
+fn mooncode_evidence_needs_review_state(entry : MoonCodeEvidenceRow) -> Bool {
+  entry.approval is Some(_) ||
+  (
+    entry.sandbox_receipt is Some(receipt) &&
+    !mooncode_readonly_local_receipt(receipt)
+  )
+}
+
+///|
 fn render_mooncode_transcript(
   dispatch : Dispatch[Msg],
   model : Model,
@@ -193,14 +209,12 @@ fn render_mooncode_transcript(
       // Approval and sandbox controls also read live review state. Never
       // reuse those handlers just because the transcript itself is unchanged.
       let interactive = item.activity is Some(row) &&
-        row.evidence.any(e => {
-          e.sandbox_receipt is Some(_) || e.approval is Some(_)
-        })
+        row.evidence.any(mooncode_evidence_needs_review_state)
       // Streaming changes the outer work row on every update. Keep only
       // the visible live rows, and compare their full values before reuse.
       if item.activity is Some(row) && row.status == "running" {
         for entry in row.evidence {
-          if entry.approval is Some(_) || entry.sandbox_receipt is Some(_) {
+          if mooncode_evidence_needs_review_state(entry) {
             continue
           }
           let version = match cache.live_evidence.get(entry.item_id) {

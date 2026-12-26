@@ -21,6 +21,7 @@ jobs:
         uses: ./.github/actions/checkout-moonbit-workspace
         with:
           moonedit-token: ${{ secrets.MOONEDIT_CONTENTS_READ_TOKEN }}
+          pdflite-token: ${{ secrets.PDFLITE_CONTENTS_READ_TOKEN }}
       - name: Checkout MoonClaw integration revision
         uses: actions/checkout@v5
         with:
@@ -61,6 +62,10 @@ jobs:
       - name: Install UI dependencies
         run: npm ci
         working-directory: ui/rabbita-desk
+      - name: Check MoonLeaf font restoration through both workspaces
+        run: |
+          moon test --target native ../moonleaf/pdf_text
+          moon -C ui/rabbita-desk test --target js ../../../moonleaf/pdf_text
       - name: Phase 5 security suite
         run: |
           moon test --target native internal/fsx

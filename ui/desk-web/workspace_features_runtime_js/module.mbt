@@ -5971,10 +5971,35 @@ fn wire_project_chat_from_dom(
       ) {
       return v_previous_chat
     }
+    // A streaming revision changes the final message. Avoid copying and
+    // classifying every child before reading it. The caller scopes history
+    // to the same task. Mixed threads still use the filtered path below.
+    let children = @bridge.get(v_thread, "children")
+    let count = @bridge.get(v_previous_chat, "length")
+    if @bridge.truth(count) &&
+      @bridge.equal(
+        @bridge.get(v_state, "chat_tail_role"),
+        @bridge.value("assistant-stream"),
+      ) &&
+      @bridge.equal(count, @bridge.get(v_state, "chat_count")) &&
+      @bridge.equal(count, @bridge.get(children, "length")) {
+      let last : Int32 = count.cast()
+      let node = children.get_with_index(last - 1)
+      if @bridge.equal(
+          @bridge.get(@bridge.get(node, "dataset"), "chatRole"),
+          @bridge.value("assistant-stream"),
+        ) {
+        let entry = @bridge.invoke(v_chat_entry_from_node.val, [node])
+        if !@bridge.truth(entry) {
+          return v_previous_chat
+        }
+        let next = @bridge.call(v_previous_chat, "slice", [])
+        next.set_with_index(last - 1, entry)
+        return next
+      }
+    }
     let v_nodes : @bridge.V = @bridge.call(
-      @bridge.call(@bridge.environment(bindings, "Array"), "from", [
-        @bridge.get(v_thread, "children"),
-      ]),
+      @bridge.call(@bridge.environment(bindings, "Array"), "from", [children]),
       "filter",
       [
         @bridge.value((v_node : @bridge.V) => {

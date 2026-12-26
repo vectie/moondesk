@@ -193,12 +193,19 @@ fn mooncode_local_receipt(
 }
 
 ///|
+fn mooncode_readonly_local_receipt(
+  receipt : @mooncode_core.MoonCodeSandboxReceipt,
+) -> Bool {
+  receipt.backend == "LocalOs" && receipt.enforcement == "Degraded"
+}
+
+///|
 fn render_mooncode_sandbox_receipt(
   dispatch : Dispatch[Msg],
   model : Model,
   receipt : @mooncode_core.MoonCodeSandboxReceipt,
 ) -> @rabbita.Html {
-  if receipt.backend == "LocalOs" && receipt.enforcement == "Degraded" {
+  if mooncode_readonly_local_receipt(receipt) {
     return mooncode_local_receipt(receipt)
   }
   let selected = mooncode_sandbox_review_selected(model, receipt)

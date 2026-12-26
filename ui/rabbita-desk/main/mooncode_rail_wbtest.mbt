@@ -22,6 +22,35 @@ test "Code rail folds empty unselected MoonBooks without hiding the selected boo
   assert_true(children.get("group:workspace:book-a") is Some(_))
   assert_true(children.get("group:workspace:book-b") is None)
   assert_true(children.get("other-books") is Some(_))
+  let cache = model.mooncode_transcript_cache
+  let version = cache.books_version
+  mooncode_session_list_children(code_mode_test_dispatch, {
+    ..model,
+    mooncode_prompt: "Review",
+  })
+  |> ignore
+  assert_eq(cache.books_version, version)
+  mooncode_session_list_children(code_mode_test_dispatch, {
+    ..model,
+    workspaces: [
+      model.workspaces[0],
+      @desk.workspace(
+        id="book-b",
+        name="Renamed",
+        root_path="/tmp/moonsuite/books/book-b",
+        kind=MoonBook,
+      ),
+    ],
+  })
+  |> ignore
+  assert_true(cache.books_version > version)
+  assert_eq(cache.other_books, [("book-b", "Renamed")])
+  mooncode_session_list_children(code_mode_test_dispatch, {
+    ..model,
+    selected_workspace_id: "book-b",
+  })
+  |> ignore
+  assert_eq(cache.other_books, [("book-a", "Book A")])
   let searching = {
     ..model,
     mooncode_session_query: "Book B",

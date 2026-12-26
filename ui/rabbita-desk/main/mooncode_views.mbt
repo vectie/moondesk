@@ -160,23 +160,38 @@ fn mooncode_session_list_children(
     }
   }
   if other_books.length() > 0 {
-    children["other-books"] = details(class="mooncode-other-books", [
-      summary(
-        attrs=@html.Attrs::build()
-          .data_set("i18n", "code.other_books")
-          .data_set(
-            "i18n-params",
-            ({ "count": other_books.length() } : Json).stringify(),
+    // These groups are always inactive and empty. Their IDs, names and order
+    // fully describe the disclosure, even when the user opens it mid-stream.
+    let cache = model.mooncode_transcript_cache
+    let books = other_books.map(book => (book.workspace_id, book.label))
+    if cache.other_books != books {
+      cache.other_books = books
+      cache.books_version += 1
+    }
+    let version = cache.books_version
+    children["other-books"] = @html.memo_by(
+      other_books,
+      fn(groups) {
+        details(class="mooncode-other-books", [
+          summary(
+            attrs=@html.Attrs::build()
+              .data_set("i18n", "code.other_books")
+              .data_set(
+                "i18n-params",
+                ({ "count": groups.length() } : Json).stringify(),
+              ),
+            "Other MoonBooks · \{groups.length()}",
           ),
-        "Other MoonBooks · \{other_books.length()}",
-      ),
-      div(
-        class="mooncode-other-books-list",
-        other_books.map(group => {
-          render_mooncode_session_group_heading(dispatch, model, group)
-        }),
-      ),
-    ])
+          div(
+            class="mooncode-other-books-list",
+            groups.map(group => {
+              render_mooncode_session_group_heading(dispatch, model, group)
+            }),
+          ),
+        ])
+      },
+      by=fn(_) { version },
+    )
   }
   if groups.length() == 0 &&
     mooncode_sessions_listing_succeeded(model.mooncode_sessions_state) &&

@@ -9,7 +9,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.value(() => {
       let v_dom : @bridge.V = @bridge.construct(
         @bridge.get(bindings, "JSDOM"),
-        [@bridge.value("<textarea></textarea>")],
+        [
+          @bridge.value(
+            "<div class=\"mooncode-chat-surface\"><textarea></textarea></div>",
+          ),
+        ],
       )
       {
         let outcome = @bridge.attempt(() => {
@@ -111,6 +115,38 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           @bridge.call(@bridge.get(bindings, "assert"), "equal", [
             v_reads,
             @bridge.value(3),
+          ])
+          |> ignore
+          let surface = @bridge.get(
+            @bridge.get(v_input, "parentElement"),
+            "style",
+          )
+          @bridge.call(surface, "setProperty", [
+            @bridge.value("--code-composer-height"),
+            @bridge.value("117"),
+          ])
+          |> ignore
+          @bridge.invoke(@bridge.get(bindings, "resizePrompt"), [v_input])
+          |> ignore
+          @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+            @bridge.get(@bridge.get(v_input, "style"), "height"),
+            @bridge.value("117px"),
+          ])
+          |> ignore
+          @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+            v_reads,
+            @bridge.value(3),
+          ])
+          |> ignore
+          @bridge.call(surface, "removeProperty", [
+            @bridge.value("--code-composer-height"),
+          ])
+          |> ignore
+          @bridge.invoke(@bridge.get(bindings, "resizePrompt"), [v_input])
+          |> ignore
+          @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+            @bridge.get(@bridge.get(v_input, "style"), "height"),
+            @bridge.value("40px"),
           ])
           |> ignore
           None

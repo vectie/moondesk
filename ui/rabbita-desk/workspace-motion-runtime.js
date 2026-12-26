@@ -1,4 +1,5 @@
 // Generated from ui/desk-web/workspace_motion_runtime_js/module.mbt by scripts/build-web.mbtx
+import * as deskImport0 from "./workspace-frame.js"
 function $compare_int(a, b) {
   return (a >= b) - (a <= b);
 }
@@ -110,6 +111,9 @@ function _M0MP319moonbit_2dcommunity7rabbita2js5Value4castGORP319moonbit_2dcommu
 }
 function _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key) {
   return _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi(self, key);
+}
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, index) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi(self, index);
 }
 function _M0MP319moonbit_2dcommunity7rabbita2js5Value17set__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(self, key, value) {
   _M0MP319moonbit_2dcommunity7rabbita2js5Value8set__ffi(self, key, value);
@@ -314,7 +318,66 @@ function _M0FP36vectie14moondesk_2dweb6bridge7compare(a, b, op) {
 function _M0FP36vectie14moondesk_2dweb6bridge6remove(target, key) {
   return _M0FP36vectie14moondesk_2dweb6bridge7present(target) ? _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Reflect"), "deleteProperty", [target, key]) : true;
 }
-function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initialize(_bindings) {
+function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js23mutations__inside__tail(tail, records) {
+  const size = _M0FP36vectie14moondesk_2dweb6bridge3get(records, "length");
+  if (!_M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number(size)) {
+    return false;
+  }
+  const count = size;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < count) {
+      const target = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(records, i), "target");
+      if (!_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge10method__if(tail, "contains", [target]))) {
+        return false;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return count > 0;
+}
+function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initializeN18pin__after__layoutS134(_env, list) {
+  const pending_pin = _env._3;
+  const v_prepend_anchor = _env._2;
+  const v_pinned_to_bottom = _env._1;
+  const v_scroll_list_to_bottom = _env._0;
+  if (pending_pin.val === list) {
+    pending_pin.val = _M0FP36vectie14moondesk_2dweb6bridge7missing;
+  }
+  if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_pinned_to_bottom.val) && (!_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val) && _M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(list, "isConnected")))) {
+    _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_scroll_list_to_bottom.val, [list]);
+    return;
+  } else {
+    return;
+  }
+}
+function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initializeN12resume__tailS135(_env) {
+  const v_prepend_anchor = _env._4;
+  const v_pinned_to_bottom = _env._3;
+  const v_last_user_scroll_gesture_at = _env._2;
+  const pin_bottom = _env._1;
+  const v_user_scrolled_up = _env._0;
+  v_pinned_to_bottom.val = true;
+  v_user_scrolled_up.val = false;
+  v_prepend_anchor.val = _M0FP36vectie14moondesk_2dweb6bridge11null__value;
+  v_last_user_scroll_gesture_at.val = 0;
+  const _tmp = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
+  const _p$2 = ".code-workbench .mooncode-transcript-list";
+  const list = _M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp, "querySelector", [_p$2]);
+  if (_M0FP36vectie14moondesk_2dweb6bridge5truth(list)) {
+    _M0FP36vectie14moondesk_2dweb6bridge6invoke(pin_bottom, [list]);
+    return;
+  } else {
+    return;
+  }
+}
+function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initialize(bindings) {
+  const request_frame = _M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "requestWorkspaceFrame");
+  const last_viewport_height = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_scheduled = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_last_surface_key = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_pinned_to_bottom = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
@@ -338,7 +401,7 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
   const v_trigger_progressive_load_earlier = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_sync_transcript_scroll = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_bind_smooth_disclosures = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
-  const v_sync_composer_auto_grow = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+  const v_bind_composer_send = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_is_embedded_in_host = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_prefers_reduced_motion = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_sync_mode_indicator = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
@@ -448,7 +511,8 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
   v_animate_new_transcript_items.val = _p$3;
   const _p$4 = (list) => {
     const height = _M0FP36vectie14moondesk_2dweb6bridge3get(list, "scrollHeight");
-    const bottom = _M0MPC16double6Double3max(_M0FP36vectie14moondesk_2dweb6bridge6number(height) - _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(list, "clientHeight")), 0);
+    last_viewport_height.val = _M0FP36vectie14moondesk_2dweb6bridge3get(list, "clientHeight");
+    const bottom = _M0MPC16double6Double3max(_M0FP36vectie14moondesk_2dweb6bridge6number(height) - _M0FP36vectie14moondesk_2dweb6bridge6number(last_viewport_height.val), 0);
     const top = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(list, "scrollTop"));
     if (Math.abs(top - bottom) >= 1) {
       _M0FP36vectie14moondesk_2dweb6bridge3put(list, "scrollTop", bottom);
@@ -458,22 +522,20 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
   v_scroll_list_to_bottom.val = _p$4;
+  const _env = { _0: v_scroll_list_to_bottom, _1: v_pinned_to_bottom, _2: v_prepend_anchor, _3: pending_pin };
   const _p$5 = (list) => {
     if (pending_pin.val === list) {
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     }
     pending_pin.val = list;
-    const _tmp = _M0FP36vectie14moondesk_2dweb6bridge6global("requestAnimationFrame");
+    const _tmp = _M0FP36vectie14moondesk_2dweb6bridge6global("window");
     const _p$6 = () => {
       if (pending_pin.val === list) {
-        pending_pin.val = _M0FP36vectie14moondesk_2dweb6bridge7missing;
-        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_pinned_to_bottom.val) && (!_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val) && _M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(list, "isConnected")))) {
-          _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_scroll_list_to_bottom.val, [list]);
-        }
+        _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initializeN18pin__after__layoutS134(_env, list);
       }
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp, [_p$6]);
+    _M0FP36vectie14moondesk_2dweb6bridge6invoke(request_frame, [_tmp, _p$6]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
   const pin_bottom = _p$5;
@@ -511,12 +573,7 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
     v_last_observed_tail.val;
     const _tmp = _M0FP36vectie14moondesk_2dweb6bridge6global("ResizeObserver");
     const _p$11 = () => {
-      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_pinned_to_bottom.val, () => {
-        const _p$12 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val);
-        return _p$12;
-      }), () => _M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "isConnected")))) {
-        _M0FP36vectie14moondesk_2dweb6bridge6invoke(pin_bottom, [v_list]);
-      }
+      _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initializeN18pin__after__layoutS134(_env, v_list);
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     };
     v_tail_resize_observer.val = _M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp, [_p$11]);
@@ -621,7 +678,7 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
         } else {
           const _p$29 = _M0FP36vectie14moondesk_2dweb6bridge5truth(v_scrolled_up);
           const _p$30 = _M0FP36vectie14moondesk_2dweb6bridge5truth(v_recent_user_gesture);
-          const _p$31 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(height, v_last_transcript_scroll_height.val);
+          const _p$31 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(height, v_last_transcript_scroll_height.val) || !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "clientHeight"), last_viewport_height.val);
           if (_p$30 || _p$29 && !_p$31) {
             v_pinned_to_bottom.val = false;
             v_pinned_to_bottom.val;
@@ -654,12 +711,7 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
       _M0FP36vectie14moondesk_2dweb6bridge4call(v_observed_transcript_lists.val, "add", [v_list]);
       const _tmp = _M0FP36vectie14moondesk_2dweb6bridge6global("ResizeObserver");
       const _p$17 = () => {
-        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_pinned_to_bottom.val, () => {
-          const _p$18 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val);
-          return _p$18;
-        }))) {
-          _M0FP36vectie14moondesk_2dweb6bridge6invoke(pin_bottom, [v_list]);
-        }
+        _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initializeN18pin__after__layoutS134(_env, v_list);
         return _M0FP36vectie14moondesk_2dweb6bridge7missing;
       };
       _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp, [_p$17]), "observe", [v_list]);
@@ -829,64 +881,35 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
   v_bind_smooth_disclosures.val = _p$9;
-  const _p$10 = (arg_0) => {
-    const v_doc = _M0FP36vectie14moondesk_2dweb6bridge9defaulted(arg_0, () => _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("globalThis"), "document"));
+  const _env$2 = { _0: v_user_scrolled_up, _1: pin_bottom, _2: v_last_user_scroll_gesture_at, _3: v_pinned_to_bottom, _4: v_prepend_anchor };
+  const _p$10 = (doc) => {
     const _p$11 = ".code-workbench .mooncode-input";
-    const v_input = _M0FP36vectie14moondesk_2dweb6bridge10method__if(v_doc, "querySelector", [_p$11]);
-    const _p$12 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_input);
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$12)) {
+    const input = _M0FP36vectie14moondesk_2dweb6bridge10method__if(doc, "querySelector", [_p$11]);
+    if (!_M0FP36vectie14moondesk_2dweb6bridge5truth(input) || _M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(input, "dataset"), "mdSendBound"))) {
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     }
-    const _p$13 = () => {
-      const _tmp = _M0FP36vectie14moondesk_2dweb6bridge3get(v_input, "style");
-      const _p$14 = "auto";
-      _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp, "height", _p$14);
-      const v_next = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Math"), "max", [40, _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Math"), "min", [220, _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_input, "scrollHeight"), () => 40)])]);
-      const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_input, "style");
-      const _p$15 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(v_next)}px`;
-      _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$2, "height", _p$15);
+    const _tmp = _M0FP36vectie14moondesk_2dweb6bridge3get(input, "dataset");
+    const _p$12 = "true";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp, "mdSendBound", _p$12);
+    const _p$13 = "keydown";
+    const _p$14 = (event) => {
+      let _tmp$2;
+      const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge3get(event, "key");
+      const _p$15 = "Enter";
+      if (_M0FP36vectie14moondesk_2dweb6bridge5equal(_tmp$3, _p$15)) {
+        _tmp$2 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(event, "shiftKey")) && !_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(event, "isComposing"));
+      } else {
+        _tmp$2 = false;
+      }
+      if (_tmp$2) {
+        _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initializeN12resume__tailS135(_env$2);
+      }
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     };
-    const v_resize = _p$13;
-    const _p$14 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_input, "dataset"), "mdGrowBound"));
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$14)) {
-      const _tmp = _M0FP36vectie14moondesk_2dweb6bridge3get(v_input, "dataset");
-      const _p$15 = "true";
-      _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp, "mdGrowBound", _p$15);
-      const _p$16 = "input";
-      _M0FP36vectie14moondesk_2dweb6bridge4call(v_input, "addEventListener", [_p$16, v_resize]);
-      const _p$17 = "keydown";
-      const _p$18 = (v_e) => {
-        const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_e, "key");
-        const _p$19 = "Enter";
-        const _p$20 = _M0FP36vectie14moondesk_2dweb6bridge5equal(_tmp$2, _p$19);
-        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_p$20, () => {
-          const _p$21 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(v_e, "shiftKey"));
-          return _p$21;
-        }), () => {
-          const _p$21 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(v_e, "isComposing"));
-          return _p$21;
-        }))) {
-          v_pinned_to_bottom.val = true;
-          v_pinned_to_bottom.val;
-        }
-        return _M0FP36vectie14moondesk_2dweb6bridge7missing;
-      };
-      _M0FP36vectie14moondesk_2dweb6bridge4call(v_input, "addEventListener", [_p$17, _p$18]);
-      _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_resize, []);
-    } else {
-      const _tmp = _M0FP36vectie14moondesk_2dweb6bridge3get(v_input, "value");
-      const _p$15 = "";
-      const _p$16 = _M0FP36vectie14moondesk_2dweb6bridge5equal(_tmp, _p$15);
-      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$16)) {
-        const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_input, "style");
-        const _p$17 = "40px";
-        _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$2, "height", _p$17);
-      }
-    }
+    _M0FP36vectie14moondesk_2dweb6bridge4call(input, "addEventListener", [_p$13, _p$14]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  v_sync_composer_auto_grow.val = _p$10;
+  v_bind_composer_send.val = _p$10;
   const _p$11 = (arg_0) => {
     const v_win = _M0FP36vectie14moondesk_2dweb6bridge9defaulted(arg_0, () => _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("globalThis"), "window"));
     const _bind = _M0FP36vectie14moondesk_2dweb6bridge7attempt(() => new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("Boolean"), [_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_win, () => {
@@ -1111,7 +1134,7 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
     _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_pulse_destination_entrance.val, [_M0FP36vectie14moondesk_2dweb6bridge6global("document")]);
     _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_sync_transcript_scroll.val, [_M0FP36vectie14moondesk_2dweb6bridge6global("document")]);
     _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_sync_wiki_chat_scroll.val, [_M0FP36vectie14moondesk_2dweb6bridge6global("document")]);
-    _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_sync_composer_auto_grow.val, [_M0FP36vectie14moondesk_2dweb6bridge6global("document")]);
+    _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_bind_composer_send.val, [_M0FP36vectie14moondesk_2dweb6bridge6global("document")]);
     _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_bind_smooth_disclosures.val, [_M0FP36vectie14moondesk_2dweb6bridge6global("document")]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
@@ -1122,7 +1145,7 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
     }
     v_scheduled.val = true;
     v_scheduled.val;
-    _M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("requestAnimationFrame"), [v_enhance.val]);
+    _M0FP36vectie14moondesk_2dweb6bridge6invoke(request_frame, [_M0FP36vectie14moondesk_2dweb6bridge6global("window"), v_enhance.val]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
   v_schedule.val = _p$17;
@@ -1148,93 +1171,102 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
       const _p$25 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_p$23, _p$24);
       return _p$25;
     }))) {
-      const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [v_schedule.val]);
-      const _tmp$3 = { _0: "childList", _1: true };
-      const _tmp$4 = { _0: "subtree", _1: true };
-      const _tmp$5 = { _0: "characterData", _1: true };
-      const _tmp$6 = { _0: "attributes", _1: true };
-      const _p$23 = "class";
-      const _p$24 = "aria-pressed";
-      const _p$25 = "aria-selected";
-      const _p$26 = "data-session-id";
-      _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "observe", [v_root, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$3, _tmp$4, _tmp$5, _tmp$6, { _0: "attributeFilter", _1: _M0FP36vectie14moondesk_2dweb6bridge4list([_p$23, _p$24, _p$25, _p$26]) }], 5))]);
+      const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver");
+      const _p$23 = (records) => {
+        const tail = v_last_observed_tail.val;
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_tail_resize_observer.val) && (!_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "hidden")) && (!_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val) && (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(tail, "isConnected")) && _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js23mutations__inside__tail(tail, records))))) {
+          return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+        }
+        return _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_schedule.val, []);
+      };
+      const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$2, [_p$23]);
+      const _tmp$4 = { _0: "childList", _1: true };
+      const _tmp$5 = { _0: "subtree", _1: true };
+      const _tmp$6 = { _0: "characterData", _1: true };
+      const _tmp$7 = { _0: "attributes", _1: true };
+      const _p$24 = "class";
+      const _p$25 = "aria-pressed";
+      const _p$26 = "aria-selected";
+      const _p$27 = "data-session-id";
+      _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "observe", [v_root, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$4, _tmp$5, _tmp$6, _tmp$7, { _0: "attributeFilter", _1: _M0FP36vectie14moondesk_2dweb6bridge4list([_p$24, _p$25, _p$26, _p$27]) }], 5))]);
     }
     const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
     const _p$23 = "click";
-    const _p$24 = (v_event) => {
-      const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_event, "target");
-      const _p$25 = "[data-testid=\"mooncode-load-earlier\"]";
-      const v_load_earlier = _M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$3, "closest", [_p$25]);
+    const _p$24 = (event) => {
+      const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge3get(event, "target");
+      const _p$25 = "[data-testid=\"mooncode-send\"]:not(:disabled)";
+      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$3, "closest", [_p$25]))) {
+        _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initializeN12resume__tailS135(_env$2);
+      }
+      return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "addEventListener", [_p$23, _p$24, true]);
+    const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
+    const _p$25 = "click";
+    const _p$26 = (v_event) => {
+      const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_event, "target");
+      const _p$27 = "[data-testid=\"mooncode-load-earlier\"]";
+      const v_load_earlier = _M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$4, "closest", [_p$27]);
       if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_load_earlier)) {
-        const _p$26 = ".mooncode-transcript-list";
-        const v_list = _M0FP36vectie14moondesk_2dweb6bridge4call(v_load_earlier, "closest", [_p$26]);
+        const _p$28 = ".mooncode-transcript-list";
+        const v_list = _M0FP36vectie14moondesk_2dweb6bridge4call(v_load_earlier, "closest", [_p$28]);
         if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_list, () => {
-          const _p$27 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val);
-          return _p$27;
+          const _p$29 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val);
+          return _p$29;
         }))) {
           v_prepend_anchor.val = _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "scrollHeight", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "scrollHeight") }, { _0: "scrollTop", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "scrollTop") }], 2));
           v_prepend_anchor.val;
         }
         return _M0FP36vectie14moondesk_2dweb6bridge7missing;
       }
-      const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_event, "target");
-      const _p$26 = "[data-testid=\"mooncode-send\"]";
-      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$4, "closest", [_p$26]))) {
-        v_pinned_to_bottom.val = true;
-        v_pinned_to_bottom.val;
-        v_user_scrolled_up.val = false;
-        v_user_scrolled_up.val;
-        v_prepend_anchor.val = _M0FP36vectie14moondesk_2dweb6bridge11null__value;
-        v_prepend_anchor.val;
-      }
       const _tmp$5 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_event, "target");
-      const _p$27 = ".wiki-chat-composer button[type=\"submit\"]";
-      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$5, "closest", [_p$27]))) {
+      const _p$28 = ".wiki-chat-composer button[type=\"submit\"]";
+      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$5, "closest", [_p$28]))) {
         v_wiki_pinned_to_bottom.val = true;
         v_wiki_pinned_to_bottom.val;
       }
       const _tmp$6 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_event, "target");
-      const _p$28 = "[data-testid=\"moonclaw-open-moongate\"]";
-      const v_moongate_link = _M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$6, "closest", [_p$28]);
+      const _p$29 = "[data-testid=\"moonclaw-open-moongate\"]";
+      const v_moongate_link = _M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$6, "closest", [_p$29]);
       if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_moongate_link, () => _M0FP36vectie14moondesk_2dweb6bridge3get(v_moongate_link, "href")))) {
         if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge6invoke(v_is_embedded_in_host.val, []), () => _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("window"), "parent")), () => {
-          const _p$29 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("window"), "parent"), _M0FP36vectie14moondesk_2dweb6bridge6global("window"));
-          return _p$29;
+          const _p$30 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("window"), "parent"), _M0FP36vectie14moondesk_2dweb6bridge6global("window"));
+          return _p$30;
         }))) {
           _M0FP36vectie14moondesk_2dweb6bridge4call(v_event, "preventDefault", []);
           const _tmp$7 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("window"), "parent");
-          const _p$29 = "moonsuite:open-url";
-          const _tmp$8 = _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "type", _1: _p$29 }, { _0: "url", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(v_moongate_link, "href") }], 2));
-          const _p$30 = "*";
-          _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$7, "postMessage", [_tmp$8, _p$30]);
+          const _p$30 = "moonsuite:open-url";
+          const _tmp$8 = _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "type", _1: _p$30 }, { _0: "url", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(v_moongate_link, "href") }], 2));
+          const _p$31 = "*";
+          _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$7, "postMessage", [_tmp$8, _p$31]);
         }
         return _M0FP36vectie14moondesk_2dweb6bridge7missing;
       }
       const _tmp$7 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_event, "target");
-      const _p$29 = "a[href]";
-      const v_anchor = _M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$7, "closest", [_p$29]);
+      const _p$30 = "a[href]";
+      const v_anchor = _M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$7, "closest", [_p$30]);
       if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_anchor, () => _M0FP36vectie14moondesk_2dweb6bridge3get(v_anchor, "href")), () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_is_embedded_in_host.val, [])), () => _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("window"), "parent")), () => {
-        const _p$30 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("window"), "parent"), _M0FP36vectie14moondesk_2dweb6bridge6global("window"));
-        return _p$30;
+        const _p$31 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("window"), "parent"), _M0FP36vectie14moondesk_2dweb6bridge6global("window"));
+        return _p$31;
       }))) {
         const _tmp$8 = _M0FP36vectie14moondesk_2dweb6bridge6global("RegExp");
-        const _p$30 = "^http:\\/\\/127\\.0\\.0\\.1:4173\\b";
-        const _p$31 = "";
-        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$8, [_p$30, _p$31]), "test", [_M0FP36vectie14moondesk_2dweb6bridge3get(v_anchor, "href")]))) {
+        const _p$31 = "^http:\\/\\/127\\.0\\.0\\.1:4173\\b";
+        const _p$32 = "";
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$8, [_p$31, _p$32]), "test", [_M0FP36vectie14moondesk_2dweb6bridge3get(v_anchor, "href")]))) {
           _M0FP36vectie14moondesk_2dweb6bridge4call(v_event, "preventDefault", []);
           const _tmp$9 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("window"), "parent");
-          const _p$32 = "moonsuite:navigate";
-          const _tmp$10 = _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "type", _1: _p$32 }, { _0: "url", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(v_anchor, "href") }], 2));
-          const _p$33 = "*";
-          _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$9, "postMessage", [_tmp$10, _p$33]);
+          const _p$33 = "moonsuite:navigate";
+          const _tmp$10 = _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "type", _1: _p$33 }, { _0: "url", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(v_anchor, "href") }], 2));
+          const _p$34 = "*";
+          _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$9, "postMessage", [_tmp$10, _p$34]);
         }
       }
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "addEventListener", [_p$23, _p$24]);
-    const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge6global("window");
-    const _p$25 = "resize";
-    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "addEventListener", [_p$25, v_schedule.val]);
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "addEventListener", [_p$25, _p$26]);
+    const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge6global("window");
+    const _p$27 = "resize";
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$4, "addEventListener", [_p$27, v_schedule.val]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
   v_install_workspace_motion.val = _p$18;
@@ -1262,7 +1294,7 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
   return _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "isEmbeddedInHost", _1: v_is_embedded_in_host.val }, { _0: "syncModeIndicator", _1: v_sync_mode_indicator.val }, { _0: "installWorkspaceMotion", _1: v_install_workspace_motion.val }], 3));
 }
 
-const deskModule = _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initialize({});
+const deskModule = _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initialize({"requestWorkspaceFrame": deskImport0["requestWorkspaceFrame"]});
 export const isEmbeddedInHost = deskModule["isEmbeddedInHost"];
 export const syncModeIndicator = deskModule["syncModeIndicator"];
 export const installWorkspaceMotion = deskModule["installWorkspaceMotion"];

@@ -552,6 +552,21 @@ html[data-embedded="moonproj"] .title-bar {
   overflow-anchor: none;
 }
 
+/* Each tool occupies the full column. Avoid sizing a growing grid of
+   intrinsic tracks on every append. Keep the transcript height exact. */
+.code-workbench .mooncode-evidence-list {
+  display: block;
+}
+
+.code-workbench .mooncode-evidence-list > * + * {
+  margin-top: 8px;
+}
+
+.code-workbench .mooncode-activity-row {
+  flex: none;
+  contain: layout;
+}
+
 .code-workbench .mooncode-transcript-list > .mooncode-message[data-md-new="true"],
 .code-workbench .mooncode-transcript-list > .mooncode-activity-row[data-md-new="true"] {
   animation: md-chat-enter 180ms cubic-bezier(.22, 1, .36, 1) both;
@@ -690,6 +705,7 @@ html[data-embedded="moonproj"] .title-bar {
 
 .code-workbench .mooncode-composer .mooncode-input {
   max-height: min(32dvh, 220px);
+  field-sizing: content;
 }
 
 /* --- GPU-composited live working pulse --- */
