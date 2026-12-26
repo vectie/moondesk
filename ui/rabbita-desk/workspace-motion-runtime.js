@@ -99,6 +99,9 @@ function _M0MPC16string10StringView16lexical__compare(self, other) {
 function _M0MPC16string6String16lexical__compare(self, other) {
   return _M0MPC16string10StringView16lexical__compare(new _M0TPC16string10StringView(self, 0, self.length), new _M0TPC16string10StringView(other, 0, other.length));
 }
+function _M0MPC16double6Double3max(self, other) {
+  return self !== self ? other : other !== other ? self : self > other ? self : other;
+}
 function _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(x) {
   return new _M0TPC13ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(x);
 }
@@ -330,7 +333,7 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
   const v_transcript_item_key = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_animate_new_transcript_items = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_scroll_list_to_bottom = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
-  const v_pin_transcript_bottom_now_and_after_paint = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
+  const pending_pin = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_observe_tail_element = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_trigger_progressive_load_earlier = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_sync_transcript_scroll = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
@@ -443,53 +446,37 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
   v_animate_new_transcript_items.val = _p$3;
-  const _p$4 = (v_list) => {
-    const _p$5 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_list);
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$5)) {
-      return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+  const _p$4 = (list) => {
+    const height = _M0FP36vectie14moondesk_2dweb6bridge3get(list, "scrollHeight");
+    const bottom = _M0MPC16double6Double3max(_M0FP36vectie14moondesk_2dweb6bridge6number(height) - _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(list, "clientHeight")), 0);
+    const top = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(list, "scrollTop"));
+    if (Math.abs(top - bottom) >= 1) {
+      _M0FP36vectie14moondesk_2dweb6bridge3put(list, "scrollTop", bottom);
     }
-    const v_target_height = _M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "scrollHeight");
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_list, "scrollTop", v_target_height);
-    v_previous_scroll_top.val = v_target_height;
-    v_previous_scroll_top.val;
-    v_last_transcript_scroll_height.val = v_target_height;
-    v_last_transcript_scroll_height.val;
+    v_previous_scroll_top.val = bottom;
+    v_last_transcript_scroll_height.val = height;
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
   v_scroll_list_to_bottom.val = _p$4;
-  const _p$5 = (v_list) => {
-    const _p$6 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_list);
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_p$6, () => {
-      const _p$7 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_pinned_to_bottom.val);
-      return _p$7;
-    }), () => v_prepend_anchor.val))) {
+  const _p$5 = (list) => {
+    if (pending_pin.val === list) {
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     }
+    pending_pin.val = list;
     const _tmp = _M0FP36vectie14moondesk_2dweb6bridge6global("requestAnimationFrame");
-    const _p$7 = () => {
-      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_pinned_to_bottom.val, () => {
-        const _p$8 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val);
-        return _p$8;
-      }), () => _M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "isConnected")))) {
-        _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_scroll_list_to_bottom.val, [v_list]);
-        const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("setTimeout");
-        const _p$8 = () => {
-          if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_pinned_to_bottom.val, () => {
-            const _p$9 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val);
-            return _p$9;
-          }), () => _M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "isConnected")))) {
-            _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_scroll_list_to_bottom.val, [v_list]);
-          }
-          return _M0FP36vectie14moondesk_2dweb6bridge7missing;
-        };
-        _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$2, [_p$8, 90]);
+    const _p$6 = () => {
+      if (pending_pin.val === list) {
+        pending_pin.val = _M0FP36vectie14moondesk_2dweb6bridge7missing;
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_pinned_to_bottom.val) && (!_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val) && _M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(list, "isConnected")))) {
+          _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_scroll_list_to_bottom.val, [list]);
+        }
       }
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     };
-    _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp, [_p$7]);
+    _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp, [_p$6]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  v_pin_transcript_bottom_now_and_after_paint.val = _p$5;
+  const pin_bottom = _p$5;
   const _p$6 = (v_list) => {
     const _p$7 = _M0FP36vectie14moondesk_2dweb6bridge4kind(_M0FP36vectie14moondesk_2dweb6bridge6global("ResizeObserver"));
     const _p$8 = "undefined";
@@ -528,7 +515,7 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
         const _p$12 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val);
         return _p$12;
       }), () => _M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "isConnected")))) {
-        _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_scroll_list_to_bottom.val, [v_list]);
+        _M0FP36vectie14moondesk_2dweb6bridge6invoke(pin_bottom, [v_list]);
       }
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     };
@@ -609,27 +596,33 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
       _M0FP36vectie14moondesk_2dweb6bridge4call(v_list, "addEventListener", [_p$17, v_mark_gesture, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "passive", _1: true }], 1))]);
       const _p$18 = "pointerdown";
       _M0FP36vectie14moondesk_2dweb6bridge4call(v_list, "addEventListener", [_p$18, v_mark_gesture, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "passive", _1: true }], 1))]);
-      const _p$19 = "scroll";
-      const _p$20 = () => {
+      const _p$19 = "keydown";
+      _M0FP36vectie14moondesk_2dweb6bridge4call(v_list, "addEventListener", [_p$19, v_mark_gesture]);
+      const _p$20 = "scroll";
+      const _p$21 = () => {
         const v_current_top = _M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "scrollTop");
-        const _p$21 = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "scrollHeight")) - _M0FP36vectie14moondesk_2dweb6bridge6number(v_current_top);
-        const _p$22 = _M0FP36vectie14moondesk_2dweb6bridge6number(_p$21) - _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "clientHeight"));
-        const v_distance = _p$22;
-        const _p$23 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_distance, 96, "<=");
-        const v_near_bottom = _p$23;
-        const _p$24 = _M0FP36vectie14moondesk_2dweb6bridge6number(v_previous_scroll_top.val) - _M0FP36vectie14moondesk_2dweb6bridge6number(4);
-        const _p$25 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_current_top, _p$24, "<");
-        const v_scrolled_up = _p$25;
-        const _p$26 = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Date"), "now", [])) - _M0FP36vectie14moondesk_2dweb6bridge6number(v_last_user_scroll_gesture_at.val);
-        const _p$27 = _M0FP36vectie14moondesk_2dweb6bridge7compare(_p$26, 600, "<");
-        const v_recent_user_gesture = _p$27;
+        const height = _M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "scrollHeight");
+        const _p$22 = _M0FP36vectie14moondesk_2dweb6bridge6number(height) - _M0FP36vectie14moondesk_2dweb6bridge6number(v_current_top);
+        const _p$23 = _M0FP36vectie14moondesk_2dweb6bridge6number(_p$22) - _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "clientHeight"));
+        const v_distance = _p$23;
+        const _p$24 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_distance, 96, "<=");
+        const v_near_bottom = _p$24;
+        const _p$25 = _M0FP36vectie14moondesk_2dweb6bridge6number(v_previous_scroll_top.val) - _M0FP36vectie14moondesk_2dweb6bridge6number(4);
+        const _p$26 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_current_top, _p$25, "<");
+        const v_scrolled_up = _p$26;
+        const _p$27 = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Date"), "now", [])) - _M0FP36vectie14moondesk_2dweb6bridge6number(v_last_user_scroll_gesture_at.val);
+        const _p$28 = _M0FP36vectie14moondesk_2dweb6bridge7compare(_p$27, 600, "<");
+        const v_recent_user_gesture = _p$28;
         if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_near_bottom)) {
           v_pinned_to_bottom.val = true;
           v_pinned_to_bottom.val;
           v_user_scrolled_up.val = false;
           v_user_scrolled_up.val;
         } else {
-          if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge11alternative(v_scrolled_up, () => v_recent_user_gesture))) {
+          const _p$29 = _M0FP36vectie14moondesk_2dweb6bridge5truth(v_scrolled_up);
+          const _p$30 = _M0FP36vectie14moondesk_2dweb6bridge5truth(v_recent_user_gesture);
+          const _p$31 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(height, v_last_transcript_scroll_height.val);
+          if (_p$30 || _p$29 && !_p$31) {
             v_pinned_to_bottom.val = false;
             v_pinned_to_bottom.val;
             v_user_scrolled_up.val = true;
@@ -639,17 +632,17 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
         v_previous_scroll_top.val = v_current_top;
         v_previous_scroll_top.val;
         if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_user_scrolled_up.val, () => {
-          const _p$28 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_current_top, 140, "<=");
-          return _p$28;
+          const _p$29 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_current_top, 140, "<=");
+          return _p$29;
         }), () => {
-          const _p$28 = _M0FP36vectie14moondesk_2dweb6bridge7compare(_M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "scrollHeight"), _M0FP36vectie14moondesk_2dweb6bridge3add(_M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "clientHeight"), 40), ">");
-          return _p$28;
+          const _p$29 = _M0FP36vectie14moondesk_2dweb6bridge7compare(_M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "scrollHeight"), _M0FP36vectie14moondesk_2dweb6bridge3add(_M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "clientHeight"), 40), ">");
+          return _p$29;
         }))) {
           _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_trigger_progressive_load_earlier.val, [v_list]);
         }
         return _M0FP36vectie14moondesk_2dweb6bridge7missing;
       };
-      _M0FP36vectie14moondesk_2dweb6bridge4call(v_list, "addEventListener", [_p$19, _p$20, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "passive", _1: true }], 1))]);
+      _M0FP36vectie14moondesk_2dweb6bridge4call(v_list, "addEventListener", [_p$20, _p$21, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "passive", _1: true }], 1))]);
     }
     const _p$14 = _M0FP36vectie14moondesk_2dweb6bridge4kind(_M0FP36vectie14moondesk_2dweb6bridge6global("ResizeObserver"));
     const _p$15 = "undefined";
@@ -665,7 +658,7 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
           const _p$18 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val);
           return _p$18;
         }))) {
-          _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_scroll_list_to_bottom.val, [v_list]);
+          _M0FP36vectie14moondesk_2dweb6bridge6invoke(pin_bottom, [v_list]);
         }
         return _M0FP36vectie14moondesk_2dweb6bridge7missing;
       };
@@ -703,7 +696,7 @@ function _M0FP36vectie14moondesk_2dweb30workspace__motion__runtime__js10initiali
         const _p$17 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_prepend_anchor.val);
         return _p$17;
       }))) {
-        _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_pin_transcript_bottom_now_and_after_paint.val, [v_list]);
+        _M0FP36vectie14moondesk_2dweb6bridge6invoke(pin_bottom, [v_list]);
       } else {
         v_last_transcript_scroll_height.val = _M0FP36vectie14moondesk_2dweb6bridge3get(v_list, "scrollHeight");
         v_last_transcript_scroll_height.val;

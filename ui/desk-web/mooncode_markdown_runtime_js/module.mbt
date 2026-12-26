@@ -2750,6 +2750,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.call(@bridge.global("document"), "addEventListener", [
       @bridge.value("scroll"),
       @bridge.value((v_event : @bridge.V) => {
+        // Book section tracking does not follow the MoonCode scrollport.
+        if @observers.in_transcript(@bridge.get(v_event, "target")) {
+          return @bridge.missing
+        }
         if @bridge.truth(
             @bridge.alternative(
               @bridge.method_if(@bridge.get(v_event, "target"), "matches", [

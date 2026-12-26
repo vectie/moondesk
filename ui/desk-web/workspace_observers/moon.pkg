@@ -1,0 +1,5 @@
+import {
+  "vectie/moondesk-web/bridge",
+}
+
+supported_targets = "js"

@@ -1,0 +1,12 @@
+{
+  "name": "mooncode_watch_worker_js",
+  "path": "ui/rabbita-desk/public/mooncode-watch-worker.js",
+  "imports": [],
+  "exports": [],
+  "deferred": [],
+  "workers": [],
+  "dynamic": false,
+  "reexports": [],
+  "tla": false,
+  "meta": false
+}

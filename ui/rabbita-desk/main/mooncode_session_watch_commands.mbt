@@ -202,6 +202,134 @@ fn browser_stop_mooncode_watch() -> Unit {
 }
 
 ///|
+// One previous full snapshot for the current watch. A heartbeat contains
+// no turns. Replacing the watch detaches the old request's history.
+priv struct MoonCodeWatchHistory {
+  generation : Int32
+  session_id : String
+  mut worker : @js.Value
+  mut idle_timer : @js.Value
+  mut busy : Bool
+  mut disabled : Bool
+  mut items : Array[Json]
+}
+
+///|
+fn MoonCodeWatchHistory::release(self : MoonCodeWatchHistory) -> Unit {
+  if @bridge.present(self.idle_timer) {
+    @bridge.invoke(@bridge.global("clearTimeout"), [self.idle_timer]) |> ignore
+    self.idle_timer = @bridge.missing
+  }
+  if @bridge.present(self.worker) {
+    @bridge.call(self.worker, "terminate", []) |> ignore
+    self.worker = @bridge.missing
+  }
+  self.items = []
+}
+
+///|
+fn mooncode_watch_history(
+  cache : MoonCodeTranscriptCache,
+  session_id : String,
+  generation : Int32,
+) -> MoonCodeWatchHistory {
+  if cache.history is Some(history) &&
+    history.session_id == session_id &&
+    history.generation == generation {
+    return history
+  }
+  if cache.history is Some(old) && !old.busy {
+    old.release()
+  }
+  let history = {
+    generation,
+    session_id,
+    worker: @bridge.missing,
+    idle_timer: @bridge.missing,
+    busy: false,
+    disabled: false,
+    items: [],
+  }
+  cache.history = Some(history)
+  history
+}
+
+///|
+// Only large watch responses pay for crossing the worker boundary. JSON
+// parsing and comparison run there. Keep protocol validation on the same
+// path as the synchronous fallback, including duplicate and rollback checks.
+async fn MoonCodeWatchHistory::convert(
+  self : MoonCodeWatchHistory,
+  text : String,
+) -> Json {
+  if !@bridge.present(self.worker) {
+    self.worker = @bridge.checked_construct(@bridge.global("Worker"), [
+      @bridge.value("/mooncode-watch-worker.js"),
+    ])
+  }
+  let worker = self.worker
+  let response = @bridge.checked_construct(@bridge.global("Promise"), [
+    @bridge.value((resolve : @bridge.V, reject : @bridge.V) => {
+      worker.set_with_string("onmessage", (event : @bridge.V) => {
+        @bridge.invoke(resolve, [@bridge.get(event, "data")])
+      })
+      worker.set_with_string("onerror", reject)
+      worker.set_with_string("onmessageerror", reject)
+      @bridge.call(worker, "postMessage", [@bridge.value(text)])
+    }),
+  ])
+  defer {
+    worker.set_with_string("onmessage", @bridge.null_value)
+    worker.set_with_string("onerror", @bridge.null_value)
+    worker.set_with_string("onmessageerror", @bridge.null_value)
+  }
+  let root = @async.with_timeout(1500, () => @bridge.resolve(response))
+  let body = mooncode_convert_snapshot(root, self.items)
+  if body
+    is {
+      "snapshot": { "mooncode_conversation": { "turns": Array(turns), .. }, .. },
+      ..
+    } {
+    self.items = turns
+  }
+  body
+}
+
+///|
+async fn mooncode_watch_body(
+  history : MoonCodeWatchHistory,
+  text : String,
+) -> Json {
+  if text.length() < 262144 ||
+    history.disabled ||
+    history.busy ||
+    !@bridge.present(@bridge.global("Worker")) {
+    return mooncode_parse_snapshot(text)
+  }
+  history.busy = true
+  defer {
+    history.busy = false
+  }
+  if @bridge.present(history.idle_timer) {
+    @bridge.invoke(@bridge.global("clearTimeout"), [history.idle_timer])
+    |> ignore
+  }
+  let body = history.convert(text) catch {
+    _ => {
+      history.release()
+      history.disabled = true
+      return mooncode_parse_snapshot(text)
+    }
+  }
+  // A stopped or quiet watch should not hold a large trace indefinitely.
+  history.idle_timer = @bridge.invoke(@bridge.global("setTimeout"), [
+    @bridge.value(() => history.release()),
+    @bridge.value(30000),
+  ])
+  body
+}
+
+///|
 fn mooncode_watch_cmd(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Cmd {
   let session_id = model.selected_mooncode_session_id
   if model.workspace_mode != MoonCode || session_id == "" {
@@ -210,6 +338,11 @@ fn mooncode_watch_cmd(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Cmd {
   let cursor = model.mooncode_watch_cursor
   let revision = cursor.revision()
   let generation = model.mooncode_watch_generation
+  let history = mooncode_watch_history(
+    model.mooncode_transcript_cache,
+    session_id,
+    generation,
+  )
   let sequence = cursor.sequence()
   let url = @desk.mooncode_session_watch_url(session_id, revision, sequence)
   @rabbita.perform(
@@ -247,7 +380,7 @@ fn mooncode_watch_cmd(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Cmd {
         )
       }
       let text : String = @bridge.get(envelope, "body").cast()
-      let body = mooncode_parse_snapshot(text) catch {
+      let body = mooncode_watch_body(history, text) catch {
         error =>
           return Malformed(cursor~, reason="invalid watch response: \{error}")
       }

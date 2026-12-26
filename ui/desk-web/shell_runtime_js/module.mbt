@@ -2817,7 +2817,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   v_source_editor_runtime_loading.val = @bridge.value(false)
   @bridge.call(
     @bridge.construct(@bridge.global("MutationObserver"), [
-      v_load_source_editor_runtime.val,
+      @observers.outside_transcript(v_load_source_editor_runtime.val),
     ]),
     "observe",
     [
@@ -2859,7 +2859,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   v_wiki_docx_runtime_loading.val = @bridge.value(false)
   @bridge.call(
     @bridge.construct(@bridge.global("MutationObserver"), [
-      v_load_wiki_docx_runtime.val,
+      @observers.outside_transcript(v_load_wiki_docx_runtime.val),
     ]),
     "observe",
     [
@@ -2880,7 +2880,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   v_wiki_pptx_runtime_loading.val = @bridge.value(false)
   @bridge.call(
     @bridge.construct(@bridge.global("MutationObserver"), [
-      v_load_wiki_pptx_runtime.val,
+      @observers.outside_transcript(v_load_wiki_pptx_runtime.val),
     ]),
     "observe",
     [
@@ -2927,7 +2927,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   @bridge.invoke(v_mooncode_scroll_transcript_to_bottom.val, []) |> ignore
   @bridge.call(
     @bridge.construct(@bridge.global("MutationObserver"), [
-      v_sync_workspace_editor_splitter.val,
+      @observers.outside_transcript(v_sync_workspace_editor_splitter.val),
     ]),
     "observe",
     [
@@ -2952,7 +2952,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   @bridge.invoke(v_sync_workspace_editor_splitter.val, []) |> ignore
   @bridge.call(
     @bridge.construct(@bridge.global("MutationObserver"), [
-      @bridge.value(() => {
+      @bridge.value((records : @bridge.V) => {
+        if @observers.transcript_only(records) {
+          return @bridge.missing
+        }
         for
           item_24161 in @bridge.entries(
             @bridge.call(@bridge.global("document"), "querySelectorAll", [

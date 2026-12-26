@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moondesk-web/workspace_observers"
+
+import {
+  "moonbit-community/rabbita/js",
+}
+
+// Values
+pub fn in_transcript(@js.Value) -> Bool
+
+pub fn outside_transcript(@js.Value) -> @js.Value
+
+pub fn transcript_only(@js.Value) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

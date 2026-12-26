@@ -369,3 +369,87 @@ test "planner failure guidance is localizable but other work output stays verbat
   assert_true(raw.has_prefix("<pre"))
   assert_true(raw.contains("check.sh"))
 }
+
+///|
+test "watch restores only explicit worker references at the same position" {
+  let root = @js.Value::from_json_string(
+    (
+      #|{"snapshot":{"mooncode_conversation":{"turns":[{},null,{"output":"new"}]}},"revision":"9223372036854775810"}
+    ),
+  )
+  let data = @bridge.get(@bridge.get(root, "snapshot"), "mooncode_conversation")
+  let turns = @bridge.get(data, "turns")
+  turns.set_with_index(0, @bridge.missing)
+  assert_true(
+    (Some(mooncode_convert_snapshot(root, [])) catch { _ => None }) is None,
+  )
+  let first : Json = { "tool": "skill", "output": "保留" }
+  let old : Array[Json] = [first, { "output": "removed" }, { "output": "old" }]
+  let body = mooncode_convert_snapshot(root, old)
+  guard body
+    is {
+      "snapshot": { "mooncode_conversation": { "turns": Array(items), .. }, .. },
+      "revision": "9223372036854775810",
+      ..
+    } else {
+    fail("missing turns")
+  }
+  assert_true(physical_equal(items[0], first))
+  assert_true(items[1] is Null)
+  assert_true(items[2] is { "output": "new", .. })
+  assert_true(old[2] is { "output": "old", .. })
+}
+
+///|
+test "watch history belongs to only one watch and clears after release" {
+  let cache = mooncode_transcript_cache()
+  let history = mooncode_watch_history(cache, "a", 1)
+  history.items = [{ "tool": "shell" }]
+  assert_true(physical_equal(history, mooncode_watch_history(cache, "a", 1)))
+  let newer = mooncode_watch_history(cache, "a", 2)
+  assert_true(history.items.is_empty())
+  assert_true(newer.items.is_empty())
+  newer.items = [{ "tool": "read" }]
+  newer.busy = true
+  let other = mooncode_watch_history(cache, "b", 2)
+  assert_true(other.items.is_empty())
+  assert_eq(newer.items.length(), 1)
+  newer.release()
+  assert_true(newer.items.is_empty())
+}
+
+///|
+async test "worker startup failure decodes the same large watch without losing updates" {
+  let history = mooncode_watch_history(mooncode_transcript_cache(), "a", 1)
+  let host = @bridge.global("globalThis")
+  let original = @bridge.get(host, "Worker")
+  defer (if original.is_undefined() {
+    @bridge.remove(host, "Worker") |> ignore
+  } else {
+    host.set_with_string("Worker", original)
+  })
+  host.set_with_string("Worker", true)
+  let value : Json = { "text": "a".repeat(262144), "changed": true }
+  assert_true(mooncode_watch_body(history, value.stringify()) == value)
+  assert_true(history.disabled)
+  assert_false(history.busy)
+  assert_true(mooncode_watch_body(history, "{}") is Object(_))
+}
+
+///|
+test "only exact duplicate work summaries disappear and recovery remains visible" {
+  let first = { ..mooncode_tool_detail_test_row("failed"), detail: "one", }
+  let second = { ..first, detail: "two", }
+  let items = [first, second, first]
+  assert_true(mooncode_detail_repeats_evidence("one\ntwo", items))
+  assert_false(mooncode_detail_repeats_evidence("one\ntwo\nactive", items))
+  assert_false(mooncode_detail_repeats_evidence("two\none", items))
+  let denied = {
+    ..first,
+    output: "native execution refused: no configured ExecutionSandbox route is available",
+  }
+  assert_false(mooncode_detail_repeats_evidence("one", [denied]))
+  assert_false(
+    mooncode_detail_repeats_evidence("one", [{ ..first, title: "one", }]),
+  )
+}

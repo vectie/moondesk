@@ -121,9 +121,20 @@ fn decode_mooncode_selected_session(
 // Large snapshots mostly contain long escaped strings. Let the browser
 // decode them once, then pass ordinary MoonBit JSON to the protocol codecs.
 fn mooncode_parse_snapshot(text : String) -> Json raise {
-  let root = @js.Value::from_json_string(text)
+  mooncode_convert_snapshot(@js.Value::from_json_string(text), [])
+}
+
+///|
+fn mooncode_convert_snapshot(
+  root : @js.Value,
+  previous : Array[Json],
+) -> Json raise {
   let array = @bridge.global("Array")
   let object = @bridge.global("Object")
+  let turns = @bridge.get(
+    @bridge.get(@bridge.get(root, "snapshot"), "mooncode_conversation"),
+    "turns",
+  )
   fn convert(value : @js.Value, depth : Int32) -> Json raise {
     if depth > 256 {
       fail("Conversation data is too deeply nested")
@@ -143,6 +154,22 @@ fn mooncode_parse_snapshot(text : String) -> Json raise {
     if @bridge.truth(@bridge.call(array, "isArray", [value])) {
       let n : Int32 = value.get_with_string("length")
       let items = Array(capacity=n)
+      if physical_equal(value, turns) {
+        for i in 0..<n {
+          let turn : @js.Value = value.get_with_index(i)
+          // Undefined is an out-of-band worker marker. JSON null must
+          // always reach the decoder, even if this position used to be valid.
+          if turn.is_undefined() {
+            guard previous.get(i) is Some(old) else {
+              fail("Missing watch turn")
+            }
+            items.push(old)
+          } else {
+            items.push(convert(turn, depth + 1))
+          }
+        }
+        return Json::array(items)
+      }
       for i in 0..<n {
         items.push(convert(value.get_with_index(i), depth + 1))
       }

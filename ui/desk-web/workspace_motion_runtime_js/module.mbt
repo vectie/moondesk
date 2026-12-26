@@ -1,4 +1,16 @@
 ///|
+// WebKit adjusts the offset while replacing the last tool card. That
+// scroll event can arrive before the pending animation frame. A deliberate
+// upward scroll still takes priority, including when the list is growing.
+fn leave_transcript_tail(
+  moved_up : Bool,
+  recent_gesture : Bool,
+  height_changed : Bool,
+) -> Bool {
+  recent_gesture || (moved_up && !height_changed)
+}
+
+///|
 /// ui/rabbita-desk/workspace-motion-runtime.js
 #export_name("initialize")
 pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
@@ -20,9 +32,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
   let v_transcript_item_key : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_animate_new_transcript_items : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_scroll_list_to_bottom : Ref[@bridge.V] = Ref(@bridge.missing)
-  let v_pin_transcript_bottom_now_and_after_paint : Ref[@bridge.V] = Ref(
-    @bridge.missing,
-  )
+  let pending_pin = Ref(@bridge.missing)
   let v_observe_tail_element : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_trigger_progressive_load_earlier : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_sync_transcript_scroll : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -204,65 +214,38 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     }
     @bridge.missing
   })
-  v_scroll_list_to_bottom.val = @bridge.value((v_list : @bridge.V) => {
-    if @bridge.truth(@bridge.value(!@bridge.truth(v_list))) {
-      return @bridge.missing
+  // scrollHeight includes the viewport. WebKit clamps a write beyond the
+  // bottom, so comparing the next scrollTop with scrollHeight looks like a
+  // user scroll up when another tool card arrived in the meantime.
+  v_scroll_list_to_bottom.val = @bridge.value((list : @bridge.V) => {
+    let height = @bridge.get(list, "scrollHeight")
+    let bottom = (@bridge.number(height) -
+    @bridge.number(@bridge.get(list, "clientHeight"))).max(0.0)
+    let top = @bridge.number(@bridge.get(list, "scrollTop"))
+    if (top - bottom).abs() >= 1.0 {
+      @bridge.put(list, "scrollTop", @bridge.value(bottom)) |> ignore
     }
-    let v_target_height : @bridge.V = @bridge.get(v_list, "scrollHeight")
-    @bridge.put(v_list, "scrollTop", v_target_height) |> ignore
-    ({
-      v_previous_scroll_top.val = v_target_height
-      v_previous_scroll_top.val
-    })
-    |> ignore
-    ({
-      v_last_transcript_scroll_height.val = v_target_height
-      v_last_transcript_scroll_height.val
-    })
-    |> ignore
+    v_previous_scroll_top.val = @bridge.value(bottom)
+    v_last_transcript_scroll_height.val = height
     @bridge.missing
   })
-  v_pin_transcript_bottom_now_and_after_paint.val = @bridge.value((
-    v_list : @bridge.V,
-  ) => {
-    if @bridge.truth(
-        @bridge.alternative(
-          @bridge.alternative(@bridge.value(!@bridge.truth(v_list)), () => {
-            @bridge.value(!@bridge.truth(v_pinned_to_bottom.val))
-          }),
-          () => v_prepend_anchor.val,
-        ),
-      ) {
+  // Tail resize, container resize and a DOM patch often describe the same
+  // update. Only one scroll write should reach the next frame. Recheck the
+  // user's position because they can scroll away before it runs.
+  let pin_bottom = @bridge.value((list : @bridge.V) => {
+    if physical_equal(pending_pin.val, list) {
       return @bridge.missing
     }
+    pending_pin.val = list
     @bridge.invoke(@bridge.global("requestAnimationFrame"), [
       @bridge.value(() => {
-        if @bridge.truth(
-            @bridge.and_then(
-              @bridge.and_then(v_pinned_to_bottom.val, () => {
-                @bridge.value(!@bridge.truth(v_prepend_anchor.val))
-              }),
-              () => @bridge.get(v_list, "isConnected"),
-            ),
-          ) {
-          @bridge.invoke(v_scroll_list_to_bottom.val, [v_list]) |> ignore
-          @bridge.invoke(@bridge.global("setTimeout"), [
-            @bridge.value(() => {
-              if @bridge.truth(
-                  @bridge.and_then(
-                    @bridge.and_then(v_pinned_to_bottom.val, () => {
-                      @bridge.value(!@bridge.truth(v_prepend_anchor.val))
-                    }),
-                    () => @bridge.get(v_list, "isConnected"),
-                  ),
-                ) {
-                @bridge.invoke(v_scroll_list_to_bottom.val, [v_list]) |> ignore
-              }
-              @bridge.missing
-            }),
-            @bridge.value(90),
-          ])
-          |> ignore
+        if physical_equal(pending_pin.val, list) {
+          pending_pin.val = @bridge.missing
+          if @bridge.truth(v_pinned_to_bottom.val) &&
+            !@bridge.truth(v_prepend_anchor.val) &&
+            @bridge.truth(@bridge.get(list, "isConnected")) {
+            @bridge.invoke(v_scroll_list_to_bottom.val, [list]) |> ignore
+          }
         }
         @bridge.missing
       }),
@@ -318,7 +301,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
                   () => @bridge.get(v_list, "isConnected"),
                 ),
               ) {
-              @bridge.invoke(v_scroll_list_to_bottom.val, [v_list]) |> ignore
+              @bridge.invoke(pin_bottom, [v_list]) |> ignore
             }
             @bridge.missing
           }),
@@ -471,14 +454,19 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       ])
       |> ignore
       @bridge.call(v_list, "addEventListener", [
+        @bridge.value("keydown"),
+        v_mark_gesture,
+      ])
+      |> ignore
+      @bridge.call(v_list, "addEventListener", [
         @bridge.value("scroll"),
         @bridge.value(() => {
           let v_current_top : @bridge.V = @bridge.get(v_list, "scrollTop")
+          let height = @bridge.get(v_list, "scrollHeight")
           let v_distance : @bridge.V = @bridge.value(
             @bridge.number(
               @bridge.value(
-                @bridge.number(@bridge.get(v_list, "scrollHeight")) -
-                @bridge.number(v_current_top),
+                @bridge.number(height) - @bridge.number(v_current_top),
               ),
             ) -
             @bridge.number(@bridge.get(v_list, "clientHeight")),
@@ -517,8 +505,10 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
               v_user_scrolled_up.val
             })
             |> ignore
-          } else if @bridge.truth(
-              @bridge.alternative(v_scrolled_up, () => v_recent_user_gesture),
+          } else if leave_transcript_tail(
+              @bridge.truth(v_scrolled_up),
+              @bridge.truth(v_recent_user_gesture),
+              !@bridge.equal(height, v_last_transcript_scroll_height.val),
             ) {
             ({
               v_pinned_to_bottom.val = @bridge.value(false)
@@ -592,7 +582,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
                   @bridge.value(!@bridge.truth(v_prepend_anchor.val))
                 }),
               ) {
-              @bridge.invoke(v_scroll_list_to_bottom.val, [v_list]) |> ignore
+              @bridge.invoke(pin_bottom, [v_list]) |> ignore
             }
             @bridge.missing
           }),
@@ -682,8 +672,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
             @bridge.value(!@bridge.truth(v_prepend_anchor.val))
           }),
         ) {
-        @bridge.invoke(v_pin_transcript_bottom_now_and_after_paint.val, [v_list])
-        |> ignore
+        @bridge.invoke(pin_bottom, [v_list]) |> ignore
       } else {
         ({
           v_last_transcript_scroll_height.val = @bridge.get(

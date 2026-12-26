@@ -361,6 +361,35 @@ fn render_mooncode_live_evidence(
 }
 
 ///|
+fn mooncode_execution_recovery(row : MoonCodeEvidenceRow) -> String {
+  if row.state != "failed" {
+    ""
+  } else if row.output ==
+    "native execution refused: no configured ExecutionSandbox route is available" {
+    "code.shell_unavailable"
+  } else if row.output.contains(
+      "Commands are enabled only for the operator-configured MoonBook",
+    ) &&
+    row.output.contains("ExecutionSandbox configuration failed closed") {
+    "code.shell_other_book"
+  } else {
+    ""
+  }
+}
+
+///|
+fn mooncode_has_card_detail(row : MoonCodeEvidenceRow) -> Bool {
+  row.detail != "" &&
+  row.detail != row.title &&
+  row.approval is None &&
+  !(row.sandbox_receipt is Some(_) &&
+  (
+    row.detail == "Finished checking the result." ||
+    row.detail == "Finished a work step."
+  ))
+}
+
+///|
 fn render_mooncode_evidence(
   dispatch : Dispatch[Msg],
   model : Model,
@@ -417,9 +446,8 @@ fn render_mooncode_evidence(
     ],
   )
   let children : Array[@rabbita.Html] = [summary]
-  if row.state == "failed" &&
-    row.output ==
-    "native execution refused: no configured ExecutionSandbox route is available" {
+  let recovery = mooncode_execution_recovery(row)
+  if recovery == "code.shell_unavailable" {
     children.push(
       p(
         class="mooncode-evidence-detail",
@@ -427,11 +455,7 @@ fn render_mooncode_evidence(
         "Shell commands need a configured MoonFort executor. File tools are still available.",
       ),
     )
-  } else if row.state == "failed" &&
-    row.output.contains(
-      "Commands are enabled only for the operator-configured MoonBook",
-    ) &&
-    row.output.contains("ExecutionSandbox configuration failed closed") {
+  } else if recovery == "code.shell_other_book" {
     children.push(
       p(
         class="mooncode-evidence-detail",
@@ -439,13 +463,7 @@ fn render_mooncode_evidence(
         "MoonFort is configured for another MoonBook. File tools are still available here.",
       ),
     )
-  } else if row.detail != "" &&
-    row.detail != row.title &&
-    !(row.sandbox_receipt is Some(_) &&
-    (
-      row.detail == "Finished checking the result." ||
-      row.detail == "Finished a work step."
-    )) {
+  } else if mooncode_has_card_detail(row) {
     children.push(
       p(class="mooncode-evidence-detail mooncode-tool-context", row.detail),
     )

@@ -927,7 +927,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     let v_observer : @bridge.V = @bridge.construct(
       @bridge.environment(bindings, "MutationObserver"),
       [
-        @bridge.value(() => {
+        @bridge.value((records : @bridge.V) => {
+          if @observers.transcript_only(records) {
+            return @bridge.missing
+          }
           for
             item_7748 in @bridge.entries(
               @bridge.call(@bridge.invoke(v_popups.val, []), "filter", [

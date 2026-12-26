@@ -1,5 +1,21 @@
 # MoonDesk handoff notes
 
+## MoonCode streaming in the packaged WebKit view
+
+Check the scroll position alongside frame timings. WebKit can move the view
+up by one row when the trailing skill is replaced. A detached transcript can
+look much faster while the newest output is thousands of pixels off screen.
+Measure at the bottom, then scroll up during updates and verify the reader
+keeps their place. Keep accessibility snapshots out of the frame-only pass.
+See [packaged replay measurements](docs/qualification/MOONCODE_WEBKIT_ea362e03.md).
+
+The watch worker and the UI must share the same preceding turn positions.
+Scope both to one session and watch generation. Release them together on
+failure or after 30 seconds of inactivity. Only the worker can send an
+undefined marker. Treat JSON null as data and validate every reconstructed
+snapshot through the normal protocol decoder. Regenerate the worker with
+`moon run scripts/build-web.mbtx` and check the installed asset over HTTP.
+
 ## MoonCode in the normal desktop workspace
 
 Check the actual MoonGate model with a tool request. A healthy catalog can
@@ -127,11 +143,11 @@ directory containing Playwright when it lives outside the app. Keep `TMPDIR`
 inside the test workspace. Screenshots land under `_build/leaf-check`. The
 test isolates the shell bootstrap so it can run without workspace credentials.
 
-Both this repository's `moon.work` and `ui/rabbita-desk/moon.work` select the
-same patched pdflite 0.3.6 module as MoonLeaf 0.1.54. Nested workspaces do
-not propagate that choice. Use the MoonSuite-patched source archive described
-in MoonLeaf's `docs/PDF_TEXT_EXTRACTION.md`. Check the font decoder under the
-two real outer workspaces from this repository root.
+Since 7f41d040 the two MoonDesk workspaces omit the sibling pdflite module.
+MoonLeaf's own workspace still selects its repaired copy. Nested workspace
+choices do not propagate. The saved-font q/Q test can pass in MoonLeaf and
+fail in the desktop workspace. See MoonLeaf's `docs/PDF_TEXT_EXTRACTION.md`
+and check the decoder under both outer workspaces from this repository root.
 
 ```sh
 moon test --target native ../moonleaf/pdf_text

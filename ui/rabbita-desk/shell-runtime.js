@@ -255,6 +255,41 @@ function _M0FP36vectie14moondesk_2dweb6bridge7compare(a, b, op) {
     }
   }
 }
+function _M0FP36vectie14moondesk_2dweb20workspace__observers14in__transcript(target) {
+  const element = _M0FP36vectie14moondesk_2dweb6bridge7present(_M0FP36vectie14moondesk_2dweb6bridge3get(target, "closest")) ? target : _M0FP36vectie14moondesk_2dweb6bridge3get(target, "parentElement");
+  const _p$2 = ".mooncode-transcript-list";
+  return _M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge10method__if(element, "closest", [_p$2]));
+}
+function _M0FP36vectie14moondesk_2dweb20workspace__observers16transcript__only(records) {
+  const size = _M0FP36vectie14moondesk_2dweb6bridge3get(records, "length");
+  if (!_M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number(size)) {
+    return false;
+  }
+  const count = size;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < count) {
+      if (!_M0FP36vectie14moondesk_2dweb20workspace__observers14in__transcript(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(records, i), "target"))) {
+        return false;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return count > 0;
+}
+function _M0FP36vectie14moondesk_2dweb20workspace__observers19outside__transcript(callback) {
+  const _p$2 = (records) => {
+    if (_M0FP36vectie14moondesk_2dweb20workspace__observers16transcript__only(records)) {
+      return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+    }
+    return _M0FP36vectie14moondesk_2dweb6bridge6invoke(callback, []);
+  };
+  return _p$2;
+}
 function _M0FP36vectie14moondesk_2dweb18shell__runtime__js10initialize(bindings) {
   const v_install_moon_desk_shell_startup = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_workspace_editor_split_bounds = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
@@ -1634,7 +1669,7 @@ function _M0FP36vectie14moondesk_2dweb18shell__runtime__js10initialize(bindings)
   v_workspace_editor_split_ratio.val = _M0FP36vectie14moondesk_2dweb6bridge11null__value;
   _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_install_workspace_editor_interactions.val, []);
   v_source_editor_runtime_loading.val = false;
-  const _tmp = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [v_load_source_editor_runtime.val]);
+  const _tmp = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [_M0FP36vectie14moondesk_2dweb20workspace__observers19outside__transcript(v_load_source_editor_runtime.val)]);
   const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
   const _p$19 = "app";
   _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp, "observe", [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "getElementById", [_p$19]), () => _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "body")), _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "childList", _1: true }, { _0: "subtree", _1: true }], 2))]);
@@ -1646,13 +1681,13 @@ function _M0FP36vectie14moondesk_2dweb18shell__runtime__js10initialize(bindings)
   _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "observe", [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$4, "getElementById", [_p$20]), () => _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "body")), _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "childList", _1: true }, { _0: "subtree", _1: true }], 2))]);
   _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_load_moon_code_markdown_runtime.val, []);
   v_wiki_docx_runtime_loading.val = false;
-  const _tmp$5 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [v_load_wiki_docx_runtime.val]);
+  const _tmp$5 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [_M0FP36vectie14moondesk_2dweb20workspace__observers19outside__transcript(v_load_wiki_docx_runtime.val)]);
   const _tmp$6 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
   const _p$21 = "app";
   _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$5, "observe", [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$6, "getElementById", [_p$21]), () => _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "body")), _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "childList", _1: true }, { _0: "subtree", _1: true }], 2))]);
   _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_load_wiki_docx_runtime.val, []);
   v_wiki_pptx_runtime_loading.val = false;
-  const _tmp$7 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [v_load_wiki_pptx_runtime.val]);
+  const _tmp$7 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [_M0FP36vectie14moondesk_2dweb20workspace__observers19outside__transcript(v_load_wiki_pptx_runtime.val)]);
   const _tmp$8 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
   const _p$22 = "app";
   _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$7, "observe", [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$8, "getElementById", [_p$22]), () => _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "body")), _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "childList", _1: true }, { _0: "subtree", _1: true }], 2))]);
@@ -1669,7 +1704,7 @@ function _M0FP36vectie14moondesk_2dweb18shell__runtime__js10initialize(bindings)
   const v_app = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$9, "getElementById", [_p$25]);
   _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [v_mooncode_scroll_transcript_to_bottom.val]), "observe", [_M0FP36vectie14moondesk_2dweb6bridge11alternative(v_app, () => _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "body")), _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "childList", _1: true }, { _0: "subtree", _1: true }], 2))]);
   _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_mooncode_scroll_transcript_to_bottom.val, []);
-  const _tmp$10 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [v_sync_workspace_editor_splitter.val]);
+  const _tmp$10 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [_M0FP36vectie14moondesk_2dweb20workspace__observers19outside__transcript(v_sync_workspace_editor_splitter.val)]);
   const _tmp$11 = _M0FP36vectie14moondesk_2dweb6bridge11alternative(v_app, () => _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "body"));
   const _tmp$12 = { _0: "childList", _1: true };
   const _tmp$13 = { _0: "subtree", _1: true };
@@ -1681,7 +1716,10 @@ function _M0FP36vectie14moondesk_2dweb18shell__runtime__js10initialize(bindings)
   _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$15, "addEventListener", [_p$27, v_sync_workspace_editor_splitter.val, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "passive", _1: true }], 1))]);
   _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_sync_workspace_editor_splitter.val, []);
   const _tmp$16 = _M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver");
-  const _p$28 = () => {
+  const _p$28 = (records) => {
+    if (_M0FP36vectie14moondesk_2dweb20workspace__observers16transcript__only(records)) {
+      return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+    }
     const _tmp$17 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
     const _p$29 = "[data-testid=\"source-editor-input\"]";
     const _bind = _M0FP36vectie14moondesk_2dweb6bridge7entries(_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$17, "querySelectorAll", [_p$29]));

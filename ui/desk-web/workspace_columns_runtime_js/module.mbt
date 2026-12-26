@@ -862,7 +862,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     let v_observer : @bridge.V = @bridge.construct(
       @bridge.get(v_win.val, "MutationObserver"),
       [
-        @bridge.value(() => {
+        @bridge.value((records : @bridge.V) => {
+          if @observers.transcript_only(records) {
+            return @bridge.missing
+          }
           for item_8039 in @bridge.entries(v_specs.val) {
             let v_spec : @bridge.V = item_8039
             let v_entry : @bridge.V = @bridge.call(v_mounted.val, "get", [
@@ -930,9 +933,15 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       v_schedule.val,
     ])
     |> ignore
+    let on_scroll = @bridge.value((event : @bridge.V) => {
+      if !@observers.in_transcript(@bridge.get(event, "target")) {
+        @bridge.invoke(v_schedule.val, []) |> ignore
+      }
+      @bridge.missing
+    })
     @bridge.call(v_doc, "addEventListener", [
       @bridge.value("scroll"),
-      v_schedule.val,
+      on_scroll,
       @bridge.value(true),
     ])
     |> ignore
@@ -956,7 +965,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           |> ignore
           @bridge.call(v_doc, "removeEventListener", [
             @bridge.value("scroll"),
-            v_schedule.val,
+            on_scroll,
             @bridge.value(true),
           ])
           |> ignore

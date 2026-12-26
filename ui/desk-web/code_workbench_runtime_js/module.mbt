@@ -3661,7 +3661,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     |> ignore
     @bridge.call(
       @bridge.construct(@bridge.environment(bindings, "MutationObserver"), [
-        v_schedule_enhance.val,
+        @observers.outside_transcript(v_schedule_enhance.val),
       ]),
       "observe",
       [

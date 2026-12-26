@@ -93,7 +93,11 @@ fn render_mooncode_work_content(
   let nodes = json_field_json_array_items(row.graph, "nodes")
   if nodes.is_empty() {
     return div(class="mooncode-work-content", [
-      mooncode_activity_detail(row.detail),
+      if mooncode_detail_repeats_evidence(row.detail, row.evidence) {
+        @html.nothing
+      } else {
+        mooncode_activity_detail(row.detail)
+      },
       render_mooncode_evidence_list(
         dispatch,
         model,
@@ -277,6 +281,30 @@ fn render_mooncode_work_content(
     attrs=@html.Attrs::build().data_set("testid", "mooncode-work-graph"),
     groups,
   )
+}
+
+///|
+// Older streams concatenate every step summary above the same cards.
+// Replacing that growing pre on each append forces WebKit to wrap it again.
+// Keep independent progress text, including any live suffix.
+fn mooncode_detail_repeats_evidence(
+  detail : String,
+  evidence : Array[MoonCodeEvidenceRow],
+) -> Bool {
+  if detail == "" || evidence.is_empty() {
+    return false
+  }
+  let seen : Set[String] = Set([])
+  let parts : Array[String] = []
+  for item in evidence {
+    if mooncode_has_card_detail(item) &&
+      mooncode_execution_recovery(item) == "" &&
+      !seen.contains(item.detail) {
+      seen.insert(item.detail) |> ignore
+      parts.push(item.detail)
+    }
+  }
+  parts.join("\n") == detail
 }
 
 ///|

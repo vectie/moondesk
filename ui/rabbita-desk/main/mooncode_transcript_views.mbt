@@ -25,6 +25,7 @@ const MOONCODE_TRANSCRIPT_PAGE_SIZE : Int32 = 24
 // closure or HTML tree here. The session decoder replaces the turns array
 // on every new snapshot, even when the backend reuses a turn identifier.
 struct MoonCodeTranscriptCache {
+  mut history : MoonCodeWatchHistory?
   mut session_id : String
   mut turns : Array[@mooncode_core.MoonCodeTurn]?
   mut optimistic : Array[MoonCodeOptimisticRow]
@@ -39,6 +40,7 @@ struct MoonCodeTranscriptCache {
 ///|
 fn mooncode_transcript_cache() -> MoonCodeTranscriptCache {
   {
+    history: None,
     session_id: "",
     turns: None,
     optimistic: [],

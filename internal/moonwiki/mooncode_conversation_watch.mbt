@@ -48,7 +48,8 @@ async fn handle_mooncode_session_watch(
     Err(error) => Err(error)
   }
   match response {
-    Ok(payload) => send_json(conn, method_, payload)
+    // Repeated snapshots can span megabytes. Keep the wire format compact.
+    Ok(payload) => send_json_text(conn, method_, payload.stringify())
     Err(error) => send_api_error(conn, method_, 502, "Bad Gateway", error)
   }
 }
