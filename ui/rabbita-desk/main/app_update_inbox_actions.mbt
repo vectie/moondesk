@@ -101,14 +101,6 @@ fn update_inbox_actions(
           },
         )
       }
-    PollDroppedImports =>
-      (
-        @rabbita.batch([
-          take_dropped_imports_cmd(dispatch),
-          schedule_import_drop_poll(dispatch),
-        ]),
-        model,
-      )
     LoadSelectionIntoInbox => load_selection_into_inbox_action(model)
     SaveInboxNote => {
       let title = trimmed_or(model.inbox_title, "MoonDesk inbox note")

@@ -1,9 +1,4 @@
-/// Shared composer behavior for MoonDesk's user-facing chat surfaces.
-///
-/// The parser deliberately understands only a trailing, whitespace-delimited
-/// `@` token. Callers keep their own result rows and reducer state, while this
-/// helper provides the same trigger grammar and stale-result boundary for Wiki
-/// chat and MoonCode.
+/// Wiki chat file completion uses a trailing, whitespace-delimited @ token.
 
 ///|
 struct ComposerTrigger {
@@ -37,14 +32,6 @@ fn ComposerTrigger::parse(text : String) -> ComposerTrigger? {
 ///|
 fn composer_whitespace(value : UInt16) -> Bool {
   value == ' ' || value == '\n' || value == '\r' || value == '\t'
-}
-
-///|
-fn composer_trigger_query(text : String) -> String? {
-  match ComposerTrigger::parse(text) {
-    Some(trigger) => Some(trigger.query)
-    None => None
-  }
 }
 
 ///|

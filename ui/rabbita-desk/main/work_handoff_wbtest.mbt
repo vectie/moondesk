@@ -301,7 +301,6 @@ test "bound inspection blocks prompt retry file office drop import and setup mut
       CreateDeskFolder,
       SaveInboxNote,
       ImportLocalFilesToDesk,
-      PollDroppedImports,
       LocalFilesPicked(Ok([])),
       ManageMoonClaw("start"),
       SaveMoonClawOpenRouterKey,

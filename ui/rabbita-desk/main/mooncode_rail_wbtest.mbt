@@ -1,4 +1,69 @@
 ///|
+test "Code prompt leaves paths and identifiers out of WebKit spell checking" {
+  let model = { ..init_model(), workspace_mode: MoonCode, }
+  let markup = render_test_dom(
+    component_of_html(render_mooncode_center(code_mode_test_dispatch, model)),
+  )
+  assert_true(markup.contains("data-testid=\"mooncode-input\""))
+  assert_true(markup.contains("spellcheck=\"false\""))
+}
+
+///|
+test "Code heartbeat advances the cursor without rebuilding the workspace" {
+  let state = {
+    ..init_model(),
+    workspace_mode: MoonCode,
+    selected_mooncode_session_id: "abc",
+    mooncode_sessions: [code_mode_test_session("abc")],
+    mooncode_watch_generation: 3,
+  }
+  let msg = LoadedMoonCodeWatch(
+    3,
+    "abc",
+    code_mode_test_watch_heartbeat("abc", "7", "8"),
+  )
+  let (_, next) = update(code_mode_test_dispatch, msg, state)
+  assert_eq(next.mooncode_watch_cursor.revision(), "7")
+  assert_false(mooncode_needs_paint(state, msg, next))
+  assert_true(mooncode_needs_paint(state, LoadedMoonCodeSessions(Ok([])), next))
+}
+
+///|
+test "Code typing keeps every draft revision and only repaints control transitions" {
+  let mut state = { ..init_model(), workspace_mode: MoonCode, }
+  for
+    pair in [
+      ("H", true),
+      ("Hello", false),
+      ("你好", false),
+      ("  ", true),
+      ("\n ", false),
+      ("", true),
+      ("Check", true),
+      ("Check again", false),
+    ] {
+    let (value, repaint) = pair
+    let previous = state
+    let msg = SetMoonCodePrompt(value)
+    let (_, next) = update(code_mode_test_dispatch, msg, previous)
+    assert_eq(next.mooncode_prompt, value)
+    assert_eq(
+      next.mooncode_draft_revision,
+      previous.mooncode_draft_revision + 1,
+    )
+    assert_eq(mooncode_needs_paint(previous, msg, next), repaint)
+    state = next
+  }
+  assert_false(
+    mooncode_needs_paint(state, ResumeMoonCodeWatch(0, "other"), state),
+  )
+  assert_true(mooncode_needs_paint(state, SelectMoonCodeSession("next"), state))
+  assert_true(
+    mooncode_needs_paint(state, SendMoonCodeMessage("Check again"), state),
+  )
+}
+
+///|
 test "Code rail folds empty unselected MoonBooks without hiding the selected book" {
   let model = {
     ..init_model(),

@@ -2844,6 +2844,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       [
         @bridge.value("keydown"),
         @bridge.value((v_event : @bridge.V) => {
+          if !@bridge.equal(
+              @bridge.get(v_event, "key"),
+              @bridge.value("Escape"),
+            ) {
+            return @bridge.missing
+          }
           let v_surface : @bridge.V = @bridge.invoke(v_root.val, [])
           let v_shell : @bridge.V = @bridge.method_if(v_surface, "closest", [
             @bridge.value(".code-main"),
@@ -2851,28 +2857,17 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           if @bridge.truth(
               @bridge.alternative(
                 @bridge.alternative(
-                  @bridge.alternative(
-                    @bridge.alternative(
-                      @bridge.value(
-                        !@bridge.equal(
-                          @bridge.get(v_event, "key"),
-                          @bridge.value("Escape"),
+                  @bridge.alternative(@bridge.value(!@bridge.truth(v_shell)), () => {
+                    @bridge.value(
+                      !@bridge.equal(
+                        @bridge.get(
+                          @bridge.get(v_shell, "dataset"),
+                          "navigation",
                         ),
+                        @bridge.value("open"),
                       ),
-                      () => @bridge.value(!@bridge.truth(v_shell)),
-                    ),
-                    () => {
-                      @bridge.value(
-                        !@bridge.equal(
-                          @bridge.get(
-                            @bridge.get(v_shell, "dataset"),
-                            "navigation",
-                          ),
-                          @bridge.value("open"),
-                        ),
-                      )
-                    },
-                  ),
+                    )
+                  }),
                   () => {
                     @bridge.value(
                       !@bridge.truth(
@@ -3197,7 +3192,19 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             ) {
             return @bridge.missing
           }
-          let v_current_key : @bridge.V = @bridge.invoke(v_key.val, [])
+          let surface = @bridge.method_if(
+            @bridge.get(v_event, "target"),
+            "closest",
+            [@bridge.value("[data-testid=\"mooncode-center\"]")],
+          )
+          let v_current_key = @bridge.invoke(
+            v_key.val,
+            if @bridge.truth(surface) {
+              [surface]
+            } else {
+              []
+            },
+          )
           @bridge.call(v_prompt_drafts.val, "set", [
             v_current_key,
             @bridge.get(@bridge.get(v_event, "target"), "value"),
@@ -3464,6 +3471,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       [
         @bridge.value("keydown"),
         @bridge.value((v_event : @bridge.V) => {
+          let key = @bridge.get(v_event, "key")
+          if !@bridge.equal(key, @bridge.value("ArrowUp")) &&
+            !@bridge.equal(key, @bridge.value("ArrowDown")) {
+            return @bridge.missing
+          }
           let v_input : @bridge.V = @bridge.get(v_event, "target")
           if @bridge.truth(
               @bridge.alternative(

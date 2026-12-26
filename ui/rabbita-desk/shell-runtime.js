@@ -533,6 +533,36 @@ function _M0FP36vectie14moondesk_2dweb18shell__runtime__js10initialize(bindings)
     const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
     const _p$13 = "keydown";
     const _p$14 = (v_event) => {
+      const _bind = _M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3get(v_event, "key"));
+      let palette_key;
+      switch (_bind) {
+        case "Tab": {
+          palette_key = true;
+          break;
+        }
+        case "Enter": {
+          palette_key = true;
+          break;
+        }
+        case "ArrowUp": {
+          palette_key = true;
+          break;
+        }
+        case "ArrowDown": {
+          palette_key = true;
+          break;
+        }
+        case "Escape": {
+          palette_key = true;
+          break;
+        }
+        default: {
+          palette_key = false;
+        }
+      }
+      if (!palette_key && (!_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(v_event, "metaKey")) && !_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(v_event, "ctrlKey")))) {
+        return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+      }
       const v_target = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
       const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
       const _p$15 = "[data-testid=\"command-palette-panel\"]";

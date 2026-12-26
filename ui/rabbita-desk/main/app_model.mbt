@@ -709,7 +709,6 @@ enum Msg {
   SetImportNote(String)
   ImportUrlToInbox
   ImportLocalFiles
-  PollDroppedImports
   LoadSelectionIntoInbox
   SaveInboxNote
   StartMarkdownEdit

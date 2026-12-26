@@ -261,6 +261,7 @@ fn render_mooncode_center(
                   class="mooncode-input",
                   attrs=@html.Attrs::build()
                     .data_set("testid", "mooncode-input")
+                    .attribute("spellcheck", "false")
                     .data_set("i18n-aria-label", "code.ask")
                     .data_set("i18n-placeholder", "code.ask_placeholder")
                     .aria_label("Message MoonCode"),

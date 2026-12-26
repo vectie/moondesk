@@ -536,6 +536,15 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.call(@bridge.global("document"), "addEventListener", [
       @bridge.value("keydown"),
       @bridge.value((v_event : @bridge.V) => {
+        let palette_key = match @bridge.text(@bridge.get(v_event, "key")) {
+          "Tab" | "Enter" | "ArrowUp" | "ArrowDown" | "Escape" => true
+          _ => false
+        }
+        if !palette_key &&
+          !@bridge.truth(@bridge.get(v_event, "metaKey")) &&
+          !@bridge.truth(@bridge.get(v_event, "ctrlKey")) {
+          return @bridge.missing
+        }
         let v_target : Ref[@bridge.V] = Ref(@bridge.missing)
         let v_palette : @bridge.V = @bridge.call(
           @bridge.global("document"),

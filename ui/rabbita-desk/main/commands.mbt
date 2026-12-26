@@ -3663,10 +3663,9 @@ fn browser_pick_moonbook_archive() -> @js.Promise[@js.Value] {
 
 ///|
 #cfg(target="js")
-fn browser_take_dropped_import_files() -> String {
+fn browser_install_import_capture(deliver : (String) -> Unit) -> Unit {
   @bridge.invoke(
     @bridge.value(() => {
-      let v_files : Ref[@bridge.V] = Ref(@bridge.missing)
       let v_state : @bridge.V = @bridge.put(
         @bridge.global("window"),
         "__moondeskImportState",
@@ -3680,17 +3679,28 @@ fn browser_take_dropped_import_files() -> String {
           },
         ),
       )
+      // Replace the receiver on re-bootstrap without adding another drop or
+      // paste listener. The queue is drained once per batch in every mode.
+      @bridge.put(v_state, "deliver", @bridge.value(deliver)) |> ignore
       let v_notify : @bridge.V = @bridge.value(() => {
         @bridge.invoke(@bridge.global("queueMicrotask"), [
           @bridge.value(() => {
-            @bridge.method_if(
-              @bridge.call(@bridge.global("document"), "querySelector", [
-                @bridge.value("[data-testid=\"wiki-import-capture-delivery\"]"),
-              ]),
-              "click",
-              [],
-            )
-            |> ignore
+            let queue = @bridge.get(v_state, "queue")
+            let count = @bridge.get(queue, "length")
+            if @bridge.truth(count) {
+              let files = @bridge.call(queue, "splice", [
+                @bridge.value(0),
+                count,
+              ])
+              let batch = @bridge.object([
+                ("ok", @bridge.value(true)),
+                ("files", files),
+              ])
+              @bridge.invoke(@bridge.get(v_state, "deliver"), [
+                @bridge.call(@bridge.global("JSON"), "stringify", [batch]),
+              ])
+              |> ignore
+            }
             @bridge.missing
           }),
         ])
@@ -4052,16 +4062,11 @@ fn browser_take_dropped_import_files() -> String {
         |> ignore
         @bridge.put(v_state, "installed", @bridge.value(true)) |> ignore
       }
-      v_files.val = @bridge.call(@bridge.get(v_state, "queue"), "splice", [
-        @bridge.value(0),
-        @bridge.get(@bridge.get(v_state, "queue"), "length"),
-      ])
-      return @bridge.call(@bridge.global("JSON"), "stringify", [
-        @bridge.object([("ok", @bridge.value(true)), ("files", v_files.val)]),
-      ])
+      @bridge.missing
     }),
     [],
-  ).cast()
+  )
+  |> ignore
 }
 
 ///|
@@ -4183,21 +4188,15 @@ fn pick_moonbook_archive_cmd(dispatch : Dispatch[Msg]) -> @rabbita.Cmd {
 }
 
 ///|
-fn take_dropped_imports_cmd(dispatch : Dispatch[Msg]) -> @rabbita.Cmd {
-  @rabbita.perform(fn(result) { dispatch(LocalFilesPicked(result)) }, fn() noraise {
-    parse_browser_import_batch(browser_take_dropped_import_files())
-  })
-}
-
-///|
-fn install_import_capture_cmd() -> @rabbita.Cmd {
+fn install_import_capture_cmd(dispatch : Dispatch[Msg]) -> @rabbita.Cmd {
   @cmd.custom_cmd(
-    _ => browser_take_dropped_import_files() |> ignore,
+    scheduler => {
+      browser_install_import_capture(batch => {
+        scheduler.add(
+          dispatch(LocalFilesPicked(parse_browser_import_batch(batch))),
+        )
+      })
+    },
     kind=AfterRender,
   )
-}
-
-///|
-fn schedule_import_drop_poll(dispatch : Dispatch[Msg]) -> @rabbita.Cmd {
-  @rabbita.delay(dispatch(PollDroppedImports), 1200)
 }

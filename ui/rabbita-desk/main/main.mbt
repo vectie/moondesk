@@ -889,7 +889,10 @@ fn browser_set_workspace_context(workspace_id : String, path : String) -> Unit {
 }
 
 ///|
-priv struct AppModel(Model)
+priv struct AppModel {
+  state : Model
+  paint : Int32
+}
 
 ///|
 impl Eq for AppModel with fn equal(_, _) {
@@ -897,18 +900,53 @@ impl Eq for AppModel with fn equal(_, _) {
 }
 
 ///|
+// The live textarea already contains the edit. Keep every revision in the
+// model (including edits while a send is pending), but only repaint when the
+// controls around the field change. All other actions invalidate by default.
+fn mooncode_needs_paint(before : Model, msg : Msg, after : Model) -> Bool {
+  guard before.workspace_mode == MoonCode && !work_handoff_active(before) else {
+    return true
+  }
+  match msg {
+    SetMoonCodePrompt(_) =>
+      before.mooncode_composer_status != after.mooncode_composer_status ||
+      before.mooncode_new_chat_active != after.mooncode_new_chat_active ||
+      before.mooncode_prompt.is_empty() != after.mooncode_prompt.is_empty() ||
+      before.mooncode_prompt.trim().is_empty() !=
+      after.mooncode_prompt.trim().is_empty()
+    ResumeMoonCodeWatch(_, _)
+    | LoadedMoonCodeWatch(_, _, Heartbeat(..) | Duplicate(..)) => false
+    _ => true
+  }
+}
+
+///|
 fn main {
   let app = @rabbita.new(() => {
     let (model, dispatch) = @rabbita.create_state_with_init(
       init=dispatch => {
-        (AppModel(init_model()), @rabbita.delay(dispatch(Bootstrap), 0))
+        (
+          AppModel::{ state: init_model(), paint: 0, },
+          @rabbita.delay(dispatch(Bootstrap), 0),
+        )
       },
       update=(model, msg, dispatch) => {
-        let (cmd, next) = update(dispatch, msg, model.0)
-        (AppModel(next), cmd)
+        let (cmd, next) = update(dispatch, msg, model.state)
+        let paint = if mooncode_needs_paint(model.state, msg, next) {
+          model.paint + 1
+        } else {
+          model.paint
+        }
+        (AppModel::{ state: next, paint, }, cmd)
       },
     )
-    model.map(model => render_app(dispatch, model.0))
+    model.map(model => {
+      @html.memo_by(model.state, fn(state) { render_app(dispatch, state) }, by=fn(
+        _,
+      ) {
+        model.paint
+      })
+    })
   })
   app.mount("app")
 }

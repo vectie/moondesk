@@ -134,12 +134,7 @@ fn update_mooncode_session_actions(
           },
         )
       }
-    SetMoonCodePrompt(prompt) => {
-      // Keep the user-facing composers on the same trigger grammar. The
-      // MoonCode surface does not currently expose workspace-file chips, but
-      // parsing here prevents its input behavior from drifting from Wiki chat
-      // as the shared completion menu evolves.
-      ignore(composer_trigger_query(prompt))
+    SetMoonCodePrompt(prompt) =>
       (
         @rabbita.none,
         {
@@ -154,7 +149,6 @@ fn update_mooncode_session_actions(
           mooncode_composer_status: "draft",
         },
       )
-    }
     PickMoonCodeImages(source) =>
       (pick_mooncode_images_cmd(dispatch, source), model)
     MoonCodeImagesPicked(Ok(images)) => {

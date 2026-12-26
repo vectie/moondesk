@@ -23,6 +23,19 @@ Pasting, injecting a burst of keys and typing at a steady rate produce
 different queues. A covered window can keep receiving session updates while
 animation callbacks stop. See the [live check](docs/qualification/MOONCODE_LIVE_e17d54b6.md).
 
+Keep the Code prompt's native spellcheck off. Alternating the setting in
+the same WebKit window changed keyboard delivery time even with identical
+text and tool history. During IME composition, confirm the marked text has
+committed before testing another input method. Keep a separate pass without
+accessibility reads and compare with an empty native textarea.
+
+The composer owns its live text. Preserve the draft revision on every edit
+and invalidate the view whenever a visible control changes. Test whitespace,
+clearing, draft restoration, and a second prompt typed before the first
+reply finishes. Idle file import polling used to send two workspace updates
+every 1.2 seconds. Deliver the captured batch directly and check drop and
+paste outside Book as well. See [keyboard measurements](docs/qualification/MOONCODE_INPUT_af453055.md).
+
 The watch worker and the UI must share the same preceding turn positions.
 Scope both to one session and watch generation. Release them together on
 failure or after 30 seconds of inactivity. Only the worker can send an

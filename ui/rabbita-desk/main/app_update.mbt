@@ -30,6 +30,20 @@ fn update(
   msg : Msg,
   model : Model,
 ) -> (@rabbita.Cmd, Model) {
+  // These local events cannot change workspace, session or editor ownership.
+  // The workspace bridge is already mounted. Binding it after every keydown
+  // also asks Book, Desk and Office to scan and project the entire document.
+  if model.workspace_mode == MoonCode && !work_handoff_active(model) {
+    match msg {
+      SetMoonCodePrompt(_) =>
+        return update_mooncode_session_actions(dispatch, msg, model)
+      ResumeMoonCodeWatch(_, _) =>
+        return update_mooncode_transport_actions(dispatch, msg, model)
+      LoadedMoonCodeWatch(_, _, Heartbeat(..) | Duplicate(..)) =>
+        return update_mooncode_session_results(dispatch, msg, model)
+      _ => ()
+    }
+  }
   let model = rebind_desk_quick_access(model, refresh_paths=false)
   if work_handoff_active(model) && work_handoff_blocks(msg) {
     return (@rabbita.none, model)
@@ -400,7 +414,6 @@ fn update(
     SetImportNote(_) => update_inbox_actions(dispatch, msg, model)
     ImportUrlToInbox => update_inbox_actions(dispatch, msg, model)
     ImportLocalFiles => update_inbox_actions(dispatch, msg, model)
-    PollDroppedImports => update_inbox_actions(dispatch, msg, model)
     LoadSelectionIntoInbox => update_inbox_actions(dispatch, msg, model)
     SaveInboxNote => update_inbox_actions(dispatch, msg, model)
     StartMarkdownEdit => update_workspace_surface_actions(dispatch, msg, model)
@@ -567,8 +580,6 @@ test {
   ignore(pick_import_folder_cmd)
   ignore(pick_moonbook_folder_cmd)
   ignore(pick_moonbook_archive_cmd)
-  ignore(take_dropped_imports_cmd)
-  ignore(schedule_import_drop_poll)
   ignore(reveal_selection_cmd)
   ignore(notify_cmd)
 }
