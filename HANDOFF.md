@@ -1,5 +1,24 @@
 # MoonDesk handoff notes
 
+## MoonCode in the normal desktop workspace
+
+Check the actual MoonGate model with a tool request. A healthy catalog can
+coexist with an expired sign-in. The desktop gateway uses opt-in same-account
+CLI renewal. MoonFort is a separate MoonClaw configuration and its registered
+root must match the selected MoonBook. Test a failing command and a passing
+follow-up. A local sandbox receipt records scratch changes, including compiler
+outputs. Never open these paths as files from the live book.
+
+Stop the app before replacing an external daemon. A previous managed service
+descriptor can otherwise start a second daemon and take the workspace lock.
+Verify the entire launch argument array after an edit. On this Mac changing
+index zero with plutil inserted a second executable path. Check the new
+process and the app's reported version after launch.
+
+Share only in-flight suite lookups. MoonClaw fbcc225f groups visible book
+roots by physical store, so a selected session no longer scans every snapshot
+once per book. See the [normal-workspace checks](docs/qualification/MOONCODE_NORMAL_4ec385a3.md).
+
 ## Packaged MoonCode follow-ups and WebKit paints
 
 A responsive watch and an advancing journal do not prove the chat was painted.

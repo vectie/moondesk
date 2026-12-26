@@ -77,11 +77,130 @@ fn mooncode_sandbox_unavailable_reason(
 }
 
 ///|
+/// Local runs cannot return files to the book. Show their evidence without
+/// rendering an inactive promotion form for every compiler output.
+fn mooncode_local_receipt(
+  receipt : @mooncode_core.MoonCodeSandboxReceipt,
+) -> @rabbita.Html {
+  fn label(key : String, fallback : String) {
+    span(
+      attrs=@html.Attrs::build().data_set("i18n", "code.sandbox_" + key),
+      fallback,
+    )
+  }
+  fn fact(key : String, fallback : String, value : String) {
+    div([label(key, fallback), code(value)])
+  }
+  let limits = receipt.limits
+  let facts = [
+    fact("backend", "Backend", receipt.backend),
+    if receipt.network == "Deny" {
+      div([label("network", "Network"), label("deny", "Denied")])
+    } else {
+      fact("network", "Network", receipt.network)
+    },
+    fact("wall", "Time", "\{limits.wall_clock_ms} ms"),
+    div([span("CPU"), code("\{limits.cpu_seconds} s")]),
+    fact("memory", "Memory", "\{limits.memory_mib} MiB"),
+    fact("disk", "Disk", "\{limits.disk_mib} MiB"),
+    fact("processes", "Processes", limits.processes.to_string()),
+    fact("output", "Output", "\{limits.output_bytes} B"),
+  ]
+  if !receipt.unverified_limits.is_empty() {
+    facts.push(
+      fact(
+        "unverified",
+        "Unverified limits",
+        receipt.unverified_limits.join(", "),
+      ),
+    )
+  }
+  facts.push(fact("profile", "Profile digest", receipt.profile_digest))
+  if receipt.retention_id is Some(id) {
+    facts.push(
+      fact("retention", "Retention ID", mooncode_sandbox_short_digest(id)),
+    )
+  }
+  let copy = [
+    @html.node("summary", @html.Attrs::build(), [
+      label("local", "Local sandbox · limited isolation"),
+      if receipt.cleanup_verified {
+        label("verified", "Cleanup verified")
+      } else {
+        label("unclean", "Cleanup unverified")
+      },
+    ]),
+    div(class="mooncode-local-facts", facts),
+  ]
+  if !receipt.changes.is_empty() {
+    copy.push(
+      p(label("no_return", "Sandbox files cannot be applied to this book.")),
+    )
+    copy.push(
+      @html.node("details", @html.Attrs::build(), [
+        @html.node("summary", @html.Attrs::build(), [
+          label("changes", "Sandbox changes"),
+        ]),
+        div(
+          class="mooncode-local-facts",
+          receipt.changes.map(change => {
+            let kind = match change.change {
+              "Added" => label("added", "Added")
+              "Modified" => label("modified", "Modified")
+              "Removed" => label("removed", "Removed")
+              _ => label("unknown", "Unsupported")
+            }
+            div([
+              kind,
+              code(change.relative_path),
+              if change.after_size_bytes is Some(_) {
+                code(mooncode_sandbox_size_label(change.after_size_bytes))
+              } else {
+                @html.nothing
+              },
+              if change.after_fingerprint is Some(digest) {
+                code(mooncode_sandbox_short_digest(digest))
+              } else {
+                @html.nothing
+              },
+            ])
+          }),
+        ),
+      ]),
+    )
+  }
+  if !receipt.artifacts.is_empty() {
+    copy.push(
+      @html.node("details", @html.Attrs::build(), [
+        @html.node("summary", @html.Attrs::build(), [
+          label("artifacts", "Artifacts"),
+        ]),
+        ul(receipt.artifacts.map(artifact => li(code(artifact)))),
+      ]),
+    )
+  }
+  @html.node(
+    "details",
+    @html.Attrs::build()
+    .class("mooncode-local-receipt")
+    .data_set("testid", "sandbox-receipt")
+    .data_set("backend", receipt.backend)
+    .data_set("enforcement", receipt.enforcement)
+    .data_set("cleanup-verified", receipt.cleanup_verified.to_string())
+    .open(!receipt.cleanup_verified),
+    copy,
+  )
+}
+
+///|
 fn render_mooncode_sandbox_receipt(
   dispatch : Dispatch[Msg],
   model : Model,
   receipt : @mooncode_core.MoonCodeSandboxReceipt,
 ) -> @rabbita.Html {
+  if receipt.backend == "LocalOs" && receipt.enforcement == "Degraded" {
+    return mooncode_local_receipt(receipt)
+  }
   let selected = mooncode_sandbox_review_selected(model, receipt)
   let key = receipt.review_key()
   let pending = model.mooncode_sandbox_review_key == key &&

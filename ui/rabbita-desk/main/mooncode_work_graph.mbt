@@ -146,6 +146,25 @@ fn render_mooncode_work_content(
     for operation in batch_ops {
       let id = json_field_string(operation, "id", default="")
       let children : Array[@rabbita.Html] = []
+      // Sandbox writes live in the retained snapshot, not at the matching
+      // path in the book. Their review controls belong to the receipt.
+      let linked = resources.get(id).unwrap_or([])
+      let book_files = if !linked.is_empty() &&
+        evidence.get(id) is Some(item) &&
+        item.sandbox_receipt is Some(receipt) {
+        let scratch : Map[String, Bool] = Map([])
+        for path in receipt.changed_paths {
+          scratch[path] = true
+        }
+        for change in receipt.changes {
+          scratch[change.relative_path] = true
+        }
+        linked.filter(resource => {
+          !scratch.contains(json_field_string(resource, "path", default=""))
+        })
+      } else {
+        linked
+      }
       match evidence.get(id) {
         Some(item) => {
           shown[id] = true
@@ -156,10 +175,7 @@ fn render_mooncode_work_content(
               row.session_id,
               item,
               hide_path=item.path != "" &&
-                resources
-                .get(id)
-                .unwrap_or([])
-                .any(resource => {
+                book_files.any(resource => {
                   json_field_string(resource, "path", default="") == item.path
                 }),
             ),
@@ -181,7 +197,7 @@ fn render_mooncode_work_content(
           )
         }
       }
-      for resource in resources.get(id).unwrap_or([]) {
+      for resource in book_files {
         let path = json_field_string(resource, "path", default="")
         let version = json_field_string(resource, "fingerprint", default="")
         if path != "" {

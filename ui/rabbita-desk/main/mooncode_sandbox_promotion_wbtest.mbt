@@ -244,6 +244,39 @@ test "sandbox promotion locks applied and recovery outcomes but not safe refusal
 }
 
 ///|
+test "local shell evidence keeps diagnostics without inactive return controls" {
+  let receipt = {
+    ..sandbox_ui_test_receipt(enforcement="Degraded"),
+    backend: "LocalOs",
+    unverified_limits: ["aggregate-cpu"],
+  }
+  let html = render_test_dom(
+    component_of_html(
+      render_mooncode_sandbox_receipt(
+        code_mode_test_dispatch,
+        init_model(),
+        receipt,
+      ),
+    ),
+  )
+  assert_true(html.contains("code.sandbox_local"))
+  assert_true(html.contains("code.sandbox_verified"))
+  assert_true(html.contains("code.sandbox_no_return"))
+  assert_true(html.contains("aggregate-cpu"))
+  assert_true(html.contains("src/main.mbt"))
+  assert_true(html.contains("60000 ms"))
+  assert_false(html.contains("sandbox-file-toggle"))
+  assert_false(html.contains("sandbox-promote"))
+  let warning = render_test_dom(
+    component_of_html(
+      mooncode_local_receipt({ ..receipt, cleanup_verified: false, }),
+    ),
+  )
+  assert_true(warning.contains("code.sandbox_unclean"))
+  assert_true(warning.contains("open"))
+}
+
+///|
 test "sandbox promotion fails closed for degraded, unclean, stale, or empty receipts" {
   for
     receipt in [

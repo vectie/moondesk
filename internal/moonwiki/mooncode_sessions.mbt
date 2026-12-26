@@ -54,13 +54,11 @@ async fn handle_mooncode_sessions(
     return
   }
   let listing_rows = match
-    share_session_listing(workspace_root, workspace_filter, scope, () => {
-      moonclaw_runtime_session_listing_result(
-        workspace_root,
-        archived=scope == "archived",
-        workspace_id=workspace_filter,
-      )
-    }) {
+    moonclaw_runtime_session_listing_result(
+      workspace_root,
+      archived=scope == "archived",
+      workspace_id=workspace_filter,
+    ) {
     Ok(rows) => rows
     Err(error) => {
       send_api_error(conn, method_, 503, "Service Unavailable", error)
@@ -476,6 +474,20 @@ async fn moonclaw_runtime_session_listing_result(
   workspace_root : String,
   archived~ : Bool = false,
   workspace_id~ : String = "",
+) -> Result[Array[Json], String] {
+  // Session selection, watch and the sidebar all resolve ownership through
+  // the same listing. Share overlapping reads only, never a completed result.
+  let scope = if archived { "archived" } else { "active" }
+  share_session_listing(workspace_root, workspace_id, scope, () => {
+    read_moonclaw_session_listing(workspace_root, archived~, workspace_id~)
+  })
+}
+
+///|
+async fn read_moonclaw_session_listing(
+  workspace_root : String,
+  archived~ : Bool,
+  workspace_id~ : String,
 ) -> Result[Array[Json], String] {
   let workspaces = discover_workspaces(workspace_root)
   let book_root = if workspace_id == "" {

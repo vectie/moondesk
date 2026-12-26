@@ -91,12 +91,44 @@
 }
 
 .mooncode-tool-card > .mooncode-tool-section,
+.mooncode-tool-card > .mooncode-local-receipt,
 .mooncode-tool-card > .mooncode-diff-shell,
 .mooncode-tool-card > .mooncode-sandbox-receipt,
 .mooncode-tool-card > .mooncode-tool-context {
   min-width: 0;
   margin: var(--space-2);
 }
+
+.mooncode-local-receipt {
+  color: var(--mooncode-muted);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+}
+.mooncode-local-receipt summary {
+  cursor: pointer;
+  padding-block: var(--space-1);
+}
+.mooncode-local-receipt summary span + span {
+  margin-inline-start: var(--space-3);
+}
+.mooncode-local-receipt[data-cleanup-verified="false"] > summary {
+  color: var(--danger, #b45309);
+}
+.mooncode-local-facts {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--mooncode-line);
+  max-height: 18rem;
+  overflow: auto;
+}
+.mooncode-local-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.mooncode-local-facts code { color: var(--mooncode-ink); white-space: normal; }
 
 .mooncode-tool-context {
   max-height: 240px;

@@ -43,6 +43,13 @@ test "work graph reuses evidence once, retains failed output and links resources
           "path": "src/main.mbt",
           "fingerprint": "sha256:input-version",
         },
+        {
+          "id": "input",
+          "kind": "resource",
+          "operation_id": "operation-one",
+          "path": "src/other.mbt",
+          "fingerprint": "sha256:other-version",
+        },
       ],
       "edges": [
         { "from": "earlier-result", "to": "operation-one", "kind": "recalls" },
@@ -63,6 +70,26 @@ test "work graph reuses evidence once, retains failed output and links resources
   assert_true(markup.contains("data-resource-version=\"sha256:input-version\""))
   assert_true(markup.contains("href=\"#earlier-result\""))
   assert_false(markup.contains("duplicate detail"))
+  let receipt = {
+    ..sandbox_ui_test_receipt(enforcement="Degraded"),
+    backend: "LocalOs",
+  }
+  let sandboxed = { ..evidence, sandbox_receipt: Some(receipt), }
+  let revised = render_test_dom(
+    component_of_html(
+      render_mooncode_activity_body(code_mode_test_dispatch, init_model(), {
+        ..row,
+        evidence: [sandboxed],
+      }),
+    ),
+  )
+  assert_true(revised.contains("code.sandbox_changes"))
+  assert_false(
+    revised.contains("data-resource-version=\"sha256:input-version\""),
+  )
+  assert_true(
+    revised.contains("data-resource-version=\"sha256:other-version\""),
+  )
 }
 
 ///|

@@ -236,6 +236,40 @@ test "live evidence reuses stable rows and invalidates output, copy and session 
 }
 
 ///|
+test "live command labels are translated without changing paths or output" {
+  let row = {
+    ..mooncode_tool_detail_test_row("recorded"),
+    kind: "command",
+    path: "",
+    title: "Finished command",
+    output: "Running command",
+  }
+  fn render(row : MoonCodeEvidenceRow) {
+    render_test_dom(
+      component_of_html(
+        render_mooncode_evidence(
+          code_mode_test_dispatch,
+          init_model(),
+          "a",
+          row,
+        ),
+      ),
+    )
+  }
+  let html = render(row)
+  assert_true(html.contains("code.work_command_finished"))
+  assert_true(html.contains("Running command"))
+  assert_false(html.contains("code.work_command_running"))
+  let path = render({ ..row, path: "Finished command", })
+  assert_false(path.contains("code.work_command_finished"))
+  let error = "ExecutionSandbox configuration failed closed: Commands are enabled only for the operator-configured MoonBook"
+  let failed = render({ ..row, state: "failed", output: error, })
+  assert_true(failed.contains("code.shell_other_book"))
+  assert_true(failed.contains(error))
+  assert_false(failed.contains("code.shell_unavailable"))
+}
+
+///|
 test "failed command explains an unavailable executor while retaining the raw error" {
   let output = "native execution refused: no configured ExecutionSandbox route is available"
   let row = { ..mooncode_tool_detail_test_row("failed"), output, }

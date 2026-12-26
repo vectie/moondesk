@@ -59,6 +59,31 @@ fn mooncode_work_summary_i18n_key(title : String) -> String {
     "Planning next steps" => "code.work_planning"
     "Checked context" => "code.work_checked"
     "Command failed" => "code.work_command_failed"
+    "Running command" => "code.work_command_running"
+    "Finished command" => "code.work_command_finished"
+    "Checking context" => "code.work_checking"
+    "Could not check context" => "code.work_context_failed"
+    "Editing files" => "code.work_editing"
+    "Checking result" => "code.work_result_checking"
+    "Checked result" => "code.work_result_checked"
+    "Preparing output" => "code.work_output_preparing"
+    "Prepared output" => "code.work_output_prepared"
+    "Waiting for your answer" => "code.work_awaiting_answer"
+    "Asked a clarifying question" => "code.work_asked"
+    "Choosing next action" => "code.work_choosing"
+    "Finished action" => "code.work_action_done"
+    "Web search failed" => "code.work_web_search_failed"
+    "Searching web" => "code.work_web_searching"
+    "Searched web" => "code.work_web_searched"
+    "Could not fetch web page" => "code.work_fetch_failed"
+    "Reading web page" => "code.work_fetching"
+    "Read web page" => "code.work_fetched"
+    "Could not find files" => "code.work_files_failed"
+    "Searching files" => "code.work_files_searching"
+    "Found files" => "code.work_files_found"
+    "Code search failed" => "code.work_search_failed"
+    "Searching code" => "code.work_searching"
+    "Searched code" => "code.work_searched"
     "Updated files" => "code.work_updated"
     "Starting request" => "code.work_starting"
     "Plan ready" => "code.work_plan_ready"
@@ -402,7 +427,25 @@ fn render_mooncode_evidence(
         "Shell commands need a configured MoonFort executor. File tools are still available.",
       ),
     )
-  } else if row.detail != "" && row.detail != row.title {
+  } else if row.state == "failed" &&
+    row.output.contains(
+      "Commands are enabled only for the operator-configured MoonBook",
+    ) &&
+    row.output.contains("ExecutionSandbox configuration failed closed") {
+    children.push(
+      p(
+        class="mooncode-evidence-detail",
+        attrs=@html.Attrs::build().data_set("i18n", "code.shell_other_book"),
+        "MoonFort is configured for another MoonBook. File tools are still available here.",
+      ),
+    )
+  } else if row.detail != "" &&
+    row.detail != row.title &&
+    !(row.sandbox_receipt is Some(_) &&
+    (
+      row.detail == "Finished checking the result." ||
+      row.detail == "Finished a work step."
+    )) {
     children.push(
       p(class="mooncode-evidence-detail mooncode-tool-context", row.detail),
     )
