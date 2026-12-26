@@ -1304,23 +1304,50 @@ async fn process_is_alive(pid : Int32) -> Bool {
 }
 
 ///|
+let moonclaw_health_ok_cache : Map[Int32, Int64] = Map([])
+
+///|
+const MOONCLAW_HEALTH_CACHE_TTL_MS : Int64 = 2000L
+
+///|
 async fn moonclaw_port_reachable(
   port : Int32,
   timeout_ms~ : Int32 = 2000,
 ) -> Bool {
+  let now = @async.now()
+  match moonclaw_health_ok_cache.get(port) {
+    Some(cached_at) if now >= cached_at &&
+      now - cached_at < MOONCLAW_HEALTH_CACHE_TTL_MS => return true
+    _ => ()
+  }
   // A listener can accept TCP and never respond. A stalled health check must
   // not block opening a local file or restoring the Code session list.
   let (response, body) = @async.with_timeout(timeout_ms, () => {
     @http.get("http://127.0.0.1:\{port}/v1/health")
   }) catch {
-    _ => return false
+    _ => {
+      moonclaw_health_ok_cache.remove(port)
+      return false
+    }
   }
   if response.code != 200 {
+    moonclaw_health_ok_cache.remove(port)
     return false
   }
-  let health = @json.parse(body.text()) catch { _ => return false }
-  json_bool(health, "ok", default=false) &&
-  json_string(health, "service", default="") == "moonclaw"
+  let health = @json.parse(body.text()) catch {
+    _ => {
+      moonclaw_health_ok_cache.remove(port)
+      return false
+    }
+  }
+  let ok = json_bool(health, "ok", default=false) &&
+    json_string(health, "service", default="") == "moonclaw"
+  if ok {
+    moonclaw_health_ok_cache[port] = now
+  } else {
+    moonclaw_health_ok_cache.remove(port)
+  }
+  ok
 }
 
 ///|

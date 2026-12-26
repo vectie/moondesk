@@ -365,6 +365,21 @@ fn mooncode_session_has_unfinished_turn(
 }
 
 ///|
+fn mooncode_running_command_id(session : MoonCodeSession) -> String {
+  match session.mooncode_conversation {
+    Some(conversation) => {
+      for turn in conversation.turns {
+        if mooncode_turn_is_unfinished(turn) && turn.command_id != "" {
+          return turn.command_id
+        }
+      }
+      ""
+    }
+    None => ""
+  }
+}
+
+///|
 fn mooncode_conversation_has_unfinished_turn(session : MoonCodeSession) -> Bool {
   match session.mooncode_conversation {
     Some(conversation) => {

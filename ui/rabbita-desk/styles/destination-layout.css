@@ -161,6 +161,9 @@
 .wiki-chat-input:focus { outline: 0; }
 .wiki-chat-dropzone { display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 6px; background: transparent; border-color: var(--workspace-line); }
 .wiki-chat-actions { gap: 4px; }
+.wiki-chat-message:not(:last-child) > .workspace-answer-actions { opacity: 0.35; transition: opacity 140ms ease; }
+.wiki-chat-message:hover > .workspace-answer-actions,
+.wiki-chat-message:focus-within > .workspace-answer-actions { opacity: 1; }
 .wiki-chat-actions .moon-icon-button { width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; }
 .wiki-chat-actions .secondary-button { background: transparent; }
 .wiki-viewer-title { flex: 1 1 0; }

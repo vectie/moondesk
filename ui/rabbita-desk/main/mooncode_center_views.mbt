@@ -265,9 +265,26 @@ fn render_mooncode_center(
                     .data_set("i18n-placeholder", "code.ask_placeholder")
                     .aria_label("Message MoonCode"),
                   rows=1,
-                  value=model.mooncode_prompt,
+                  value=if model.mooncode_prompt == "" {
+                    ""
+                  } else {
+                    let live = browser_mooncode_prompt_value()
+                    if live != "" {
+                      live
+                    } else {
+                      model.mooncode_prompt
+                    }
+                  },
                   placeholder="Ask MoonCode...",
-                  on_input=fn(value) { dispatch(SetMoonCodePrompt(value)) },
+                  on_input=fn(value) {
+                    let was_empty = model.mooncode_prompt.trim().to_owned() == ""
+                    let is_empty = value.trim().to_owned() == ""
+                    if was_empty != is_empty {
+                      dispatch(SetMoonCodePrompt(value))
+                    } else {
+                      @rabbita.none
+                    }
+                  },
                   "",
                 ),
               ]),
@@ -321,6 +338,28 @@ fn render_mooncode_center(
                     ),
                   ],
                 ),
+                match session {
+                  Some(active) if mooncode_can_guide_running_work(active) => {
+                    let running_cmd = mooncode_running_command_id(active)
+                    if running_cmd != "" {
+                      button(
+                        class="mooncode-inline-action stop mooncode-composer-icon-button",
+                        attrs=@html.Attrs::build()
+                          .data_set("testid", "mooncode-composer-stop")
+                          .data_set("i18n-aria-label", "code.stop_request")
+                          .aria_label("Stop this MoonCode request")
+                          .title("Stop this request")
+                          .on_click(_ => {
+                            dispatch(CancelMoonCodeWork(active.id, running_cmd))
+                          }),
+                        ui_icon("stop"),
+                      )
+                    } else {
+                      @html.nothing
+                    }
+                  }
+                  _ => @html.nothing
+                },
                 match session {
                   Some(active) if mooncode_can_guide_running_work(active) =>
                     button(
