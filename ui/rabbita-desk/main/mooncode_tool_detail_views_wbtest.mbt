@@ -33,6 +33,8 @@ test "MoonCode tool evidence exposes stable hooks for lazy detail enhancement" {
   assert_true(failed_markup.has_prefix("<details"))
   assert_true(failed_markup.contains("data-testid=\"mooncode-evidence\""))
   assert_true(failed_markup.contains("data-state=\"failed\""))
+  assert_true(failed_markup.contains("data-i18n-scope=\"technical\""))
+  assert_true(failed_markup.contains("scripts/check.sh"))
   assert_true(failed_markup.contains("mooncode-evidence-detail"))
   assert_true(failed_markup.contains("mooncode-evidence-text"))
   assert_true(failed_markup.contains("mooncode-diff-shell"))

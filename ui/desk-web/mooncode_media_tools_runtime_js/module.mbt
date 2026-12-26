@@ -3166,7 +3166,15 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.invoke(v_install_moon_code_media_tools.val, []) |> ignore
     @bridge.call(
       @bridge.construct(@bridge.environment(bindings, "MutationObserver"), [
-        v_install_moon_code_media_tools.val,
+        @bridge.value((records : @bridge.V) => {
+          // Voice and realtime replies may arrive entirely inside a message.
+          if !@bridge.truth(@bridge.get(v_state.val, "waiting")) &&
+            !@bridge.truth(@bridge.get(v_state.val, "realtimeWaiting")) &&
+            @observers.transcript_only(records) {
+            return @bridge.missing
+          }
+          @bridge.invoke(v_install_moon_code_media_tools.val, [])
+        }),
       ]),
       "observe",
       [

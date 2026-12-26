@@ -3732,7 +3732,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.invoke(v_scan, []) |> ignore
     let v_observer : @bridge.V = @bridge.construct(
       @bridge.environment(bindings, "MutationObserver"),
-      [v_scan],
+      [@observers.outside_transcript(v_scan)],
     )
     @bridge.call(v_observer, "observe", [
       @bridge.alternative(@bridge.get(v_scope, "body"), () => v_scope),

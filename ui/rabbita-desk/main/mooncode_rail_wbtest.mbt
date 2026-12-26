@@ -1,4 +1,35 @@
 ///|
+test "Code watch only refreshes the workspace task list when its projection changes" {
+  let a = code_mode_test_session("a")
+  let b = code_mode_test_session("b")
+  let base = {
+    ..init_model(),
+    workspace_mode: MoonCode,
+    selected_workspace_id: a.workspace_id,
+    selected_mooncode_session_id: a.id,
+    mooncode_sessions: [a, b],
+  }
+  let live = { ..base, mooncode_sessions: [{ ..a, status: "running", }, b], }
+  assert_true(same_watched_workspace_tasks(base, live))
+  assert_eq(
+    workspace_features_state_payload(base),
+    workspace_features_state_payload(live),
+  )
+  for
+    changed in [
+      [{ ..a, title: "New title", }, b],
+      [{ ..a, updated_at: Some("2026-12-10"), }, b],
+      [{ ..a, workspace_id: "elsewhere", }, b],
+      [b, a],
+      [a],
+    ] {
+    assert_false(
+      same_watched_workspace_tasks(base, { ..base, mooncode_sessions: changed, }),
+    )
+  }
+}
+
+///|
 test "Code prompt leaves paths and identifiers out of WebKit spell checking" {
   let model = { ..init_model(), workspace_mode: MoonCode, }
   let markup = render_test_dom(

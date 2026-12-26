@@ -109,29 +109,19 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       "at",
       [@bridge.value(-@bridge.number(@bridge.value(1)))],
     )
-    let v_latest_command : @bridge.V = @bridge.call(
-      @bridge.call(
-        @bridge.list(
-          @bridge.spread([
-            @bridge.call(@bridge.global("Array"), "from", [
-              @bridge.call(v_root, "querySelectorAll", [
-                @bridge.value(".mooncode-tool-card"),
-              ]),
-            ]),
-          ]),
-        ),
-        "filter",
-        [
-          @bridge.value((v_card : @bridge.V) => {
-            @bridge.call(v_card, "querySelector", [
-              @bridge.value(".mooncode-tool-section.command pre"),
-            ])
-          }),
-        ],
-      ),
-      "at",
-      [@bridge.value(-@bridge.number(@bridge.value(1)))],
-    )
+    // Read the latest command, including a successful one that supersedes
+    // an earlier failure. Avoid a selector call for every historical card.
+    let commands = @bridge.call(v_root, "querySelectorAll", [
+      @bridge.value(".mooncode-tool-card .mooncode-tool-section.command pre"),
+    ])
+    let count : Int32 = @bridge.get(commands, "length").cast()
+    let v_latest_command = if count > 0 {
+      @bridge.method_if(commands.get_with_index(count - 1), "closest", [
+        @bridge.value(".mooncode-tool-card"),
+      ])
+    } else {
+      @bridge.null_value
+    }
     let v_failure : @bridge.V = if @bridge.truth(
         @bridge.value(
           @bridge.equal(

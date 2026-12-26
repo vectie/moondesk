@@ -514,7 +514,11 @@ fn update(
         @rabbita.none
       },
       sync_departed_session_context_cmd(previous_model, next),
-      if work_handoff_active(next) {
+      if work_handoff_active(next) ||
+        (
+          msg is LoadedMoonCodeWatch(_, _, Snapshot(..)) &&
+          same_watched_workspace_tasks(previous_model, next)
+        ) {
         @rabbita.none
       } else {
         workspace_features_bridge_cmd(dispatch)

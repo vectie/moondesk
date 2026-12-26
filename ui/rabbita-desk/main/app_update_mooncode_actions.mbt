@@ -2185,24 +2185,23 @@ fn update_mooncode_actions(
       )
     RetryMoonClawStartupProbe => (fetch_moonclaw_daemon_cmd(dispatch), model)
     LoadEarlierMoonCodeMessages(session_id) => {
-      let next_start = if model.mooncode_visible_window_session_id == session_id &&
-        model.mooncode_visible_window_start >= 0 {
-        (model.mooncode_visible_window_start - 24).max(0)
-      } else {
-        -1
-      }
-      let next_limit = if model.mooncode_visible_window_session_id == session_id {
-        model.mooncode_visible_item_limit + 24
-      } else {
-        48
+      let current = match
+        model.mooncode_sessions.iter().find_first(s => s.id == session_id) {
+        Some(session) =>
+          mooncode_initial_window(
+            model,
+            session_id,
+            mooncode_visible_projection(model, session),
+          )
+        None => return (@rabbita.none, model)
       }
       (
         @rabbita.none,
         {
           ..model,
           mooncode_visible_window_session_id: session_id,
-          mooncode_visible_item_limit: next_limit,
-          mooncode_visible_window_start: next_start,
+          mooncode_visible_window_start: (current -
+          MOONCODE_TRANSCRIPT_PAGE_SIZE).max(0),
         },
       )
     }

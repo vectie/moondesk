@@ -438,7 +438,7 @@ function _M0FP36vectie14moondesk_2dweb18shell__runtime__js10initialize(bindings)
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     };
     const v_sync_command_palette_focus = _p$8;
-    _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [v_sync_command_palette_focus]), "observe", [_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "documentElement"), _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "childList", _1: true }, { _0: "subtree", _1: true }], 2))]);
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver"), [_M0FP36vectie14moondesk_2dweb20workspace__observers19outside__transcript(v_sync_command_palette_focus)]), "observe", [_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("document"), "documentElement"), _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "childList", _1: true }, { _0: "subtree", _1: true }], 2))]);
     const _p$9 = (v_test_id, arg_1, arg_2) => {
       const v_attempt = _M0FP36vectie14moondesk_2dweb6bridge9defaulted(arg_1, () => 0);
       const v_clicked = _M0FP36vectie14moondesk_2dweb6bridge9defaulted(arg_2, () => false);

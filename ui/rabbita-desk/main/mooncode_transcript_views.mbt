@@ -21,6 +21,9 @@ struct MoonCodeTranscriptItem {
 const MOONCODE_TRANSCRIPT_PAGE_SIZE : Int32 = 24
 
 ///|
+const MOONCODE_HISTORY_EVIDENCE_LIMIT : Int32 = 32
+
+///|
 // One projection per mounted app. Never retain an old model, dispatch
 // closure or HTML tree here. The session decoder replaces the turns array
 // on every new snapshot, even when the backend reuses a turn identifier.
@@ -94,17 +97,68 @@ fn mooncode_preserve_window_on_send(model : Model) -> Model {
     model.mooncode_visible_window_start >= 0 {
     return model
   }
-  let total = match
+  let pinned_start = match
     model.mooncode_sessions.iter().find_first(s => s.id == sid) {
-    Some(session) => mooncode_transcript_items(model, session).length()
+    Some(session) =>
+      mooncode_initial_window(
+        model,
+        sid,
+        mooncode_visible_projection(model, session),
+      )
     None => 0
   }
-  let pinned_start = mooncode_transcript_visible_start(model, sid, total)
   {
     ..model,
     mooncode_visible_window_session_id: sid,
     mooncode_visible_window_start: pinned_start,
   }
+}
+
+///|
+// WebKit's native edit cost depends on how much history is mounted, even
+// with folded tool details. Charge only previous turns so a growing live
+// turn never pushes the reader's anchor out of the tree. Keep the current
+// and previous exchange together and honour explicitly loaded history.
+fn mooncode_initial_window(
+  model : Model,
+  session_id : String,
+  items : Array[MoonCodeTranscriptItem],
+) -> Int32 {
+  let start = mooncode_transcript_visible_start(
+    model,
+    session_id,
+    items.length(),
+  )
+  if model.mooncode_visible_window_session_id == session_id &&
+    model.mooncode_visible_window_start >= 0 {
+    return start
+  }
+  let mut turns = 0
+  let mut evidence = 0
+  let mut boundary = start
+  for i = items.length() - 1; i >= start; i = i - 1 {
+    if items[i].message is Some({ role: "user", .. }) {
+      turns += 1
+      boundary = i
+    } else if turns > 0 && items[i].activity is Some(row) {
+      evidence += row.evidence.length()
+      if turns >= 2 && evidence > MOONCODE_HISTORY_EVIDENCE_LIMIT {
+        // A completed turn can include failed attempts followed by recovery.
+        // Keep unresolved turns and pending approvals on the original page.
+        for j in start..<boundary {
+          if items[j].activity is Some(older) &&
+            (
+              (older.status != "done" && older.status != "cancelled") ||
+              older.evidence.any(e => e.approval is Some(Pending(..)))
+            ) {
+            return start
+          }
+        }
+        return boundary
+      }
+    }
+  }
+  start
 }
 
 ///|
@@ -117,17 +171,7 @@ fn mooncode_transcript_visible_start(
     model.mooncode_visible_window_start >= 0 {
     return model.mooncode_visible_window_start.min(total)
   }
-  let limit = if model.mooncode_visible_window_session_id == session_id &&
-    model.mooncode_visible_item_limit > MOONCODE_TRANSCRIPT_PAGE_SIZE {
-    model.mooncode_visible_item_limit
-  } else {
-    MOONCODE_TRANSCRIPT_PAGE_SIZE
-  }
-  if total > limit {
-    total - limit
-  } else {
-    0
-  }
+  (total - MOONCODE_TRANSCRIPT_PAGE_SIZE).max(0)
 }
 
 ///|
@@ -168,11 +212,7 @@ fn render_mooncode_transcript(
       p(class="lead", mooncode_empty_transcript_message(session)),
     ])
   } else {
-    let start_index = mooncode_transcript_visible_start(
-      model,
-      session.id,
-      items.length(),
-    )
+    let start_index = mooncode_initial_window(model, session.id, items)
     let children : Map[String, @rabbita.Html] = Map([])
     let cache = model.mooncode_transcript_cache
     let versions : Map[String, (MoonCodeTranscriptItem, Int32)] = Map([])

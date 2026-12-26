@@ -2069,7 +2069,26 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.invoke(v_install_moon_code_developer_tools.val, []) |> ignore
     @bridge.call(
       @bridge.construct(@bridge.environment(bindings, "MutationObserver"), [
-        @bridge.value(() => {
+        @bridge.value((records : @bridge.V) => {
+          // Compare lives inside assistant messages. Bind new messages and
+          // late action rows without reinstalling the composer for tool output.
+          if @observers.transcript_only(records) {
+            for record in @bridge.entries(records) {
+              let target = @bridge.get(record, "target")
+              if @bridge.truth(
+                  @bridge.method_if(target, "matches", [
+                    @bridge.value(
+                      ".mooncode-transcript-list, .mooncode-message, .mooncode-message-actions",
+                    ),
+                  ]),
+                ) {
+                @bridge.invoke(v_install_compare_from_actions.val, [target])
+                |> ignore
+                break
+              }
+            }
+            return @bridge.missing
+          }
           @bridge.invoke(v_install_moon_code_developer_tools.val, [])
         }),
       ]),

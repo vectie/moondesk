@@ -2,6 +2,22 @@
 
 ## MoonCode streaming in the packaged WebKit view
 
+Tool cards change `data-state` inside the transcript. That used to wake
+the workspace overlay, rewrite unrelated composer attributes and wake more
+observers. Skip only wholly local mutation batches. New message actions
+still need Compare, and voice replies still need to reach a waiting reader.
+Exercise mixed batches and actual task list changes. Keep locale lookup
+reuse within one synchronous pass and reset it on a preference write.
+Draft storage can coalesce edits, but drain it before a session handoff
+or acknowledgement so a pending timer cannot overwrite the next draft.
+See [observer and input measurements](docs/qualification/MOONCODE_OBSERVERS_f9ccd523.md).
+
+Count completed tool history separately from the active turn when choosing
+the initial transcript window. A successful turn can contain failed shell
+attempts. Treating every such step as a pending failure kept the entire
+initial page mounted. Check the actual number of rows, then scroll to the
+top and verify the same message stays put as older rows appear automatically.
+
 Check the scroll position alongside frame timings. WebKit can move the view
 up by one row when the trailing skill is replaced. A detached transcript can
 look much faster while the newest output is thousands of pixels off screen.

@@ -2041,7 +2041,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     })
     let v_observer : @bridge.V = @bridge.construct(
       @bridge.global("MutationObserver"),
-      [v_scan],
+      [@observers.outside_transcript(v_scan)],
     )
     @bridge.call(v_observer, "observe", [
       @bridge.get(@bridge.global("document"), "body"),

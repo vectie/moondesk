@@ -344,50 +344,51 @@ function _M0FP36vectie14moondesk_2dweb34mooncode__suggestions__runtime__js10init
     const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge4call(v_messages, "filter", [_p$8]);
     const _p$9 = -_M0FP36vectie14moondesk_2dweb6bridge6number(1);
     const v_user = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "at", [_p$9]);
-    const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge6global("Array");
-    const _p$10 = ".mooncode-tool-card";
-    const _tmp$5 = _M0FP36vectie14moondesk_2dweb6bridge4list(_M0FP36vectie14moondesk_2dweb6bridge6spread([_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$4, "from", [_M0FP36vectie14moondesk_2dweb6bridge4call(v_root, "querySelectorAll", [_p$10])])]));
-    const _p$11 = (v_card) => {
-      const _p$12 = ".mooncode-tool-section.command pre";
-      return _M0FP36vectie14moondesk_2dweb6bridge4call(v_card, "querySelector", [_p$12]);
-    };
-    const _tmp$6 = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$5, "filter", [_p$11]);
-    const _p$12 = -_M0FP36vectie14moondesk_2dweb6bridge6number(1);
-    const v_latest_command = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$6, "at", [_p$12]);
+    const _p$10 = ".mooncode-tool-card .mooncode-tool-section.command pre";
+    const commands = _M0FP36vectie14moondesk_2dweb6bridge4call(v_root, "querySelectorAll", [_p$10]);
+    const count = _M0FP36vectie14moondesk_2dweb6bridge3get(commands, "length");
+    let v_latest_command;
+    if (count > 0) {
+      const _tmp$4 = _M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(commands, count - 1 | 0);
+      const _p$11 = ".mooncode-tool-card";
+      v_latest_command = _M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$4, "closest", [_p$11]);
+    } else {
+      v_latest_command = _M0FP36vectie14moondesk_2dweb6bridge11null__value;
+    }
     let v_failure;
-    const _tmp$7 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_latest_command, "dataset"), "state");
-    const _p$13 = "failed";
-    const _p$14 = _M0FP36vectie14moondesk_2dweb6bridge5equal(_tmp$7, _p$13);
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$14)) {
+    const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_latest_command, "dataset"), "state");
+    const _p$11 = "failed";
+    const _p$12 = _M0FP36vectie14moondesk_2dweb6bridge5equal(_tmp$4, _p$11);
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$12)) {
       v_failure = v_latest_command;
     } else {
       v_failure = _M0FP36vectie14moondesk_2dweb6bridge11null__value;
     }
+    const _p$13 = ".mooncode-message-body";
+    const _tmp$5 = _M0FP36vectie14moondesk_2dweb6bridge10method__if(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge10method__if(v_assistant, "querySelector", [_p$13]), "textContent"), "trim", []);
+    const _p$14 = -_M0FP36vectie14moondesk_2dweb6bridge6number(6000);
+    const _tmp$6 = { _0: "answer", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$5, "slice", [_p$14]), () => {
+      const _p$15 = "";
+      return _p$15;
+    }) };
     const _p$15 = ".mooncode-message-body";
-    const _tmp$8 = _M0FP36vectie14moondesk_2dweb6bridge10method__if(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge10method__if(v_assistant, "querySelector", [_p$15]), "textContent"), "trim", []);
-    const _p$16 = -_M0FP36vectie14moondesk_2dweb6bridge6number(6000);
-    const _tmp$9 = { _0: "answer", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$8, "slice", [_p$16]), () => {
+    const _tmp$7 = { _0: "user", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge10method__if(v_user, "querySelector", [_p$15]), "textContent"), "trim", []), "slice", [0, 1600]), () => {
+      const _p$16 = "";
+      return _p$16;
+    }) };
+    const _tmp$8 = { _0: "status", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_assistant, "dataset"), "status"), () => {
+      const _p$16 = "";
+      return _p$16;
+    }) };
+    const _p$16 = ".mooncode-tool-section.command pre";
+    const _tmp$9 = { _0: "failedCommand", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge10method__if(v_failure, "querySelector", [_p$16]), "textContent"), "trim", []), "slice", [0, 2000]), () => {
       const _p$17 = "";
       return _p$17;
     }) };
-    const _p$17 = ".mooncode-message-body";
-    const _tmp$10 = { _0: "user", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge10method__if(v_user, "querySelector", [_p$17]), "textContent"), "trim", []), "slice", [0, 1600]), () => {
+    const _p$17 = "[data-runtime=\"mooncode-developer-tools-v1\"]";
+    return _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$6, _tmp$7, _tmp$8, _tmp$9, { _0: "selectedPath", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge4call(v_root, "querySelector", [_p$17]), "dataset"), "sourcePath"), () => {
       const _p$18 = "";
       return _p$18;
-    }) };
-    const _tmp$11 = { _0: "status", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_assistant, "dataset"), "status"), () => {
-      const _p$18 = "";
-      return _p$18;
-    }) };
-    const _p$18 = ".mooncode-tool-section.command pre";
-    const _tmp$12 = { _0: "failedCommand", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge10method__if(v_failure, "querySelector", [_p$18]), "textContent"), "trim", []), "slice", [0, 2000]), () => {
-      const _p$19 = "";
-      return _p$19;
-    }) };
-    const _p$19 = "[data-runtime=\"mooncode-developer-tools-v1\"]";
-    return _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$9, _tmp$10, _tmp$11, _tmp$12, { _0: "selectedPath", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge4call(v_root, "querySelector", [_p$19]), "dataset"), "sourcePath"), () => {
-      const _p$20 = "";
-      return _p$20;
     }) }], 5));
   };
   v_current_input.val = _p$4;

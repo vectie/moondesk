@@ -4578,7 +4578,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.invoke(v_enhance_review_workflow.val, []) |> ignore
     let v_observer : @bridge.V = @bridge.construct(
       @bridge.global("MutationObserver"),
-      [@bridge.value(() => @bridge.invoke(v_enhance_review_workflow.val, []))],
+      [@observers.outside_transcript(v_enhance_review_workflow.val)],
     )
     @bridge.call(v_observer, "observe", [
       @bridge.get(@bridge.global("document"), "body"),

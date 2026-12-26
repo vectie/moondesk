@@ -1,4 +1,31 @@
 ///|
+// A watch snapshot can change the selected title and code_tasks projection.
+// A token or tool update alone should not rebind the whole overlay. Compare
+// the ordered listing because a new timestamp can move a task in that list.
+fn same_watched_workspace_tasks(before : Model, after : Model) -> Bool {
+  if before.workspace_mode != MoonCode ||
+    after.workspace_mode != MoonCode ||
+    before.selected_workspace_id != after.selected_workspace_id ||
+    before.selected_mooncode_session_id != after.selected_mooncode_session_id ||
+    before.mooncode_sessions.length() != after.mooncode_sessions.length() {
+    return false
+  }
+  for index, old in before.mooncode_sessions {
+    let next = after.mooncode_sessions[index]
+    if !physical_equal(old, next) &&
+      (
+        old.id != next.id ||
+        old.title != next.title ||
+        old.workspace_id != next.workspace_id ||
+        old.updated_at != next.updated_at
+      ) {
+      return false
+    }
+  }
+  true
+}
+
+///|
 fn workspace_features_state_payload(model : Model) -> Json {
   let hits : Array[Json] = model.pages_search.hits.map(hit => {
     "workspace_id": hit.workspace_id,

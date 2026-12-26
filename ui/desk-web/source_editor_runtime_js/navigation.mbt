@@ -1918,6 +1918,9 @@ fn install_source_editor_runtime(
     @bridge.call(
       @bridge.construct(@bridge.global("MutationObserver"), [
         @bridge.value((v_records : @bridge.V) => {
+          if @observers.transcript_only(v_records) {
+            return @bridge.missing
+          }
           for item_41924 in @bridge.entries(v_records) {
             let v_record : @bridge.V = item_41924
             if @bridge.truth(

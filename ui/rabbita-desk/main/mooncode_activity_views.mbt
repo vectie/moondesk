@@ -426,8 +426,9 @@ fn render_mooncode_evidence(
       ),
       span(
         class="mooncode-evidence-title",
-        attrs=if row.path == "" &&
-          mooncode_work_summary_i18n_key(row.title) != "" {
+        attrs=if row.path != "" {
+          @html.Attrs::build().data_set("i18n-scope", "technical")
+        } else if mooncode_work_summary_i18n_key(row.title) != "" {
           @html.Attrs::build().data_set(
             "i18n",
             mooncode_work_summary_i18n_key(row.title),

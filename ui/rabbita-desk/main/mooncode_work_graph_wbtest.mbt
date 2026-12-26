@@ -177,8 +177,64 @@ test "long conversation window progressively slices recent tail and expands upwa
   let expanded = {
     ..base,
     mooncode_visible_window_session_id: "s-long",
-    mooncode_visible_item_limit: 48,
+    mooncode_visible_window_start: 0,
   }
   assert_eq(mooncode_transcript_visible_start(expanded, "s-long", 40), 0)
   assert_eq(mooncode_transcript_visible_start(expanded, "s-other", 40), 16)
+}
+
+///|
+test "heavy history preserves whole turns, active work, errors and explicit expansion" {
+  let base = init_model()
+  let user = mooncode_transcript_message_item({
+    item_id: "u",
+    role: "user",
+    content: "test",
+    content_parts: [],
+    status: "done",
+    command_id: "c",
+    client_turn_id: "t",
+  })
+  let work : MoonCodeActivityRow = {
+    item_id: "work",
+    tone: "thinking",
+    label: "Work",
+    title: "Summary",
+    detail: "",
+    reasoning: "",
+    status: "done",
+    folded: true,
+    command_id: "c",
+    client_turn_id: "t",
+    session_id: "s",
+    retry_prompt: "",
+    gateway: None,
+    evidence: Array::make(20, mooncode_tool_detail_test_row("done")),
+    graph: Json::null(),
+  }
+  let step = mooncode_transcript_activity_item(work)
+  let items = [user, step, user, step, user, step, user]
+  assert_eq(mooncode_initial_window(base, "s", items), 4)
+  items.push(
+    mooncode_transcript_activity_item({
+      ..work,
+      status: "running",
+      evidence: Array::make(155, mooncode_tool_detail_test_row("running")),
+    }),
+  )
+  assert_eq(mooncode_initial_window(base, "s", items), 4)
+  let expanded = {
+    ..base,
+    mooncode_visible_window_session_id: "s",
+    mooncode_visible_window_start: 0,
+  }
+  assert_eq(mooncode_initial_window(expanded, "s", items), 0)
+  assert_eq(mooncode_initial_window(expanded, "other", items), 4)
+  items[1] = mooncode_transcript_activity_item({
+    ..work,
+    evidence: [mooncode_tool_detail_test_row("failed")],
+  })
+  assert_eq(mooncode_initial_window(base, "s", items), 4)
+  items[1] = mooncode_transcript_activity_item({ ..work, status: "failed", })
+  assert_eq(mooncode_initial_window(base, "s", items), 0)
 }

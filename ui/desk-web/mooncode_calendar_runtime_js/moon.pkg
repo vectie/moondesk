@@ -1,5 +1,6 @@
 import {
   "vectie/moondesk-web/bridge",
+  "vectie/moondesk-web/workspace_observers" @observers,
 }
 
 supported_targets = "js"

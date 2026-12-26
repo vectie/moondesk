@@ -1986,7 +1986,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     ) {
     @bridge.call(
       @bridge.construct(@bridge.environment(bindings, "MutationObserver"), [
-        @bridge.value(() => {
+        @bridge.value((records : @bridge.V) => {
+          if @observers.transcript_only(records) {
+            return @bridge.missing
+          }
           for
             item_16114 in @bridge.entries(
               @bridge.call(

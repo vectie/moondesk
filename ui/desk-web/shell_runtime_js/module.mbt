@@ -335,7 +335,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     })
     @bridge.call(
       @bridge.construct(@bridge.global("MutationObserver"), [
-        v_sync_command_palette_focus,
+        @observers.outside_transcript(v_sync_command_palette_focus),
       ]),
       "observe",
       [

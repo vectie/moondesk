@@ -385,13 +385,13 @@ function _M0DTP36vectie14moondesk_2dweb6bridge52_24vectie_2fmoondesk_2dweb_2fbri
   this._0 = param0;
 }
 _M0DTP36vectie14moondesk_2dweb6bridge52_24vectie_2fmoondesk_2dweb_2fbridge_2eattempt__asyncL5StateS22912_2atry_2f186.prototype.$tag = 1;
-function _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2648State__0(param0, param1, param2) {
+function _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2738State__0(param0, param1, param2) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
 }
-_M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2648State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2648State__1(param0, param1, param2, param3, param4, param5) {
+_M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2738State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2738State__1(param0, param1, param2, param3, param4, param5) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -399,7 +399,7 @@ function _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js
   this._4 = param4;
   this._5 = param5;
 }
-_M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2648State__1.prototype.$tag = 1;
+_M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2738State__1.prototype.$tag = 1;
 function _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0) {
   this.val = param0;
 }
@@ -407,16 +407,16 @@ function _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE(param0, para
   this.buf = param0;
   this.len = param1;
 }
-function _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2388State__0(param0, param1) {
+function _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2478State__0(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2388State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2348State__0(param0, param1) {
+_M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2478State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2438State__0(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2348State__0.prototype.$tag = 0;
+_M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2438State__0.prototype.$tag = 0;
 var _M0FP052String_24as_24_40moonbitlang_2fcore_2fbuiltin_2eShow = { method_0: _M0IP016_24default__implPB4Show6outputGsE, method_1: _M0IPC16string6StringPB4Show10to__string };
 var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
 function _M0FP15Error22_2ato__string__default(_e) {
@@ -2795,7 +2795,33 @@ function _M0FP36vectie14moondesk_2dweb6bridge11environment(bindings, name) {
   }
   return _M0FP36vectie14moondesk_2dweb6bridge6global(name);
 }
-function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS906(_state) {
+function _M0FP36vectie14moondesk_2dweb20workspace__observers14in__transcript(target) {
+  const element = _M0FP36vectie14moondesk_2dweb6bridge7present(_M0FP36vectie14moondesk_2dweb6bridge3get(target, "closest")) ? target : _M0FP36vectie14moondesk_2dweb6bridge3get(target, "parentElement");
+  const _p$2 = ".mooncode-transcript-list";
+  return _M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge10method__if(element, "closest", [_p$2]));
+}
+function _M0FP36vectie14moondesk_2dweb20workspace__observers16transcript__only(records) {
+  const size = _M0FP36vectie14moondesk_2dweb6bridge3get(records, "length");
+  if (!_M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number(size)) {
+    return false;
+  }
+  const count = size;
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < count) {
+      if (!_M0FP36vectie14moondesk_2dweb20workspace__observers14in__transcript(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(records, i), "target"))) {
+        return false;
+      }
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return count > 0;
+}
+function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS913(_state) {
   const _State_0 = _state;
   const v_root = _State_0._1;
   const _cont_param = _State_0._0;
@@ -2808,7 +2834,7 @@ function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js1
   }
   return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
 }
-function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS907(_state) {
+function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS914(_state) {
   const _State_0 = _state;
   const v_root = _State_0._1;
   const _cont_param = _State_0._0;
@@ -2825,7 +2851,7 @@ function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js1
   _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$2, "compareInstalled", _p$2);
   return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
 }
-function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS908(_state) {
+function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS915(_state) {
   let _tmp$2 = _state;
   while (true) {
     const _state$2 = _tmp$2;
@@ -2853,7 +2879,7 @@ function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js1
       const _bind$3 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "load:./mooncode-compare-runtime.js"), []), (_cont_param) => {
         let _err;
         _L: {
-          const _bind$4 = _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS908(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2648State__0(_cont_param, v_action, v_root));
+          const _bind$4 = _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS915(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2738State__0(_cont_param, v_action, v_root));
           let _tmp$3;
           if (_bind$4.$tag === 1) {
             const _ok = _bind$4;
@@ -2886,7 +2912,7 @@ function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js1
       if (_tmp$4.$tag === 1) {
         const _Some = _tmp$4;
         const _payload = _Some._0;
-        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2648State__0(_payload, v_action, v_root);
+        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2738State__0(_payload, v_action, v_root);
         continue;
       } else {
         return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
@@ -3536,7 +3562,7 @@ function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js1
       const _bind$4 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "load:./mooncode-compare-runtime.js"), []), (_cont_param) => {
         let _err;
         _L: {
-          const _bind$5 = _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS907(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2388State__0(_cont_param, v_root));
+          const _bind$5 = _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS914(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2478State__0(_cont_param, v_root));
           let _bind$6;
           if (_bind$5.$tag === 1) {
             const _ok = _bind$5;
@@ -3568,14 +3594,14 @@ function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js1
       if (_tmp$5.$tag === 1) {
         const _Some = _tmp$5;
         const _payload = _Some._0;
-        return _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS907(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2388State__0(_payload, v_root));
+        return _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS914(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2478State__0(_payload, v_root));
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
       }
     }, (_cont_param) => {
       let _err;
       _L: {
-        const _bind$4 = _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS906(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2348State__0(_cont_param, v_root));
+        const _bind$4 = _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS913(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2438State__0(_cont_param, v_root));
         let _tmp$4;
         if (_bind$4.$tag === 1) {
           const _ok = _bind$4;
@@ -3609,7 +3635,7 @@ function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js1
     } else {
       const _Some = _bind$4;
       const _payload = _Some;
-      return _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS906(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2348State__0(_payload, v_root));
+      return _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS913(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js81_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitializeL5StateS2438State__0(_payload, v_root));
     }
   });
   v_load_compare.val = _p$14;
@@ -3676,7 +3702,7 @@ function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js1
             const _bind$9 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$7, (_cont_param) => {
               let _err;
               _L$2: {
-                const _bind$10 = _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS908(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2648State__1(_cont_param, bindings, item_15250, v_root, _cont, _err_cont));
+                const _bind$10 = _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS915(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2738State__1(_cont_param, bindings, item_15250, v_root, _cont, _err_cont));
                 let _tmp$8;
                 if (_bind$10.$tag === 1) {
                   const _ok = _bind$10;
@@ -3709,7 +3735,7 @@ function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js1
             if (_tmp$9.$tag === 1) {
               const _Some = _tmp$9;
               const _payload = _Some._0;
-              return _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS908(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2648State__1(_payload, bindings, item_15250, v_root, _cont, _err_cont));
+              return _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js10initializeN16_2aasync__driverS915(new _M0DTP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js95_24vectie_2fmoondesk_2dweb_2fmooncode__developer__tools__runtime__js_2einitialize_2e_2acontinueL5StateS2738State__1(_payload, bindings, item_15250, v_root, _cont, _err_cont));
             } else {
               return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
             }
@@ -4165,7 +4191,32 @@ function _M0FP36vectie14moondesk_2dweb39mooncode__developer__tools__runtime__js1
   if (_tmp$11) {
     _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_install_moon_code_developer_tools.val, []);
     const _tmp$12 = _M0FP36vectie14moondesk_2dweb6bridge11environment(bindings, "MutationObserver");
-    const _p$58 = () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_install_moon_code_developer_tools.val, []);
+    const _p$58 = (records) => {
+      if (_M0FP36vectie14moondesk_2dweb20workspace__observers16transcript__only(records)) {
+        const _bind$3 = _M0FP36vectie14moondesk_2dweb6bridge7entries(records);
+        const _bind$4 = _bind$3.len;
+        const _bind$5 = _bind$3.buf;
+        let _tmp$13 = 0;
+        while (true) {
+          const _ = _tmp$13;
+          if (_ < _bind$4) {
+            const record = _bind$5[_];
+            const target = _M0FP36vectie14moondesk_2dweb6bridge3get(record, "target");
+            const _p$59 = ".mooncode-transcript-list, .mooncode-message, .mooncode-message-actions";
+            if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge10method__if(target, "matches", [_p$59]))) {
+              _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_install_compare_from_actions.val, [target]);
+              break;
+            }
+            _tmp$13 = _ + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+      }
+      return _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_install_moon_code_developer_tools.val, []);
+    };
     const _tmp$13 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$12, [_p$58]);
     const _tmp$14 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge11environment(bindings, "document"), "documentElement");
     const _tmp$15 = { _0: "childList", _1: true };

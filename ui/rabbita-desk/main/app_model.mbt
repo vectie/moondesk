@@ -141,7 +141,6 @@ struct Model {
   moonclaw_daemon : MoonClawDaemonStatus?
   moonclaw_startup_probes : Int32
   mooncode_visible_window_session_id : String
-  mooncode_visible_item_limit : Int32
   mooncode_visible_window_start : Int32
   mooncode_transcript_cache : MoonCodeTranscriptCache
   mooncode_capability : MoonCodeCapabilityState

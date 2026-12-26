@@ -367,15 +367,22 @@ function _M0FP36vectie14moondesk_2dweb21interface__locale__js10initialize(bindin
     const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge11environment(bindings, "URLSearchParams"), [_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge11environment(bindings, "location"), "search")]);
     const _p$6 = "locale";
     const v_query = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp, [_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "get", [_p$6])]);
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_query)) {
+      return v_query;
+    }
     const v_cookie = _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_normalized_preference.val, [_M0FP36vectie14moondesk_2dweb6bridge6invoke(v_read_cookie_preference.val, [])]);
     v_name.val = _M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge11environment(bindings, "window"), "name"), "startsWith", [v__w_i_n_d_o_w__n_a_m_e__p_r_e_f_i_x.val])) ? _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge11environment(bindings, "window"), "name"), "slice", [_M0FP36vectie14moondesk_2dweb6bridge3get(v__w_i_n_d_o_w__n_a_m_e__p_r_e_f_i_x.val, "length")]) : _M0FP36vectie14moondesk_2dweb6bridge11null__value;
-    return _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge11alternative(v_query, () => v_cookie), () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_normalized_preference.val, [v_name.val])), () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_normalized_preference.val, [_M0FP36vectie14moondesk_2dweb6bridge6invoke(v_read_stored_preference.val, [])])), () => {
+    return _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge11alternative(v_cookie, () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_normalized_preference.val, [v_name.val])), () => _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_normalized_preference.val, [_M0FP36vectie14moondesk_2dweb6bridge6invoke(v_read_stored_preference.val, [])])), () => {
       const _p$7 = "system";
       return _p$7;
     });
   };
   v_selected_preference.val = _p$5;
+  const batch_locale = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const _p$6 = () => {
+    if (_M0FP36vectie14moondesk_2dweb6bridge7present(batch_locale.val)) {
+      return batch_locale.val;
+    }
     const v_preference = _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_selected_preference.val, []);
     let v_raw;
     const _p$7 = "system";
@@ -388,19 +395,29 @@ function _M0FP36vectie14moondesk_2dweb21interface__locale__js10initialize(bindin
     } else {
       v_raw = v_preference;
     }
-    const _tmp = _M0FP36vectie14moondesk_2dweb6bridge11environment(bindings, "RegExp");
+    let _tmp;
+    const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge11environment(bindings, "RegExp");
     const _p$9 = "^(zh(?:-|_)(?:Hans|CN|SG)|zh$)";
     const _p$10 = "i";
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp, [_p$9, _p$10]), "test", [v_raw]))) {
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$2, [_p$9, _p$10]), "test", [v_raw]))) {
       const _p$11 = "zh-Hans";
-      return _p$11;
+      _tmp = _p$11;
     } else {
       const _p$11 = "en-US";
-      return _p$11;
+      _tmp = _p$11;
     }
+    batch_locale.val = _tmp;
+    const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge6global("queueMicrotask");
+    const _p$11 = () => {
+      batch_locale.val = _M0FP36vectie14moondesk_2dweb6bridge7missing;
+      return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+    };
+    _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$3, [_p$11]);
+    return batch_locale.val;
   };
   v_selected_locale.val = _p$6;
   const _p$7 = (v_preference) => {
+    batch_locale.val = _M0FP36vectie14moondesk_2dweb6bridge7missing;
     const v_preference$2 = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(v_preference);
     v_preference$2.val = _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge6invoke(v_normalized_preference.val, [v_preference$2.val]), () => {
       const _p$8 = "system";
@@ -827,9 +844,20 @@ function _M0FP36vectie14moondesk_2dweb21interface__locale__js10initialize(bindin
   };
   v_translate.val = _p$14;
   const _p$15 = () => {
-    const _tmp = _M0FP36vectie14moondesk_2dweb6bridge11environment(bindings, "document");
+    let _tmp;
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(v_language_control.val, "isConnected"))) {
+      const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_language_control.val, "parentElement");
+      const _p$16 = ".work-tools-options";
+      _tmp = _M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$2, "matches", [_p$16]));
+    } else {
+      _tmp = false;
+    }
+    if (_tmp) {
+      return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+    }
+    const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge11environment(bindings, "document");
     const _p$16 = ".work-tools-options";
-    const v_host = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp, "querySelector", [_p$16]);
+    const v_host = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "querySelector", [_p$16]);
     if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge9and__then(v_host, () => v_language_control.val), () => {
       const _p$17 = !_M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge3get(v_language_control.val, "parentElement"), v_host);
       return _p$17;

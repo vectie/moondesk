@@ -2310,6 +2310,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.global("MutationObserver"),
       [
         @bridge.value((v_records : @bridge.V) => {
+          if @observers.transcript_only(v_records) {
+            return @bridge.missing
+          }
           if @bridge.truth(
               @bridge.call(v_records, "some", [
                 @bridge.value((v_record : @bridge.V) => {

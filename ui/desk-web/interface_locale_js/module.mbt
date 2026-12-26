@@ -101,6 +101,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         [@bridge.value("locale")],
       ),
     ])
+    if @bridge.truth(v_query) {
+      return v_query
+    }
     let v_cookie : @bridge.V = @bridge.invoke(v_normalized_preference.val, [
       @bridge.invoke(v_read_cookie_preference.val, []),
     ])
@@ -121,7 +124,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     }
     return @bridge.alternative(
       @bridge.alternative(
-        @bridge.alternative(@bridge.alternative(v_query, () => v_cookie), () => {
+        @bridge.alternative(v_cookie, () => {
           @bridge.invoke(v_normalized_preference.val, [v_name.val])
         }),
         () => {
@@ -133,7 +136,14 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       () => @bridge.value("system"),
     )
   })
+  // A single render or translation pass may resolve hundreds of labels.
+  // Limit the cache to this synchronous batch so the next event sees any
+  // updated preference, system language or URL.
+  let batch_locale = Ref(@bridge.missing)
   v_selected_locale.val = @bridge.value(() => {
+    if @bridge.present(batch_locale.val) {
+      return batch_locale.val
+    }
     let v_preference : @bridge.V = @bridge.invoke(v_selected_preference.val, [])
     let v_raw : @bridge.V = if @bridge.truth(
         @bridge.value(@bridge.equal(v_preference, @bridge.value("system"))),
@@ -153,7 +163,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     } else {
       v_preference
     }
-    return if @bridge.truth(
+    batch_locale.val = if @bridge.truth(
         @bridge.call(
           @bridge.construct(@bridge.environment(bindings, "RegExp"), [
             @bridge.value("^(zh(?:-|_)(?:Hans|CN|SG)|zh$)"),
@@ -167,8 +177,17 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     } else {
       @bridge.value("en-US")
     }
+    @bridge.invoke(@bridge.global("queueMicrotask"), [
+      @bridge.value(() => {
+        batch_locale.val = @bridge.missing
+        @bridge.missing
+      }),
+    ])
+    |> ignore
+    batch_locale.val
   })
   v_store_locale.val = @bridge.value((v_preference : @bridge.V) => {
+    batch_locale.val = @bridge.missing
     let mut v_preference = v_preference
     ({
       v_preference = @bridge.alternative(
@@ -825,6 +844,16 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.missing
   })
   v_mount_selector.val = @bridge.value(() => {
+    if @bridge.truth(@bridge.get(v_language_control.val, "isConnected")) &&
+      @bridge.truth(
+        @bridge.method_if(
+          @bridge.get(v_language_control.val, "parentElement"),
+          "matches",
+          [@bridge.value(".work-tools-options")],
+        ),
+      ) {
+      return @bridge.missing
+    }
     let v_host : @bridge.V = @bridge.call(
       @bridge.environment(bindings, "document"),
       "querySelector",

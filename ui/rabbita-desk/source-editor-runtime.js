@@ -2875,6 +2875,32 @@ function _M0FP36vectie14moondesk_2dweb6bridge13checked__call(target, key, args) 
 function _M0FP36vectie14moondesk_2dweb6bridge18checked__construct(target, args) {
   return _M0FP36vectie14moondesk_2dweb6bridge7checked(() => _M0FP36vectie14moondesk_2dweb6bridge9construct(target, args));
 }
+function _M0FP36vectie14moondesk_2dweb20workspace__observers14in__transcript(target) {
+  const element = _M0FP36vectie14moondesk_2dweb6bridge7present(_M0FP36vectie14moondesk_2dweb6bridge3get(target, "closest")) ? target : _M0FP36vectie14moondesk_2dweb6bridge3get(target, "parentElement");
+  const _p$2 = ".mooncode-transcript-list";
+  return _M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge10method__if(element, "closest", [_p$2]));
+}
+function _M0FP36vectie14moondesk_2dweb20workspace__observers16transcript__only(records) {
+  const size = _M0FP36vectie14moondesk_2dweb6bridge3get(records, "length");
+  if (!_M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number(size)) {
+    return false;
+  }
+  const count = size;
+  let _tmp$2 = 0;
+  while (true) {
+    const i = _tmp$2;
+    if (i < count) {
+      if (!_M0FP36vectie14moondesk_2dweb20workspace__observers14in__transcript(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0MP319moonbit_2dcommunity7rabbita2js5Value16get__with__indexGRP319moonbit_2dcommunity7rabbita2js5ValueE(records, i), "target"))) {
+        return false;
+      }
+      _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return count > 0;
+}
 function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js19sync__code__outline(bindings, v_sync_code_outline, v_semantic_context, v_outline_cache) {
   const _p$2 = (v_parts) => {
     const v_filter = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
@@ -3832,6 +3858,9 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js32install__so
     const v_schedule_editor_sync = _p$13;
     const _tmp$7 = _M0FP36vectie14moondesk_2dweb6bridge6global("MutationObserver");
     const _p$14 = (v_records) => {
+      if (_M0FP36vectie14moondesk_2dweb20workspace__observers16transcript__only(v_records)) {
+        return _M0FP36vectie14moondesk_2dweb6bridge7missing;
+      }
       const _bind$3 = _M0FP36vectie14moondesk_2dweb6bridge7entries(v_records);
       const _bind$4 = _bind$3.len;
       const _bind$5 = _bind$3.buf;
@@ -3880,7 +3909,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js32install__so
   };
   v_install_source_editor_runtime.val = _p$2;
 }
-function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1060(_state) {
+function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1067(_state) {
   let _tmp$2 = _state;
   _L: while (true) {
     const _state$2 = _tmp$2;
@@ -3967,7 +3996,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN
     }
   }
 }
-function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1061(_state) {
+function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1068(_state) {
   const _State_0 = _state;
   const v_context = _State_0._6;
   const v_action = _State_0._5;
@@ -4128,7 +4157,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN
   const _p$8 = "TypeScript · open files";
   return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$5, { _0: "scope", _1: _p$8 }, { _0: "ok", _1: true }], 3))));
 }
-function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1062(_state) {
+function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1069(_state) {
   let _tmp$2 = _state;
   _L: while (true) {
     const _state$2 = _tmp$2;
@@ -4294,7 +4323,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN
     }
   }
 }
-function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1063(_state) {
+function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1070(_state) {
   let _tmp$2 = _state;
   while (true) {
     const _state$2 = _tmp$2;
@@ -4492,7 +4521,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN
       const _bind$5 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$5, (_cont_param$2) => {
         let _err;
         _L: {
-          const _bind$6 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1063(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5688State__0(_cont_param$2, v_semantic_context, v_parts, v_action, v_context, _cont_param));
+          const _bind$6 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1070(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5688State__0(_cont_param$2, v_semantic_context, v_parts, v_action, v_context, _cont_param));
           let _bind$7;
           if (_bind$6.$tag === 1) {
             const _ok = _bind$6;
@@ -4532,7 +4561,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN
     }
   }
 }
-function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1064(_state) {
+function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1071(_state) {
   const _State_0 = _state;
   const v_parts = _State_0._2;
   const v_render_compiler_diagnostics = _State_0._1;
@@ -4548,7 +4577,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN
   }
   return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
 }
-function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1065(_state) {
+function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1072(_state) {
   const _State_0 = _state;
   const v_parts = _State_0._4;
   const v_reveal_source_location = _State_0._3;
@@ -4609,7 +4638,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN
   }
   return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
 }
-function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1066(_state) {
+function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1073(_state) {
   const _State_0 = _state;
   const v_parts = _State_0._5;
   const v_semantic_locations = _State_0._4;
@@ -4865,7 +4894,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
         const _bind$7 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(v_type_script_module.val, (_cont_param) => {
           let _err$2;
           _L$2: {
-            const _bind$8 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1061(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5188State__0(_cont_param, v_open_buffers, v_type_script_services, v_semantic_context, v_parts, v_action, v_context));
+            const _bind$8 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1068(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5188State__0(_cont_param, v_open_buffers, v_type_script_services, v_semantic_context, v_parts, v_action, v_context));
             let _bind$9;
             if (_bind$8.$tag === 1) {
               const _ok = _bind$8;
@@ -4897,14 +4926,14 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
         if (_tmp$4.$tag === 1) {
           const _Some = _tmp$4;
           const _payload = _Some._0;
-          return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1061(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5188State__0(_payload, v_open_buffers, v_type_script_services, v_semantic_context, v_parts, v_action, v_context));
+          return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1068(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5188State__0(_payload, v_open_buffers, v_type_script_services, v_semantic_context, v_parts, v_action, v_context));
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
         }
       }, (_cont_param) => {
         let _err$2;
         _L$2: {
-          const _bind$7 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1060(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5138State__2(_cont_param, v_set_semantic_message, v_parts, _defer));
+          const _bind$7 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1067(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5138State__2(_cont_param, v_set_semantic_message, v_parts, _defer));
           let _tmp$3;
           if (_bind$7.$tag === 1) {
             const _ok = _bind$7;
@@ -4928,7 +4957,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
       }, (_cont_param) => {
         let _err$2;
         _L$2: {
-          const _bind$7 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1060(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS51319_2adefer__try_2f437(_cont_param, _defer));
+          const _bind$7 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1067(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS51319_2adefer__try_2f437(_cont_param, _defer));
           let _tmp$3;
           if (_bind$7.$tag === 1) {
             const _ok = _bind$7;
@@ -4964,10 +4993,10 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
       } else {
         const _Some = _bind$7;
         const _payload = _Some;
-        return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1060(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5138State__2(_payload, v_set_semantic_message, v_parts, _defer));
+        return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1067(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5138State__2(_payload, v_set_semantic_message, v_parts, _defer));
       }
     }
-    return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1060(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS51319_2adefer__try_2f437(_err, _defer));
+    return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1067(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS51319_2adefer__try_2f437(_err, _defer));
   });
   v_type_script_request.val = _p$5;
   const _p$6 = (v_element) => {
@@ -5969,7 +5998,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
         const _bind$13 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$10, (_cont_param) => {
           let _err$2;
           _L$2: {
-            const _bind$14 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1063(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5688State__1(_cont_param, v_semantic_context, v_parts, v_action, v_context, _cont$2, _err_cont$2));
+            const _bind$14 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1070(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5688State__1(_cont_param, v_semantic_context, v_parts, v_action, v_context, _cont$2, _err_cont$2));
             let _bind$15;
             if (_bind$14.$tag === 1) {
               const _ok = _bind$14;
@@ -6001,14 +6030,14 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
         if (_tmp$12.$tag === 1) {
           const _Some = _tmp$12;
           const _payload = _Some._0;
-          return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1063(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5688State__1(_payload, v_semantic_context, v_parts, v_action, v_context, _cont$2, _err_cont$2));
+          return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1070(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5688State__1(_payload, v_semantic_context, v_parts, v_action, v_context, _cont$2, _err_cont$2));
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
         }
       }, (_cont_param) => {
         let _err$2;
         _L$2: {
-          const _bind$10 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1062(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5638State__2(_cont_param, v_semantic_context, v_set_semantic_message, v_parts, v_context, _defer));
+          const _bind$10 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1069(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5638State__2(_cont_param, v_semantic_context, v_set_semantic_message, v_parts, v_context, _defer));
           let _tmp$5;
           if (_bind$10.$tag === 1) {
             const _ok = _bind$10;
@@ -6032,7 +6061,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
       }, (_cont_param) => {
         let _err$2;
         _L$2: {
-          const _bind$10 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1062(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS56319_2adefer__try_2f482(_cont_param, _defer));
+          const _bind$10 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1069(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS56319_2adefer__try_2f482(_cont_param, _defer));
           let _tmp$5;
           if (_bind$10.$tag === 1) {
             const _ok = _bind$10;
@@ -6068,10 +6097,10 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
       } else {
         const _Some = _bind$10;
         const _payload = _Some;
-        return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1062(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5638State__2(_payload, v_semantic_context, v_set_semantic_message, v_parts, v_context, _defer));
+        return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1069(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS5638State__2(_payload, v_semantic_context, v_set_semantic_message, v_parts, v_context, _defer));
       }
     }
-    return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1062(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS56319_2adefer__try_2f482(_err, _defer));
+    return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1069(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS56319_2adefer__try_2f482(_err, _defer));
   });
   v_semantic_request.val = _p$24;
   const _p$25 = (v_diagnostic) => {
@@ -6448,7 +6477,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
     const _bind$5 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$3, (_cont_param) => {
       let _err;
       _L: {
-        const _bind$6 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1064(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6358State__0(_cont_param, v_render_compiler_diagnostics, v_parts));
+        const _bind$6 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1071(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6358State__0(_cont_param, v_render_compiler_diagnostics, v_parts));
         let _tmp$4;
         if (_bind$6.$tag === 1) {
           const _ok = _bind$6;
@@ -6481,7 +6510,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
     if (_tmp$5.$tag === 1) {
       const _Some = _tmp$5;
       const _payload = _Some._0;
-      return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1064(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6358State__0(_payload, v_render_compiler_diagnostics, v_parts));
+      return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1071(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6358State__0(_payload, v_render_compiler_diagnostics, v_parts));
     } else {
       return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
     }
@@ -6513,7 +6542,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
     const _bind$5 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$3, (_cont_param) => {
       let _err;
       _L: {
-        const _bind$6 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1065(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6518State__0(_cont_param, v_set_semantic_message, v_semantic_locations, v_reveal_source_location, v_parts));
+        const _bind$6 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1072(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6518State__0(_cont_param, v_set_semantic_message, v_semantic_locations, v_reveal_source_location, v_parts));
         let _tmp$4;
         if (_bind$6.$tag === 1) {
           const _ok = _bind$6;
@@ -6546,7 +6575,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
     if (_tmp$5.$tag === 1) {
       const _Some = _tmp$5;
       const _payload = _Some._0;
-      return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1065(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6518State__0(_payload, v_set_semantic_message, v_semantic_locations, v_reveal_source_location, v_parts));
+      return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1072(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6518State__0(_payload, v_set_semantic_message, v_semantic_locations, v_reveal_source_location, v_parts));
     } else {
       return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
     }
@@ -6578,7 +6607,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
     const _bind$5 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$3, (_cont_param) => {
       let _err;
       _L: {
-        const _bind$6 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1066(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6698State__0(_cont_param, v_semantic_results, v_location_button, v_install_result_navigation, v_semantic_locations, v_parts));
+        const _bind$6 = _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1073(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6698State__0(_cont_param, v_semantic_results, v_location_button, v_install_result_navigation, v_semantic_locations, v_parts));
         let _tmp$4;
         if (_bind$6.$tag === 1) {
           const _ok = _bind$6;
@@ -6611,7 +6640,7 @@ function _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initialize(
     if (_tmp$5.$tag === 1) {
       const _Some = _tmp$5;
       const _payload = _Some._0;
-      return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1066(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6698State__0(_payload, v_semantic_results, v_location_button, v_install_result_navigation, v_semantic_locations, v_parts));
+      return _M0FP36vectie14moondesk_2dweb27source__editor__runtime__js10initializeN16_2aasync__driverS1073(new _M0DTP36vectie14moondesk_2dweb27source__editor__runtime__js69_24vectie_2fmoondesk_2dweb_2fsource__editor__runtime__js_2einitializeL5StateS6698State__0(_payload, v_semantic_results, v_location_button, v_install_result_navigation, v_semantic_locations, v_parts));
     } else {
       return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
     }

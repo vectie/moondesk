@@ -2753,6 +2753,24 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.environment(bindings, "Map"),
     [],
   )
+  let draft_writes : DraftWrites = {
+    pending: None,
+    scheduled: false,
+    save: (key, value) => {
+      @bridge.invoke(v_save_stored.val, [
+        @bridge.value("moondesk.draft." + key),
+        @bridge.value(value),
+      ])
+      |> ignore
+    },
+    schedule: flush => {
+      @bridge.invoke(@bridge.global("setTimeout"), [
+        @bridge.value(flush),
+        @bridge.value(40),
+      ])
+      |> ignore
+    },
+  }
   v_prompt_sizes.val = @bridge.construct(
     @bridge.environment(bindings, "WeakMap"),
     [],
@@ -2971,10 +2989,30 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ],
     )
     |> ignore
+    for event in ["pagehide", "blur", "visibilitychange"] {
+      @bridge.call(
+        @bridge.environment(
+          bindings,
+          if event == "visibilitychange" {
+            "document"
+          } else {
+            "window"
+          },
+        ),
+        "addEventListener",
+        [
+          @bridge.value(event),
+          @bridge.value(() => draft_writes.flush()),
+          @bridge.value(true),
+        ],
+      )
+      |> ignore
+    }
     @bridge.put(
       @bridge.environment(bindings, "window"),
       "__moonDeskComposeContext",
       @bridge.value((v_value : @bridge.V) => {
+        draft_writes.flush()
         let v_current_key : @bridge.V = @bridge.invoke(v_key.val, [])
         @bridge.call(v_pending, "set", [
           v_current_key,
@@ -3018,6 +3056,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         if @bridge.truth(@bridge.value(!@bridge.truth(v_submitted))) {
           return @bridge.missing
         }
+        // A follow-up can arrive before the first turn is acknowledged.
+        // Drain it before clearing or moving the source-session key.
+        draft_writes.flush()
         let v_history_key : @bridge.V = @bridge.value(
           "moondesk.prompts." + @bridge.text(v_workspace) + "",
         )
@@ -3205,16 +3246,10 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               []
             },
           )
-          @bridge.call(v_prompt_drafts.val, "set", [
-            v_current_key,
-            @bridge.get(@bridge.get(v_event, "target"), "value"),
-          ])
+          let value = @bridge.get(@bridge.get(v_event, "target"), "value")
+          @bridge.call(v_prompt_drafts.val, "set", [v_current_key, value])
           |> ignore
-          @bridge.invoke(v_save_stored.val, [
-            @bridge.value("moondesk.draft." + @bridge.text(v_current_key) + ""),
-            @bridge.get(@bridge.get(v_event, "target"), "value"),
-          ])
-          |> ignore
+          draft_writes.write(@bridge.text(v_current_key), @bridge.text(value))
           @bridge.invoke(v_resize_prompt.val, [@bridge.get(v_event, "target")])
           |> ignore
           @bridge.missing
