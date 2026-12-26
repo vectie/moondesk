@@ -128,12 +128,14 @@ fn mooncode_fail_pending_optimistic_rows_for_session(
   rows : Array[MoonCodeOptimisticRow],
   session_id : String,
   message : String,
+  turn~ : String = "",
 ) -> Array[MoonCodeOptimisticRow] {
   let next : Array[MoonCodeOptimisticRow] = []
   let failed_keys : Array[String] = []
   for row in rows {
     if row.session_id == session_id &&
       row.role == "user" &&
+      (turn == "" || row.key == turn) &&
       (row.status == "queued" || row.status == "running") {
       next.push({ ..row, status: "failed", })
       if row.key != "" {

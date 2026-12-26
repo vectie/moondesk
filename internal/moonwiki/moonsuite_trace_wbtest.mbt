@@ -92,3 +92,41 @@ test "moonsuite trace verifier flags orphan parent_span_id links" {
   assert_eq(json_int(report, "orphan_parent_count", default=0), 1)
   assert_false(json_bool(report, "can_replay", default=true))
 }
+
+///|
+test "trace import rejects accidental empty replacements and malformed batches" {
+  let invalid : Array[Json] = [
+    {},
+    { "spans": [] },
+    { "spans": { "span_id": "new" } },
+    { "records": [{}] },
+    { "records": [{ "id": "first" }, null] },
+    { "spans": false, "records": [{ "id": "ignored" }] },
+  ]
+  for payload in invalid {
+    assert_true(moonsuite_trace_import_rows(payload) is None)
+  }
+  assert_true(
+    moonsuite_trace_import_rows({ "records": [{ "id": "a" }] }) is Some([_]),
+  )
+  assert_true(
+    moonsuite_trace_import_rows({ "spans": [{ "span_id": "a" }] }) is Some([_]),
+  )
+}
+
+///|
+test "trace verification uses replay order even with an independent root" {
+  let root : Json = { "span_id": "root" }
+  let a : Json = { "span_id": "a", "parent_span_id": "b" }
+  let b : Json = { "span_id": "b", "parent_span_id": "a" }
+  let ordered : Json = { "span_id": "b", "parent_span_id": "root" }
+  let self : Json = { "span_id": "x", "parent_span_id": "x" }
+  for spans in [[root, a, b], [root, a, ordered], [root, self]] {
+    let check = verify_moonsuite_trace_spans("check", spans)
+    assert_eq(json_int(check, "causal_order_violations", default=-1), 1)
+    assert_eq(json_int(check, "orphan_parent_count", default=-1), 0)
+    assert_false(json_bool(check, "can_replay", default=true))
+  }
+  let check = verify_moonsuite_trace_spans("check", [root, ordered, a])
+  assert_true(json_bool(check, "can_replay", default=false))
+}

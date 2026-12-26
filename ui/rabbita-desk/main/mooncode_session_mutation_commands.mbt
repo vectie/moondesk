@@ -8,11 +8,8 @@ fn create_mooncode_session_cmd(
   } else {
     model.mooncode_prompt.trim().to_owned()
   }
-  let client_turn_id = mooncode_client_turn_id(
-    model,
-    mooncode_draft_session_id(model),
-    prompt,
-  )
+  let source = mooncode_draft_session_id(model)
+  let client_turn_id = mooncode_client_turn_id(model, source, prompt)
   let submission : Json = {
     "action": "prompt",
     "workspace_id": model.selected_workspace_id,
@@ -35,14 +32,14 @@ fn create_mooncode_session_cmd(
   )
   let encoded = match typed_mooncode_command_body(submission) {
     Ok(value) => value
-    Err(error) => return dispatch(CreatedMoonCodeSession(Err(error)))
+    Err(error) => return dispatch(CreatedMoonCodeSession(source, Err(error)))
   }
   let body = mooncode_command_body_with_creation_fields(encoded, submission)
   @http.post(@desk.mooncode_sessions_url(""))
   .with_json(body)
-  .expect_json(result => {
+  .expect_text(result => {
     let decoded = match result {
-      Ok(payload) => decode_mooncode_selected_session(payload)
+      Ok(text) => mooncode_decode_session_text(text)
       Err(error) => Err(error.to_string())
     }
     if decoded is Ok(session) {
@@ -53,7 +50,7 @@ fn create_mooncode_session_cmd(
         client_turn_id,
       )
     }
-    dispatch(CreatedMoonCodeSession(decoded))
+    dispatch(CreatedMoonCodeSession(source, decoded))
   })
 }
 
@@ -112,6 +109,7 @@ fn mooncode_session_command_cmd(
   }
   let selected_model = mooncode_selected_runtime_model(model, Some(session))
   let client_turn_id = mooncode_client_turn_id(model, session.id, message)
+  let submitted = if action == "prompt" { Some(client_turn_id) } else { None }
   let submission : Json = {
     "action": action,
     "message": message,
@@ -142,20 +140,20 @@ fn mooncode_session_command_cmd(
         if guidance {
           CompletedMoonCodeGuidance(
             session.id,
-            message,
+            model.mooncode_prompt.trim().to_owned(),
             model.mooncode_draft_revision,
             Err(error),
           )
         } else {
-          CompletedMoonCodeCommand(Err(error))
+          CompletedMoonCodeCommand(session.id, submitted, Err(error))
         },
       )
   }
   @http.post(@desk.mooncode_session_commands_url(session.id))
   .with_json(body)
-  .expect_json(result => {
+  .expect_text(result => {
     let decoded = match result {
-      Ok(payload) => decode_mooncode_selected_session(payload)
+      Ok(text) => mooncode_decode_session_text(text)
       Err(error) => Err(error.to_string())
     }
     if decoded is Ok(_) && (action == "prompt" || guidance) {
@@ -170,12 +168,12 @@ fn mooncode_session_command_cmd(
       if guidance {
         CompletedMoonCodeGuidance(
           session.id,
-          message,
+          model.mooncode_prompt.trim().to_owned(),
           model.mooncode_draft_revision,
           decoded,
         )
       } else {
-        CompletedMoonCodeCommand(decoded)
+        CompletedMoonCodeCommand(session.id, submitted, decoded)
       },
     )
   })
@@ -214,7 +212,11 @@ fn mooncode_session_approval_cmd(
     is Pending(session_id~, approval_id~, target_command_id~, tool_call_id~, ..) &&
     session_id == session.id else {
     return dispatch(
-      CompletedMoonCodeCommand(Err("Approval target is unavailable")),
+      CompletedMoonCodeCommand(
+        session.id,
+        None,
+        Err("Approval target is unavailable"),
+      ),
     )
   }
   let action = (match decision {
@@ -229,16 +231,17 @@ fn mooncode_session_approval_cmd(
       "tool_call_id": tool_call_id,
     }) {
     Ok(value) => value
-    Err(error) => return dispatch(CompletedMoonCodeCommand(Err(error)))
+    Err(error) =>
+      return dispatch(CompletedMoonCodeCommand(session.id, None, Err(error)))
   }
   @http.post(@desk.mooncode_session_commands_url(session.id))
   .with_json(body)
-  .expect_json(result => {
+  .expect_text(result => {
     let decoded = match result {
-      Ok(payload) => decode_mooncode_selected_session(payload)
+      Ok(text) => mooncode_decode_session_text(text)
       Err(error) => Err(error.to_string())
     }
-    dispatch(CompletedMoonCodeCommand(decoded))
+    dispatch(CompletedMoonCodeCommand(session.id, None, decoded))
   })
 }
 

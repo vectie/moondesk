@@ -143,6 +143,7 @@ struct Model {
   mooncode_visible_window_session_id : String
   mooncode_visible_item_limit : Int32
   mooncode_visible_window_start : Int32
+  mooncode_transcript_cache : MoonCodeTranscriptCache
   mooncode_capability : MoonCodeCapabilityState
   moonclaw_installing : Bool
   moonclaw_install_feedback : String
@@ -467,8 +468,8 @@ enum Msg {
   LoadedMoonCodeSelectedSession(String, Result[MoonCodeSession, String])
   LoadedMoonCodeArchivedSessions(Result[Array[MoonCodeSession], String])
   LoadedMoonCodeWatch(Int32, String, @mooncode_core.MoonCodeWatchResult)
-  CreatedMoonCodeSession(Result[MoonCodeSession, String])
-  CompletedMoonCodeCommand(Result[MoonCodeSession, String])
+  CreatedMoonCodeSession(String, Result[MoonCodeSession, String])
+  CompletedMoonCodeCommand(String, String?, Result[MoonCodeSession, String])
   CompletedMoonCodeGuidance(
     String,
     String,

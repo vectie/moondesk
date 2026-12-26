@@ -246,14 +246,13 @@ fn mooncode_canonical_work_evidence(
   let rows : Array[MoonCodeEvidenceRow] = []
   let mut approval_index = 0
   for evidence in work.evidence {
-    let tool = work.step_tool(evidence.item_id)
     let kind = match evidence.kind {
       "edit" => "edit"
       "test" => "test"
       "approval" => "approval"
       "skill" => "skill"
       "tool" =>
-        match tool {
+        match work.step_tool(evidence.item_id) {
           "glob" | "grep" => "search"
           "web_search" | "web_fetch" => "web"
           "read" | "view_image" | "moon_ide" => "read"
@@ -282,8 +281,19 @@ fn mooncode_canonical_work_evidence(
       evidence.diff == "" &&
       evidence.command == "" &&
       evidence.output == "" &&
-      evidence.detail == "" &&
-      evidence.exit_code == 0 {
+      // The decoder uses -1 when there is no process exit code. A step
+      // summary repeating the artifact kind adds no payload to a card.
+      (
+        evidence.detail == "" ||
+        (
+          kind == "artifact" &&
+          state == "recorded" &&
+          evidence.detail == evidence.kind
+        )
+      ) &&
+      evidence.exit_code <= 0 &&
+      evidence.sandbox_receipt is None &&
+      !evidence.sandbox_receipt_invalid {
       continue
     }
     rows.push({

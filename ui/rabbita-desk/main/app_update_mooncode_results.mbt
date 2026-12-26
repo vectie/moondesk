@@ -19,8 +19,8 @@ fn update_mooncode_results(
     | LoadedMoonCodeArchivedSessions(_)
     | LoadedMoonCodeWatch(_, _, _) =>
       update_mooncode_session_results(dispatch, msg, model)
-    CreatedMoonCodeSession(_)
-    | CompletedMoonCodeCommand(_)
+    CreatedMoonCodeSession(_, _)
+    | CompletedMoonCodeCommand(_, _, _)
     | CompletedMoonCodeGuidance(_, _, _, _)
     | ManagedMoonCodeSession(_) =>
       update_mooncode_session_results(dispatch, msg, model)

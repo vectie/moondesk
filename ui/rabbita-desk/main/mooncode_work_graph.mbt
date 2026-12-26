@@ -14,9 +14,7 @@ fn mooncode_batch_is_readonly_exploration(
     let id = json_field_string(operation, "id", default="")
     match evidence.get(id) {
       Some(item) => {
-        if item.state == "failed" ||
-          item.approval is Some(_) ||
-          item.diff != "" {
+        if item.state == "failed" || item.approval is Some(_) || item.diff != "" {
           return false
         }
         if item.kind != "read" && item.kind != "search" && item.kind != "web" {
@@ -65,7 +63,18 @@ fn flush_exploration_batches(
         @html.node(
           "summary",
           @html.Attrs::build().class("mooncode-exploration-summary"),
-          [ui_icon("search"), span(label)],
+          [
+            ui_icon("search"),
+            span(
+              attrs=@html.Attrs::build()
+                .data_set("i18n", "code.explored_steps")
+                .data_set(
+                  "i18n-params",
+                  ({ "steps": step_count, "operations": op_count } : Json).stringify(),
+                ),
+              label,
+            ),
+          ],
         ),
         div(class="mooncode-exploration-body", inner),
       ],

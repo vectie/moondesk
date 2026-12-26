@@ -178,7 +178,18 @@ fn watch_required_bool(
 }
 
 ///|
-fn decode_mooncode_watch_result(
+/// Decode an already parsed envelope with the same cursor checks as the
+/// text decoder. The browser can therefore use its native JSON parser.
+///
+/// ```mbt test
+/// test {
+///   let current = @core.mooncode_watch_origin_cursor()
+///   assert_true(
+///     @core.decode_mooncode_watch_result(Json::null(), current~) is Malformed(..),
+///   )
+/// }
+/// ```
+pub fn decode_mooncode_watch_result(
   payload : Json,
   current~ : MoonCodeWatchCursor,
   expected_session_id~ : String = "",

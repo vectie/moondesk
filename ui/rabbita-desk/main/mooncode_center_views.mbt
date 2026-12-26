@@ -265,26 +265,9 @@ fn render_mooncode_center(
                     .data_set("i18n-placeholder", "code.ask_placeholder")
                     .aria_label("Message MoonCode"),
                   rows=1,
-                  value=if model.mooncode_prompt == "" {
-                    ""
-                  } else {
-                    let live = browser_mooncode_prompt_value()
-                    if live != "" {
-                      live
-                    } else {
-                      model.mooncode_prompt
-                    }
-                  },
+                  value=model.mooncode_prompt,
                   placeholder="Ask MoonCode...",
-                  on_input=fn(value) {
-                    let was_empty = model.mooncode_prompt.trim().to_owned() == ""
-                    let is_empty = value.trim().to_owned() == ""
-                    if was_empty != is_empty {
-                      dispatch(SetMoonCodePrompt(value))
-                    } else {
-                      @rabbita.none
-                    }
-                  },
+                  on_input=fn(value) { dispatch(SetMoonCodePrompt(value)) },
                   "",
                 ),
               ]),
@@ -347,6 +330,7 @@ fn render_mooncode_center(
                         attrs=@html.Attrs::build()
                           .data_set("testid", "mooncode-composer-stop")
                           .data_set("i18n-aria-label", "code.stop_request")
+                          .data_set("i18n-title", "code.stop_request")
                           .aria_label("Stop this MoonCode request")
                           .title("Stop this request")
                           .on_click(_ => {

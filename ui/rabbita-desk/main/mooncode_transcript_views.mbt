@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 struct MoonCodeTranscriptRow {
   item_id : String
   role : String
@@ -10,6 +11,7 @@ struct MoonCodeTranscriptRow {
 }
 
 ///|
+#derive(Eq)
 struct MoonCodeTranscriptItem {
   message : MoonCodeTranscriptRow?
   activity : MoonCodeActivityRow?
@@ -17,6 +19,59 @@ struct MoonCodeTranscriptItem {
 
 ///|
 const MOONCODE_TRANSCRIPT_PAGE_SIZE : Int32 = 24
+
+///|
+// One projection per mounted app. Never retain an old model, dispatch
+// closure or HTML tree here. The session decoder replaces the turns array
+// on every new snapshot, even when the backend reuses a turn identifier.
+struct MoonCodeTranscriptCache {
+  mut session_id : String
+  mut turns : Array[@mooncode_core.MoonCodeTurn]?
+  mut optimistic : Array[MoonCodeOptimisticRow]
+  mut items : Array[MoonCodeTranscriptItem]
+  mut versions : Map[String, (MoonCodeTranscriptItem, Int32)]
+  mut serial : Int32
+  mut copied : String
+}
+
+///|
+fn mooncode_transcript_cache() -> MoonCodeTranscriptCache {
+  {
+    session_id: "",
+    turns: None,
+    optimistic: [],
+    items: [],
+    versions: Map([]),
+    serial: 0,
+    copied: "",
+  }
+}
+
+///|
+fn mooncode_visible_projection(
+  model : Model,
+  session : MoonCodeSession,
+) -> Array[MoonCodeTranscriptItem] {
+  let cache = model.mooncode_transcript_cache
+  let turns = session.mooncode_conversation.map(c => c.turns)
+  let same = match (cache.turns, turns) {
+    (Some(before), Some(after)) => physical_equal(before, after)
+    (None, None) => true
+    _ => false
+  }
+  if cache.session_id != session.id ||
+    !same ||
+    cache.optimistic != model.mooncode_optimistic_rows {
+    if cache.session_id != session.id {
+      cache.versions = Map([])
+    }
+    cache.session_id = session.id
+    cache.turns = turns
+    cache.optimistic = model.mooncode_optimistic_rows
+    cache.items = mooncode_transcript_items(model, session)
+  }
+  cache.items
+}
 
 ///|
 fn mooncode_preserve_window_on_send(model : Model) -> Model {
@@ -28,7 +83,8 @@ fn mooncode_preserve_window_on_send(model : Model) -> Model {
     model.mooncode_visible_window_start >= 0 {
     return model
   }
-  let total = match model.mooncode_sessions.iter().find_first(s => s.id == sid) {
+  let total = match
+    model.mooncode_sessions.iter().find_first(s => s.id == sid) {
     Some(session) => mooncode_transcript_items(model, session).length()
     None => 0
   }
@@ -69,7 +125,7 @@ fn render_mooncode_transcript(
   model : Model,
   session : MoonCodeSession,
 ) -> @rabbita.Html {
-  let items = mooncode_transcript_items(model, session)
+  let items = mooncode_visible_projection(model, session)
   if items.length() == 0 {
     div(class="mooncode-empty", [
       h1(
@@ -94,39 +150,69 @@ fn render_mooncode_transcript(
       session.id,
       items.length(),
     )
-    let children : Array[@rabbita.Html] = []
+    let children : Map[String, @rabbita.Html] = Map([])
+    let cache = model.mooncode_transcript_cache
+    let versions : Map[String, (MoonCodeTranscriptItem, Int32)] = Map([])
+    let same_copy = cache.copied == model.mooncode_copied_item_id
     if start_index > 0 {
-      children.push(
-        button(
-          class="mooncode-load-earlier",
-          attrs=@html.Attrs::build()
-            .data_set("testid", "mooncode-load-earlier")
-            .data_set("hidden-count", start_index.to_string())
-            .data_set("i18n", "code.load_earlier")
-            .data_set(
-              "i18n-params",
-              ({ "count": start_index } : Json).stringify(),
-            ),
-          on_click=dispatch(LoadEarlierMoonCodeMessages(session.id)),
-          "Load earlier (\{start_index})",
-        ),
+      children["earlier"] = button(
+        class="mooncode-load-earlier",
+        attrs=@html.Attrs::build()
+          .data_set("testid", "mooncode-load-earlier")
+          .data_set("hidden-count", start_index.to_string())
+          .data_set("i18n", "code.load_earlier")
+          .data_set(
+            "i18n-params",
+            ({ "count": start_index } : Json).stringify(),
+          ),
+        on_click=dispatch(LoadEarlierMoonCodeMessages(session.id)),
+        "Load earlier (\{start_index})",
       )
     }
     for index in start_index..<items.length() {
       let item = items[index]
-      match item.message {
-        Some(row) =>
-          children.push(
-            render_mooncode_transcript_row(dispatch, model, session.id, row),
-          )
-        None =>
-          match item.activity {
-            Some(row) =>
-              children.push(render_mooncode_activity_row(dispatch, model, row))
-            None => ()
-          }
+      let key = match (item.message, item.activity) {
+        (Some(row), _) =>
+          row.role + ":" + row.client_turn_id + ":" + row.item_id
+        (_, Some(row)) => "work:" + row.client_turn_id + ":" + row.item_id
+        _ => continue
       }
+      let key = if children.contains(key) {
+        "duplicate:\{index}:" + key
+      } else {
+        key
+      }
+      // Approval and sandbox controls also read live review state. Never
+      // reuse those handlers just because the transcript itself is unchanged.
+      let interactive = item.activity is Some(row) &&
+        row.evidence.any(e => {
+          e.sandbox_receipt is Some(_) || e.approval is Some(_)
+        })
+      let version = match cache.versions.get(key) {
+        Some((old, v)) if same_copy &&
+          !interactive &&
+          (physical_equal(old, item) || old == item) => v
+        _ => {
+          cache.serial += 1
+          cache.serial
+        }
+      }
+      versions[key] = (item, version)
+      children[key] = @html.memo_by(
+        item,
+        fn(value) {
+          match (value.message, value.activity) {
+            (Some(row), _) =>
+              render_mooncode_transcript_row(dispatch, model, session.id, row)
+            (_, Some(row)) => render_mooncode_activity_row(dispatch, model, row)
+            _ => @html.nothing
+          }
+        },
+        by=fn(_) { version },
+      )
     }
+    cache.versions = versions
+    cache.copied = model.mooncode_copied_item_id
     div(class="mooncode-transcript-list mooncode-transcript", children)
   }
 }

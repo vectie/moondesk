@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 struct MoonCodeOptimisticRow {
   session_id : String
   role : String

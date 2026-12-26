@@ -1716,7 +1716,7 @@ test "code mode created session adopts draft prompt rows" {
   let real_session = code_mode_test_session("session-created", workspace_id="")
   let (_, next) = update_mooncode_session_results(
     code_mode_test_dispatch,
-    CreatedMoonCodeSession(Ok(real_session)),
+    CreatedMoonCodeSession(mooncode_draft_session_id(pending), Ok(real_session)),
     pending,
   )
   assert_eq(next.selected_mooncode_session_id, "session-created")
@@ -1754,7 +1754,10 @@ test "code mode failed session creation releases the draft prompt gate" {
   )
   let (_, failed) = update_mooncode_session_results(
     code_mode_test_dispatch,
-    CreatedMoonCodeSession(Err("model unavailable")),
+    CreatedMoonCodeSession(
+      mooncode_draft_session_id(pending),
+      Err("model unavailable"),
+    ),
     pending,
   )
   let draft_id = mooncode_draft_session_id(failed)
@@ -1837,7 +1840,7 @@ test "code mode create response is idempotent after listing adoption" {
   }
   let (_, next) = update_mooncode_session_results(
     code_mode_test_dispatch,
-    CreatedMoonCodeSession(Ok(session)),
+    CreatedMoonCodeSession(mooncode_draft_session_id(model), Ok(session)),
     model,
   )
   assert_eq(next.selected_mooncode_session_id, "session-created")
@@ -1996,7 +1999,7 @@ test "code mode command result keeps optimistic prompt until canonical turn arri
   }
   let (_, next) = update_mooncode_session_results(
     code_mode_test_dispatch,
-    CompletedMoonCodeCommand(Ok(session)),
+    CompletedMoonCodeCommand(session.id, Some("client-turn-local"), Ok(session)),
     model,
   )
   assert_eq(next.mooncode_optimistic_rows.length(), 1)
@@ -2024,7 +2027,7 @@ test "code mode command result promotes touched session in rail" {
   }
   let (_, next) = update_mooncode_session_results(
     code_mode_test_dispatch,
-    CompletedMoonCodeCommand(Ok(session)),
+    CompletedMoonCodeCommand(session.id, Some("client-turn-local"), Ok(session)),
     model,
   )
   assert_eq(next.mooncode_sessions.length(), 2)
@@ -2081,7 +2084,11 @@ test "code mode command error shows failed assistant row and unblocks composer" 
   }
   let (_, failed) = update_mooncode_session_results(
     code_mode_test_dispatch,
-    CompletedMoonCodeCommand(Err("network down")),
+    CompletedMoonCodeCommand(
+      session.id,
+      Some("client-turn-local"),
+      Err("network down"),
+    ),
     model,
   )
   assert_eq(failed.mooncode_optimistic_rows.length(), 2)
@@ -3565,7 +3572,7 @@ test "code mode created session selects session and clears prompt" {
   let session = code_mode_test_session("session-a")
   let model = {
     ..init_model(),
-    workspace_mode: MoonWiki,
+    workspace_mode: MoonCode,
     activity: Inbox,
     selected_workspace_id: "book-demo",
     selected_path: "tools/parser.mbt",
@@ -3573,7 +3580,7 @@ test "code mode created session selects session and clears prompt" {
   }
   let (_, next) = update_mooncode_results(
     code_mode_test_dispatch,
-    CreatedMoonCodeSession(Ok(session)),
+    CreatedMoonCodeSession(mooncode_draft_session_id(model), Ok(session)),
     model,
   )
   assert_true(next.workspace_mode is MoonCode)

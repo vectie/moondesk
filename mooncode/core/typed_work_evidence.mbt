@@ -70,6 +70,7 @@ pub(all) struct MoonCodeWork {
   summary : String
   detail : String
   evidence : Array[MoonCodeEvidence]
+  priv tools : Map[String, String]
   priv raw : Json
 }
 
@@ -232,14 +233,26 @@ fn decode_work_codec(
     return Err("conversation turn work must be an object")
   }
   let rows : Array[MoonCodeEvidence] = []
+  let tools : Map[String, String] = Map([])
+  let summaries : Set[String] = Set([])
   let lines : Array[String] = []
   match fields.get("steps") {
     Some(Array(steps)) =>
       for step in steps {
         guard step is Object(step_fields) else { continue }
         let summary = work_string(step_fields, "summary", "").trim().to_owned()
-        if summary != "" && !lines.contains(summary) {
+        if summary != "" && !summaries.contains(summary) {
+          summaries.insert(summary) |> ignore
           lines.push(summary)
+        }
+        let item_id = work_string(step_fields, "item_id", "")
+        if !tools.contains(item_id) {
+          let tool = work_string(step_fields, "tool", "")
+          tools[item_id] = match step_fields.get("evidence") {
+            Some(Object(fields)) if tool == "" =>
+              work_string(fields, "tool", "")
+            _ => tool
+          }
         }
         let source_kind = work_string(step_fields, "source_kind", "")
         let command_id = work_string(step_fields, "command_id", "")
@@ -285,7 +298,7 @@ fn decode_work_codec(
           None => (None, false)
         }
         rows.push({
-          item_id: work_string(step_fields, "item_id", ""),
+          item_id,
           command_id,
           kind: kind.canonical(),
           state: state.canonical(),
@@ -316,7 +329,7 @@ fn decode_work_codec(
   match fields.get("live") {
     Some(Object(live)) => {
       let summary = work_string(live, "summary", "").trim().to_owned()
-      if summary != "" && !lines.contains(summary) {
+      if summary != "" && !summaries.contains(summary) {
         lines.push(summary)
       }
     }
@@ -330,6 +343,7 @@ fn decode_work_codec(
       summary: work_string(fields, "summary", "").trim().to_owned(),
       detail: lines.join("\n"),
       evidence: rows,
+      tools,
       raw: value,
     },
   })
@@ -364,20 +378,5 @@ pub fn MoonCodeWork::reasoning(self : MoonCodeWork) -> String {
 ///|
 /// Return the underlying tool name for a projected work step when present.
 pub fn MoonCodeWork::step_tool(self : MoonCodeWork, item_id : String) -> String {
-  guard self.raw is { "steps": Array(steps), .. } else { return "" }
-  for step in steps {
-    guard step is Object(fields) else { continue }
-    if work_string(fields, "item_id", "") == item_id {
-      let direct = work_string(fields, "tool", "")
-      if direct != "" {
-        return direct
-      }
-      match fields.get("evidence") {
-        Some(Object(evidence_fields)) =>
-          return work_string(evidence_fields, "tool", "")
-        _ => return ""
-      }
-    }
-  }
-  ""
+  self.tools.get(item_id).unwrap_or("")
 }

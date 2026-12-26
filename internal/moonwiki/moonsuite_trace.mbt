@@ -338,6 +338,7 @@ fn verify_moonsuite_trace_spans(trace_id : String, spans : Array[Json]) -> Json 
   let mut duplicate_span_ids = 0
   let mut root_spans = 0
   let mut orphan_parent_count = 0
+  let mut causal_order_violations = 0
   let mut monotonic_sequence = true
   let mut last_seq = -2147483648
   let mut with_timestamps = 0
@@ -353,6 +354,12 @@ fn verify_moonsuite_trace_spans(trace_id : String, spans : Array[Json]) -> Json 
   let domain_counts : Map[String, Int32] = Map([])
 
   for span in spans {
+    // Replay consumes spans in file order. A later parent (including a
+    // self-link) cannot satisfy a dependency even when all IDs exist.
+    let parent = json_string(span, "parent_span_id", default="")
+    if parent != "" && !seen_ids.contains(parent) {
+      causal_order_violations += 1
+    }
     let sid = json_string(span, "span_id", default="")
     if sid != "" {
       if seen_ids.contains(sid) {
@@ -415,7 +422,7 @@ fn verify_moonsuite_trace_spans(trace_id : String, spans : Array[Json]) -> Json 
     blocking.push(ToJson::to_json("Trace contains zero spans"))
   } else {
     // 1. Causal DAG integrity (25 pts)
-    if root_spans > 0 && orphan_parent_count == 0 && duplicate_span_ids == 0 {
+    if root_spans > 0 && causal_order_violations == 0 && duplicate_span_ids == 0 {
       score += 25
     } else {
       if orphan_parent_count > 0 {
@@ -427,6 +434,10 @@ fn verify_moonsuite_trace_spans(trace_id : String, spans : Array[Json]) -> Json 
       if duplicate_span_ids > 0 {
         gaps.push(ToJson::to_json("\{duplicate_span_ids} duplicate span_ids"))
         blocking.push(ToJson::to_json("Duplicate span identifiers"))
+      }
+      if causal_order_violations > orphan_parent_count {
+        gaps.push(ToJson::to_json("A parent must precede its child"))
+        blocking.push(ToJson::to_json("Invalid causal order or cycle"))
       }
       if root_spans == 0 {
         gaps.push(ToJson::to_json("Missing root span"))
@@ -480,6 +491,7 @@ fn verify_moonsuite_trace_spans(trace_id : String, spans : Array[Json]) -> Json 
     "span_count": n,
     "root_spans": root_spans,
     "orphan_parent_count": orphan_parent_count,
+    "causal_order_violations": causal_order_violations,
     "duplicate_span_ids": duplicate_span_ids,
     "monotonic_sequence": monotonic_sequence,
     "quality_score": score,
@@ -507,17 +519,15 @@ async fn replay_moonsuite_trace_spans(
 ) -> Json {
   let started = @async.now()
   let verification = verify_moonsuite_trace_spans(trace_id, spans)
-  let executed : Map[String, Bool] = Map([])
-  let mut causal_order_violations = 0
+  let causal_order_violations = json_int(
+    verification,
+    "causal_order_violations",
+    default=0,
+  )
   let mut checked_artifacts = 0
   let mut missing_artifacts = 0
   let suite_root = workspace_context(workspace_root).suite_root
   for span in spans {
-    let sid = json_string(span, "span_id", default="")
-    let parent = json_string(span, "parent_span_id", default="")
-    if parent != "" && !executed.contains(parent) {
-      causal_order_violations += 1
-    }
     for item in json_array_items(span, "artifact_refs") {
       match item {
         String(rel) if rel != "" && !rel.has_prefix("/") && !rel.contains("..") => {
@@ -530,9 +540,6 @@ async fn replay_moonsuite_trace_spans(
         _ => ()
       }
     }
-    if sid != "" {
-      executed[sid] = true
-    }
   }
   let elapsed_ms = (@async.now() - started).to_int()
   let safe_elapsed = if elapsed_ms <= 0 { 1 } else { elapsed_ms }
@@ -540,8 +547,7 @@ async fn replay_moonsuite_trace_spans(
   {
     "contract_id": "moonsuite.trace-replay.v1",
     "trace_id": trace_id,
-    "ok": json_bool(verification, "can_replay", default=false) &&
-    causal_order_violations == 0,
+    "ok": json_bool(verification, "can_replay", default=false),
     "replayed_spans": spans.length(),
     "causal_order_violations": causal_order_violations,
     "checked_artifacts": checked_artifacts,
@@ -568,7 +574,31 @@ async fn write_moonsuite_trace_jsonl(
     buf.write_char('\n')
   }
   let path = moonsuite_trace_file_path(workspace_root, trace_id)
-  @fs.write_file(path, buf.to_string(), permission=0o644)
+  let staging = path + "." + @async.now().to_string() + ".tmp"
+  @fs.write_file(
+    staging,
+    buf.to_string(),
+    create_mode=CreateNew,
+    permission=0o644,
+  )
+  errdefer (@fs.remove(staging) catch { _ => () })
+  @fs.rename(staging, path, replace=true)
+}
+
+///|
+fn moonsuite_trace_import_rows(payload : Json) -> Array[Json]? {
+  let rows = match json_object_field(payload, "spans") {
+    Some(Array(items)) => items
+    Some(_) => return None
+    None => json_array_items(payload, "records")
+  }
+  if rows.is_empty() {
+    return None
+  }
+  for row in rows {
+    guard row is Object(fields) && !fields.is_empty() else { return None }
+  }
+  Some(rows)
 }
 
 ///|
@@ -648,9 +678,11 @@ async fn route_moonsuite_traces_api(
         return true
       }
       let source_format = json_string(payload, "source_format", default="auto")
-      let raw_items = match json_object_field(payload, "spans") {
-        Some(Array(items)) => items
-        _ => json_array_items(payload, "records")
+      guard moonsuite_trace_import_rows(payload) is Some(raw_items) else {
+        send_api_error(
+          conn, method_, 400, "Bad Request", "Supply a nonempty array of span or record objects",
+        )
+        return true
       }
       let normalized : Array[Json] = []
       let mut idx = 0

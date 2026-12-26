@@ -90,24 +90,12 @@
   background: #fffbeb;
 }
 
-.mooncode-tool-section {
+.mooncode-tool-card > .mooncode-tool-section,
+.mooncode-tool-card > .mooncode-diff-shell,
+.mooncode-tool-card > .mooncode-sandbox-receipt,
+.mooncode-tool-card > .mooncode-tool-context {
   min-width: 0;
-  padding: 10px 12px 12px;
-  border-top: 1px solid var(--mooncode-line);
-}
-
-.mooncode-tool-section-title {
-  margin: 0 0 7px;
-  color: var(--mooncode-muted);
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.055em;
-  line-height: 1.3;
-  text-transform: uppercase;
-}
-
-.mooncode-tool-section-body {
-  min-width: 0;
+  margin: var(--space-2);
 }
 
 .mooncode-tool-context {
@@ -127,14 +115,9 @@
   overflow-wrap: anywhere;
 }
 
-.mooncode-tool-section .mooncode-evidence-text,
-.mooncode-tool-section .mooncode-diff-shell,
-.mooncode-tool-section .mooncode-sandbox-receipt {
-  margin: 0;
-}
-
 .mooncode-approval.mooncode-tool-card {
   display: block;
+  padding: var(--space-2);
   border-left-width: 3px;
 }
 
@@ -146,7 +129,7 @@
   margin-top: 9px;
 }
 
-.mooncode-tool-section.receipt .mooncode-tool-section-body > p {
+.mooncode-approval .mooncode-approval-copy > p {
   margin: 3px 0;
   color: var(--mooncode-muted);
   font-size: 11px;

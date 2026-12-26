@@ -146,7 +146,11 @@ test "failed Code image submission restores the draft and attachments" {
   }
   let (_, retryable) = update_mooncode_session_results(
     fn(_msg) { @rabbita.none },
-    CompletedMoonCodeCommand(Err("model does not support images")),
+    CompletedMoonCodeCommand(
+      "",
+      Some("client"),
+      Err("model does not support images"),
+    ),
     model,
   )
   assert_eq(retryable.mooncode_prompt, "Inspect the screenshot")

@@ -1,5 +1,11 @@
 # MoonDesk handoff notes
 
+## MoonCode live replay and composer ownership
+
+Keep the composer model raw. The submit getter serializes attachments. Calling it during render previously copied selected code into the draft, where it survived removal. Test incremental typing and paste, inspect the command body and switch sessions after a delayed receipt. The first send changes the draft storage key when the service assigns an ID. Verify a follow-up survives a round trip through another chat, and that the response cannot pull a user back from Packs.
+
+Keep evidence sections in the Rabbita view. Moving a renderer-owned child in the browser once froze navigation on history prepend. After loading earlier rows, click another tab. Cache only the active transcript and invalidate on changed output even for identical IDs. Measure replay using the same transport on both builds. Playwright interception adds noticeable overhead in WebKit for multi-megabyte snapshots. For trace import use a disposable store and check that a rejected same-ID replacement preserves prior spans. See the [replay findings and verification](docs/qualification/MOONCODE_REPLAY_cdf28e07.md).
+
 ## 2026-12-17 · File-backed MoonFish submissions
 
 The inbox size check also applied to the registry path, even though the Book only gets a link. Validate the Book and the registry envelope first, then return the exact draft receipt. Apply inbox size checks only to ordinary editable drafts. Test with source larger than the inbox budget and check that the Book still contains a single link.

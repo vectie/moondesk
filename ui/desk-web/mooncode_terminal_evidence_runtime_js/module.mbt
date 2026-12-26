@@ -76,24 +76,13 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
                 (
                   "exit",
                   @bridge.get(
-                    @bridge.method_if(
-                      @bridge.get(
-                        @bridge.call(v_card, "querySelector", [
-                          @bridge.value(
-                            ".mooncode-tool-section.output .mooncode-tool-section-title",
-                          ),
-                        ]),
-                        "textContent",
-                      ),
-                      "match",
-                      [
-                        @bridge.construct(@bridge.global("RegExp"), [
-                          @bridge.value("exit\\s+(-?\\d+)"),
-                          @bridge.value(""),
-                        ]),
-                      ],
+                    @bridge.get(
+                      @bridge.call(v_card, "querySelector", [
+                        @bridge.value(".mooncode-tool-section.output"),
+                      ]),
+                      "dataset",
                     ),
-                    @bridge.text(@bridge.value(1)),
+                    "exitCode",
                   ),
                 ),
               ]),

@@ -137,7 +137,6 @@ fn mooncode_after_session_mutation_cmd(
       mooncode_session_mutation_effects(start_watch),
     ),
     sync_mooncode_context_cmd(model.selected_workspace_id, session_id),
-    clear_mooncode_composer_cmd(),
   ])
 }
 

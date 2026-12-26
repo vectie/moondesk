@@ -47,27 +47,39 @@ test "Code task purpose resets on accepted send but remains after failure" {
   }
   let (_, success) = update_mooncode_session_results(
     fn(_msg) { @rabbita.none },
-    CompletedMoonCodeCommand(Ok(session)),
+    CompletedMoonCodeCommand(session.id, Some("client"), Ok(session)),
     model,
   )
   assert_eq(success.mooncode_task_intent, "auto")
   assert_false(success.mooncode_task_intent_submit_pending)
   let (_, failed) = update_mooncode_session_results(
     fn(_msg) { @rabbita.none },
-    CompletedMoonCodeCommand(Err("network unavailable")),
+    CompletedMoonCodeCommand(
+      session.id,
+      Some("client"),
+      Err("network unavailable"),
+    ),
     model,
   )
   assert_eq(failed.mooncode_task_intent, "read_only")
   assert_false(failed.mooncode_task_intent_submit_pending)
+  let model = {
+    ..model,
+    workspace_mode: MoonCode,
+    selected_mooncode_session_id: "",
+  }
   let (_, created) = update_mooncode_session_results(
     fn(_msg) { @rabbita.none },
-    CreatedMoonCodeSession(Ok(session)),
+    CreatedMoonCodeSession(mooncode_draft_session_id(model), Ok(session)),
     model,
   )
   assert_eq(created.mooncode_task_intent, "auto")
   let (_, creation_failed) = update_mooncode_session_results(
     fn(_msg) { @rabbita.none },
-    CreatedMoonCodeSession(Err("network unavailable")),
+    CreatedMoonCodeSession(
+      mooncode_draft_session_id(model),
+      Err("network unavailable"),
+    ),
     model,
   )
   assert_eq(creation_failed.mooncode_task_intent, "read_only")
@@ -112,7 +124,7 @@ test "Code task mode follows a new draft and does not leak across reopened sessi
   )
   let (_, late_success) = update_mooncode_session_results(
     fn(_msg) { @rabbita.none },
-    CompletedMoonCodeCommand(Ok(first)),
+    CompletedMoonCodeCommand(first.id, Some("client"), Ok(first)),
     selected,
   )
   assert_eq(late_success.mooncode_task_intent, "workspace_change")

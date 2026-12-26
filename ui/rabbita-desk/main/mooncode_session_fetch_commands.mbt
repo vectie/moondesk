@@ -118,13 +118,66 @@ fn decode_mooncode_selected_session(
 }
 
 ///|
+// Large snapshots mostly contain long escaped strings. Let the browser
+// decode them once, then pass ordinary MoonBit JSON to the protocol codecs.
+fn mooncode_parse_snapshot(text : String) -> Json raise {
+  let root = @js.Value::from_json_string(text)
+  let array = @bridge.global("Array")
+  let object = @bridge.global("Object")
+  fn convert(value : @js.Value, depth : Int32) -> Json raise {
+    if depth > 256 {
+      fail("Conversation data is too deeply nested")
+    }
+    if value.is_string() {
+      return Json::string(value.cast())
+    }
+    if value.is_null() {
+      return Json::null()
+    }
+    if value.is_bool() {
+      return Json::boolean(value.cast())
+    }
+    if value.is_number() {
+      return Json::number(value.cast())
+    }
+    if @bridge.truth(@bridge.call(array, "isArray", [value])) {
+      let n : Int32 = value.get_with_string("length")
+      let items = Array(capacity=n)
+      for i in 0..<n {
+        items.push(convert(value.get_with_index(i), depth + 1))
+      }
+      return Json::array(items)
+    }
+    let keys = @bridge.call(object, "keys", [value])
+    let n : Int32 = keys.get_with_string("length")
+    let fields : Map[String, Json] = Map([], capacity=n)
+    for i in 0..<n {
+      let key : String = keys.get_with_index(i)
+      fields[key] = convert(value.get_with_string(key), depth + 1)
+    }
+    Json::object(fields)
+  }
+  convert(root, 0)
+}
+
+///|
+fn mooncode_decode_session_text(
+  text : String,
+) -> Result[MoonCodeSession, String] {
+  let payload = mooncode_parse_snapshot(text) catch {
+    error => return Err("Invalid MoonCode response: \{error}")
+  }
+  decode_mooncode_selected_session(payload)
+}
+
+///|
 fn fetch_mooncode_selected_session_cmd(
   dispatch : Dispatch[Msg],
   session_id : String,
 ) -> @rabbita.Cmd {
-  @http.get(@desk.mooncode_session_url(session_id)).expect_json(result => {
+  @http.get(@desk.mooncode_session_url(session_id)).expect_text(result => {
     let decoded = match result {
-      Ok(payload) => decode_mooncode_selected_session(payload)
+      Ok(text) => mooncode_decode_session_text(text)
       Err(error) => Err(error.to_string())
     }
     dispatch(LoadedMoonCodeSelectedSession(session_id, decoded))

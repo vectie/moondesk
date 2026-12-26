@@ -1,4 +1,5 @@
 ///|
+#derive(Eq)
 struct MoonCodeEvidenceRow {
   item_id : String
   kind : String
@@ -17,6 +18,7 @@ struct MoonCodeEvidenceRow {
 }
 
 ///|
+#derive(Eq)
 struct MoonCodeActivityRow {
   gateway : Json?
   item_id : String
@@ -106,6 +108,8 @@ fn render_mooncode_activity_row(
                 attrs=@html.Attrs::build()
                   .aria_label("Stop this MoonCode request")
                   .data_set("i18n-aria-label", "code.stop_request")
+                  .data_set("i18n-title", "code.stop_request")
+                  .data_set("i18n-data-tooltip", "code.stop_request")
                   .title("Stop this request")
                   .data_set("tooltip", "Stop this request")
                   .data_set("testid", "mooncode-stop"),
@@ -232,36 +236,37 @@ fn render_mooncode_activity_disclosure(
     "details",
     @html.Attrs::build().class(disclosure_class).open(auto_open),
     [
-    @html.node(
-      "summary",
-      @html.Attrs::build().class("mooncode-activity-summary"),
-      [
-        span(
-          class="mooncode-activity-summary-text",
-          attrs=if mooncode_work_summary_i18n_key(row.title) == "" {
-            @html.Attrs::build()
-          } else {
-            @html.Attrs::build().data_set(
-              "i18n",
-              mooncode_work_summary_i18n_key(row.title),
-            )
-          },
-          row.title,
-        ),
-        span(
-          class="mooncode-activity-summary-action when-closed",
-          attrs=@html.Attrs::build().data_set("i18n", "code.show_details"),
-          "Show details",
-        ),
-        span(
-          class="mooncode-activity-summary-action when-open",
-          attrs=@html.Attrs::build().data_set("i18n", "code.hide_details"),
-          "Hide details",
-        ),
-      ],
-    ),
-    render_mooncode_work_content(dispatch, model, row),
-  ])
+      @html.node(
+        "summary",
+        @html.Attrs::build().class("mooncode-activity-summary"),
+        [
+          span(
+            class="mooncode-activity-summary-text",
+            attrs=if mooncode_work_summary_i18n_key(row.title) == "" {
+              @html.Attrs::build()
+            } else {
+              @html.Attrs::build().data_set(
+                "i18n",
+                mooncode_work_summary_i18n_key(row.title),
+              )
+            },
+            row.title,
+          ),
+          span(
+            class="mooncode-activity-summary-action when-closed",
+            attrs=@html.Attrs::build().data_set("i18n", "code.show_details"),
+            "Show details",
+          ),
+          span(
+            class="mooncode-activity-summary-action when-open",
+            attrs=@html.Attrs::build().data_set("i18n", "code.hide_details"),
+            "Hide details",
+          ),
+        ],
+      ),
+      render_mooncode_work_content(dispatch, model, row),
+    ],
+  )
 }
 
 ///|
@@ -318,12 +323,21 @@ fn render_mooncode_evidence(
           row.path
         },
       ),
-      span(class="mooncode-evidence-state " + row.state, row.state),
+      span(
+        class="mooncode-evidence-state " + row.state,
+        attrs=@html.Attrs::build().data_set(
+          "i18n",
+          mooncode_evidence_state_key(row.state),
+        ),
+        row.state,
+      ),
     ],
   )
   let children : Array[@rabbita.Html] = [summary]
   if row.detail != "" && row.detail != row.title {
-    children.push(p(class="mooncode-evidence-detail", row.detail))
+    children.push(
+      p(class="mooncode-evidence-detail mooncode-tool-context", row.detail),
+    )
   }
   if row.diff != "" {
     children.push(
@@ -353,6 +367,7 @@ fn render_mooncode_evidence(
           "Output"
         },
         row.output + (if row.truncated { "\n[output truncated]" } else { "" }),
+        exit_code=row.exit_code,
       ),
     )
   }
@@ -382,16 +397,45 @@ fn render_mooncode_evidence(
     "details",
     @html.Attrs::build()
     .class(
-      "mooncode-evidence " +
+      "mooncode-evidence mooncode-tool-card " +
       row.kind +
       (if has_detail { "" } else { " summary-only" }),
     )
     .data_set("testid", "mooncode-evidence")
     .data_set("kind", row.kind)
     .data_set("state", row.state)
-    .open(row.state == "failed" && has_detail),
+    .open(
+      has_detail &&
+      (match row.state {
+        "running"
+        | "queued"
+        | "pending"
+        | "failed"
+        | "cancelled"
+        | "rejected"
+        | "reverted"
+        | "stale" => true
+        _ => false
+      }),
+    ),
     children,
   )
+}
+
+///|
+fn mooncode_evidence_state_key(state : String) -> String {
+  match state {
+    "recorded"
+    | "passed"
+    | "applied"
+    | "reverted"
+    | "accepted"
+    | "approved"
+    | "rejected"
+    | "pending"
+    | "stale" => "code.evidence_state_" + state
+    _ => mooncode_work_status_i18n_key(state)
+  }
 }
 
 ///|
@@ -460,7 +504,7 @@ fn render_mooncode_approval(
       ("rejected", approval_id, target_command_id, tool_call_id, arguments)
   }
   div(
-    class="mooncode-approval " + state_name,
+    class="mooncode-approval mooncode-tool-card " + state_name,
     attrs=@html.Attrs::build()
       .data_set("testid", "mooncode-approval")
       .data_set("approval-id", approval_id)
@@ -538,7 +582,14 @@ fn render_mooncode_approval(
           ),
         ])
       } else {
-        span(class="mooncode-approval-state " + row.state, row.state)
+        span(
+          class="mooncode-approval-state " + state_name,
+          attrs=@html.Attrs::build().data_set(
+            "i18n",
+            mooncode_evidence_state_key(state_name),
+          ),
+          state_name,
+        )
       },
     ],
   )
@@ -551,29 +602,78 @@ fn render_mooncode_evidence_text(
   item_id : String,
   label : String,
   content : String,
+  exit_code~ : Int32 = -1,
 ) -> @rabbita.Html {
-  div(class="mooncode-evidence-text", [
-    div(class="mooncode-evidence-toolbar", [
-      span(label),
-      button(
-        class="mooncode-copy-button",
-        attrs=@html.Attrs::build().aria_label(
-          if model.mooncode_copied_item_id == item_id {
-            "Copied \{label.to_lower()}"
+  let command = label == "Command"
+  let kind = if command { "command" } else { "output" }
+  let title = if command {
+    "code.evidence_command"
+  } else if exit_code >= 0 {
+    "code.evidence_exit"
+  } else {
+    "code.evidence_output"
+  }
+  let title_attrs = @html.Attrs::build().data_set("i18n", title)
+  let copied = model.mooncode_copied_item_id == item_id
+  // The terminal reads the section's stable semantic class and exit code.
+  // Keep the toolbar and content in one renderer-owned subtree.
+  div(
+    class="mooncode-evidence-text mooncode-tool-section " + kind,
+    attrs=if exit_code < 0 {
+      @html.Attrs::build()
+    } else {
+      @html.Attrs::build().data_set("exit-code", exit_code.to_string())
+    },
+    [
+      div(class="mooncode-evidence-toolbar", [
+        span(
+          attrs=if exit_code < 0 {
+            title_attrs
           } else {
-            "Copy \{label.to_lower()}"
+            title_attrs.data_set(
+              "i18n-params",
+              ({ "code": exit_code } : Json).stringify(),
+            )
+          },
+          label,
+        ),
+        button(
+          class="mooncode-copy-button",
+          attrs=@html.Attrs::build()
+            .data_set(
+              "i18n",
+              if copied {
+                "code.copied_answer"
+              } else {
+                "code.copy_answer"
+              },
+            )
+            .data_set(
+              "i18n-aria-label",
+              if copied {
+                "code.copied_answer"
+              } else {
+                "code.copy_answer"
+              },
+            )
+            .aria_label(
+              if copied {
+                "Copied \{label.to_lower()}"
+              } else {
+                "Copy \{label.to_lower()}"
+              },
+            ),
+          on_click=dispatch(CopyMoonCodeText(item_id, content)),
+          if copied {
+            "Copied"
+          } else {
+            "Copy"
           },
         ),
-        on_click=dispatch(CopyMoonCodeText(item_id, content)),
-        if model.mooncode_copied_item_id == item_id {
-          "Copied"
-        } else {
-          "Copy"
-        },
-      ),
-    ]),
-    pre(content),
-  ])
+      ]),
+      pre(content),
+    ],
+  )
 }
 
 ///|
@@ -601,16 +701,36 @@ fn render_mooncode_diff(
   }
   div(class="mooncode-diff-shell", [
     div(class="mooncode-evidence-toolbar", [
-      span("Changes"),
+      span(
+        attrs=@html.Attrs::build().data_set("i18n", "code.pane_review"),
+        "Changes",
+      ),
       button(
         class="mooncode-copy-button",
-        attrs=@html.Attrs::build().aria_label(
-          if model.mooncode_copied_item_id == item_id {
-            "Copied changes"
-          } else {
-            "Copy changes"
-          },
-        ),
+        attrs=@html.Attrs::build()
+          .data_set(
+            "i18n",
+            if model.mooncode_copied_item_id == item_id {
+              "code.copied_answer"
+            } else {
+              "code.copy_answer"
+            },
+          )
+          .data_set(
+            "i18n-aria-label",
+            if model.mooncode_copied_item_id == item_id {
+              "code.copied_answer"
+            } else {
+              "code.copy_answer"
+            },
+          )
+          .aria_label(
+            if model.mooncode_copied_item_id == item_id {
+              "Copied changes"
+            } else {
+              "Copy changes"
+            },
+          ),
         on_click=dispatch(CopyMoonCodeText(item_id, diff)),
         if model.mooncode_copied_item_id == item_id {
           "Copied"

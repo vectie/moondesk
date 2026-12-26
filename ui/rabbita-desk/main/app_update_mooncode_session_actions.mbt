@@ -120,6 +120,10 @@ fn update_mooncode_session_actions(
             github_context_error: "",
             mooncode_new_chat_active: true,
             mooncode_prompt: "",
+            mooncode_images: [],
+            mooncode_image_submit_pending: false,
+            mooncode_image_submit_prompt: "",
+            mooncode_draft_revision: model.mooncode_draft_revision + 1,
             mooncode_watch_generation: model.mooncode_watch_generation + 1,
             mooncode_watch_cursor: @mooncode_core.mooncode_watch_origin_cursor(),
             mooncode_watch_status: "idle",
@@ -621,6 +625,8 @@ fn mooncode_select_session_model(model : Model, session_id : String) -> Model {
   let workspace_id = mooncode_workspace_id_for_selected_session(
     model, session_id,
   )
+  let changed = session_id != model.selected_mooncode_session_id ||
+    workspace_id != model.selected_workspace_id
   {
     ..model,
     requested_workspace_id: "",
@@ -628,6 +634,29 @@ fn mooncode_select_session_model(model : Model, session_id : String) -> Model {
     mooncode_auto_select_session: false,
     selected_workspace_id: workspace_id,
     selected_mooncode_session_id: session_id,
+    // The workbench restores the destination's own saved draft after mount.
+    mooncode_prompt: if changed {
+      ""
+    } else {
+      model.mooncode_prompt
+    },
+    mooncode_images: if changed {
+      []
+    } else {
+      model.mooncode_images
+    },
+    mooncode_image_submit_pending: !changed &&
+    model.mooncode_image_submit_pending,
+    mooncode_image_submit_prompt: if changed {
+      ""
+    } else {
+      model.mooncode_image_submit_prompt
+    },
+    mooncode_draft_revision: if changed {
+      model.mooncode_draft_revision + 1
+    } else {
+      model.mooncode_draft_revision
+    },
     mooncode_task_intent: if session_id == model.selected_mooncode_session_id {
       model.mooncode_task_intent
     } else {

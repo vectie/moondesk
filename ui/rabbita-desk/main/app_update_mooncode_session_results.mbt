@@ -597,36 +597,24 @@ fn update_mooncode_session_results(
       } else {
         mooncode_watch_succeeded(dispatch, model, result)
       }
-    CreatedMoonCodeSession(Ok(session)) =>
-      mooncode_created_session_succeeded(dispatch, model, session)
-    CreatedMoonCodeSession(Err(error)) =>
-      (
-        @rabbita.none,
-        {
-          ..model,
-          mooncode_task_intent_submit_pending: false,
-          mooncode_image_submit_pending: false,
-          mooncode_prompt: if model.mooncode_image_submit_pending &&
-            model.mooncode_image_submit_revision ==
-            model.mooncode_draft_revision &&
-            model.mooncode_prompt == "" {
-            model.mooncode_image_submit_prompt
-          } else {
-            model.mooncode_prompt
-          },
-          mooncode_optimistic_rows: mooncode_fail_pending_optimistic_rows_for_session(
-            model.mooncode_optimistic_rows,
-            mooncode_draft_session_id(model),
-            "MoonCode could not start this chat: \{error}",
-          ),
-          mooncode_composer_status: error,
-        },
-      )
-    CompletedMoonCodeCommand(Ok(session)) =>
+    CreatedMoonCodeSession(source, Ok(session)) =>
       mooncode_session_mutation_succeeded(
-        dispatch, model, session, "MoonCode message sent",
+        dispatch,
+        model,
+        session,
+        "MoonCode session started",
+        source~,
       )
-    CompletedMoonCodeCommand(Err(error)) =>
+    CreatedMoonCodeSession(source, Err(error)) => {
+      let rows = mooncode_fail_pending_optimistic_rows_for_session(
+        model.mooncode_optimistic_rows,
+        source,
+        "MoonCode could not start this chat: \{error}",
+      )
+      if source != mooncode_draft_session_id(model) ||
+        model.selected_mooncode_session_id != "" {
+        return (@rabbita.none, { ..model, mooncode_optimistic_rows: rows, })
+      }
       (
         @rabbita.none,
         {
@@ -641,14 +629,89 @@ fn update_mooncode_session_results(
           } else {
             model.mooncode_prompt
           },
-          mooncode_optimistic_rows: mooncode_fail_pending_optimistic_rows_for_session(
-            model.mooncode_optimistic_rows,
-            mooncode_current_composer_session_id(model),
-            "MoonCode could not send this message: \{error}",
-          ),
+          mooncode_optimistic_rows: rows,
           mooncode_composer_status: error,
         },
       )
+    }
+    CompletedMoonCodeCommand(source, submitted, Ok(session)) => {
+      guard source == session.id else { return (@rabbita.none, model) }
+      // Even a successful cancel or approval has no claim on a draft.
+      // A background receipt updates only the session it belongs to.
+      if submitted is None ||
+        model.selected_mooncode_session_id != source ||
+        model.workspace_mode != MoonCode {
+        let next = {
+          ..model,
+          mooncode_sessions: mooncode_upsert_session_if_revision_changed(
+            model.mooncode_sessions,
+            session,
+          ),
+          mooncode_optimistic_rows: mooncode_drop_acknowledged_optimistic_rows(
+            model.mooncode_optimistic_rows,
+            session,
+          ),
+          mooncode_composer_status: if model.selected_mooncode_session_id ==
+            source &&
+            submitted is None {
+            ""
+          } else {
+            model.mooncode_composer_status
+          },
+        }
+        if model.selected_mooncode_session_id == source && submitted is Some(_) {
+          return (@rabbita.none, mooncode_finish_submission(next))
+        }
+        return (@rabbita.none, next)
+      }
+      mooncode_session_mutation_succeeded(
+        dispatch,
+        model,
+        session,
+        "MoonCode message sent",
+        created=false,
+      )
+    }
+    CompletedMoonCodeCommand(source, submitted, Err(error)) => {
+      let selected = model.selected_mooncode_session_id == source
+      guard submitted is Some(turn) else {
+        return (
+          @rabbita.none,
+          if selected {
+            { ..model, mooncode_composer_status: error, }
+          } else {
+            model
+          },
+        )
+      }
+      let rows = mooncode_fail_pending_optimistic_rows_for_session(
+        model.mooncode_optimistic_rows,
+        source,
+        "MoonCode could not send this message: \{error}",
+        turn~,
+      )
+      if !selected {
+        return (@rabbita.none, { ..model, mooncode_optimistic_rows: rows, })
+      }
+      (
+        @rabbita.none,
+        {
+          ..model,
+          mooncode_task_intent_submit_pending: false,
+          mooncode_image_submit_pending: false,
+          mooncode_prompt: if model.mooncode_image_submit_pending &&
+            model.mooncode_image_submit_revision ==
+            model.mooncode_draft_revision &&
+            model.mooncode_prompt == "" {
+            model.mooncode_image_submit_prompt
+          } else {
+            model.mooncode_prompt
+          },
+          mooncode_optimistic_rows: rows,
+          mooncode_composer_status: error,
+        },
+      )
+    }
     CompletedMoonCodeGuidance(session_id, message, draft_revision, Ok(session)) => {
       guard model.mooncode_guidance_pending_session_id == session_id else {
         return (@rabbita.none, model)
@@ -729,15 +792,6 @@ fn mooncode_after_session_listing_result(
     ]),
     { ..model, mooncode_metadata_generation: generation, },
   )
-}
-
-///|
-fn mooncode_current_composer_session_id(model : Model) -> String {
-  if model.selected_mooncode_session_id != "" {
-    model.selected_mooncode_session_id
-  } else {
-    mooncode_draft_session_id(model)
-  }
 }
 
 ///|
@@ -926,17 +980,6 @@ fn mooncode_watch_retry_delay_ms(failure_count : Int32) -> Int32 {
 }
 
 ///|
-fn mooncode_created_session_succeeded(
-  dispatch : Dispatch[Msg],
-  model : Model,
-  session : MoonCodeSession,
-) -> (@rabbita.Cmd, Model) {
-  mooncode_session_mutation_succeeded(
-    dispatch, model, session, "MoonCode session started",
-  )
-}
-
-///|
 fn mooncode_listing_watch_cmd(
   dispatch : Dispatch[Msg],
   previous : Model,
@@ -975,26 +1018,8 @@ fn mooncode_reconcile_runtime_model(
 }
 
 ///|
-fn mooncode_session_mutation_succeeded(
-  dispatch : Dispatch[Msg],
-  model : Model,
-  session : MoonCodeSession,
-  status : String,
-) -> (@rabbita.Cmd, Model) {
-  let draft_session_id = mooncode_draft_session_id(model)
-  let optimistic_rows = mooncode_reassign_optimistic_session(
-    model.mooncode_optimistic_rows,
-    draft_session_id,
-    session.id,
-  )
-  let optimistic_rows = mooncode_drop_acknowledged_optimistic_rows(
-    optimistic_rows, session,
-  )
-  let selection_changed = model.selected_mooncode_session_id != session.id
-  let start_watch = selection_changed ||
-    model.workspace_mode != MoonCode ||
-    model.mooncode_watch_status == "idle"
-  let next = {
+fn mooncode_finish_submission(model : Model) -> Model {
+  {
     ..model,
     mooncode_images: if model.mooncode_image_submit_pending &&
       model.mooncode_image_submit_revision == model.mooncode_draft_revision {
@@ -1011,6 +1036,65 @@ fn mooncode_session_mutation_succeeded(
     mooncode_task_intent_submit_pending: false,
     mooncode_image_submit_pending: false,
     mooncode_image_submit_prompt: "",
+  }
+}
+
+///|
+fn mooncode_session_mutation_succeeded(
+  dispatch : Dispatch[Msg],
+  model : Model,
+  session : MoonCodeSession,
+  status : String,
+  created~ : Bool = true,
+  source~ : String = mooncode_draft_session_id(model),
+) -> (@rabbita.Cmd, Model) {
+  let rows = if created {
+    mooncode_reassign_optimistic_session(
+      model.mooncode_optimistic_rows,
+      source,
+      session.id,
+    )
+  } else {
+    model.mooncode_optimistic_rows
+  }
+  let optimistic_rows = mooncode_drop_acknowledged_optimistic_rows(
+    rows, session,
+  )
+  let selection_changed = model.selected_mooncode_session_id != session.id
+  // Listing adoption and the POST receipt can arrive in either order.
+  // A new session must never navigate away from a later user selection.
+  let same_draft = source == mooncode_draft_session_id(model) &&
+    model.selected_mooncode_session_id == ""
+  if created && (!same_draft || model.workspace_mode != MoonCode) {
+    let background = if same_draft {
+      {
+        ..mooncode_finish_submission(model),
+        mooncode_new_chat_active: false,
+        selected_mooncode_session_id: session.id,
+        mooncode_watch_cursor: @mooncode_core.mooncode_watch_origin_cursor(),
+        mooncode_watch_status: "idle",
+        mooncode_composer_status: "",
+      }
+    } else {
+      model
+    }
+    return (
+      @rabbita.none,
+      {
+        ..background,
+        mooncode_sessions: mooncode_upsert_session_if_revision_changed(
+          model.mooncode_sessions,
+          session,
+        ),
+        mooncode_optimistic_rows: optimistic_rows,
+      },
+    )
+  }
+  let start_watch = selection_changed ||
+    model.workspace_mode != MoonCode ||
+    model.mooncode_watch_status == "idle"
+  let next = {
+    ..mooncode_finish_submission(model),
     workspace_mode: MoonCode,
     mooncode_sessions: mooncode_upsert_session_at_top(
       model.mooncode_sessions,
@@ -1018,7 +1102,13 @@ fn mooncode_session_mutation_succeeded(
     ),
     selected_mooncode_session_id: session.id,
     mooncode_new_chat_active: false,
-    mooncode_prompt: "",
+    mooncode_prompt: if created &&
+      selection_changed &&
+      !model.mooncode_task_intent_submit_pending {
+      ""
+    } else {
+      model.mooncode_prompt
+    },
     mooncode_optimistic_rows: optimistic_rows,
     mooncode_watch_generation: if start_watch {
       model.mooncode_watch_generation + 1

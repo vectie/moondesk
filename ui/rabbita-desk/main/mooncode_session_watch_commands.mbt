@@ -1,13 +1,4 @@
 ///|
-#derive(FromJson)
-struct MoonCodeBrowserWatchEnvelope {
-  ok : Bool
-  aborted : Bool
-  body : String
-  error : String
-}
-
-///|
 #cfg(target="js")
 fn browser_watch_mooncode_session(
   url : String,
@@ -111,24 +102,22 @@ fn browser_watch_mooncode_session(
                 @bridge.checked_call(v_response, "text", []),
               )
               return Some(
-                @bridge.checked_call(@bridge.global("JSON"), "stringify", [
-                  @bridge.object([
-                    ("ok", @bridge.get(v_response, "ok")),
-                    ("aborted", @bridge.value(false)),
-                    ("body", v_body),
-                    (
-                      "error",
-                      if @bridge.truth(@bridge.get(v_response, "ok")) {
-                        @bridge.value("")
-                      } else {
-                        @bridge.value(
-                          "MoonCode watch failed with HTTP " +
-                          @bridge.text(@bridge.get(v_response, "status")) +
-                          "",
-                        )
-                      },
-                    ),
-                  ]),
+                @bridge.object([
+                  ("ok", @bridge.get(v_response, "ok")),
+                  ("aborted", @bridge.value(false)),
+                  ("body", v_body),
+                  (
+                    "error",
+                    if @bridge.truth(@bridge.get(v_response, "ok")) {
+                      @bridge.value("")
+                    } else {
+                      @bridge.value(
+                        "MoonCode watch failed with HTTP " +
+                        @bridge.text(@bridge.get(v_response, "status")) +
+                        "",
+                      )
+                    },
+                  ),
                 ]),
               )
             }) {
@@ -167,13 +156,11 @@ fn browser_watch_mooncode_session(
                   "",
                 )
               }
-              return @bridge.checked_call(@bridge.global("JSON"), "stringify", [
-                @bridge.object([
-                  ("ok", @bridge.value(false)),
-                  ("aborted", v_aborted),
-                  ("body", @bridge.value("")),
-                  ("error", v_message),
-                ]),
+              return @bridge.object([
+                ("ok", @bridge.value(false)),
+                ("aborted", v_aborted),
+                ("body", @bridge.value("")),
+                ("error", v_message),
               ])
             }
           }
@@ -228,34 +215,27 @@ fn mooncode_watch_cmd(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Cmd {
   @rabbita.perform(
     fn(result) { dispatch(LoadedMoonCodeWatch(generation, session_id, result)) },
     async fn() noraise {
-      let text : String = browser_watch_mooncode_session(
-          url, generation, session_id,
-        )
-        .wait()
-        .cast() catch {
-          error =>
-            return Disconnected(
-              cursor~,
-              reason="MoonCode watch failed: \{error}",
-            )
-        }
-      let envelope : MoonCodeBrowserWatchEnvelope = @json.from_json(
-        @json.parse(text),
-      ) catch {
+      // Keep the transport in JS. Re-encoding and parsing an escaped copy
+      // of the entire snapshot was blocking the UI before decoding began.
+      let envelope = browser_watch_mooncode_session(url, generation, session_id).wait() catch {
         error =>
-          return Disconnected(
-            cursor~,
-            reason="Invalid MoonCode watch transport: \{error}",
-          )
+          return Disconnected(cursor~, reason="MoonCode watch failed: \{error}")
       }
-      if envelope.aborted {
+      if @bridge.truth(@bridge.get(envelope, "aborted")) {
         return Disconnected(cursor~, reason="MoonCode watch replaced")
       }
-      if !envelope.ok {
-        return Disconnected(cursor~, reason=envelope.error)
+      if !@bridge.truth(@bridge.get(envelope, "ok")) {
+        return Disconnected(
+          cursor~,
+          reason=@bridge.text(@bridge.get(envelope, "error")),
+        )
       }
-      @mooncode_core.decode_mooncode_watch_text(
-        envelope.body,
+      let body = mooncode_parse_snapshot(@bridge.get(envelope, "body").cast()) catch {
+        error =>
+          return Malformed(cursor~, reason="invalid watch response: \{error}")
+      }
+      @mooncode_core.decode_mooncode_watch_result(
+        body,
         current=cursor,
         expected_session_id=session_id,
       )

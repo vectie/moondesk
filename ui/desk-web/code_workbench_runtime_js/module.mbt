@@ -3126,6 +3126,45 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           ),
         ])
         |> ignore
+        // The first send assigns a real session ID. Move any edits and
+        // selections made while it was in flight along with the new chat.
+        let destination = @bridge.invoke(v_context_key.val, [
+          v_workspace, v_session,
+        ])
+        if !@bridge.truth(v_source_session) &&
+          !@bridge.equal(destination, v_current_key) {
+          let followup = @bridge.call(v_prompt_drafts.val, "get", [
+            v_current_key,
+          ])
+          if @bridge.truth(followup) {
+            @bridge.call(v_prompt_drafts.val, "set", [destination, followup])
+            |> ignore
+            @bridge.invoke(v_save_stored.val, [
+              @bridge.value("moondesk.draft." + @bridge.text(destination)),
+              followup,
+            ])
+            |> ignore
+            @bridge.call(v_prompt_drafts.val, "delete", [v_current_key])
+            |> ignore
+            @bridge.invoke(v_save_stored.val, [
+              @bridge.value("moondesk.draft." + @bridge.text(v_current_key)),
+              @bridge.value(""),
+            ])
+            |> ignore
+          }
+          let remaining = @bridge.call(v_drafts.val, "get", [v_current_key])
+          if @bridge.truth(@bridge.get(remaining, "length")) {
+            @bridge.call(v_drafts.val, "set", [destination, remaining])
+            |> ignore
+            @bridge.invoke(v_save_stored.val, [
+              @bridge.value("moondesk.contexts." + @bridge.text(destination)),
+              remaining,
+            ])
+            |> ignore
+            @bridge.call(v_drafts.val, "set", [v_current_key, @bridge.list([])])
+            |> ignore
+          }
+        }
         @bridge.invoke(v_save_stored.val, [
           @bridge.value("moondesk.contexts." + @bridge.text(v_current_key) + ""),
           @bridge.call(v_drafts.val, "get", [v_current_key]),

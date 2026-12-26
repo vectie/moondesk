@@ -171,8 +171,10 @@ fn update(
       update_mooncode_results(dispatch, msg, model)
     LoadedMoonCodeWatch(_, _, _) =>
       update_mooncode_results(dispatch, msg, model)
-    CreatedMoonCodeSession(_) => update_mooncode_results(dispatch, msg, model)
-    CompletedMoonCodeCommand(_) => update_mooncode_results(dispatch, msg, model)
+    CreatedMoonCodeSession(_, _) =>
+      update_mooncode_results(dispatch, msg, model)
+    CompletedMoonCodeCommand(_, _, _) =>
+      update_mooncode_results(dispatch, msg, model)
     CompletedMoonCodeGuidance(_, _, _, _) =>
       update_mooncode_results(dispatch, msg, model)
     ManagedMoonCodeSession(_) => update_mooncode_results(dispatch, msg, model)

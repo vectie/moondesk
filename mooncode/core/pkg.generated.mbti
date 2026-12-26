@@ -25,6 +25,8 @@ pub fn decode_mooncode_selected_session(@json.Json) -> Result[MoonCodeSessionSum
 
 pub fn decode_mooncode_session_listing(@json.Json) -> Result[Array[MoonCodeSessionSummary], MoonCodeFailure]
 
+pub fn decode_mooncode_watch_result(@json.Json, current~ : MoonCodeWatchCursor, expected_session_id? : String) -> MoonCodeWatchResult
+
 pub fn decode_mooncode_watch_text(String, current~ : MoonCodeWatchCursor, expected_session_id? : String) -> MoonCodeWatchResult
 
 pub fn encode_mooncode_capability(MoonCodeCapability) -> @json.Json

@@ -2079,6 +2079,29 @@ function _M0FP36vectie14moondesk_2dweb28code__workbench__runtime__js10initialize
         return _p$56;
       };
       _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$10, "set", [v_current_key, _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$11, "filter", [_p$55])]);
+      const destination = _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_context_key.val, [v_workspace, v_session]);
+      if (!_M0FP36vectie14moondesk_2dweb6bridge5truth(v_source_session) && !_M0FP36vectie14moondesk_2dweb6bridge5equal(destination, v_current_key)) {
+        const followup = _M0FP36vectie14moondesk_2dweb6bridge4call(v_prompt_drafts.val, "get", [v_current_key]);
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(followup)) {
+          _M0FP36vectie14moondesk_2dweb6bridge4call(v_prompt_drafts.val, "set", [destination, followup]);
+          const _tmp$12 = v_save_stored.val;
+          const _p$56 = `moondesk.draft.${_M0FP36vectie14moondesk_2dweb6bridge4text(destination)}`;
+          _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$12, [_p$56, followup]);
+          _M0FP36vectie14moondesk_2dweb6bridge4call(v_prompt_drafts.val, "delete", [v_current_key]);
+          const _tmp$13 = v_save_stored.val;
+          const _p$57 = `moondesk.draft.${_M0FP36vectie14moondesk_2dweb6bridge4text(v_current_key)}`;
+          const _p$58 = "";
+          _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$13, [_p$57, _p$58]);
+        }
+        const remaining = _M0FP36vectie14moondesk_2dweb6bridge4call(v_drafts.val, "get", [v_current_key]);
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(remaining, "length"))) {
+          _M0FP36vectie14moondesk_2dweb6bridge4call(v_drafts.val, "set", [destination, remaining]);
+          const _tmp$12 = v_save_stored.val;
+          const _p$56 = `moondesk.contexts.${_M0FP36vectie14moondesk_2dweb6bridge4text(destination)}`;
+          _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$12, [_p$56, remaining]);
+          _M0FP36vectie14moondesk_2dweb6bridge4call(v_drafts.val, "set", [v_current_key, _M0FP36vectie14moondesk_2dweb6bridge4list([])]);
+        }
+      }
       const _tmp$12 = v_save_stored.val;
       const _p$56 = `moondesk.contexts.${_M0FP36vectie14moondesk_2dweb6bridge4text(v_current_key)}`;
       _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$12, [_p$56, _M0FP36vectie14moondesk_2dweb6bridge4call(v_drafts.val, "get", [v_current_key])]);

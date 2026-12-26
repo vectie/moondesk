@@ -225,15 +225,14 @@ type MoonClawModelsResult
 #derive(@json.FromJson)
 type MoonClawSetupResult
 
+#derive(Eq)
 type MoonCodeActivityRow
 
 type MoonCodeApprovalIntent
 
-#derive(@json.FromJson)
-type MoonCodeBrowserWatchEnvelope
-
 type MoonCodeCanonicalTurn
 
+#derive(Eq)
 type MoonCodeEvidenceRow
 
 #derive(@json.FromJson)
@@ -242,6 +241,7 @@ type MoonCodeJobHistory
 #derive(@json.FromJson)
 type MoonCodeJobRun
 
+#derive(Eq)
 type MoonCodeOptimisticRow
 
 #derive(@json.FromJson)
@@ -265,8 +265,12 @@ type MoonCodeSkillProjection
 #derive(@json.FromJson)
 type MoonCodeSummary
 
+type MoonCodeTranscriptCache
+
+#derive(Eq)
 type MoonCodeTranscriptItem
 
+#derive(Eq)
 type MoonCodeTranscriptRow
 
 #derive(@json.FromJson)

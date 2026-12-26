@@ -43,6 +43,19 @@ fn watch_test_snapshot(revision : Int32, next_sequence : Json) -> Json {
 ///|
 test "typed watch codec preserves snapshot metadata conversation and duplicate" {
   let current = @core.mooncode_watch_origin_cursor()
+  let payload = watch_test_snapshot(4, 7)
+  assert_true(
+    @core.decode_mooncode_watch_result(
+      payload,
+      current~,
+      expected_session_id="session-a",
+    ) ==
+    @core.decode_mooncode_watch_text(
+      payload.stringify(),
+      current~,
+      expected_session_id="session-a",
+    ),
+  )
   match
     @core.decode_mooncode_watch_text(
       watch_test_snapshot(4, 7).stringify(),
