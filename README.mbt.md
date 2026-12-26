@@ -1,3 +1,5 @@
+<img align="right" src="assets/moondesk.svg" width="88" height="88" alt="MoonDesk" />
+
 # MoonDesk
 
 [中文文档](README_CN.md)
