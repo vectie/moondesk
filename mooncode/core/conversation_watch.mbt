@@ -178,6 +178,19 @@ fn watch_required_bool(
 }
 
 ///|
+/// Previous validated turns from one immutable watch stream.
+pub struct MoonCodeWatchDecoder {
+  priv mut previous : (String, Array[Json], Array[MoonCodeTurn])?
+}
+
+///|
+/// For one watch with immutable input turns and decoded results. Callers
+/// that mutate JSON in place must use the default uncached decoder.
+pub fn MoonCodeWatchDecoder::new() -> MoonCodeWatchDecoder {
+  { previous: None, }
+}
+
+///|
 /// Decode an already parsed envelope with the same cursor checks as the
 /// text decoder. The browser can therefore use its native JSON parser.
 ///
@@ -193,6 +206,7 @@ pub fn decode_mooncode_watch_result(
   payload : Json,
   current~ : MoonCodeWatchCursor,
   expected_session_id~ : String = "",
+  decoder? : MoonCodeWatchDecoder,
 ) -> MoonCodeWatchResult {
   guard payload is Object(fields) else {
     return Malformed(cursor=current, reason="watch response must be an object")
@@ -321,12 +335,18 @@ pub fn decode_mooncode_watch_result(
             snapshot_fields.get("mooncode_conversation").unwrap_or(Json::null())
           _ => Json::null()
         }
-        match decode_mooncode_conversation(conversation_payload) {
+        match decode_conversation_snapshot(conversation_payload, "0", decoder) {
           Ok(conversation) if conversation.session_id == session_id &&
             conversation.revision == revision =>
             if revision == current.revision {
               Duplicate(cursor=next_cursor, session_id~)
             } else {
+              if decoder is Some(cache) &&
+                conversation_payload is { "turns": Array(raw), .. } {
+                cache.previous = Some(
+                  (session_id, raw.copy(), conversation.turns.copy()),
+                )
+              }
               Snapshot(cursor=next_cursor, session~, conversation~, terminal~)
             }
           Err(Malformed(reason)) =>

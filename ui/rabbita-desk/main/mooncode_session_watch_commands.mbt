@@ -98,9 +98,7 @@ fn browser_watch_mooncode_session(
                   ]),
                 ]),
               )
-              let v_body : @bridge.V = @bridge.resolve(
-                @bridge.checked_call(v_response, "text", []),
-              )
+              let v_body = read_mooncode_watch_response(v_response)
               return Some(
                 @bridge.object([
                   ("ok", @bridge.get(v_response, "ok")),
@@ -202,6 +200,46 @@ fn browser_stop_mooncode_watch() -> Unit {
 }
 
 ///|
+// WebKit decodes Response.text on the page before postMessage copies the
+// entire string. Hand off an immutable Blob instead, including chunked
+// snapshots with no Content-Length. Keep short known heartbeats cheap.
+async fn read_mooncode_watch_response(response : @bridge.V) -> @bridge.V {
+  let length = @bridge.method_if(@bridge.get(response, "headers"), "get", [
+    @bridge.value("content-length"),
+  ])
+  let use_blob = (
+      !@bridge.present(length) || @bridge.number(length) >= 262144.0
+    ) &&
+    @bridge.present(@bridge.global("Worker")) &&
+    @bridge.present(@bridge.get(response, "blob")) &&
+    @bridge.present(
+      @bridge.get(@bridge.get(@bridge.global("Blob"), "prototype"), "text"),
+    )
+  @bridge.resolve(
+    @bridge.checked_call(response, if use_blob { "blob" } else { "text" }, []),
+  )
+}
+
+///|
+fn large_watch_body(data : @bridge.V) -> Bool {
+  if data.is_string() {
+    @bridge.text(data).length() >= 262144
+  } else {
+    @bridge.number(@bridge.get(data, "size")) >= 262144.0
+  }
+}
+
+///|
+async fn parse_watch_body(data : @bridge.V) -> Json {
+  let text = if data.is_string() {
+    data
+  } else {
+    @bridge.resolve(@bridge.checked_call(data, "text", []))
+  }
+  mooncode_parse_snapshot(@bridge.text(text))
+}
+
+///|
 // One previous full snapshot for the current watch. A heartbeat contains
 // no turns. Replacing the watch detaches the old request's history.
 priv struct MoonCodeWatchHistory {
@@ -212,6 +250,7 @@ priv struct MoonCodeWatchHistory {
   mut busy : Bool
   mut disabled : Bool
   mut items : Array[Json]
+  mut decoder : @mooncode_core.MoonCodeWatchDecoder
 }
 
 ///|
@@ -225,6 +264,7 @@ fn MoonCodeWatchHistory::release(self : MoonCodeWatchHistory) -> Unit {
     self.worker = @bridge.missing
   }
   self.items = []
+  self.decoder = @mooncode_core.MoonCodeWatchDecoder::new()
 }
 
 ///|
@@ -249,6 +289,7 @@ fn mooncode_watch_history(
     busy: false,
     disabled: false,
     items: [],
+    decoder: @mooncode_core.MoonCodeWatchDecoder::new(),
   }
   cache.history = Some(history)
   history
@@ -260,7 +301,7 @@ fn mooncode_watch_history(
 // path as the synchronous fallback, including duplicate and rollback checks.
 async fn MoonCodeWatchHistory::convert(
   self : MoonCodeWatchHistory,
-  text : String,
+  data : @bridge.V,
 ) -> Json {
   if !@bridge.present(self.worker) {
     self.worker = @bridge.checked_construct(@bridge.global("Worker"), [
@@ -275,7 +316,7 @@ async fn MoonCodeWatchHistory::convert(
       })
       worker.set_with_string("onerror", reject)
       worker.set_with_string("onmessageerror", reject)
-      @bridge.call(worker, "postMessage", [@bridge.value(text)])
+      @bridge.call(worker, "postMessage", [data])
     }),
   ])
   defer {
@@ -298,13 +339,13 @@ async fn MoonCodeWatchHistory::convert(
 ///|
 async fn mooncode_watch_body(
   history : MoonCodeWatchHistory,
-  text : String,
+  data : @bridge.V,
 ) -> Json {
-  if text.length() < 262144 ||
+  if !large_watch_body(data) ||
     history.disabled ||
     history.busy ||
     !@bridge.present(@bridge.global("Worker")) {
-    return mooncode_parse_snapshot(text)
+    return parse_watch_body(data)
   }
   history.busy = true
   defer {
@@ -314,11 +355,11 @@ async fn mooncode_watch_body(
     @bridge.invoke(@bridge.global("clearTimeout"), [history.idle_timer])
     |> ignore
   }
-  let body = history.convert(text) catch {
+  let body = history.convert(data) catch {
     _ => {
       history.release()
       history.disabled = true
-      return mooncode_parse_snapshot(text)
+      return parse_watch_body(data)
     }
   }
   // A stopped or quiet watch should not hold a large trace indefinitely.
@@ -379,20 +420,26 @@ fn mooncode_watch_cmd(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Cmd {
           reason=@bridge.text(@bridge.get(envelope, "error")),
         )
       }
-      let text : String = @bridge.get(envelope, "body").cast()
-      let body = mooncode_watch_body(history, text) catch {
+      let data = @bridge.get(envelope, "body")
+      let body = mooncode_watch_body(history, data) catch {
         error =>
           return Malformed(cursor~, reason="invalid watch response: \{error}")
       }
       // Yield between the browser JSON conversion and protocol validation
       // for large snapshots. The next watch still waits for this result.
-      if text.length() >= 262144 {
+      let large = large_watch_body(data)
+      if large {
         @async.sleep(0)
       }
       @mooncode_core.decode_mooncode_watch_result(
         body,
         current=cursor,
         expected_session_id=session_id,
+        decoder?=if large && !history.items.is_empty() {
+          Some(history.decoder)
+        } else {
+          None
+        },
       )
     },
   )

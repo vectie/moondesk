@@ -2,6 +2,18 @@
 
 ## MoonCode streaming in the packaged WebKit view
 
+Reopen and export the same long conversation after a live test. MoonClaw
+indents its session detail response and sends a compact watch snapshot.
+The same 28-turn journal measured 2,030,396 and 1,336,326 characters.
+The old generic limit let streaming succeed while the next open failed
+with a false 404. Test listing, detail, watch and the next turn together.
+
+Watch reuse depends on immutable turns. Only the worker can establish that
+all fields match. Never reuse a decoded turn by its ID or position alone.
+Release both representations on idle or session replacement. Keep the blob
+readable for fallback if worker startup, decoding or delivery fails.
+See [long conversation measurements](docs/qualification/MOONCODE_LONG_TRACE_3d845c71.md).
+
 Tool cards change `data-state` inside the transcript. That used to wake
 the workspace overlay, rewrite unrelated composer attributes and wake more
 observers. Skip only wholly local mutation batches. New message actions

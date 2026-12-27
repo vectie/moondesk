@@ -85,9 +85,8 @@ async fn handle_mooncode_session_export(
     send_api_error(conn, method_, 404, "Not Found", "Unknown Code session")
     return
   }
-  let session = moonclaw_runtime_session_by_id(workspace_root, session_id)
-  if json_string(session, "id", default="") != session_id {
-    send_api_error(conn, method_, 404, "Not Found", "Unknown Code session")
+  guard read_mooncode_session(workspace_root, session_id, method_, conn)
+    is Some(session) else {
     return
   }
   match mooncode_export_conversation(session_id, session) {

@@ -2014,17 +2014,16 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.call(v_surface, "addEventListener", [
         @bridge.value("keydown"),
         @bridge.value((v_event : @bridge.V) => {
-          let v_tab : @bridge.V = @bridge.method_if(
-            @bridge.get(v_event, "target"),
-            "closest",
-            [@bridge.value("button[data-workbench-view], [role=\"tab\"]")],
-          )
-          if @bridge.truth(
-              @bridge.alternative(@bridge.value(!@bridge.truth(v_tab)), () => {
-                @bridge.value(
-                  !@bridge.equal(v_tab, @bridge.get(v_event, "target")),
-                )
-              }),
+          // Ordinary typing in the editor and composer also bubbles here.
+          match @bridge.text(@bridge.get(v_event, "key")) {
+            "ArrowLeft" | "ArrowRight" | "Home" | "End" => ()
+            _ => return @bridge.missing
+          }
+          let v_tab = @bridge.get(v_event, "target")
+          if !@bridge.truth(
+              @bridge.method_if(v_tab, "matches", [
+                @bridge.value("button[data-workbench-view], [role=\"tab\"]"),
+              ]),
             ) {
             return @bridge.missing
           }
@@ -3250,8 +3249,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           @bridge.call(v_prompt_drafts.val, "set", [v_current_key, value])
           |> ignore
           draft_writes.write(@bridge.text(v_current_key), @bridge.text(value))
-          @bridge.invoke(v_resize_prompt.val, [@bridge.get(v_event, "target")])
-          |> ignore
+          // Native field sizing follows edits. Mount and manual drag/reset
+          // already apply any explicit height through resizePrompt.
+          if !field_sizing {
+            @bridge.invoke(v_resize_prompt.val, [@bridge.get(v_event, "target")])
+            |> ignore
+          }
           @bridge.missing
         }),
       ],

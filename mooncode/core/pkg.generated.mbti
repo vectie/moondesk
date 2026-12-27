@@ -25,7 +25,7 @@ pub fn decode_mooncode_selected_session(@json.Json) -> Result[MoonCodeSessionSum
 
 pub fn decode_mooncode_session_listing(@json.Json) -> Result[Array[MoonCodeSessionSummary], MoonCodeFailure]
 
-pub fn decode_mooncode_watch_result(@json.Json, current~ : MoonCodeWatchCursor, expected_session_id? : String) -> MoonCodeWatchResult
+pub fn decode_mooncode_watch_result(@json.Json, current~ : MoonCodeWatchCursor, expected_session_id? : String, decoder? : MoonCodeWatchDecoder) -> MoonCodeWatchResult
 
 pub fn decode_mooncode_watch_text(String, current~ : MoonCodeWatchCursor, expected_session_id? : String) -> MoonCodeWatchResult
 
@@ -410,6 +410,11 @@ pub fn MoonCodeWatchCursor::not_equal(Self, Self) -> Bool
 pub fn MoonCodeWatchCursor::revision(Self) -> String
 pub fn MoonCodeWatchCursor::sequence(Self) -> String
 pub fn MoonCodeWatchCursor::to_repr(Self) -> @debug.Repr
+
+pub struct MoonCodeWatchDecoder {
+  // private fields
+}
+pub fn MoonCodeWatchDecoder::new() -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum MoonCodeWatchResult {

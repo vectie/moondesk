@@ -11,6 +11,20 @@ fn moonclaw_status_probe(
 const MoonClawControlResponseChars : Int32 = 2_000_000
 
 ///|
+// The same journal is included in show (indented), watch (compact) and
+// turn acknowledgements. Use the existing large document budget for those
+// records only. A successful watch must remain readable on the next open.
+fn moonclaw_response_budget(verb : String, path : String) -> Int32 {
+  match (verb, strip_query(path).split("/").to_array()) {
+    ("GET", ["", "v1", "code", "sessions", id])
+    | ("GET", ["", "v1", "code", "sessions", id, "watch"])
+    | ("POST", ["", "v1", "code", "sessions", id, "turns"]) if id != "" =>
+      32_000_000
+    _ => MoonClawControlResponseChars
+  }
+}
+
+///|
 fn moonclaw_control_config_for_daemon(
   daemon : Json,
   loaded : SourceSemanticsSandboxClientConfig?,
@@ -158,7 +172,13 @@ async fn moonclaw_get_json_with_control_config(
     _ => return Err("MoonClaw GET \{path} failed")
   }
   let text = match
-    moonclaw_control_response_text(response, data, config, "GET \{path}") {
+    moonclaw_control_response_text(
+      response,
+      data,
+      config,
+      "GET \{path}",
+      max_chars=moonclaw_response_budget("GET", path),
+    ) {
     Ok(value) => value
     Err(error) => return Err(error)
   }
@@ -187,7 +207,13 @@ async fn moonclaw_post_json_with_control_config(
     _ => return Err("MoonClaw POST \{path} failed")
   }
   let text = match
-    moonclaw_control_response_text(response, data, config, "POST \{path}") {
+    moonclaw_control_response_text(
+      response,
+      data,
+      config,
+      "POST \{path}",
+      max_chars=moonclaw_response_budget("POST", path),
+    ) {
     Ok(value) => value
     Err(error) => return Err(error)
   }

@@ -283,6 +283,15 @@ pub fn decode_mooncode_conversation(
   payload : Json,
   current_revision~ : String = "0",
 ) -> Result[MoonCodeConversation, MoonCodeFailure] {
+  decode_conversation_snapshot(payload, current_revision, None)
+}
+
+///|
+fn decode_conversation_snapshot(
+  payload : Json,
+  current_revision : String,
+  previous : MoonCodeWatchDecoder?,
+) -> Result[MoonCodeConversation, MoonCodeFailure] {
   if payload is Null {
     return Err(Absent)
   }
@@ -345,7 +354,17 @@ pub fn decode_mooncode_conversation(
     return Err(Malformed("conversation turns must be an array"))
   }
   let turns : Array[MoonCodeTurn] = []
-  for value in raw_turns {
+  for i, value in raw_turns {
+    // The worker reuses a JSON object only after comparing every field.
+    // An equal turn ID alone says nothing about edits to earlier evidence.
+    if previous is Some(cache) &&
+      cache.previous is Some((id, raw, decoded)) &&
+      id == session_id &&
+      i < raw.length() &&
+      physical_equal(raw[i], value) {
+      turns.push(decoded[i])
+      continue
+    }
     match decode_conversation_turn(value, session_id) {
       Ok(turn) => turns.push(turn)
       Err(error) => return Err(Malformed(error))

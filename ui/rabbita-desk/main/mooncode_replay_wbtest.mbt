@@ -430,10 +430,23 @@ async test "worker startup failure decodes the same large watch without losing u
   })
   host.set_with_string("Worker", true)
   let value : Json = { "text": "a".repeat(262144), "changed": true }
-  assert_true(mooncode_watch_body(history, value.stringify()) == value)
+  assert_true(
+    mooncode_watch_body(history, @bridge.value(value.stringify())) == value,
+  )
   assert_true(history.disabled)
   assert_false(history.busy)
-  assert_true(mooncode_watch_body(history, "{}") is Object(_))
+  assert_true(mooncode_watch_body(history, @bridge.value("{}")) is Object(_))
+  let other = mooncode_watch_history(mooncode_transcript_cache(), "b", 1)
+  let unicode : Json = { "text": "月🌙".repeat(40000) }
+  let response = @bridge.construct(@bridge.global("Response"), [
+    @bridge.value(unicode.stringify()),
+  ])
+  let blob = read_mooncode_watch_response(response)
+  assert_false(blob.is_string())
+  assert_true(large_watch_body(blob))
+  assert_true(mooncode_watch_body(other, blob) == unicode)
+  assert_true(other.disabled)
+  assert_true(parse_watch_body(blob) == unicode)
 }
 
 ///|

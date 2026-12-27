@@ -95,7 +95,7 @@ async fn handle_mooncode_sessions(
       sessions.push(session)
     }
   }
-  send_json(conn, method_, Json::array(sessions))
+  send_json_text(conn, method_, Json::array(sessions).stringify())
 }
 
 ///|
@@ -110,13 +110,12 @@ async fn handle_mooncode_session(
   let since_revision = query_value(request_path, "since_revision").unwrap_or(
     "0",
   )
-  let session = moonclaw_runtime_session_by_id(workspace_root, session_id)
-  if json_string(session, "id", default="") != session_id {
-    send_api_error(conn, method_, 404, "Not Found", "Unknown MoonCode session")
+  guard read_mooncode_session(workspace_root, session_id, method_, conn)
+    is Some(session) else {
     return
   }
   if mooncode_session_uses_compact_response(response_format) {
-    send_json(
+    send_json_text(
       conn,
       method_,
       compact_mooncode_session_revision_response(
@@ -124,7 +123,7 @@ async fn handle_mooncode_session(
         session,
         Json::object({}),
         since_revision,
-      ),
+      ).stringify(),
     )
   } else {
     let selected_session = match @mooncode.selected_session_response(session) {
@@ -134,7 +133,7 @@ async fn handle_mooncode_session(
         return
       }
     }
-    send_json(conn, method_, selected_session)
+    send_json_text(conn, method_, selected_session.stringify())
   }
 }
 
@@ -144,22 +143,36 @@ fn mooncode_session_uses_compact_response(response_format : String) -> Bool {
 }
 
 ///|
-async fn moonclaw_runtime_session_by_id(
+async fn read_mooncode_session(
   workspace_root : String,
   session_id : String,
-) -> Json {
+  method_ : @http.RequestMethod,
+  conn : @http.ServerConnection,
+) -> Json? {
   let book_root = match
     moonclaw_runtime_session_book_root(workspace_root, session_id) {
     Ok(value) => value
-    Err(_) => return Json::object({})
+    Err(error) => {
+      let (code, reason) = mooncode_session_scope_error_status(error)
+      send_api_error(conn, method_, code, reason, error)
+      return None
+    }
   }
-  let record = moonclaw_runtime_session_record(
-    workspace_root, session_id, book_root,
-  )
+  let record = match
+    moonclaw_runtime_session_record(workspace_root, session_id, book_root) {
+    Ok(record) => record
+    Err(error) => {
+      send_api_error(conn, method_, 502, "Bad Gateway", error)
+      return None
+    }
+  }
   if json_string(record, "session_id", default="") != session_id {
-    return Json::object({})
+    send_api_error(
+      conn, method_, 502, "Bad Gateway", "MoonCode session response does not match the selected session",
+    )
+    return None
   }
-  moonclaw_runtime_full_session_from_record(workspace_root, record)
+  Some(moonclaw_runtime_full_session_from_record(workspace_root, record))
 }
 
 ///|
@@ -240,9 +253,10 @@ async fn moonclaw_runtime_full_session(
 ) -> Json {
   let session_id = json_string(row, "id", default="")
   let book_root = json_string(row, "workspace_root", default=workspace_root)
-  let record = moonclaw_runtime_session_record(
-    workspace_root, session_id, book_root,
-  )
+  guard moonclaw_runtime_session_record(workspace_root, session_id, book_root)
+    is Ok(record) else {
+    return Json::object({})
+  }
   if json_string(record, "session_id", default="") != session_id {
     return Json::object({})
   }
@@ -353,23 +367,22 @@ async fn moonclaw_runtime_session_record(
   workspace_root : String,
   session_id : String,
   book_root : String,
-) -> Json {
+) -> Result[Json, String] {
   let daemon = ensure_moonclaw_daemon_running(
     workspace_root,
     action="read-session",
   )
   if !json_bool(daemon, "running", default=false) {
-    return moonclaw_offline_persisted_session_record(
-      workspace_root, session_id, book_root,
+    return Ok(
+      moonclaw_offline_persisted_session_record(
+        workspace_root, session_id, book_root,
+      ),
     )
   }
   let endpoint = @mooncode.moonclaw_native_session_show_endpoint(
     session_id, book_root,
   )
-  match moonclaw_get_json(daemon, endpoint) {
-    Ok(record) => record
-    Err(_) => Json::object({})
-  }
+  moonclaw_get_json(daemon, endpoint)
 }
 
 ///|

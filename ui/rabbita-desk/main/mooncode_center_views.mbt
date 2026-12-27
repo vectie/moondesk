@@ -262,6 +262,10 @@ fn render_mooncode_center(
                   attrs=@html.Attrs::build()
                     .data_set("testid", "mooncode-input")
                     .attribute("spellcheck", "false")
+                    .attribute("autocorrect", "off")
+                    .autocapitalize("off")
+                    .attribute("autocomplete", "off")
+                    .attribute("writingsuggestions", "false")
                     .data_set("i18n-aria-label", "code.ask")
                     .data_set("i18n-placeholder", "code.ask_placeholder")
                     .aria_label("Message MoonCode"),

@@ -59,9 +59,16 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     scope,
     "onmessage",
     @bridge.value((event : @bridge.V) => {
-      let root = @bridge.call(@bridge.global("JSON"), "parse", [
-        @bridge.get(event, "data"),
-      ])
+      // Blob is immutable and remains readable on the main thread if this
+      // worker fails. Keep UTF-8 decoding here alongside JSON parsing.
+      let data = @bridge.get(event, "data")
+      let text = if data.is_string() {
+        data
+      } else {
+        let reader = @bridge.construct(@bridge.global("FileReaderSync"), [])
+        @bridge.call(reader, "readAsText", [data, @bridge.value("UTF-8")])
+      }
+      let root = @bridge.call(@bridge.global("JSON"), "parse", [text])
       let conversation = @bridge.get(
         @bridge.get(root, "snapshot"),
         "mooncode_conversation",

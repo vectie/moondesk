@@ -122,6 +122,61 @@ async test "MoonClaw control transport authenticates a fake localhost service" {
 }
 
 ///|
+test "large MoonCode journals can be watched reopened and acknowledged" {
+  let config = moonclaw_control_test_config()
+  let response : @http.Response = {
+    code: 200,
+    reason: "OK",
+    headers: { "x-moonclaw-instance-id": config.instance_id },
+    cookies: [],
+  }
+  let payload : Json = {
+    "turns": [{ "output": "x".repeat(MoonClawControlResponseChars - 30) }],
+  }
+  assert_true(payload.stringify().length() < MoonClawControlResponseChars)
+  let expanded = payload.stringify(indent=2)
+  assert_true(expanded.length() > MoonClawControlResponseChars)
+  for
+    (verb, path) in [
+      ("GET", @mooncode.moonclaw_native_session_show_endpoint("s", "/book")),
+      (
+        "GET",
+        @mooncode.moonclaw_native_watch_endpoint(
+          "s",
+          "/book",
+          @mooncode_core.mooncode_watch_origin_cursor(),
+        ),
+      ),
+      ("POST", @mooncode.moonclaw_native_turn_endpoint("s")),
+    ] {
+    assert_true(
+      moonclaw_control_response_text(
+        response,
+        expanded,
+        config,
+        path,
+        max_chars=moonclaw_response_budget(verb, path),
+      )
+      is Ok(_),
+    )
+  }
+  for
+    path in [
+      "/v1/models", "/v1/code/sessions?book_root=/v1/code/sessions/s", "/v1/code/sessions/s/jobs",
+      "/v1/code/sessions/s/turns",
+    ] {
+    assert_eq(
+      moonclaw_response_budget("GET", path),
+      MoonClawControlResponseChars,
+    )
+  }
+  assert_true(
+    moonclaw_control_response_text(response, expanded, config, "GET /v1/models")
+    is Err(_),
+  )
+}
+
+///|
 test "MoonClaw control transport never reflects its credential" {
   let config = moonclaw_control_test_config()
   let unauthorized : @http.Response = {

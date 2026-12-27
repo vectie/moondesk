@@ -30,13 +30,17 @@ test "Code watch only refreshes the workspace task list when its projection chan
 }
 
 ///|
-test "Code prompt leaves paths and identifiers out of WebKit spell checking" {
+test "Code prompt preserves paths and identifiers without typing assistance" {
   let model = { ..init_model(), workspace_mode: MoonCode, }
   let markup = render_test_dom(
     component_of_html(render_mooncode_center(code_mode_test_dispatch, model)),
   )
   assert_true(markup.contains("data-testid=\"mooncode-input\""))
   assert_true(markup.contains("spellcheck=\"false\""))
+  assert_true(markup.contains("autocorrect=\"off\""))
+  assert_true(markup.contains("autocapitalize=\"off\""))
+  assert_true(markup.contains("autocomplete=\"off\""))
+  assert_true(markup.contains("writingsuggestions=\"false\""))
 }
 
 ///|

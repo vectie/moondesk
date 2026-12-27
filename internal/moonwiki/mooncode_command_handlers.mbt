@@ -13,9 +13,8 @@ async fn handle_mooncode_session_command(
       return
     }
   }
-  let session = moonclaw_runtime_session_by_id(workspace_root, session_id)
-  if json_string(session, "id", default="") != session_id {
-    send_api_error(conn, method_, 404, "Not Found", "Unknown MoonCode session")
+  guard read_mooncode_session(workspace_root, session_id, method_, conn)
+    is Some(session) else {
     return
   }
   let command = match @mooncode.decode_command_submission(payload) {
@@ -27,7 +26,7 @@ async fn handle_mooncode_session_command(
   }
   let now = @async.now().to_string()
   match submit_mooncode_turn(workspace_root, session, command, payload, now) {
-    Ok(response) => send_json(conn, method_, response)
+    Ok(response) => send_json_text(conn, method_, response.stringify())
     Err(error) =>
       send_api_error(
         conn,

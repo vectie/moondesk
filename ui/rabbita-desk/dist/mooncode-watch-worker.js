@@ -4,10 +4,12 @@ var _M0MP319moonbit_2dcommunity7rabbita2js5Value8get__ffi = (obj, key) => obj[ke
 var _M0MP319moonbit_2dcommunity7rabbita2js5Value8set__ffi = (obj, key, value) => { obj[key] = value };
 var _M0MP319moonbit_2dcommunity7rabbita2js5Value16apply__self__ffi = (self, args) => self(...args);
 var _M0MP319moonbit_2dcommunity7rabbita2js5Value10apply__ffi = (self, key, args) => self[key](...args);
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value14new__self__ffi = (self, args) => new self(...args);
 var _M0MP319moonbit_2dcommunity7rabbita2js5Value8is__bool = (value) => Object.is(typeof value, 'boolean');
 var _M0MP319moonbit_2dcommunity7rabbita2js5Value8is__null = (n) => Object.is(n, null);
 var _M0MP319moonbit_2dcommunity7rabbita2js5Value13is__undefined = (n) => Object.is(n, undefined);
 var _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__number = (n) => Object.is(typeof n, "number");
+var _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string = (n) => Object.is(typeof n, "string");
 var _M0MP319moonbit_2dcommunity7rabbita2js5Value10is__object = (n) => Object.is(typeof n, "object");
 function _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0) {
   this.val = param0;
@@ -41,6 +43,9 @@ function _M0MP319moonbit_2dcommunity7rabbita2js5Value19apply__with__stringGRP319
 function _M0MP319moonbit_2dcommunity7rabbita2js5Value19apply__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValuebE(self, key, args) {
   return _M0MP319moonbit_2dcommunity7rabbita2js5Value10apply__ffi(self, key, args);
 }
+function _M0MP319moonbit_2dcommunity7rabbita2js5Value3newGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(self, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value14new__self__ffi(self, args);
+}
 function _M0FP36vectie14moondesk_2dweb6bridge6global(name) {
   return _M0MP319moonbit_2dcommunity7rabbita2js5Value17get__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP319moonbit_2dcommunity7rabbita2js10globalThis, name);
 }
@@ -56,6 +61,9 @@ function _M0FP36vectie14moondesk_2dweb6bridge3put(target, key, item) {
 }
 function _M0FP36vectie14moondesk_2dweb6bridge4call(target, name, args) {
   return _M0MP319moonbit_2dcommunity7rabbita2js5Value19apply__with__stringGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(target, name, args);
+}
+function _M0FP36vectie14moondesk_2dweb6bridge9construct(target, args) {
+  return _M0MP319moonbit_2dcommunity7rabbita2js5Value3newGRP319moonbit_2dcommunity7rabbita2js5ValueRP319moonbit_2dcommunity7rabbita2js5ValueE(target, args);
 }
 function _M0FP36vectie14moondesk_2dweb6bridge5truth(item) {
   return _M0MP319moonbit_2dcommunity7rabbita2js5Value8is__bool(item) ? item : _M0MP319moonbit_2dcommunity7rabbita2js5Value5applyGRP319moonbit_2dcommunity7rabbita2js5ValuebE(_M0FP36vectie14moondesk_2dweb6bridge6global("Boolean"), [item]);
@@ -130,7 +138,16 @@ function _M0FP36vectie14moondesk_2dweb27mooncode__watch__worker__js10initialize(
   const scope = _M0FP36vectie14moondesk_2dweb6bridge6global("self");
   const previous = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge4list([]));
   const _p = (event) => {
-    const root = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("JSON"), "parse", [_M0FP36vectie14moondesk_2dweb6bridge3get(event, "data")]);
+    const data = _M0FP36vectie14moondesk_2dweb6bridge3get(event, "data");
+    let text;
+    if (_M0MP319moonbit_2dcommunity7rabbita2js5Value10is__string(data)) {
+      text = data;
+    } else {
+      const reader = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("FileReaderSync"), []);
+      const _p$2 = "UTF-8";
+      text = _M0FP36vectie14moondesk_2dweb6bridge4call(reader, "readAsText", [data, _p$2]);
+    }
+    const root = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("JSON"), "parse", [text]);
     const conversation = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(root, "snapshot"), "mooncode_conversation");
     const turns = _M0FP36vectie14moondesk_2dweb6bridge3get(conversation, "turns");
     if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("Array"), "isArray", [turns]))) {

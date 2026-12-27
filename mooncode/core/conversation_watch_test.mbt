@@ -41,6 +41,47 @@ fn watch_test_snapshot(revision : Int32, next_sequence : Json) -> Json {
 }
 
 ///|
+test "watch decoder reuses only immutable validated turns from accepted snapshots" {
+  let current = @core.mooncode_watch_origin_cursor()
+  let decoder = @core.MoonCodeWatchDecoder::new()
+  let payload = watch_test_snapshot(4, 7)
+  guard payload is { "snapshot": Object(snapshot), .. } else { fail("fixture") }
+  let initial = conversation_fixture()
+  snapshot["mooncode_conversation"] = initial
+  guard @core.decode_mooncode_watch_result(payload, current~, decoder~)
+    is Snapshot(conversation=first, cursor~, ..) else {
+    fail("first")
+  }
+  assert_true(
+    @core.decode_mooncode_watch_result(payload, current=cursor, decoder~)
+    is Duplicate(..),
+  )
+  let changed = conversation_fixture()
+  guard changed is { "turns": Array(items), .. } && items[0] is Object(turn) else {
+    fail("turn")
+  }
+  turn["ordinal"] = "invalid"
+  snapshot["mooncode_conversation"] = changed
+  assert_true(
+    @core.decode_mooncode_watch_result(payload, current~, decoder~)
+    is Malformed(..),
+  )
+  snapshot["mooncode_conversation"] = initial
+  guard @core.decode_mooncode_watch_result(payload, current~, decoder~)
+    is Snapshot(conversation=again, ..) else {
+    fail("again")
+  }
+  assert_true(physical_equal(first.turns[0], again.turns[0]))
+  turn["ordinal"] = 2
+  snapshot["mooncode_conversation"] = changed
+  guard @core.decode_mooncode_watch_result(payload, current~, decoder~)
+    is Snapshot(conversation=updated, ..) else {
+    fail("edit")
+  }
+  assert_eq(updated.turns[0].ordinal, 2)
+}
+
+///|
 test "typed watch codec preserves snapshot metadata conversation and duplicate" {
   let current = @core.mooncode_watch_origin_cursor()
   let payload = watch_test_snapshot(4, 7)
