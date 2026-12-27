@@ -15,6 +15,8 @@ struct SourceLiteralState {
   selection : @edit.Range?
   undo : Array[SourceLiteralSnapshot]
   redo : Array[SourceLiteralSnapshot]
+  editor_history : (Bool, Bool)?
+  revision : Int32
 }
 
 ///|
@@ -27,6 +29,8 @@ fn init_source_literal() -> SourceLiteralState {
     selection: None,
     undo: [],
     redo: [],
+    editor_history: None,
+    revision: 0,
   }
 }
 
@@ -45,6 +49,9 @@ fn source_literal_document(state : SourcePaneState) -> @edit.Document {
 
 ///|
 fn source_literal_matches(state : SourcePaneState) -> Array[@edit.Range] {
+  if state.search.query.is_empty() {
+    return []
+  }
   source_literal_document(state).literal_matches(
     state.search.query,
     case_sensitive=state.search.case_sensitive,
@@ -52,11 +59,14 @@ fn source_literal_matches(state : SourcePaneState) -> Array[@edit.Range] {
 }
 
 ///|
-fn source_literal_summary(state : SourcePaneState) -> String {
+fn source_literal_summary(
+  state : SourcePaneState,
+  matches? : Array[@edit.Range],
+) -> String {
   if state.search.query == "" {
     return "No search"
   }
-  let matches = source_literal_matches(state)
+  let matches = matches.unwrap_or_else(() => source_literal_matches(state))
   let active = for index, range in matches {
     if state.search.selection == Some(range) {
       break index + 1
@@ -76,6 +86,22 @@ fn source_literal_record(
   if state.draft == draft {
     return { ..state, search: { ..state.search, selection, }, }
   }
+  // Native editor commands enter the same CodeMirror transaction history as
+  // typing. Headless callers and the plain input retain reducer-owned history.
+  let revision = state.search.revision + 1
+  if state.search.editor_history is Some(_) {
+    return {
+      ..state,
+      draft,
+      status: "Unsaved changes",
+      search: {
+        ..state.search,
+        revision,
+        selection,
+        editor_history: Some((true, false)),
+      },
+    }
+  }
   let undo = state.search.undo +
     [{ text: state.draft, selection: state.search.selection, }]
   // Bound ordinary editor history, retaining each replace-all as one entry.
@@ -83,7 +109,7 @@ fn source_literal_record(
   {
     ..state,
     draft,
-    search: { ..state.search, selection, undo, redo: [], },
+    search: { ..state.search, revision, selection, undo, redo: [], },
     status: "Unsaved changes",
   }
 }
@@ -318,140 +344,37 @@ fn source_literal_capture_selection(state : SourcePaneState) -> SourcePaneState 
 }
 
 ///|
-fn browser_source_select_literal(
-  sl : Int32,
-  sc : Int32,
-  el : Int32,
-  ec : Int32,
-) -> Unit {
-  ignore(
-    @bridge.invoke(
-      @bridge.value((
-        v_sl : @bridge.V,
-        v_sc : @bridge.V,
-        v_el : @bridge.V,
-        v_ec : @bridge.V,
-      ) => {
-        if @bridge.truth(
-            @bridge.value(
-              @bridge.equal(
-                @bridge.value(@bridge.kind(@bridge.global("document"))),
-                @bridge.value("undefined"),
-              ),
-            ),
-          ) {
-          return @bridge.missing
-        }
-        let v_editor : @bridge.V = @bridge.call(
-          @bridge.global("document"),
-          "querySelector",
-          [@bridge.value("[data-testid=\"source-editor-input\"]")],
-        )
-        if @bridge.truth(
-            @bridge.alternative(@bridge.value(!@bridge.truth(v_editor)), () => {
-              @bridge.value(
-                !@bridge.equal(
-                  @bridge.value(
-                    @bridge.kind(@bridge.get(v_editor, "setSelectionRange")),
-                  ),
-                  @bridge.value("function"),
-                ),
-              )
-            }),
-          ) {
-          return @bridge.missing
-        }
-        let v_lines : @bridge.V = @bridge.call(
-          @bridge.get(v_editor, "value"),
-          "split",
-          [@bridge.value("\n")],
-        )
-        let v_offset : @bridge.V = @bridge.value((
-          v_line : @bridge.V,
-          v_column : @bridge.V,
-        ) => {
-          @bridge.add(
-            @bridge.call(
-              @bridge.call(v_lines, "slice", [@bridge.value(0), v_line]),
-              "reduce",
-              [
-                @bridge.value((v_n : @bridge.V, v_s : @bridge.V) => {
-                  @bridge.add(
-                    @bridge.add(v_n, @bridge.get(v_s, "length")),
-                    @bridge.value(1),
-                  )
-                }),
-                @bridge.value(0),
-              ],
-            ),
-            v_column,
-          )
-        })
-        @bridge.call(v_editor, "focus", []) |> ignore
-        let v_start : @bridge.V = @bridge.invoke(v_offset, [v_sl, v_sc])
-        let v_end : @bridge.V = @bridge.invoke(v_offset, [v_el, v_ec])
-        @bridge.call(v_editor, "setSelectionRange", [
-          @bridge.call(@bridge.global("Math"), "min", [v_start, v_end]),
-          @bridge.call(@bridge.global("Math"), "max", [v_start, v_end]),
-          if @bridge.truth(@bridge.value(@bridge.compare(v_start, v_end, ">"))) {
-            @bridge.value("backward")
-          } else {
-            @bridge.value("forward")
-          },
-        ])
-        |> ignore
-        @bridge.put(
-          v_editor,
-          "scrollTop",
-          @bridge.value(
-            @bridge.number(v_sl) *
-            @bridge.number(
-              @bridge.alternative(
-                @bridge.invoke(@bridge.global("parseFloat"), [
-                  @bridge.get(
-                    @bridge.method_if(
-                      @bridge.global("globalThis"),
-                      "getComputedStyle",
-                      [v_editor],
-                    ),
-                    "lineHeight",
-                  ),
-                ]),
-                () => @bridge.value(20),
-              ),
-            ),
-          ),
-        )
-        |> ignore
-        @bridge.missing
-      }),
-      [
-        @bridge.value(sl),
-        @bridge.value(sc),
-        @bridge.value(el),
-        @bridge.value(ec),
-      ],
-    ),
-  )
-}
-
-///|
 fn source_literal_selection_cmd(state : SourcePaneState) -> @rabbita.Cmd {
-  match state.search.selection {
-    Some(range) =>
-      @cmd.custom_cmd(
-        _ => {
-          browser_source_select_literal(
-            range.start.line,
-            range.start.column,
-            range.end.line,
-            range.end.column,
-          )
-        },
-        kind=AfterRender,
+  guard state.search.selection is Some(range) else { return @rabbita.none }
+  let workspace = state.workspace_id
+  let path = state.requested_path
+  @cmd.custom_cmd(
+    _ => {
+      let input = @bridge.method_if(
+        @bridge.global("document"),
+        "querySelector",
+        [@bridge.value("[data-testid=\"source-editor-input\"]")],
       )
-    None => @rabbita.none
-  }
+      guard @bridge.present(input) else { return }
+      // AfterRender can precede the viewport's first frame or a tab swap.
+      // The mounted editor consumes this now or on the matching document swap.
+      @bridge.put(
+        input,
+        "moonSelection",
+        @bridge.object([
+          ("workspace", @bridge.value(workspace)),
+          ("path", @bridge.value(path)),
+          ("sl", @bridge.value(range.start.line)),
+          ("sc", @bridge.value(range.start.column)),
+          ("el", @bridge.value(range.end.line)),
+          ("ec", @bridge.value(range.end.column)),
+        ]),
+      )
+      |> ignore
+      @bridge.method_if(input, "moonSelect", []) |> ignore
+    },
+    kind=AfterRender,
+  )
 }
 
 ///|
@@ -460,7 +383,14 @@ fn render_source_literal_search(
   source : SourcePaneState,
 ) -> @rabbita.Html {
   let enabled = source_pane_editable(source)
-  let has_matches = enabled && !source_literal_matches(source).is_empty()
+  // Saving locks document mutations only. Disabling the focused Find or
+  // Replace input here would drop keyboard focus on every Cmd-S.
+  let searchable = source.content is Ready(_)
+  let matches = source_literal_matches(source)
+  let has_matches = enabled && !matches.is_empty()
+  let (can_undo, can_redo) = source.search.editor_history.unwrap_or(
+    (!source.search.undo.is_empty(), !source.search.redo.is_empty()),
+  )
   div(class="source-editor-find", [
     @html.label([
       span("Find"),
@@ -468,7 +398,7 @@ fn render_source_literal_search(
         attrs=@html.Attrs::build()
           .data_set("testid", "source-find")
           .aria_label("Find literal text in source file")
-          .disabled(!enabled),
+          .disabled(!searchable),
         value=source.search.query,
         placeholder="Find literal text",
         on_input=fn(value) { dispatch(SourcePane(FindQuery(value))) },
@@ -500,7 +430,7 @@ fn render_source_literal_search(
           },
         )
         .title("Case-insensitive mode folds A-Z; other Unicode is exact"),
-      disabled=!enabled,
+      disabled=!searchable,
       on_click=dispatch(
         SourcePane(FindCaseSensitive(!source.search.case_sensitive)),
       ),
@@ -515,7 +445,7 @@ fn render_source_literal_search(
       attrs=@html.Attrs::build()
         .data_set("testid", "source-find-result")
         .aria_live("polite"),
-      source_literal_summary(source),
+      source_literal_summary(source, matches~),
     ),
     @html.label([
       span("Replace"),
@@ -523,7 +453,7 @@ fn render_source_literal_search(
         attrs=@html.Attrs::build()
           .data_set("testid", "source-replacement")
           .aria_label("Literal replacement text")
-          .disabled(!enabled),
+          .disabled(!searchable),
         value=source.search.replacement,
         placeholder="Replacement text",
         on_input=fn(value) { dispatch(SourcePane(FindReplacement(value))) },
@@ -546,14 +476,14 @@ fn render_source_literal_search(
     button(
       class="secondary-button",
       attrs=@html.Attrs::build().data_set("testid", "source-undo"),
-      disabled=!enabled || source.search.undo.is_empty(),
+      disabled=!enabled || !can_undo,
       on_click=dispatch(SourcePane(UndoEdit)),
       "Undo",
     ),
     button(
       class="secondary-button",
       attrs=@html.Attrs::build().data_set("testid", "source-redo"),
-      disabled=!enabled || source.search.redo.is_empty(),
+      disabled=!enabled || !can_redo,
       on_click=dispatch(SourcePane(RedoEdit)),
       "Redo",
     ),

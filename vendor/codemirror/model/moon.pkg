@@ -1,0 +1,14 @@
+import {
+  "bobzhang/codemirror/mode",
+  "bobzhang/codemirror/selection",
+  "bobzhang/codemirror/internal/text" @line_text,
+  "moonbitlang/core/env",
+  "bobzhang/codemirror-lang/tokenizer",
+}
+
+#cfg(target="js")
+import {
+  "bobzhang/codemirror/js",
+}
+
+supported_targets = "js"

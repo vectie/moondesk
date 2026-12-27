@@ -1,0 +1,5 @@
+import {
+  "bobzhang/codemirror-lang/syntax",
+}
+
+supported_targets = "js"

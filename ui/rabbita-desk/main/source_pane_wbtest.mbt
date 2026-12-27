@@ -288,15 +288,42 @@ test "source pane keeps tab identity stable while a save is pending" {
 }
 
 ///|
-test "source pane derives editor language and line-number chrome" {
+test "mounted editor owns one history and round trips CRLF drafts" {
+  let opened = update_source_pane(
+    init_source_pane("workspace", "s"),
+    RequestSource("main.mbt"),
+  )
+  let preview = @desk.preview(
+    @desk.file_entry(workspace_id="workspace", path="main.mbt"),
+    body="one\r\n😀\r\n",
+  )
+  let ready = update_source_pane(
+    opened,
+    PreviewResult(source_pane_identity(opened), Ok(preview)),
+  )
+  let typed = update_source_pane(ready, EditorDraft("two\n😀\n", true, false))
+  assert_eq(typed.draft, "two\r\n😀\r\n")
+  assert_eq(typed.search.editor_history, Some((true, false)))
+  assert_true(typed.search.undo.is_empty())
+  let replaced = source_literal_record(typed, "three\r\n😀\r\n", None)
+  assert_true(replaced.search.undo.is_empty())
+  assert_eq(replaced.search.revision, 2)
+  let clean = update_source_pane(
+    replaced,
+    EditorDraft("one\n😀\n", false, true),
+  )
+  assert_false(source_pane_dirty(clean))
+  assert_eq(clean.search.editor_history, Some((false, true)))
+}
+
+///|
+test "source pane derives editor language from the path" {
   let moonbit = {
     ..init_source_pane("workspace", "session"),
     requested_path: "src/main.mbt",
     draft: "fn main {\n  println(\"moon\")\n}\n",
   }
   assert_eq(source_pane_language_label(moonbit), "MoonBit")
-  assert_eq(source_pane_line_count(moonbit), 4)
-  assert_eq(source_pane_line_numbers(moonbit), "1\n2\n3\n4")
   assert_eq(
     source_pane_language_label({ ..moonbit, requested_path: "notes/readme.md", }),
     "Markdown",

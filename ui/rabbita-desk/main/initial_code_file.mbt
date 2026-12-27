@@ -8,10 +8,18 @@ fn open_initial_code_file(
 ) -> (@rabbita.Cmd, Model) {
   if previous.loading &&
     !model.loading &&
-    previous.selected_path.to_lower().has_suffix(".docx") &&
+    office_editor_path_supported(previous.selected_path) &&
     has_workspace(model.workspaces, model.selected_workspace_id) &&
     !work_handoff_active(model) &&
-    (model.workspace_mode == MoonWiki || model.workspace_mode == MoonCode) {
+    !office_editor_dirty(model.office_editor) &&
+    !model.office_editor.saving &&
+    (
+      model.workspace_mode == MoonWiki ||
+      (
+        model.workspace_mode == MoonCode &&
+        previous.selected_path.to_lower().has_suffix(".docx")
+      )
+    ) {
     let rebound = sync_workspace_editor_context(model)
     let (command, office_editor) = open_office_path_transition(
       dispatch,

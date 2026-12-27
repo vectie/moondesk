@@ -102,7 +102,7 @@
   background: var(--mooncode-panel, var(--bg-raised, #ffffff));
 }
 
-/* --- Antigravity-style compact bottom status bar (replaces giant warning boxes) --- */
+/* Reserve room for each recovery action. The status can use its own line. */
 .code-workbench > .mooncode-chat-surface > .mooncode-runtime-setup,
 .code-workbench > .mooncode-chat-surface:not(.empty) > .mooncode-runtime-setup,
 .code-workbench > .mooncode-chat-surface.empty > .mooncode-runtime-setup {
@@ -114,7 +114,7 @@
   flex: 0 0 auto;
   z-index: 36;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   width: var(--chat-track, min(740px, calc(100% - 40px)));
@@ -152,7 +152,7 @@
 }
 
 .code-workbench > .mooncode-chat-surface > .mooncode-runtime-setup .code-capability-summary {
-  flex: 1 1 auto;
+  flex: 1 0 min(180px, calc(100% - 16px));
   min-width: 0;
   display: flex;
   align-items: center;
@@ -165,9 +165,7 @@
   font-size: 12px;
   font-weight: 560;
   color: var(--mooncode-ink, #1f2937);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* Keep secondary verbose explanations out of the calm bottom bar */
@@ -196,6 +194,11 @@
   align-items: center;
   gap: 6px;
   margin: 0;
+}
+
+.code-workbench .mooncode-runtime-setup > .mooncode-runtime-install {
+  flex: 0 0 auto;
+  min-width: 0;
 }
 
 /* Collapse technical details into a tiny Antigravity-style icon trigger opening upward */

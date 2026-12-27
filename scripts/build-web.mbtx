@@ -181,6 +181,7 @@ async fn main {
   }
   let base = "ui/desk-web"
   let dir = if target.has_prefix("/") { target } else { base + "/" + target }
+  let module_dir = dir + "/js/release/build/vectie/moondesk-web"
   @shell.Cmd("moon", [
     "-C", base, "build", "--quiet", "--release", "--target", "js", "--deny-warn",
     "--target-dir", target,
@@ -212,12 +213,12 @@ async fn main {
       fail("Invalid entry path")
     }
     let source = @fs.read_file(
-      dir + "/js/release/build/" + name + "/" + name + ".js",
+      module_dir + "/" + name + "/" + name + ".js",
     ).text()
     let editor = if name == "workspace_artifact_export_js" {
       // Exported documents are self-contained, including subsequent saves.
       let runtime = @fs.read_file(
-        dir + "/js/release/build/standalone_artifact/standalone_artifact.js",
+        module_dir + "/standalone_artifact/standalone_artifact.js",
       ).text()
       guard !runtime.to_lower().contains("</script") else {
         fail("Invalid standalone editor script terminator")

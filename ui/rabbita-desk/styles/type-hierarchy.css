@@ -365,7 +365,7 @@ button, summary { font-weight: 400; }
 .flow-composition-error > strong { font-size: var(--text-control); font-weight: 500; }
 .flow-composition-error .technical-details { flex-basis: 100%; min-width: 0; }
 .flow-composition-error code { white-space: pre-wrap; overflow-wrap: anywhere; }
-.source-editor[data-source-path=""] .source-editor-meta > span:not(:first-child) { display: none; }
+.source-editor[data-source-path=""] .source-editor-meta { display: none; }
 
 /* Attached collaboration uses rows, with names and roles on shared baselines. */
 .collaboration-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0 12px; color: var(--muted); font-size: var(--text-meta); }

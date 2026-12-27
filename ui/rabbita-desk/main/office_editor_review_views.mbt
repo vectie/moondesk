@@ -31,7 +31,11 @@ fn office_change_review_payload(state : OfficeEditorState) -> Json {
       OfficeXlsx => "xlsx"
       OfficePptx => "pptx"
     },
-    "section": after.section,
+    "section": if after.sheet_name == "" {
+      after.section
+    } else {
+      after.sheet_name
+    },
     "reference": after.reference,
     "before": office_review_item_payload(before),
     "after": office_review_item_payload(after),

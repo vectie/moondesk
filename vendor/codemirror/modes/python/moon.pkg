@@ -1,0 +1,14 @@
+import {
+  "moonbitlang/core/double",
+  "moonbitlang/core/string",
+  "bobzhang/codemirror-lang/modes/python" @shared,
+  "bobzhang/codemirror-lang/tokenizer",
+  "bobzhang/codemirror/mode",
+}
+
+#cfg(target="js")
+import {
+  "bobzhang/codemirror/js",
+}
+
+supported_targets = "js"

@@ -4,14 +4,11 @@
 pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   let v__k_e_y_w_o_r_d_s : Ref[@bridge.V] = Ref(@bridge.missing)
   let v__d_e_f_i_n_i_t_i_o_n__w_o_r_d_s : Ref[@bridge.V] = Ref(@bridge.missing)
-  let v__m_a_x__h_i_g_h_l_i_g_h_t__c_h_a_r_a_c_t_e_r_s : Ref[@bridge.V] = Ref(
-    @bridge.missing,
-  )
+  let editors : SourceEditors = { documents: Map([]), active: None, }
   let v_installed : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_completion_state : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_completion_list_sequence : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_navigation : Ref[@bridge.V] = Ref(@bridge.missing)
-  let v_rendered_highlights : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_position_memory : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_editor_identities : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_open_buffers : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -22,10 +19,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   let v_is_type_script_buffer : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_type_script_request : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_editor_parts : Ref[@bridge.V] = Ref(@bridge.missing)
-  let v_escape_html : Ref[@bridge.V] = Ref(@bridge.missing)
-  let v_token_class : Ref[@bridge.V] = Ref(@bridge.missing)
-  let v_highlighted_html : Ref[@bridge.V] = Ref(@bridge.missing)
-  let v_structural_diagnostic : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_sync_editor : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_outline_cache : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_sync_code_outline : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -121,19 +114,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.get(v_position, "direction"),
     ])
     |> ignore
-    @bridge.put(
-      @bridge.get(v_parts, "editor"),
-      "scrollTop",
-      @bridge.get(v_position, "scrollTop"),
-    )
-    |> ignore
-    @bridge.put(
-      @bridge.get(v_parts, "editor"),
-      "scrollLeft",
-      @bridge.get(v_position, "scrollLeft"),
-    )
-    |> ignore
-    @bridge.missing
+    v_position
   })
   v_is_type_script_buffer.val = @bridge.value((v_parts : @bridge.V) => {
     return @bridge.and_then(
@@ -381,496 +362,38 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     let v_editor : @bridge.V = @bridge.call(v_surface, "querySelector", [
       @bridge.value("[data-testid=\"source-editor-input\"]"),
     ])
-    let v_highlight : @bridge.V = @bridge.call(v_surface, "querySelector", [
-      @bridge.value("[data-testid=\"source-highlight\"] code"),
-    ])
     let v_completions : @bridge.V = @bridge.call(v_surface, "querySelector", [
       @bridge.value("[data-testid=\"source-completions\"]"),
     ])
-    let v_diagnostics : @bridge.V = @bridge.call(v_surface, "querySelector", [
-      @bridge.value("[data-testid=\"source-local-diagnostics\"]"),
-    ])
-    let v_language : @bridge.V = @bridge.alternative(
-      @bridge.get(
-        @bridge.call(v_surface, "querySelector", [
-          @bridge.value("[data-testid=\"source-language\"]"),
-        ]),
-        "textContent",
-      ),
-      () => @bridge.value("Plain text"),
-    )
-    if @bridge.truth(
-        @bridge.alternative(
-          @bridge.value(
-            !@bridge.truth(
-              @bridge.call(
-                @bridge.get(@bridge.global("HTMLTextAreaElement"), "prototype"),
-                "isPrototypeOf",
-                [v_editor],
-              ),
-            ),
-          ),
-          () => {
-            @bridge.value(
-              !@bridge.truth(
-                @bridge.call(
-                  @bridge.get(@bridge.global("HTMLElement"), "prototype"),
-                  "isPrototypeOf",
-                  [v_highlight],
-                ),
-              ),
-            )
-          },
-        ),
+    guard @bridge.present(v_editor) else { return @bridge.null_value }
+    let v_language = if @bridge.present(
+        source_query(v_surface, ".source-editor-canvas"),
       ) {
-      return @bridge.null_value
+      @bridge.value(
+        @source_syntax.language_label(source_data(v_surface, "sourcePath")),
+      )
+    } else {
+      @bridge.alternative(
+        @bridge.get(
+          source_query(v_surface, "[data-testid=\"source-language\"]"),
+          "textContent",
+        ),
+        () => @bridge.value("Plain text"),
+      )
     }
     return @bridge.object([
       ("surface", v_surface),
       ("editor", v_editor),
-      ("highlight", v_highlight),
       ("completions", v_completions),
-      ("diagnostics", v_diagnostics),
       ("language", v_language),
     ])
-  })
-  v_escape_html.val = @bridge.value((v_value : @bridge.V) => {
-    return @bridge.call(
-      @bridge.call(
-        @bridge.call(v_value, "replaceAll", [
-          @bridge.value("&"),
-          @bridge.value("&amp;"),
-        ]),
-        "replaceAll",
-        [@bridge.value("<"), @bridge.value("&lt;")],
-      ),
-      "replaceAll",
-      [@bridge.value(">"), @bridge.value("&gt;")],
-    )
-  })
-  v_token_class.val = @bridge.value((
-    v_kind : @bridge.V,
-    v_value : @bridge.V,
-    v_keywords : @bridge.V,
-  ) => {
-    if @bridge.truth(
-        @bridge.and_then(
-          @bridge.value(@bridge.equal(v_kind, @bridge.value("word"))),
-          () => @bridge.call(v_keywords, "has", [v_value]),
-        ),
-      ) {
-      return @bridge.value("keyword")
-    }
-    if @bridge.truth(
-        @bridge.and_then(
-          @bridge.value(@bridge.equal(v_kind, @bridge.value("word"))),
-          () => {
-            @bridge.call(
-              @bridge.construct(@bridge.global("RegExp"), [
-                @bridge.value("^[A-Z]"),
-                @bridge.value(""),
-              ]),
-              "test",
-              [v_value],
-            )
-          },
-        ),
-      ) {
-      return @bridge.value("type")
-    }
-    return v_kind
-  })
-  v_highlighted_html.val = @bridge.value((
-    v_value : @bridge.V,
-    v_language : @bridge.V,
-  ) => {
-    let v_keywords : @bridge.V = @bridge.construct(@bridge.global("Set"), [
-      @bridge.alternative(
-        @bridge.get(v__k_e_y_w_o_r_d_s.val, @bridge.text(v_language)),
-        () => @bridge.list([]),
-      ),
-    ])
-    let mut v_output : @bridge.V = @bridge.value("")
-    let mut v_index : @bridge.V = @bridge.value(0)
-    while @bridge.truth(
-            @bridge.value(
-              @bridge.compare(v_index, @bridge.get(v_value, "length"), "<"),
-            ),
-          ) {
-      let v_rest : @bridge.V = @bridge.call(v_value, "slice", [v_index])
-      let v_comment : @bridge.V = @bridge.call(v_rest, "match", [
-        if @bridge.truth(
-            @bridge.alternative(
-              @bridge.value(@bridge.equal(v_language, @bridge.value("Python"))),
-              () => {
-                @bridge.value(@bridge.equal(v_language, @bridge.value("Shell")))
-              },
-            ),
-          ) {
-          @bridge.construct(@bridge.global("RegExp"), [
-            @bridge.value("^#[^\\n]*"),
-            @bridge.value(""),
-          ])
-        } else {
-          @bridge.construct(@bridge.global("RegExp"), [
-            @bridge.value("^(?:\\/\\/|#\\|)[^\\n]*"),
-            @bridge.value(""),
-          ])
-        },
-      ])
-      let v_block_comment : @bridge.V = @bridge.call(v_rest, "match", [
-        @bridge.construct(@bridge.global("RegExp"), [
-          @bridge.value("^\\/\\*[\\s\\S]*?\\*\\/"),
-          @bridge.value(""),
-        ]),
-      ])
-      let v_string : @bridge.V = @bridge.call(v_rest, "match", [
-        @bridge.construct(@bridge.global("RegExp"), [
-          @bridge.value(
-            "^(?:\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|`(?:\\\\.|[^`\\\\])*`)",
-          ),
-          @bridge.value(""),
-        ]),
-      ])
-      let v_number : @bridge.V = @bridge.call(v_rest, "match", [
-        @bridge.construct(@bridge.global("RegExp"), [
-          @bridge.value("^\\b(?:0x[\\da-f]+|\\d+(?:\\.\\d+)?)\\b"),
-          @bridge.value("i"),
-        ]),
-      ])
-      let v_word : @bridge.V = @bridge.call(v_rest, "match", [
-        @bridge.construct(@bridge.global("RegExp"), [
-          @bridge.value("^[A-Za-z_$][\\w$]*"),
-          @bridge.value(""),
-        ]),
-      ])
-      let v_token : @bridge.V = @bridge.alternative(
-        @bridge.alternative(
-          @bridge.alternative(
-            @bridge.alternative(v_comment, () => v_block_comment),
-            () => v_string,
-          ),
-          () => v_number,
-        ),
-        () => v_word,
-      )
-      if @bridge.truth(@bridge.value(!@bridge.truth(v_token))) {
-        ({
-          v_output = @bridge.add(
-            v_output,
-            @bridge.invoke(v_escape_html.val, [
-              @bridge.get(v_value, @bridge.text(v_index)),
-            ]),
-          )
-          v_output
-        })
-        |> ignore
-        ({
-          v_index = @bridge.add(v_index, @bridge.value(1))
-          v_index
-        })
-        |> ignore
-        continue
-      }
-      let v_kind : @bridge.V = if @bridge.truth(
-          @bridge.alternative(v_comment, () => v_block_comment),
-        ) {
-        @bridge.value("comment")
-      } else if @bridge.truth(v_string) {
-        @bridge.value("string")
-      } else if @bridge.truth(v_number) {
-        @bridge.value("number")
-      } else {
-        @bridge.value("word")
-      }
-      let v_css : @bridge.V = @bridge.invoke(v_token_class.val, [
-        v_kind,
-        @bridge.get(v_token, @bridge.text(@bridge.value(0))),
-        v_keywords,
-      ])
-      ({
-        v_output = @bridge.add(
-          v_output,
-          if @bridge.truth(
-              @bridge.value(@bridge.equal(v_css, @bridge.value("word"))),
-            ) {
-            @bridge.invoke(v_escape_html.val, [
-              @bridge.get(v_token, @bridge.text(@bridge.value(0))),
-            ])
-          } else {
-            @bridge.value(
-              "<span class=\"source-token-" +
-              @bridge.text(v_css) +
-              "\">" +
-              @bridge.text(
-                @bridge.invoke(v_escape_html.val, [
-                  @bridge.get(v_token, @bridge.text(@bridge.value(0))),
-                ]),
-              ) +
-              "</span>",
-            )
-          },
-        )
-        v_output
-      })
-      |> ignore
-      ({
-        v_index = @bridge.add(
-          v_index,
-          @bridge.get(
-            @bridge.get(v_token, @bridge.text(@bridge.value(0))),
-            "length",
-          ),
-        )
-        v_index
-      })
-      |> ignore
-    }
-    return @bridge.add(
-      v_output,
-      if @bridge.truth(@bridge.call(v_value, "endsWith", [@bridge.value("\n")])) {
-        @bridge.value(" ")
-      } else {
-        @bridge.value("")
-      },
-    )
-  })
-  v_structural_diagnostic.val = @bridge.value((
-    v_value : @bridge.V,
-    v_language : @bridge.V,
-  ) => {
-    let v_open : Ref[@bridge.V] = Ref(@bridge.missing)
-    if @bridge.truth(
-        @bridge.and_then(
-          @bridge.value(@bridge.equal(v_language, @bridge.value("JSON"))),
-          () => @bridge.call(v_value, "trim", []),
-        ),
-      ) {
-      match
-        @bridge.attempt(() => {
-          @bridge.call(@bridge.global("JSON"), "parse", [v_value]) |> ignore
-          None
-        }) {
-        Ok(Some(result)) => return result
-        Ok(None) => ()
-        Err(failure) => {
-          let v_error : @bridge.V = failure
-          return @bridge.value(
-            "JSON · " +
-            @bridge.text(
-              @bridge.invoke(@bridge.global("String"), [
-                @bridge.alternative(@bridge.get(v_error, "message"), () =>
-                  v_error),
-              ]),
-            ) +
-            "",
-          )
-        }
-      }
-    }
-    let v_pairs : @bridge.V = @bridge.object([
-      (")", @bridge.value("(")),
-      ("]", @bridge.value("[")),
-      ("}", @bridge.value("{")),
-    ])
-    let v_stack : @bridge.V = @bridge.list([])
-    let mut v_quote : @bridge.V = @bridge.value("")
-    let mut v_escaped : @bridge.V = @bridge.value(false)
-    let mut v_line : @bridge.V = @bridge.value(1)
-    let mut v_column : @bridge.V = @bridge.value(0)
-    {
-      let mut v_index : @bridge.V = @bridge.value(0)
-      while @bridge.truth(
-              @bridge.value(
-                @bridge.compare(v_index, @bridge.get(v_value, "length"), "<"),
-              ),
-            ) {
-        let v_char : @bridge.V = @bridge.get(v_value, @bridge.text(v_index))
-        ({
-          v_column = @bridge.add(v_column, @bridge.value(1))
-          v_column
-        })
-        |> ignore
-        if @bridge.truth(
-            @bridge.value(@bridge.equal(v_char, @bridge.value("\n"))),
-          ) {
-          ({
-            v_line = @bridge.add(v_line, @bridge.value(1))
-            v_line
-          })
-          |> ignore
-          ({
-            v_column = @bridge.value(0)
-            v_column
-          })
-          |> ignore
-        }
-        if @bridge.truth(v_quote) {
-          if @bridge.truth(v_escaped) {
-            ({
-              v_escaped = @bridge.value(false)
-              v_escaped
-            })
-            |> ignore
-          } else if @bridge.truth(
-              @bridge.value(@bridge.equal(v_char, @bridge.value("\\"))),
-            ) {
-            ({
-              v_escaped = @bridge.value(true)
-              v_escaped
-            })
-            |> ignore
-          } else if @bridge.truth(@bridge.value(@bridge.equal(v_char, v_quote))) {
-            ({
-              v_quote = @bridge.value("")
-              v_quote
-            })
-            |> ignore
-          }
-          ({
-            v_index = @bridge.add(v_index, @bridge.value(1))
-            v_index
-          })
-          |> ignore
-          continue
-        }
-        if @bridge.truth(
-            @bridge.alternative(
-              @bridge.alternative(
-                @bridge.value(@bridge.equal(v_char, @bridge.value("\""))),
-                () => @bridge.value(@bridge.equal(v_char, @bridge.value("'"))),
-              ),
-              () => @bridge.value(@bridge.equal(v_char, @bridge.value("`"))),
-            ),
-          ) {
-          ({
-            v_quote = v_char
-            v_quote
-          })
-          |> ignore
-          ({
-            v_index = @bridge.add(v_index, @bridge.value(1))
-            v_index
-          })
-          |> ignore
-          continue
-        }
-        if @bridge.truth(
-            @bridge.and_then(
-              @bridge.value(@bridge.equal(v_char, @bridge.value("/"))),
-              () => {
-                @bridge.value(
-                  @bridge.equal(
-                    @bridge.get(
-                      v_value,
-                      @bridge.text(@bridge.add(v_index, @bridge.value(1))),
-                    ),
-                    @bridge.value("/"),
-                  ),
-                )
-              },
-            ),
-          ) {
-          let v_end : @bridge.V = @bridge.call(v_value, "indexOf", [
-            @bridge.value("\n"),
-            v_index,
-          ])
-          if @bridge.truth(
-              @bridge.value(@bridge.compare(v_end, @bridge.value(0), "<")),
-            ) {
-            break
-          }
-          ({
-            v_index = @bridge.value(
-              @bridge.number(v_end) - @bridge.number(@bridge.value(1)),
-            )
-            v_index
-          })
-          |> ignore
-          ({
-            v_index = @bridge.add(v_index, @bridge.value(1))
-            v_index
-          })
-          |> ignore
-          continue
-        }
-        if @bridge.truth(
-            @bridge.alternative(
-              @bridge.alternative(
-                @bridge.value(@bridge.equal(v_char, @bridge.value("("))),
-                () => @bridge.value(@bridge.equal(v_char, @bridge.value("["))),
-              ),
-              () => @bridge.value(@bridge.equal(v_char, @bridge.value("{"))),
-            ),
-          ) {
-          @bridge.call(v_stack, "push", [
-            @bridge.object([
-              ("char", v_char),
-              ("line", v_line),
-              ("column", v_column),
-            ]),
-          ])
-          |> ignore
-        } else if @bridge.truth(@bridge.get(v_pairs, @bridge.text(v_char))) {
-          let v_open : @bridge.V = @bridge.call(v_stack, "pop", [])
-          if @bridge.truth(
-              @bridge.alternative(@bridge.value(!@bridge.truth(v_open)), () => {
-                @bridge.value(
-                  !@bridge.equal(
-                    @bridge.get(v_open, "char"),
-                    @bridge.get(v_pairs, @bridge.text(v_char)),
-                  ),
-                )
-              }),
-            ) {
-            return @bridge.value(
-              "Line " +
-              @bridge.text(v_line) +
-              ", col " +
-              @bridge.text(v_column) +
-              " · unmatched " +
-              @bridge.text(v_char) +
-              "",
-            )
-          }
-        }
-        ({
-          v_index = @bridge.add(v_index, @bridge.value(1))
-          v_index
-        })
-        |> ignore
-      }
-    }
-    if @bridge.truth(v_quote) {
-      return @bridge.value(
-        "Line " +
-        @bridge.text(v_line) +
-        ", col " +
-        @bridge.text(v_column) +
-        " · unterminated string",
-      )
-    }
-    v_open.val = @bridge.call(v_stack, "pop", [])
-    return if @bridge.truth(v_open.val) {
-      @bridge.value(
-        "Line " +
-        @bridge.text(@bridge.get(v_open.val, "line")) +
-        ", col " +
-        @bridge.text(@bridge.get(v_open.val, "column")) +
-        " · unmatched " +
-        @bridge.text(@bridge.get(v_open.val, "char")) +
-        "",
-      )
-    } else {
-      @bridge.value("")
-    }
   })
   v_sync_editor.val = @bridge.value((v_element : @bridge.V) => {
     let v_parts : @bridge.V = @bridge.invoke(v_editor_parts.val, [v_element])
     if @bridge.truth(@bridge.value(!@bridge.truth(v_parts))) {
       return @bridge.missing
     }
-    @bridge.invoke(v_restore_position.val, [v_parts]) |> ignore
+    let position = @bridge.invoke(v_restore_position.val, [v_parts])
     let v_preview : @bridge.V = @bridge.method_if(
       @bridge.get(v_parts, "surface"),
       "querySelector",
@@ -965,128 +488,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.invoke(v_set_semantic_busy.val, [v_parts, @bridge.value(false)])
       |> ignore
     }
-    let v_large : @bridge.V = @bridge.value(
-      @bridge.compare(
-        @bridge.get(
-          @bridge.get(@bridge.get(v_parts, "editor"), "value"),
-          "length",
-        ),
-        v__m_a_x__h_i_g_h_l_i_g_h_t__c_h_a_r_a_c_t_e_r_s.val,
-        ">",
-      ),
-    )
-    let v_signature : @bridge.V = if @bridge.truth(
-        @bridge.get(@bridge.get(v_parts, "editor"), "disabled"),
-      ) {
-      @bridge.value("unavailable")
-    } else if @bridge.truth(v_large) {
-      @bridge.value(
-        "" + @bridge.text(@bridge.get(v_parts, "language")) + "\u{0000}large",
-      )
-    } else {
-      @bridge.value(
-        "" +
-        @bridge.text(@bridge.get(v_parts, "language")) +
-        "\u{0000}" +
-        @bridge.text(@bridge.get(@bridge.get(v_parts, "editor"), "value")) +
-        "",
-      )
-    }
-    let v_changed : @bridge.V = @bridge.value(
-      !@bridge.equal(
-        @bridge.call(v_rendered_highlights.val, "get", [
-          @bridge.get(v_parts, "highlight"),
-        ]),
-        v_signature,
-      ),
-    )
-    if @bridge.truth(v_changed) {
-      if @bridge.truth(v_large) {
-        @bridge.call(@bridge.get(v_parts, "highlight"), "replaceChildren", [])
-        |> ignore
-      } else {
-        @bridge.put(
-          @bridge.get(v_parts, "highlight"),
-          "innerHTML",
-          @bridge.invoke(v_highlighted_html.val, [
-            @bridge.get(@bridge.get(v_parts, "editor"), "value"),
-            @bridge.get(v_parts, "language"),
-          ]),
-        )
-        |> ignore
-      }
-      @bridge.call(v_rendered_highlights.val, "set", [
-        @bridge.get(v_parts, "highlight"),
-        v_signature,
-      ])
-      |> ignore
-    }
-    @bridge.put(
-      @bridge.get(@bridge.get(v_parts, "highlight"), "parentElement"),
-      "scrollTop",
-      @bridge.get(@bridge.get(v_parts, "editor"), "scrollTop"),
-    )
-    |> ignore
-    @bridge.put(
-      @bridge.get(@bridge.get(v_parts, "highlight"), "parentElement"),
-      "scrollLeft",
-      @bridge.get(@bridge.get(v_parts, "editor"), "scrollLeft"),
-    )
-    |> ignore
-    @bridge.call(
-      @bridge.get(@bridge.get(v_parts, "surface"), "classList"),
-      "toggle",
-      [
-        @bridge.value("is-highlight-ready"),
-        @bridge.value(!@bridge.truth(v_large)),
-      ],
-    )
-    |> ignore
-    if @bridge.truth(
-        @bridge.and_then(v_changed, () => {
-          @bridge.call(
-            @bridge.get(@bridge.global("HTMLElement"), "prototype"),
-            "isPrototypeOf",
-            [@bridge.get(v_parts, "diagnostics")],
-          )
-        }),
-      ) {
-      let v_problem : @bridge.V = if @bridge.truth(v_large) {
-        @bridge.value("")
-      } else {
-        @bridge.invoke(v_structural_diagnostic.val, [
-          @bridge.get(@bridge.get(v_parts, "editor"), "value"),
-          @bridge.get(v_parts, "language"),
-        ])
-      }
-      let v_message : @bridge.V = if @bridge.truth(
-          @bridge.get(@bridge.get(v_parts, "editor"), "disabled"),
-        ) {
-        @bridge.value("")
-      } else if @bridge.truth(v_large) {
-        @bridge.value(
-          "Local highlighting and diagnostics paused for this large file",
-        )
-      } else if @bridge.truth(v_problem) {
-        @bridge.value("Local diagnostics: " + @bridge.text(v_problem) + "")
-      } else {
-        @bridge.value("Local diagnostics: no structural issues")
-      }
-      @bridge.invoke(@bridge.get(bindings, "setUiText"), [
-        @bridge.get(v_parts, "diagnostics"),
-        v_message,
-      ])
-      |> ignore
-      @bridge.call(
-        @bridge.get(@bridge.get(v_parts, "diagnostics"), "classList"),
-        "toggle",
-        [
-          @bridge.value("has-problem"),
-          @bridge.invoke(@bridge.global("Boolean"), [v_problem]),
-        ],
-      )
-      |> ignore
-    }
+    editors.sync(v_parts, bindings, position, () => {
+      @bridge.invoke(v_remember_position.val, [v_parts]) |> ignore
+    })
     @bridge.invoke(v_sync_navigation.val, [v_parts]) |> ignore
     @bridge.invoke(v_sync_code_outline.val, [v_parts]) |> ignore
     @bridge.invoke(@bridge.get(bindings, "syncJsonExplorer"), [v_parts])
@@ -1343,12 +747,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ],
     )
     |> ignore
-    @bridge.call(
-      @bridge.get(@bridge.get(v_state, "parts"), "editor"),
-      "focus",
-      [],
-    )
-    |> ignore
+    focus_source_view(@bridge.get(@bridge.get(v_state, "parts"), "editor"))
     @bridge.invoke(v_close_completions.val, []) |> ignore
     @bridge.missing
   })
@@ -2742,6 +2141,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     ])
   })
   v_navigation_snapshot.val = @bridge.value((v_parts : @bridge.V) => {
+    let input = @bridge.get(v_parts, "editor")
+    let scroller = @bridge.or_else(@bridge.get(input, "moonScroller"), () =>
+      input)
     return @bridge.object([
       (
         "path",
@@ -2753,8 +2155,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         "direction",
         @bridge.get(@bridge.get(v_parts, "editor"), "selectionDirection"),
       ),
-      ("scrollTop", @bridge.get(@bridge.get(v_parts, "editor"), "scrollTop")),
-      ("scrollLeft", @bridge.get(@bridge.get(v_parts, "editor"), "scrollLeft")),
+      ("scrollTop", @bridge.get(scroller, "scrollTop")),
+      ("scrollLeft", @bridge.get(scroller, "scrollLeft")),
       ("text", @bridge.get(@bridge.get(v_parts, "editor"), "value")),
     ])
   })
@@ -2772,7 +2174,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     let v_pending : Ref[@bridge.V] = Ref(@bridge.missing)
     let v_start : Ref[@bridge.V] = Ref(@bridge.missing)
     let v_end : Ref[@bridge.V] = Ref(@bridge.missing)
-    let v_line_height : Ref[@bridge.V] = Ref(@bridge.missing)
     v_pending.val = @bridge.get(v_navigation.val, "pending")
     if @bridge.truth(@bridge.value(!@bridge.truth(v_pending.val))) {
       return @bridge.missing
@@ -2948,7 +2349,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     v_end.val = @bridge.invoke(v_clamp, [
       @bridge.or_else(@bridge.get(v_location, "end"), () => v_start.val),
     ])
-    @bridge.call(@bridge.get(v_parts, "editor"), "focus", []) |> ignore
     @bridge.call(@bridge.get(v_parts, "editor"), "setSelectionRange", [
       v_start.val,
       v_end.val,
@@ -2957,48 +2357,39 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       }),
     ])
     |> ignore
-    v_line_height.val = @bridge.alternative(
-      @bridge.call(@bridge.global("Number"), "parseFloat", [
-        @bridge.get(
-          @bridge.invoke(@bridge.global("getComputedStyle"), [
-            @bridge.get(v_parts, "editor"),
-          ]),
-          "lineHeight",
-        ),
-      ]),
-      () => @bridge.value(20),
-    )
-    @bridge.put(
-      @bridge.get(v_parts, "editor"),
-      "scrollTop",
-      @bridge.or_else(@bridge.get(v_location, "scrollTop"), () => {
-        @bridge.call(@bridge.global("Math"), "max", [
-          @bridge.value(0),
-          @bridge.value(
-            @bridge.number(
-              @bridge.value(
-                @bridge.number(v_line_index) * @bridge.number(v_line_height.val),
-              ),
-            ) -
-            @bridge.number(
-              @bridge.value(
-                @bridge.number(v_line_height.val) *
-                @bridge.number(@bridge.value(3)),
-              ),
-            ),
-          ),
+    let input = @bridge.get(v_parts, "editor")
+    focus_source_view(input)
+    // A new destination scrolls via CodeMirror's cursor reveal. Going back
+    // restores the exact viewport (including horizontal offset and zero).
+    let top = @bridge.get(v_location, "scrollTop")
+    let left = @bridge.get(v_location, "scrollLeft")
+    if editors.active is Some(view) &&
+      @bridge.equal(view.input, input) &&
+      view.current() {
+      if @bridge.present(top) && @bridge.present(left) {
+        view.cm.scroll_to(x=@bridge.number(left), y=@bridge.number(top))
+      }
+    } else {
+      let scroll = @bridge.or_else(@bridge.get(input, "moonScroller"), () =>
+        input)
+      let y = @bridge.or_else(top, () => {
+        let style = @bridge.invoke(@bridge.global("getComputedStyle"), [input])
+        let height = @bridge.call(@bridge.global("Number"), "parseFloat", [
+          @bridge.get(style, "lineHeight"),
         ])
-      }),
-    )
-    |> ignore
-    @bridge.put(
-      @bridge.get(v_parts, "editor"),
-      "scrollLeft",
-      @bridge.or_else(@bridge.get(v_location, "scrollLeft"), () => {
-        @bridge.value(0)
-      }),
-    )
-    |> ignore
+        @bridge.value(
+          (@bridge.number(v_line_index) - 3.0).max(0.0) *
+          @bridge.number(@bridge.alternative(height, () => @bridge.value(20))),
+        )
+      })
+      @bridge.put(scroll, "scrollTop", y) |> ignore
+      @bridge.put(
+        scroll,
+        "scrollLeft",
+        @bridge.or_else(left, () => @bridge.value(0)),
+      )
+      |> ignore
+    }
     @bridge.invoke(v_remember_position.val, [v_parts]) |> ignore
     @bridge.invoke(v_navigation_message.val, [
       v_parts,
@@ -3213,11 +2604,33 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     })
   })
   install_source_editor_runtime(
-    bindings, v_install_source_editor_runtime, v_installed, v_editor_parts, v_sync_code_outline,
-    v_navigation, v_sync_editor, v_close_completions, v_remember_position, v_accept_completion,
-    v_completion_state, v_reveal_source_location, v_select_code_outline, v_navigate_action,
-    v_run_compiler_diagnostics, v_run_definition_lookup, v_run_references_lookup,
-    v_show_completions, v_semantic_context, v_reveal_local_definition, v_move_completion,
+    bindings,
+    () => {
+      if editors.active is Some(view) &&
+        !@bridge.truth(@bridge.get(view.canvas, "isConnected")) {
+        editors.detach()
+      }
+    },
+    v_install_source_editor_runtime,
+    v_installed,
+    v_editor_parts,
+    v_sync_code_outline,
+    v_navigation,
+    v_sync_editor,
+    v_close_completions,
+    v_remember_position,
+    v_accept_completion,
+    v_completion_state,
+    v_reveal_source_location,
+    v_select_code_outline,
+    v_navigate_action,
+    v_run_compiler_diagnostics,
+    v_run_definition_lookup,
+    v_run_references_lookup,
+    v_show_completions,
+    v_semantic_context,
+    v_reveal_local_definition,
+    v_move_completion,
   )
   v__k_e_y_w_o_r_d_s.val = @bridge.object([
     (
@@ -3423,7 +2836,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ]),
     ],
   )
-  v__m_a_x__h_i_g_h_l_i_g_h_t__c_h_a_r_a_c_t_e_r_s.val = @bridge.value(120000)
   v_installed.val = @bridge.value(false)
   v_completion_state.val = @bridge.null_value
   v_completion_list_sequence.val = @bridge.value(0)
@@ -3431,7 +2843,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     @bridge.get(bindings, "SourceNavigation"),
     [],
   )
-  v_rendered_highlights.val = @bridge.construct(@bridge.global("WeakMap"), [])
   v_position_memory.val = @bridge.construct(
     @bridge.get(bindings, "SourcePositionMemory"),
     [],

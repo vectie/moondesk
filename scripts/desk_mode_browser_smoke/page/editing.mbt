@@ -490,22 +490,28 @@ fn run_phase7_editing_253() -> V {
   let editor = call(global("document"), "querySelector", [
     value("[data-testid=\"source-editor-input\"]"),
   ])
-
-  let gutter = call(global("document"), "querySelector", [
-    value("[data-testid=\"source-line-numbers\"]"),
+  let canvas = call(global("document"), "querySelector", [
+    value("[data-testid=\"source-canvas\"] .CodeMirror"),
   ])
-
-  and_then(and_then(editor, () => gutter), () => {
+  and_then(and_then(editor, () => canvas), () => {
+    let labels = entries(
+      call(canvas, "querySelectorAll", [
+        value(".CodeMirror-code .CodeMirror-linenumber"),
+      ]),
+    )
+    let count = number(
+      get(call(get(editor, "value"), "split", [value("\n")]), "length"),
+    )
+    guard labels.length() > 0 else { return value(false) }
+    let start = number(get(labels[0], "textContent"))
     value(
-      equal(
-        get(
-          call(call(get(gutter, "textContent"), "trim", []), "split", [
-            pattern("\\s+", ""),
-          ]),
-          "length",
-        ),
-        get(call(get(editor, "value"), "split", [value("\n")]), "length"),
-      ),
+      start >= 1 &&
+      labels
+      .mapi((i, label) => {
+        let line = number(get(label, "textContent"))
+        line == start + i.to_double() && line <= count
+      })
+      .all(valid => valid),
     )
   })
 }
@@ -535,7 +541,7 @@ fn run_phase7_editing_254() -> V {
             ]),
             "textContent",
           ),
-          value("1/1"),
+          value("1/1 matches"),
         ),
       )
     },
@@ -808,7 +814,7 @@ fn run_phase7_editing_269() -> V {
   value(
     !equal(
       call(global("document"), "querySelector", [
-        value("[data-testid=\"source-highlight\"] .source-token-keyword"),
+        value("[data-testid=\"source-canvas\"] .CodeMirror-code .cm-keyword"),
       ]),
       null_value,
     ),

@@ -184,6 +184,8 @@ fn workspace_features_state_payload(model : Model) -> Json {
 fn workspace_office_item_payload(item : OfficeEditorItem) -> Json {
   {
     "section": item.section,
+    "sheet_name": item.sheet_name,
+    "value_type": item.value_type,
     "reference": item.reference,
     "section_index": item.section_index,
     "item_index": item.item_index,

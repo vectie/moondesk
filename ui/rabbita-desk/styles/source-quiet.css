@@ -86,8 +86,85 @@
   margin-top: 0;
 }
 
+.source-editor .source-editor-meta { font-size: var(--text-meta); }
+.source-editor .source-editor-meta span:first-child { flex-basis: 7em; }
+
 .source-editor .source-editor-assist {
   margin-top: 8px;
+}
+
+.source-review {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-2);
+  border-top: 1px solid var(--mooncode-line);
+  padding-block-start: var(--space-2);
+}
+
+.source-review-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.source-review > .source-review-actions > :last-child { margin-inline-start: auto; }
+
+.source-review-lines,
+.source-review-choices {
+  min-width: 0;
+  overflow: auto;
+  max-height: min(32dvh, 320px);
+  overscroll-behavior: contain;
+  border-radius: var(--radius-control);
+}
+
+.source-review-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: var(--space-2);
+}
+
+.source-review-choice {
+  min-width: 0;
+  border: 1px solid var(--mooncode-line);
+  border-radius: var(--radius-control);
+  padding: var(--space-2);
+}
+
+.source-review-choice:has([aria-pressed="true"]) {
+  border-color: var(--mooncode-accent);
+  background: color-mix(in srgb, var(--mooncode-accent) 7%, var(--mooncode-field));
+}
+
+.source-review-choice > button { margin-block-end: var(--space-1); }
+
+.source-review-empty,
+.source-review-origin {
+  display: block;
+  color: var(--mooncode-muted);
+  font-size: var(--text-meta);
+}
+
+.source-review-removed,
+.source-review-added {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+
+.source-review-removed { background: color-mix(in srgb, var(--red) 9%, var(--mooncode-field)); }
+.source-review-added { background: color-mix(in srgb, var(--green) 9%, var(--mooncode-field)); }
+
+.source-review pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font: var(--weight-regular) var(--text-meta)/1.5 var(--font-mono);
+  color: var(--mooncode-ink);
 }
 
 @media (pointer: coarse), (max-width: 780px) {

@@ -1,0 +1,170 @@
+@import "../../../vendor/codemirror/css/codemirror.css";
+
+/*! CodeMirror, MIT License
+ * Copyright (C) 2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+ * Copyright (C) 2026 the codemirror.mbt contributors (MoonBit port)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ */
+
+/* Keep the canvas measurable while mounting, with the plain input available
+   until the editor has taken over. */
+.source-editor-canvas {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.source-editor-workbench.has-code-mirror > .source-editor-canvas { visibility: visible; }
+.source-editor-workbench.has-code-mirror > .source-editor-input {
+  display: none;
+}
+
+/* Stretch through the open workspace disclosure. A wrapped PDF preview and
+   compact windows may still scroll the outer work pane. */
+[data-workbench-view="source"] .code-workbench-work > .mooncode-workspace-editors[open]:has(.has-code-mirror) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  max-height: none;
+}
+
+[data-workbench-view="source"] .code-workbench-work > .mooncode-workspace-editors[open]:has(.has-code-mirror)::details-content {
+  display: contents;
+}
+
+.code-workbench-work .mooncode-workspace-editors-body:has(.has-code-mirror),
+.code-workbench-work .source-editor:has(.has-code-mirror),
+.source-editor-document:has(> .has-code-mirror) {
+  flex: 1 0 auto;
+  max-height: none;
+}
+
+.source-editor .source-editor-document:has(> .source-editor-workbench.has-code-mirror) {
+  display: flex;
+  align-items: stretch;
+}
+
+.source-editor .source-editor-workbench.has-code-mirror {
+  flex: 1 1 min(100%, 270px);
+  min-height: clamp(220px, 32dvh, 320px);
+  isolation: isolate;
+  border-radius: var(--radius-card);
+}
+
+.source-editor .source-editor-workbench.has-code-mirror:focus-within {
+  border-color: var(--mooncode-line-strong);
+  box-shadow: 0 0 0 2px var(--mooncode-focus);
+}
+
+[data-theme="dark"] .source-editor-canvas { color-scheme: dark; }
+.source-editor-canvas .CodeMirror {
+  --source-bg: light-dark(var(--mooncode-panel), #16191e);
+  --source-gutter: light-dark(var(--mooncode-field), #1d2128);
+  --source-muted: light-dark(var(--mooncode-subtle), #99a6b7);
+  --source-focus: light-dark(var(--mooncode-accent), #91bbff);
+  --source-selection: color-mix(in srgb, var(--source-focus) 22%, transparent);
+  width: 100%;
+  height: 100%;
+  font: var(--weight-regular) var(--text-control)/20px var(--font-mono);
+  background: var(--source-bg);
+  color: light-dark(var(--mooncode-ink), #e6edf3);
+  tab-size: 2;
+}
+
+/* The input follows the caret, including during IME composition. Exclude it
+   from the workbench's full-size plain-text editor rules. */
+.code-workbench-work .source-editor .CodeMirror textarea { min-height: 1em; }
+.source-editor-canvas .CodeMirror-lines { padding: var(--space-2) 0; }
+.source-editor-canvas .CodeMirror pre.CodeMirror-line,
+.source-editor-canvas .CodeMirror pre.CodeMirror-line-like {
+  padding: 0 var(--space-2);
+  font-variant-ligatures: none;
+}
+
+.source-editor-canvas .CodeMirror-gutters {
+  border-right-color: light-dark(var(--mooncode-line), #333a42);
+  background: var(--source-gutter);
+}
+.source-editor-canvas .CodeMirror-linenumber {
+  padding: 0 2px 0 var(--space-2);
+  color: var(--source-muted);
+  font-variant-numeric: tabular-nums;
+}
+.source-editor-canvas .CodeMirror-scrollbar-filler,
+.source-editor-canvas .CodeMirror-gutter-filler { background: var(--source-bg); }
+.source-editor-canvas .CodeMirror-cursor { border-left-color: currentColor; }
+.source-editor-canvas .CodeMirror-selected { background: color-mix(in srgb, var(--source-muted) 18%, transparent); }
+.source-editor-canvas .CodeMirror-focused .CodeMirror-selected,
+.source-editor-canvas .CodeMirror-line::selection,
+.source-editor-canvas .CodeMirror-line span::selection { background: var(--source-selection); }
+
+.source-editor-canvas .CodeMirror-foldgutter { width: var(--space-4); }
+.source-editor-canvas :is(.CodeMirror-foldgutter-open, .CodeMirror-foldgutter-folded) {
+  display: grid;
+  place-items: center;
+  width: var(--space-4);
+  height: 20px;
+  border-radius: var(--space-1);
+  color: var(--source-muted);
+  cursor: pointer;
+}
+.source-editor-canvas :is(.CodeMirror-foldgutter-open, .CodeMirror-foldgutter-folded)::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.source-editor-canvas .CodeMirror-foldgutter-folded::after { transform: translateX(-1px) rotate(-45deg); }
+.source-editor-canvas .CodeMirror-foldmarker {
+  padding: 0 var(--space-1);
+  margin: 0 2px;
+  background: var(--source-gutter);
+  border-radius: var(--space-1);
+  color: var(--source-focus);
+  cursor: pointer;
+}
+.source-editor-canvas :is(.CodeMirror-foldgutter-open, .CodeMirror-foldgutter-folded, .CodeMirror-foldmarker):hover {
+  color: var(--source-focus);
+  background: var(--source-selection);
+}
+
+/* Token changes must leave cursor measurements intact. */
+.source-editor-canvas :is(.cm-keyword, .cm-tag) { color: light-dark(#7138b7, #cda5ff); }
+.source-editor-canvas :is(.cm-variable-2, .cm-def, .cm-header, .cm-link) { color: var(--source-focus); }
+.source-editor-canvas :is(.cm-type, .cm-attribute, .cm-builtin) { color: light-dark(#036592, #7dd3fc); }
+.source-editor-canvas :is(.cm-atom, .cm-number, .cm-string-2) { color: light-dark(#99510e, #ffbd79); }
+.source-editor-canvas :is(.cm-string, .cm-quote, .cm-positive) { color: light-dark(#047354, #86dfb7); }
+.source-editor-canvas :is(.cm-meta, .cm-comment) { color: var(--source-muted); }
+.source-editor-canvas .cm-bracket { color: inherit; }
+.source-editor-canvas :is(.cm-error, .cm-invalidchar, .cm-negative) { color: light-dark(var(--red), #ff9693); }
+
+.source-editor-canvas .source-problem {
+  text-decoration: underline wavy light-dark(var(--red), #ff9693);
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
+.source-editor .source-local-diagnostics:empty { display: none; }
+.source-editor .source-local-diagnostics.has-problem {
+  color: var(--red);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+}

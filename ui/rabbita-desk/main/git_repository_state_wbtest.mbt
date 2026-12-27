@@ -173,7 +173,8 @@ test "Code diff result stays scoped to the selected file and HEAD" {
   assert_true(markup.contains("Review next file"))
   assert_true(markup.contains("+new"))
   assert_false(markup.contains("+after"))
-  assert_true(markup.contains("Hunk 1 of 2"))
+  assert_true(markup.contains("1/2"))
+  assert_true(markup.contains("Show in editor 1"))
   assert_true(markup.contains("mooncode-git-diff-line add"))
   assert_true(markup.contains("Select right line 1 for a review note"))
   let (_, selected_line) = update_mooncode_actions(
@@ -198,7 +199,41 @@ test "Code diff result stays scoped to the selected file and HEAD" {
       render_git_repository_context(code_mode_test_dispatch, second_hunk),
     ),
   )
-  assert_true(second_markup.contains("Hunk 2 of 2"))
+  assert_true(second_markup.contains("2/2"))
+  assert_true(second_markup.contains("Show in editor 10"))
+  let (_, loading) = update_mooncode_actions(
+    code_mode_test_dispatch,
+    OpenGitLine("src/main.mbt", 10),
+    {
+      ..second_hunk,
+      source_pane: init_source_pane("book-a", "session"),
+      git_review_note: "Keep this note",
+    },
+  )
+  let pane = loading.source_pane
+  assert_eq(loading.git_review_note, "Keep this note")
+  assert_eq(pane.pending_line, Some(9))
+  let preview = @desk.preview(
+    @desk.file_entry(workspace_id="book-a", path="src/main.mbt"),
+    body="1\n2\n3\n4\n5\n6\n7\n8\n9\nafter",
+  )
+  let reply = PreviewResult(source_pane_identity(pane), Ok(preview))
+  let ready = update_source_pane(pane, reply)
+  assert_eq(ready.pending_line, None)
+  assert_eq(ready.search.selection.unwrap().start.line, 9)
+  assert_eq(ready.search.selection.unwrap().end.column, 5)
+  let stale = update_source_pane(
+    update_source_pane(pane, RequestSource("other.mbt")),
+    reply,
+  )
+  assert_eq(stale.pending_line, None)
+  assert_true(stale.search.selection is None)
+  let (_, cached) = update_mooncode_actions(
+    code_mode_test_dispatch,
+    OpenGitLine("src/main.mbt", 1),
+    { ..loading, source_pane: ready, },
+  )
+  assert_eq(cached.source_pane.search.selection.unwrap().start.line, 0)
   assert_true(second_markup.contains("+after"))
   assert_false(second_markup.contains("+new"))
   let (_, invalid_hunk) = update_mooncode_actions(

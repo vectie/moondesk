@@ -334,16 +334,7 @@ fn render_mooncode_live_evidence(
   hide_path~ : Bool = false,
 ) -> @rabbita.Html {
   let render = fn(entry : MoonCodeEvidenceRow) {
-    render_mooncode_evidence(
-      dispatch,
-      model,
-      session_id,
-      if hide_path {
-        { ..entry, path: "", }
-      } else {
-        entry
-      },
-    )
+    render_mooncode_evidence(dispatch, model, session_id, entry, hide_path~)
   }
   match model.mooncode_transcript_cache.live_evidence.get(row.item_id) {
     Some((entry, version)) if physical_equal(entry, row) =>
@@ -401,6 +392,7 @@ fn render_mooncode_evidence(
   model : Model,
   _session_id : String,
   row : MoonCodeEvidenceRow,
+  hide_path~ : Bool = false,
 ) -> @rabbita.Html {
   if row.approval is Some(_) {
     return render_mooncode_approval(dispatch, row)
@@ -426,7 +418,7 @@ fn render_mooncode_evidence(
       ),
       span(
         class="mooncode-evidence-title",
-        attrs=if row.path != "" {
+        attrs=if !hide_path && row.path != "" {
           @html.Attrs::build().data_set("i18n-scope", "technical")
         } else if mooncode_work_summary_i18n_key(row.title) != "" {
           @html.Attrs::build().data_set(
@@ -436,7 +428,7 @@ fn render_mooncode_evidence(
         } else {
           @html.Attrs::build()
         },
-        if row.path == "" {
+        if hide_path || row.path == "" {
           row.title
         } else {
           row.path
@@ -477,7 +469,7 @@ fn render_mooncode_evidence(
   }
   if row.diff != "" {
     children.push(
-      render_mooncode_diff(dispatch, model, row.item_id + ":diff", row.diff),
+      render_mooncode_diff(dispatch, model, row.item_id + ":diff", row),
     )
   }
   if row.command != "" {
@@ -818,8 +810,9 @@ fn render_mooncode_diff(
   dispatch : Dispatch[Msg],
   model : Model,
   item_id : String,
-  diff : String,
+  row : MoonCodeEvidenceRow,
 ) -> @rabbita.Html {
+  let diff = row.diff
   let lines : Array[@rabbita.Html] = []
   for raw in diff.split("\n") {
     let line = raw.to_owned()
@@ -842,6 +835,18 @@ fn render_mooncode_diff(
         attrs=@html.Attrs::build().data_set("i18n", "code.pane_review"),
         "Changes",
       ),
+      if source_patch_available(row) {
+        button(
+          class="mooncode-copy-button",
+          attrs=@html.Attrs::build()
+            .data_set("testid", "source-preview-proposal")
+            .data_set("action", "preview-source-patch"),
+          on_click=dispatch(SourcePane(PreviewSourcePatch(row.path, diff))),
+          interface_label("code.patch_preview", "Preview patch"),
+        )
+      } else {
+        @html.nothing
+      },
       button(
         class="mooncode-copy-button",
         attrs=@html.Attrs::build()

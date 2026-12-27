@@ -3,6 +3,9 @@ fn render_office_editor(
   dispatch : Dispatch[Msg],
   state : OfficeEditorState,
 ) -> @rabbita.Html {
+  if state.document is Some({ kind: OfficeXlsx, .. }) {
+    return render_office_spreadsheet(dispatch, state, standalone=true)
+  }
   let selected = if state.selected >= 0 &&
     state.selected < state.draft_items.length() {
     Some(state.draft_items[state.selected])
@@ -132,7 +135,7 @@ fn render_office_editor(
         Some(item) =>
           div(class="office-editor-fields", [
             @html.label([
-              span("Text or cell value"),
+              span("Text"),
               input(
                 attrs=@html.Attrs::build()
                   .data_set("testid", "office-text")
@@ -177,20 +180,7 @@ fn render_office_editor(
                         },
                       ),
                     ])
-                  OfficeXlsx =>
-                    @html.label([
-                      span("Formula"),
-                      input(
-                        attrs=@html.Attrs::build()
-                          .aria_label("Spreadsheet cell formula")
-                          .data_set("testid", "office-formula")
-                          .disabled(state.loading || state.saving),
-                        value=item.formula,
-                        on_input=fn(value) {
-                          dispatch(OfficeEditor(OfficeEditFormula(value)))
-                        },
-                      ),
-                    ])
+                  OfficeXlsx => @html.nothing
                   OfficePptx =>
                     div(class="office-geometry", [
                       office_geometry_input(dispatch, "X", item.x, value => {
@@ -342,50 +332,7 @@ fn render_office_supported_preview(
               ]),
             ],
           )
-        OfficeXlsx =>
-          div(
-            class="office-preview-xlsx",
-            attrs=@html.Attrs::build().data_set("testid", "office-xlsx-preview"),
-            [
-              div(class="office-preview-formula", [
-                strong("fx"),
-                span(
-                  if item.formula == "" {
-                    "No formula"
-                  } else {
-                    item.formula
-                  },
-                ),
-              ]),
-              div(
-                class="office-preview-sheet office-preview-sheet-items",
-                items.mapi((index, cell) => {
-                  div(
-                    class=if index == selected {
-                      "office-preview-cell-card is-selected"
-                    } else {
-                      "office-preview-cell-card"
-                    },
-                    attrs=@html.Attrs::build()
-                      .data_set("document-anchor", index.to_string())
-                      .data_set("anchor-kind", "cell")
-                      .data_set("anchor-section", cell.section)
-                      .data_set("anchor-reference", cell.reference),
-                    [
-                      strong(cell.reference),
-                      span(
-                        if cell.text == "" {
-                          "Empty cell"
-                        } else {
-                          cell.text
-                        },
-                      ),
-                    ],
-                  )
-                }),
-              ),
-            ],
-          )
+        OfficeXlsx => @html.nothing
         OfficePptx =>
           div(
             class="office-preview-pptx",

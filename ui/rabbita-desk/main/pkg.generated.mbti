@@ -479,6 +479,10 @@ type OfficeEditorRequestIdentity
 #derive(Eq, @debug.Debug)
 type OfficeEditorState
 
+type OfficeOutput
+
+type OfficeOutputMsg
+
 #derive(@json.FromJson)
 type PackAppCatalog
 
@@ -599,6 +603,9 @@ type SavedViewRecord
 type SearchHit
 
 #derive(Eq, @debug.Debug)
+type SourceHunkKey
+
+#derive(Eq, @debug.Debug)
 type SourceLiteralSnapshot
 
 #derive(Eq, @debug.Debug)
@@ -621,6 +628,15 @@ type SourcePaneSaveRequest
 
 #derive(Eq, @debug.Debug)
 type SourcePaneState
+
+#derive(Eq, @debug.Debug)
+type SourceReview
+
+#derive(Eq, @debug.Debug)
+type SourceReviewAction
+
+#derive(Eq, @debug.Debug)
+type SourceReviewHunk
 
 #derive(Eq, @debug.Debug)
 type SourceSaveOutcome

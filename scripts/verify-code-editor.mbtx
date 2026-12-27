@@ -1,0 +1,1527 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/js_async" @host,
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/archive/zip",
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/encoding/utf8",
+}
+----
+
+///|
+/// A session owns its own temporary workspace, packaged sidecar and driver.
+/// The test never sends keys to the user's existing MoonDesk process.
+#external
+type Session
+
+///|
+#external
+type InputFactory
+
+///|
+/// This observer runs inside the document. It never writes the editor, sets
+/// a selection, invokes an application handler, clicks a button or focuses a
+/// control. Pass a selector to sample geometry for a pointer or AX press.
+fn observer() -> String {
+  (
+    #|() => {
+    #|  const q = s => document.querySelector(s)
+    #|  let keydown = 0, input = 0, hidden = false, lastMove = null, foldKey = null
+    #|  const frames = [], delivery = [], paint = [], errors = []
+    #|  const queue = [], typing = [], commit = []
+    #|  const stats = arr => {
+    #|    const a = arr.slice().sort((x, y) => x - y)
+    #|    return { n: a.length, p95: a[Math.ceil(a.length * .95) - 1], max: a.at(-1) }
+    #|  }
+    #|  addEventListener("error", e => {if (e.message) errors.push(e.message.slice(0, 150))})
+    #|  addEventListener("unhandledrejection", e => errors.push(String(e.reason).slice(0, 150)))
+    #|  document.addEventListener("visibilitychange", () => {if (keydown && document.hidden) hidden = true})
+    #|  addEventListener("keydown", e => {
+    #|    if (!e.isTrusted || !e.target.closest?.(".source-editor-workbench")) return
+    #|    keydown++
+    #|    if (e.code.startsWith("Arrow")) lastMove = [e.code,e.metaKey,e.shiftKey,e.isComposing]
+    #|    if (e.code==="BracketLeft") foldKey = [e.code,e.key,e.metaKey,e.altKey,e.isComposing]
+    #|    const at = performance.now()
+    #|    delivery.push(at - e.timeStamp)
+    #|    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    #|      queue.push(at - e.timeStamp)
+    #|      requestAnimationFrame(() => typing.push(performance.now() - at))
+    #|    }
+    #|    requestAnimationFrame(() => paint.push(performance.now() - at))
+    #|  }, true)
+    #|  addEventListener("input", e => {
+    #|    if (!e.isTrusted || !e.target.closest?.(".source-editor-workbench")) return
+    #|    input++
+    #|    const at = performance.now()
+    #|    requestAnimationFrame(() => commit.push(performance.now() - at))
+    #|  }, true)
+    #|  let previous
+    #|  requestAnimationFrame(function frame(t) {
+    #|    if (keydown && previous) frames.push(t - previous)
+    #|    previous = t
+    #|    requestAnimationFrame(frame)
+    #|  })
+    #|  return selector => {
+    #|    const target = selector ? q(selector) : null
+    #|    const rect = target?.getBoundingClientRect()
+    #|    let point
+    #|    if (target && rect && !target.disabled) {
+    #|      const x = (Math.max(0, rect.left) + Math.min(innerWidth, rect.right)) / 2
+    #|      const y = (Math.max(0, rect.top) + Math.min(innerHeight, rect.bottom)) / 2
+    #|      if (target.contains(document.elementFromPoint(x,y))) point = [x, y, innerHeight]
+    #|    }
+    #|    const d = q(".source-editor"), box = q('[data-testid="source-editor-input"]')
+    #|    const cm = q(".source-editor .CodeMirror")
+    #|    const value = box?.value || ""
+    #|    const scroll = cm?.querySelector(".CodeMirror-scroll")
+    #|    const active = document.activeElement
+    #|    const chart = q(".pptx-svg-stage svg[data-chart], [data-testid=office-sheet-chart]")
+    #|    const area = chart?.getBoundingClientRect()
+    #|    const points = chart?.tagName === "IMG" && chart.src.startsWith("data:image/svg+xml;base64,")
+    #|      ? new TextDecoder().decode(Uint8Array.from(atob(chart.src.split(",")[1]),c=>c.charCodeAt(0)))
+    #|      : chart?.textContent || ""
+    #|    return {
+    #|      point, hidden:hidden || document.hidden, path:d?.dataset.sourcePath || "",
+    #|      ready:!!box && !box.disabled && d.dataset.sourceReady === "true", dirty:d?.dataset.sourceDirty === "true",
+    #|      height:Math.round(d?.getBoundingClientRect().height || 0), viewport:innerHeight,
+    #|      files:q("#code-workbench-tab-source")?.getAttribute("aria-pressed")==="true",
+    #|      chooser:!!q(".source-path-chooser[open]"), find:!!q(".source-find-disclosure[open]"),
+    #|      selectionActions:!!q(".code-selection-actions"),
+    #|      focused:active?.closest(".source-editor-workbench") ? "editor" : active?.dataset.testid || active?.className || "",
+    #|      targetText:(target?.matches("input,textarea") ? target.value : target?.textContent?.trim() ?? "").slice(0,256),
+    #|      officeError:q(".office-output-error,.office-spreadsheet [role=alert],.wiki-docx-error")?.textContent || "",
+    #|      chartVisible:!!area && area.width > 180 && area.height > 75 &&
+    #|        (chart.tagName === "IMG" ? chart.naturalWidth > 0 : chart.querySelectorAll("g title").length >= 4),
+    #|      pointUpdated:points.includes("Count · Jan · 12"),
+    #|      officeTitle:q(".wiki-viewer-header")?.innerText?.slice(0,120) || "",
+    #|      officePanel:q(".office-output")?.innerText?.slice(0,250) || "",
+    #|      cm:!!cm && cm.getBoundingClientRect().height > 0,
+    #|      lines:cm?.querySelectorAll(".CodeMirror-code .CodeMirror-line").length || 0,
+    #|      folded:!!cm?.querySelector(".CodeMirror-foldmarker"),
+    #|      tokens:cm?.querySelectorAll(".CodeMirror-code span[class*=cm-]").length || 0,
+    #|      scroll:Math.round(scroll?.scrollTop || 0), tail:value.slice(-28), length:value.length,
+    #|      start:box?.selectionStart || 0, end:box?.selectionEnd || 0,
+    #|      selected:value.slice(box?.selectionStart, (box?.selectionStart || 0) + Math.min(32,(box?.selectionEnd || 0)-(box?.selectionStart || 0))),
+    #|      replaced:value.split("changedkey").length - 1, keydown, input, errors, lastMove, foldKey,
+    #|      timing:{delivery:stats(delivery), capture_to_frame:stats(paint), frame:stats(frames)},
+    #|      typing:{delivery:stats(queue), capture_to_frame:stats(typing), input_to_frame:stats(commit)},
+    #|      asset:[...performance.getEntriesByType("resource")].find(e=>e.name.includes("_rabbita_main-entry"))?.name.split("/").pop() || ""
+    #|    }
+    #|  }
+    #|}
+  )
+}
+
+///|
+/// Native keyboard events and AX presses go only to the isolated PID. Use the
+/// current CGWindow bounds for the title bar offset, including Retina screens.
+extern "js" fn native_driver() -> InputFactory =
+  #| () => (pid => {
+  #|   const ffi = require("koffi")
+  #|   const cg = ffi.load("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+  #|   const cf = ffi.load("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+  #|   if (!cg.func("bool CGPreflightPostEventAccess(void)")()) throw Error("macOS input access unavailable")
+  #|   const release = cf.func("void CFRelease(void *)")
+  #|   const post = cg.func("void CGEventPostToPid(int, void *)")
+  #|   const setFlags = cg.func("void CGEventSetFlags(void *, uint64_t)")
+  #|   const key = cg.func("void *CGEventCreateKeyboardEvent(void *, uint16_t, bool)")
+  #|   const chars = cg.func("void CGEventKeyboardSetUnicodeString(void *,size_t,const uint16_t *)")
+  #|   const ax = ffi.load("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices")
+  #|   const app = ax.func("void *AXUIElementCreateApplication(int)")
+  #|   const hit = ax.func("int AXUIElementCopyElementAtPosition(void *,float,float,_Out_ void **)")
+  #|   const press = ax.func("int AXUIElementPerformAction(void *,void *)")
+  #|   const str = cf.func("void *CFStringCreateWithCString(void *, const char *, uint32_t)")
+  #|   const list = cg.func("void *CGWindowListCopyWindowInfo(uint32_t,uint32_t)")
+  #|   const count = cf.func("long CFArrayGetCount(void *)")
+  #|   const at = cf.func("void *CFArrayGetValueAtIndex(void *,long)")
+  #|   const value = cf.func("void *CFDictionaryGetValue(void *,void *)")
+  #|   const number = cf.func("bool CFNumberGetValue(void *,int,_Out_ int *)")
+  #|   const bounds = cg.func("bool CGRectMakeWithDictionaryRepresentation(void *,_Out_ double *)")
+  #|   const constant = key => ffi.decode(cg.symbol(key, "void *"), "void *")
+  #|   const owner = constant("kCGWindowOwnerPID"), rect = constant("kCGWindowBounds")
+  #|   const position = ([x, y, h]) => {
+  #|     const windows = list(1,0)
+  #|     try {
+  #|       for (let i=0; i<count(windows); i++) {
+  #|         const entry = at(windows,i), id=[0], r=new Float64Array(4)
+  #|         if (number(value(entry,owner),3,id) && id[0]===pid && bounds(value(entry,rect),r) && r[3]>=h)
+  #|           return {x:r[0]+x, y:r[1]+r[3]-h+y}
+  #|       }
+  #|       throw Error("Native test window is hidden")
+  #|     } finally { release(windows) }
+  #|   }
+  #|   const emit = (event, flags=0) => {
+  #|     try { setFlags(event,flags); post(pid,event) } finally { release(event) }
+  #|   }
+  #|   const keycodes = {a:0,s:1,d:2,f:3,h:4,g:5,z:6,x:7,c:8,v:9,b:11,q:12,w:13,e:14,r:15,y:16,t:17,
+  #|     "[":33,o:31,u:32,i:34,p:35,l:37,j:38,k:40,n:45,m:46,".":47,ArrowLeft:123,ArrowUp:126,ArrowDown:125,Escape:53,Tab:48,
+  #|     "1":18,"2":19,"3":20,"4":21,"6":22,"(":25,")":29,",":43}
+  #|   return {
+  #|     async click(point) {
+  #|       const p = position(point)
+  #|       const root=app(pid), element=[null], action=str(null,"AXPress",0x08000100)
+  #|       try {
+  #|         let status=hit(root,p.x,p.y,element)
+  #|         for (let i=0;status===-25204&&i<4;i++){
+  #|           await new Promise(resolve=>setTimeout(resolve,200))
+  #|           status=hit(root,p.x,p.y,element)
+  #|         }
+  #|         if (status!==0) throw Error("AX hit test failed "+status)
+  #|         const result=press(element[0],action)
+  #|         if(result!==0)throw Error("AXPress failed "+result)
+  #|       } finally { if(element[0])release(element[0]); release(action); release(root) }
+  #|     },
+  #|     press(chord) {
+  #|       const parts = chord.split("+"), name=parts.pop(), code=keycodes[name] ?? keycodes[name.toLowerCase()]
+  #|       if (code===undefined) throw Error("Unknown key: "+chord)
+  #|       const flags = (parts.includes("Meta")?1<<20:0) | (parts.includes("Shift")?1<<17:0) |
+  #|         (parts.includes("Alt")?1<<19:0) | (code>=123?0xA00000:0)
+  #|       for (const down of [true,false]) {
+  #|         const event = key(null,code,down)
+  #|         if(chord.length===1)chars(event,1,[chord.charCodeAt(0)])
+  #|         emit(event,flags)
+  #|       }
+  #|     }
+  #|   }
+  #| })
+
+///|
+/// The installed app manifest is only read. Use a session-local replacement
+/// URL, scratch home and sidecar. Browser mode uses the same server directly.
+extern "js" fn launch(
+  mode : String,
+  source : String,
+  other : String,
+  probe : String,
+  input : InputFactory,
+  office_file : String,
+) -> @host.Promise[Session] =
+  #| async (mode,source,other,probe,input,officeFile) => {
+  #|   const fs = require("node:fs"), path=require("node:path"), os=require("node:os")
+  #|   const net = require("node:net"), { spawn } = require("node:child_process")
+  #|   const base = path.resolve(process.env.MOONDESK_APP || "/Applications/MoonDesk.app", "Contents")
+  #|   const assets = path.resolve(process.env.MOONDESK_UI || base+"/Resources/lepusa/assets/main")
+  #|   const root = fs.mkdtempSync(path.join(os.tmpdir(),"moondesk-editor-"))
+  #|   const workspace = root+"/workspace", book = workspace+"/books/lab"
+  #|   fs.mkdirSync(book+"/wiki",{recursive:true})
+  #|   fs.writeFileSync(book+"/book.json",JSON.stringify({id:"lab", name:"Editor test"}))
+  #|   fs.writeFileSync(book+"/wiki/index.md","# Workspace")
+  #|   if (officeFile) fs.writeFileSync(book+"/"+officeFile,Buffer.from(source,"base64"))
+  #|   else {
+  #|     fs.writeFileSync(book+"/main.mbt",source)
+  #|     fs.writeFileSync(book+"/second.md",other)
+  #|   }
+  #|   const env={HOME:root, LEPUSA_APP_DATA_DIR:root, LEPUSA_APP_DIR:base, LEPUSA_RESOURCE_DIR:base+"/Resources",
+  #|     TMPDIR:root, PATH:base+"/MacOS:"+process.env.PATH}
+  #|   let browser, page, runtime, sidecar, socket, hub, probePage, driver
+  #|   const shutdown = async () => {
+  #|     socket?.terminate()
+  #|     hub?.close()
+  #|     await browser?.close()
+  #|     for (const child of [runtime,sidecar]) {
+  #|       if (!child || child.exitCode!==null || child.signalCode!==null) continue
+  #|       const exit = new Promise(resolve=>child.once("exit",resolve))
+  #|       child.kill("SIGTERM")
+  #|       const timer=setTimeout(()=>child.kill("SIGKILL"),1500)
+  #|       await exit
+  #|       clearTimeout(timer)
+  #|     }
+  #|     fs.rmSync(root,{recursive:true,force:true})
+  #|   }
+  #|   try {
+  #|     const port = await new Promise((resolve,reject)=>{
+  #|       const server=net.createServer().once("error",reject).listen(0,"127.0.0.1",()=>{
+  #|         const port=server.address().port
+  #|         server.close(()=>resolve(port))
+  #|       })
+  #|     })
+  #|     const origin="http://127.0.0.1:"+port
+  #|     const url=origin+"/?workspace=book-lab&locale=en-US&activity="+(officeFile ? "pages&path="+encodeURIComponent(officeFile) : "code")
+  #|     const child=(exe,args)=>spawn(base+"/MacOS/"+exe,args,{cwd:root,env,stdio:["ignore","ignore","inherit"]})
+  #|     sidecar=child("moondesk-sidecar",["serve",workspace,"--ui",assets,"--host","127.0.0.1","--port",String(port)])
+  #|     for (let i=0; ; i++) {
+  #|       const h=await fetch(origin+"/__moondesk_health").then(r=>r.json()).catch(()=>null)
+  #|       if (h?.ok && fs.realpathSync(h.workspace_root)===fs.realpathSync(workspace)) break
+  #|       if (i>80 || sidecar.exitCode!==null) throw Error("Scratch sidecar did not serve the expected workspace")
+  #|       await new Promise(resolve=>setTimeout(resolve,100))
+  #|     }
+  #|     console.log(JSON.stringify({mode,base,assets,port}))
+  #|     if (mode==="native") {
+  #|       const spec=JSON.parse(fs.readFileSync(base+"/Resources/lepusa/runtime.json"))
+  #|       const view=spec.runtime.webviews[0]
+  #|       view.title="MoonDesk · Editor test"
+  #|       view.url=url
+  #|       spec.runtime.localServices=[]
+  #|       const {WebSocketServer}=require("ws")
+  #|       hub=new WebSocketServer({port:0,host:"127.0.0.1",verifyClient:({origin:o})=>o===origin})
+  #|       await new Promise((ok,err)=>hub.once("listening",ok).once("error",err))
+  #|       const ws="ws://127.0.0.1:"+hub.address().port
+  #|       view.initializationScripts.push("\n;(()=>{if (window!==top || location.origin!=="+JSON.stringify(origin)+")return;"+
+  #|         "const read=("+probe+")(),s=new WebSocket("+JSON.stringify(ws)+");"+
+  #|         "s.onmessage=e=>s.send(JSON.stringify(read(e.data)));})()")
+  #|       fs.writeFileSync(root+"/runtime.json",JSON.stringify(spec))
+  #|       const connected=new Promise((ok,err)=>{
+  #|         const timer=setTimeout(()=>err(Error("Native observer did not connect")),12000)
+  #|         hub.once("connection",ws=>{clearTimeout(timer);ok(ws)})
+  #|       })
+  #|       runtime=child("lepusa-runtime",["launch","--manifest",root+"/runtime.json"])
+  #|       socket=await connected
+  #|       driver=input(runtime.pid)
+  #|       probePage=selector=>new Promise((ok,err)=>{
+  #|         const timer=setTimeout(()=>err(Error("Native observer stopped")),8000)
+  #|         socket.once("message",msg=>{clearTimeout(timer);ok(String(msg))})
+  #|         socket.send(selector)
+  #|       })
+  #|     } else {
+  #|       const engine=require("playwright")[mode]
+  #|       browser=await engine.launch()
+  #|       page=await browser.newPage({viewport:{width:1280,height:820}})
+  #|       await page.addInitScript("window.readSourceProbe=("+probe+")()")
+  #|       await page.goto(url)
+  #|       probePage=selector=>page.evaluate(s=>JSON.stringify(window.readSourceProbe(s)),selector)
+  #|       driver={
+  #|         press:chord=>page.keyboard.press(chord)
+  #|       }
+  #|     }
+  #|     return {shutdown,probePage,driver,page,book,read:path=>fs.readFileSync(book+"/"+path,"utf8"),
+  #|       binary:name=>{
+  #|         const data=fs.readFileSync(book+"/"+name)
+  #|         if (process.env.MOONDESK_SHOTS) {
+  #|           fs.mkdirSync(process.env.MOONDESK_SHOTS,{recursive:true})
+  #|           fs.writeFileSync(path.join(process.env.MOONDESK_SHOTS,path.basename(name)),data)
+  #|         }
+  #|         return data.toString("base64")
+  #|       },
+  #|       screenshot:async name=>{
+  #|         if (page && process.env.MOONDESK_SHOTS) {
+  #|           fs.mkdirSync(process.env.MOONDESK_SHOTS,{recursive:true})
+  #|           await page.screenshot({path:path.resolve(process.env.MOONDESK_SHOTS,name+".png")})
+  #|         }
+  #|       }}
+  #|   } catch(e){ await shutdown(); throw e }
+  #| }
+
+///|
+/// Both review drivers work only in the newly created MoonBook.
+extern "js" fn Session::prepare_review(self : Session) -> Unit =
+  #| s => {
+  #|   const {book}=s, fs=require("node:fs")
+  #|   const git=(...args)=>require("node:child_process").execFileSync("/usr/bin/git",args,{
+  #|     cwd:book,env:{HOME:book,PATH:"/usr/bin:/bin",GIT_CONFIG_NOSYSTEM:"1"}})
+  #|   const write=(name,value)=>fs.writeFileSync(book+"/"+name,value)
+  #|   const before=Array.from({length:22},(_,i)=>"line "+(i+1)).join("\n")
+  #|   write("git-changes.mbt",before)
+  #|   git("init","-q")
+  #|   git("add","git-changes.mbt")
+  #|   git("-c","user.name=EditorTest","-c","user.email=editor@example.invalid","commit","-qm","test")
+  #|   write("git-changes.mbt",before.replace("line 3","third").replace("line 19","nineteenth"))
+  #| }
+
+///|
+extern "js" fn Session::external_change(self : Session, value : String) -> Unit =
+  #| (s,value) => require("node:fs").writeFileSync(s.book+"/main.mbt",value)
+
+///|
+/// Exercise review through the packaged WebKit window. The competing edit
+/// and repository fixtures are disk writes, never application callbacks.
+async fn Session::native_review(self : Session, source : String) -> Unit {
+  let files = self.until(
+    "Files control",
+    state => state.point is Some(_),
+    selector="#code-workbench-tab-source",
+  )
+  if !files.files {
+    self.tap("#code-workbench-tab-source")
+  }
+  let length = source.length()
+  ignore(self.open("main.mbt", length))
+  ignore(self.until("visible editor", state => state.cm && state.lines > 8))
+  self.focus_editor()
+  self.press("Meta+ArrowUp")
+  ignore(self.until("start", state => state.start == 0 && state.end == 0))
+  self.type_text("draft")
+  ignore(
+    self.until("first hunk", state => state.dirty && state.length == length + 5),
+  )
+  self.press("Meta+ArrowDown")
+  ignore(
+    self.until("end", state => {
+      state.start == length + 5 && state.end == length + 5
+    }),
+  )
+  self.type_text("end")
+  ignore(self.until("second hunk", state => state.tail.has_suffix("end")))
+  self.tap(target("source-review-open"))
+  self.tap(".source-review button[title=\"Next hunk\"]")
+  self.tap(target("source-review-line"))
+  ignore(
+    self.until("jump to next hunk", state => {
+      state.end == state.length && state.start < state.end
+    }),
+  )
+  self.tap(target("source-review-revert"))
+  ignore(
+    self.until("revert second hunk", state => {
+      state.length == length + 5 && state.tail.has_suffix("z")
+    }),
+  )
+  self.tap(".source-review button[title*=Close]")
+  assert_true(self.read("main.mbt") == source)
+  println("Native hunk navigation and revert passed")
+  let incoming = "external " + source + " appended"
+  self.external_change(incoming)
+  self.tap(target("source-save"))
+  ignore(
+    self.until(
+      "disk conflict",
+      state => state.point is Some(_),
+      selector=target("source-reload"),
+    ),
+  )
+  self.tap(target("source-review-open"))
+  self.tap(target("source-use-draft"))
+  self.tap(target("source-review-merge"))
+  ignore(
+    self.until("merged draft", state => {
+      state.dirty && state.tail.has_suffix(" appended")
+    }),
+  )
+  assert_true(self.read("main.mbt") == incoming)
+  self.focus_editor()
+  self.press("Meta+z")
+  ignore(
+    self.until("undo merge", state => {
+      state.length == length + 5 && state.tail.has_suffix("z")
+    }),
+  )
+  assert_true(self.read("main.mbt") == incoming)
+  self.press("Meta+Shift+z")
+  ignore(
+    self.until("redo merge", state => {
+      state.dirty && state.tail.has_suffix(" appended")
+    }),
+  )
+  assert_true(self.read("main.mbt") == incoming)
+  self.tap(target("source-save"))
+  ignore(self.until("explicit save", state => state.ready && !state.dirty))
+  assert_true(self.read("main.mbt") == "draft" + source + " appended")
+  println("Native conflict, merge, undo, redo and exact saved bytes passed")
+  self.tap("#code-workbench-tab-review")
+  self.tap(target("mooncode-git-refresh"))
+  self.review_control("button[aria-label*='Review changes to git-changes.mbt']")
+  self.review_control(".mooncode-git-hunk-nav button[title='Next diff hunk']")
+  self.review_control(target("git-review-line"))
+  ignore(
+    self.until("Git line jump", state => {
+      state.files &&
+      state.path == "git-changes.mbt" &&
+      state.selected == "nineteenth"
+    }),
+  )
+  println("Native Git hunk to editor line 19 passed")
+}
+
+///|
+/// The compact changes panel scrolls independently. Option-Tab includes
+/// buttons in WebKit's focus order even when plain Tab skips them. Only
+/// perform an AX press once the target passes the viewport hit test.
+async fn Session::review_control(self : Session, selector : String) -> Unit {
+  for _ in 0..<45 {
+    let state = self.until(selector, _ => true, selector~)
+    if state.point is Some(_) {
+      self.tap(selector)
+      return
+    }
+    self.press("Alt+Tab")
+  }
+  fail("Keyboard navigation did not reveal " + selector)
+}
+
+///|
+/// Only the final transcript is replayed. Source reads and writes are never mocked.
+extern "js" fn Session::review(
+  self : Session,
+  source : String,
+) -> @host.Promise[Unit] =
+  #| async (s,source) => {
+  #|   const {page,book}=s
+  #|   const id=name=>page.getByTestId(name), press=key=>page.keyboard.press(key)
+  #|   const mirror=async expected=>page.waitForFunction(value=>document.querySelector('[data-testid="source-editor-input"]')?.value===value,expected)
+  #|   const disk=expected=>{if (s.read("main.mbt")!==expected) throw Error("Unexpected file contents on disk")}
+  #|   const focus=()=>page.locator(".source-editor .CodeMirror-scroll").click()
+  #|   const checkHistory=async(original,changed,onDisk)=>{
+  #|     await mirror(changed)
+  #|     disk(onDisk)
+  #|     await focus()
+  #|     await press("Meta+z")
+  #|     await mirror(original)
+  #|     disk(onDisk)
+  #|     await press("Meta+Shift+z")
+  #|     await mirror(changed)
+  #|     disk(onDisk)
+  #|   }
+  #|   page.setDefaultTimeout(12000)
+  #|   try {
+  #|     await page.reload()
+  #|     const files=page.locator("#code-workbench-tab-source")
+  #|     if (await files.getAttribute("aria-pressed")!=="true") await files.click()
+  #|     if (!await id("source-path").isVisible()) await page.locator(".source-path-chooser>summary").click()
+  #|     await id("source-path").fill("main.mbt")
+  #|     await id("source-open").click()
+  #|     await mirror(source)
+  #|     await focus()
+  #|     await press("Meta+ArrowUp")
+  #|     await page.keyboard.type("draft ")
+  #|     await press("Meta+ArrowDown")
+  #|     await page.keyboard.type(" end")
+  #|     await mirror("draft "+source+" end")
+  #|     await id("source-review-open").click()
+  #|     await id("source-review-revert").waitFor()
+  #|     await s.screenshot("code-draft-review")
+  #|     await page.locator('.source-review button[title="Next hunk"]').click()
+  #|     await id("source-review-line").click()
+  #|     await page.waitForFunction(()=>{const p=window.readSourceProbe("");return p.end===p.length&&p.start<p.end})
+  #|     await id("source-review-revert").click()
+  #|     await mirror("draft "+source)
+  #|     await page.locator(".source-review button[title*=Close]").click()
+  #|     const incoming="external "+source+" appended", merged="draft "+source+" appended"
+  #|     require("node:fs").writeFileSync(s.book+"/main.mbt",incoming)
+  #|     const conflict=page.waitForResponse(r=>r.url().endsWith("/source")&&r.status()===409)
+  #|     await id("source-save").click()
+  #|     await conflict
+  #|     await id("source-reload").waitFor()
+  #|     await id("source-review-open").click()
+  #|     await id("source-use-draft").waitFor()
+  #|     await s.screenshot("code-merge-review")
+  #|     await id("source-use-draft").click()
+  #|     await id("source-review-merge").click()
+  #|     await checkHistory("draft "+source,merged,incoming)
+  #|     await id("source-save").click()
+  #|     await page.waitForFunction(()=>!window.readSourceProbe("").dirty)
+  #|     disk(merged)
+  #|     console.log("Local changes, hunk revert, conflict, merge, undo, redo and save passed")
+  #|     await page.locator("#code-workbench-tab-review").click()
+  #|     await page.locator("button[aria-label*='Review changes to git-changes.mbt']").click()
+  #|     await id("git-review-line").waitFor()
+  #|     await page.locator(".mooncode-git-hunk-nav button[title='Next diff hunk']").click()
+  #|     await s.screenshot("code-git-hunks")
+  #|     await id("git-review-line").click()
+  #|     await page.waitForFunction(()=>{const p=window.readSourceProbe("");return p.files&&p.path==="git-changes.mbt"&&p.selected==="nineteenth"})
+  #|     await s.screenshot("code-git-line")
+  #|     console.log("Git hunk to editor line 19 passed")
+  #|     const now="2026-06-30T00:00:00Z"
+  #|     const summary={id:"fixture",workspace_id:"book-lab",workspace_name:"Editor test",cwd:book,
+  #|       source:"moonclaw",mooncode_runtime_session_id:"runtime-fixture",title:"Patch review",updated_at:now,
+  #|       model:"fixture",queued_count:0,archived:false,status:"done",mooncode_summary:{event_count:2,verified_test_count:0,pending_diff_count:1}}
+  #|     const diff="--- a/main.mbt\n+++ b/main.mbt\n@@ -2 +2 @@\n-  42\n+  43\n"
+  #|     const step={item_id:"proposal",source_kind:"edit",title:"Proposed edit",summary:"Update value",
+  #|       evidence:{kind:"edit",state:"pending",path:"main.mbt",diff}}
+  #|     const turn={kind:"mooncode-conversation-turn",turn_id:"one",client_turn_id:"one",command_id:"one",
+  #|       ordinal:0,status:"done",started_at:now,updated_at:now,
+  #|       user:{item_id:"question",role:"user",content:"Propose a change",status:"done",command_id:"one",client_turn_id:"one"},
+  #|       work:{item_id:"work",status:"done",summary:"Proposed edit",steps:[step],live:{}},assistant:null}
+  #|     const detail={...summary,mooncode_conversation:{kind:"mooncode-conversation",protocol:"mooncode.v1",
+  #|       contract_id:"moonsuite-conversation.v3",session_id:"fixture",workspace_id:"book-lab",workspace_name:"Editor test",
+  #|       revision:"2",last_sequence:"2",source_event_count:2,turn_count:1,turns:[turn]}}
+  #|     await page.route("**/api/mooncode/sessions**",route=>{
+  #|       const u=new URL(route.request().url())
+  #|       if (u.pathname==="/api/mooncode/sessions") return route.fulfill({json:u.searchParams.has("scope")?[]:[summary]})
+  #|       if (u.pathname==="/api/mooncode/sessions/fixture") return route.fulfill({json:detail})
+  #|       if (u.pathname==="/api/mooncode/sessions/fixture/watch") return route.fulfill({json:{
+  #|         kind:"moonsuite-conversation-watch",contract_id:"moonsuite-conversation-watch.v2",session_id:"fixture",
+  #|         revision:"2",next_sequence:"2",changed:false,heartbeat:true,terminal:true,snapshot:null}})
+  #|       return route.continue()
+  #|     })
+  #|     const target=new URL(page.url())
+  #|     target.search="?activity=code&workspace=book-lab&locale=en-US&session=fixture"
+  #|     await page.goto(target.href)
+  #|     await id("mooncode-evidence").waitFor({state:"attached"})
+  #|     for(const cls of [".mooncode-activity-disclosure",".mooncode-evidence"]){
+  #|       const closed=page.locator(cls+":not([open])>summary").first()
+  #|       if(await closed.isVisible()) await closed.click()
+  #|     }
+  #|     await id("source-preview-proposal").click()
+  #|     await id("source-apply-proposal").waitFor()
+  #|     await mirror(merged)
+  #|     await page.waitForFunction(()=>window.readSourceProbe("").selected==="  42")
+  #|     await s.screenshot("code-agent-preview")
+  #|     await id("source-apply-proposal").click()
+  #|     await checkHistory(merged,merged.replace("  42\n","  43\n"),merged)
+  #|     await page.waitForFunction(()=>window.readSourceProbe("").dirty)
+  #|     const result=JSON.parse(await s.probePage(""))
+  #|     if (!result.dirty||result.errors.length) throw Error(JSON.stringify(result))
+  #|     console.log("Agent proposal preview, apply, undo and redo without saving passed")
+  #|   } catch(error) {
+  #|     console.log(await s.probePage(""))
+  #|     await s.screenshot("code-review-failure")
+  #|     throw error
+  #|   }
+  #| }
+
+///|
+extern "js" fn Session::shutdown(self : Session) -> @host.Promise[Unit] =
+  #| s=>s.shutdown()
+
+///|
+extern "js" fn Session::read(self : Session, path : String) -> String =
+  #| (s,path)=>s.read(path)
+
+///|
+extern "js" fn Session::binary(self : Session, path : String) -> String =
+  #| (s,path)=>s.binary(path)
+
+///|
+extern "js" fn Session::probe(
+  self : Session,
+  selector : String,
+) -> @host.Promise[String] =
+  #| (s,sel)=>s.probePage(sel)
+
+///|
+extern "js" fn Session::native_click(
+  self : Session,
+  point : FixedArray[Double],
+) -> @host.Promise[Unit] =
+  #| async (s,p)=>s.driver.click(p)
+
+///|
+extern "js" fn Session::browser(self : Session) -> Bool =
+  #| s=>!!s.page
+
+///|
+extern "js" fn Session::browser_click(
+  self : Session,
+  selector : String,
+) -> @host.Promise[Unit] =
+  #| (s,sel)=>s.page.locator(sel).click({timeout:7000})
+
+///|
+extern "js" fn Session::key(
+  self : Session,
+  key : String,
+) -> @host.Promise[Unit] =
+  #| async (s,k)=>s.driver.press(k)
+
+///|
+extern "js" fn Session::screenshot(
+  self : Session,
+  name : String,
+) -> @host.Promise[Unit] =
+  #| (s,n)=>s.screenshot(n)
+
+///|
+#derive(FromJson)
+struct State {
+  point : FixedArray[Double]?
+  hidden : Bool
+  path : String
+  ready : Bool
+  dirty : Bool
+  height : Int32
+  viewport : Int32
+  files : Bool
+  chooser : Bool
+  find : Bool
+  selectionActions : Bool
+  focused : String
+  targetText : String
+  officeError : String
+  chartVisible : Bool
+  pointUpdated : Bool
+  cm : Bool
+  lines : Int32
+  folded : Bool
+  tokens : Int32
+  scroll : Int32
+  tail : String
+  length : Int32
+  start : Int32
+  end : Int32
+  selected : String
+  replaced : Int32
+  keydown : Int32
+  input : Int32
+  errors : Array[String]
+  asset : String
+}
+
+///|
+async fn Session::until(
+  self : Session,
+  what : String,
+  ok : (State) -> Bool,
+  selector~ : String = "",
+) -> State {
+  for i in 0..<121 {
+    let raw = self.probe(selector).wait()
+    let state : State = @json.from_json(@json.parse(raw))
+    guard state.errors.is_empty() && state.officeError == "" else {
+      self.screenshot("unexpected-error").wait()
+      fail(raw)
+    }
+    guard !state.hidden || i < 120 else { fail("Window hidden during " + what) }
+    if !state.hidden && ok(state) {
+      return state
+    }
+    guard i < 120 else {
+      self.screenshot("timed-out").wait()
+      fail("Timed out waiting for " + what + " " + raw)
+    }
+    @async.sleep(50)
+  }
+  fail("Unreachable")
+}
+
+///|
+async fn Session::tap(self : Session, selector : String) -> Unit {
+  if self.browser() {
+    // The header can shift while the book loads. A locator checks stability
+    // and scrolls nested controls into view before the mouse press.
+    self.browser_click(selector).wait()
+  } else {
+    let s = self.until(selector, state => state.point is Some(_), selector~)
+    self.native_click(s.point.unwrap()).wait()
+  }
+  @async.sleep(75)
+}
+
+///|
+async fn Session::press(self : Session, key : String) -> Unit {
+  self.key(key).wait()
+  @async.sleep(42)
+}
+
+///|
+async fn Session::type_text(self : Session, text : String) -> Unit {
+  for c in text {
+    self.press(c.to_string())
+  }
+}
+
+///|
+/// WebKit's exposed static text can cover the underlying editor field in the
+/// macOS accessibility tree. Follow keyboard focus order to the real field.
+async fn Session::focus_editor(self : Session) -> Unit {
+  let state = self.until("editor available", state => state.ready)
+  if state.focused == "editor" {
+    return
+  }
+  if state.cm {
+    self.tap(".source-editor .CodeMirror-lines")
+  } else {
+    self.tap(target("source-editor-input"))
+  }
+  for _ in 0..<40 {
+    let current = self.until("focused control", _ => true)
+    if current.focused == "editor" {
+      return
+    }
+    self.press("Tab")
+  }
+  fail("Keyboard navigation did not reach the source editor")
+}
+
+///|
+fn target(id : String) -> String {
+  "[data-testid=\"" + id + "\"]"
+}
+
+///|
+async fn Session::open(self : Session, path : String, len : Int32) -> State {
+  let s = self.until("Files", s => s.files)
+  if !s.chooser {
+    self.tap(".source-path-chooser>summary")
+  }
+  self.tap(target("source-path"))
+  ignore(self.until("path focus", s => s.focused == "source-path"))
+  self.press("Meta+a")
+  self.type_text(path)
+  self.tap(target("source-open"))
+  self.until("loaded " + path, s => s.path == path && s.ready && s.length == len)
+}
+
+///|
+/// The same 32 characters are appended in both builds, with no DOM sampling
+/// in the timed burst. Preview and native input timings must stay separate.
+async fn Session::type_sample(self : Session, length : Int32) -> String {
+  self.focus_editor()
+  self.press("Meta+ArrowDown")
+  ignore(
+    self.until("end of file", state => {
+      state.start == length && state.end == length
+    }),
+  )
+  let sample = "editinglargefileeditinglargefile"
+  self.type_text(sample)
+  ignore(
+    self.until("32 typed characters", state => {
+      state.dirty &&
+      state.length == length + sample.length() &&
+      state.tail.has_suffix("editinglargefile") &&
+      state.input >= sample.length() + 1
+    }),
+  )
+  @async.sleep(100)
+  println(self.probe("").wait())
+  sample
+}
+
+///|
+async fn exercise(
+  s : Session,
+  source : String,
+  other : String,
+  baseline : Bool,
+) -> Unit {
+  ignore(s.until("initialization", state => state.asset != ""))
+  let initial = s.until(
+    "Files control",
+    state => state.point is Some(_),
+    selector="#code-workbench-tab-source",
+  )
+  if !initial.files {
+    s.tap("#code-workbench-tab-source")
+  }
+  let length = source.length()
+  ignore(s.open("main.mbt", length))
+  if baseline {
+    s.screenshot("editor-open").wait()
+    println(s.probe("").wait())
+    s.focus_editor()
+    s.press("Meta+ArrowDown")
+    ignore(
+      s.until("baseline EOF", state => {
+        state.start == length && state.end == length
+      }),
+    )
+    s.press("Shift+ArrowLeft")
+    ignore(s.until("baseline selection", state => state.selected == "z"))
+    s.press("q")
+    ignore(
+      s.until("baseline input", state => {
+        state.dirty &&
+        state.length == length &&
+        state.tail.has_suffix("yq") &&
+        state.keydown > 0 &&
+        state.input > 0
+      }),
+    )
+    ignore(s.type_sample(length))
+    return
+  }
+  let rendered = s.until("highlighted viewport", state => {
+    state.cm && state.lines > 8 && state.tokens > 0
+  })
+  s.screenshot("editor-open").wait()
+  let settled = s.until("Fresh file position", state => {
+    state.ready && state.cm && state.tokens > 0 && state.lines > 8
+  })
+  println(s.probe("").wait())
+  assert_true(
+    settled.start == 0 && settled.end == 0 && settled.scroll == 0,
+    msg="Fresh file did not open at its first line",
+  )
+  assert_true(rendered.lines < 200, msg="Rendering the entire file")
+  assert_true(
+    rendered.height <= rendered.viewport * 2,
+    msg="Source pane height depends on line count",
+  )
+  s.focus_editor()
+  s.press("Meta+ArrowUp")
+  ignore(s.until("document start", state => state.start == 0 && state.end == 0))
+  s.press("Alt+Meta+[")
+  ignore(s.until("fold first block", state => state.folded))
+  s.screenshot("editor-folded").wait()
+  s.press("Alt+Meta+[")
+  ignore(s.until("unfold block", state => !state.folded))
+  s.press("Meta+ArrowDown")
+  let bottom = s.until("render last line", state => {
+    state.scroll > 1000 && state.start == length && state.end == length
+  })
+  assert_true(bottom.lines < 200)
+  s.screenshot("editor-bottom").wait()
+  s.press("Shift+ArrowLeft")
+  ignore(s.until("last character selected", state => state.selected == "z"))
+  s.press("q")
+  let typed = s.until("typed edit", state => {
+    state.dirty && state.tail.has_suffix("yq") && state.length == length
+  })
+  assert_true(
+    typed.keydown > 0 && typed.input > 0,
+    msg="Editor received no trusted key or text event",
+  )
+  s.press("Meta+z")
+  ignore(
+    s.until("undo typed character", state => {
+      !state.dirty && state.tail.has_suffix("yz")
+    }),
+  )
+  s.press("Meta+Shift+z")
+  ignore(
+    s.until("redo typed character", state => {
+      state.dirty && state.tail.has_suffix("yq")
+    }),
+  )
+  ignore(s.open("second.md", other.replace_all(old="\r\n", new="\n").length()))
+  s.tap(target("source-tab-main.mbt"))
+  let resumed = s.until("return to dirty file", state => {
+    state.dirty &&
+    state.path == "main.mbt" &&
+    state.tail.has_suffix("yq") &&
+    state.scroll > 1000
+  })
+  assert_true(
+    (resumed.scroll - bottom.scroll).abs() < 64,
+    msg="Scroll jumped on file switch",
+  )
+  s.focus_editor()
+  s.press("Meta+f")
+  ignore(
+    s.until("Find opened from editor", state => {
+      state.find && state.focused == "source-find"
+    }),
+  )
+  s.type_text("searchkey")
+  s.tap(target("source-replacement"))
+  s.type_text("changedkey")
+  s.screenshot("editor-find").wait()
+  s.tap(target("source-replace-all"))
+  ignore(
+    s.until("Replace All", state => {
+      state.replaced == 50 && state.length == length + 50
+    }),
+  )
+  let replaced = s.until("Find state", _ => true)
+  if replaced.find {
+    s.tap(".source-find-disclosure>summary")
+  }
+  s.focus_editor()
+  s.press("Meta+z")
+  ignore(
+    s.until("one undo of all 50 edits", state => {
+      state.replaced == 0 &&
+      state.tail.has_suffix("yq") &&
+      state.length == length
+    }),
+  )
+  s.press("Meta+Shift+z")
+  ignore(
+    s.until("redo all 50 edits", state => {
+      state.replaced == 50 && state.tail.has_suffix("yq")
+    }),
+  )
+  let sample = s.type_sample(length + 50)
+  s.press("Meta+s")
+  ignore(s.until("Save from keyboard", state => !state.dirty && state.ready))
+  let expected = source[:length - 1]
+    .to_owned()
+    .replace_all(old="searchkey", new="changedkey") +
+    "q" +
+    sample
+  assert_true(
+    s.read("main.mbt") == expected,
+    msg="Saved bytes differ from expected contents",
+  )
+  s.tap(target("source-tab-close-main.mbt"))
+  ignore(s.until("close file", state => state.path == "second.md"))
+  ignore(s.open("main.mbt", expected.length()))
+  let final_state = s.until("reopened file rendered", state => {
+    state.cm && state.lines > 8 && state.tokens > 0
+  })
+  assert_true(
+    final_state.cm &&
+    final_state.replaced == 50 &&
+    final_state.tail.has_suffix("editinglargefile") &&
+    !final_state.dirty,
+  )
+  s.screenshot("editor-reopened").wait()
+  println(s.probe("").wait())
+  s.tap(target("source-tab-second.md"))
+  ignore(
+    s.until("Markdown active", state => {
+      state.path == "second.md" && state.cm && state.ready
+    }),
+  )
+  s.focus_editor()
+  s.press("Meta+ArrowDown")
+  s.press("Shift+ArrowLeft")
+  ignore(s.until("emoji selection", state => state.selected == "😀"))
+  s.press("p")
+  ignore(
+    s.until("edited Markdown", state => {
+      state.dirty && state.tail.has_suffix("月p")
+    }),
+  )
+  s.press("Meta+s")
+  ignore(s.until("Markdown saved", state => !state.dirty && state.ready))
+  assert_true(
+    s.read("second.md") == other.replace_all(old="😀", new="p"),
+    msg="CRLF or Unicode damaged",
+  )
+}
+
+///|
+/// Small Word package with tracked insertion/deletion, a comment, a scalar
+/// placeholder and a repeated row. No office application or downloads needed.
+fn office_fixture() -> Bytes raise {
+  let doc = @zip.Archive()
+  fn part(name : String, body : String) -> Unit {
+    doc.insert(name, @utf8.encode(body))
+  }
+  part(
+    "[Content_Types].xml",
+    (
+      #|<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+      #|  <Default Extension="xml" ContentType="application/xml"/>
+      #|  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+      #|  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+      #|  <Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>
+      #|</Types>
+    ),
+  )
+  part(
+    "_rels/.rels",
+    (
+      #|<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+      #|  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+      #|</Relationships>
+    ),
+  )
+  part(
+    "word/_rels/document.xml.rels",
+    (
+      #|<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+      #|  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>
+      #|</Relationships>
+    ),
+  )
+  part(
+    "word/comments.xml",
+    (
+      #|<w:comments xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+      #|  <w:comment w:id="0" w:author="Li"><w:p><w:r><w:t>Check the company name.</w:t></w:r></w:p></w:comment>
+      #|</w:comments>
+    ),
+  )
+  part(
+    "word/document.xml",
+    (
+      #|<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+      #|  <w:body>
+      #|    <w:p>
+      #|      <w:ins w:id="9" w:author="Li"><w:r><w:rPr><w:b/></w:rPr><w:t>Updated budget</w:t></w:r></w:ins>
+      #|      <w:del w:id="10" w:author="Max"><w:r><w:delText>Old estimate</w:delText></w:r></w:del>
+      #|    </w:p>
+      #|    <w:p><w:commentRangeStart w:id="0"/><w:r><w:t>Report for {{company}}</w:t></w:r><w:commentRangeEnd w:id="0"/><w:r><w:commentReference w:id="0"/></w:r></w:p>
+      #|    <w:tbl>
+      #|      <w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>
+      #|      <w:tr><w:tc><w:p><w:r><w:t>Item</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Qty</w:t></w:r></w:p></w:tc></w:tr>
+      #|      <w:tr><w:tc><w:p><w:r><w:t>{{item}}</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>{{qty}} pcs</w:t></w:r></w:p></w:tc></w:tr>
+      #|    </w:tbl>
+      #|    <w:p><w:r><w:t>Check the quantities and approve the estimate.</w:t></w:r></w:p>
+      #|  </w:body>
+      #|</w:document>
+    ),
+  )
+  @zip.write(doc)
+}
+
+///|
+async fn office_session(mode : String, name : String, data : Bytes) -> Session {
+  launch(mode, @base64.encode(data), "", observer(), native_driver(), name).wait()
+}
+
+///|
+fn office_xml(doc : @zip.Archive, name : String) -> String raise {
+  guard doc.get(name) is Some(bytes) else {
+    fail("Missing package part " + name)
+  }
+  @utf8.decode(bytes)
+}
+
+///|
+async fn Session::check_text(
+  self : Session,
+  selector : String,
+  text : String,
+) -> Unit {
+  ignore(
+    self.until(
+      selector + " displays " + text,
+      s => s.targetText == text,
+      selector~,
+    ),
+  )
+}
+
+///|
+async fn Session::fill(self : Session, id : String, value : String) -> Unit {
+  self.tap(target(id))
+  ignore(self.until(id + " focus", s => s.focused == id))
+  self.press("Meta+a")
+  self.type_text(value)
+  self.check_text(target(id), value)
+}
+
+///|
+/// Exercise the installed backend, then inspect the actual files in the book
+/// with the core ZIP reader, independent of the application's Office reader.
+async fn exercise_table(mode : String, slides : Bool) -> Bytes {
+  let csv = @utf8.encode("Month,Sales,Count\nJan,12,8\nFeb,17,3\n")
+  let s = office_session(mode, "sales.csv", csv)
+  defer @async.protect_from_cancel(() => s.shutdown().wait())
+  s.tap(target("office-output-open"))
+  if slides {
+    s.tap(target("office-output-pptx"))
+  } else {
+    s.tap(target("office-output-pivot"))
+  }
+  let name = if slides { "sales-chart.pptx" } else { "sales-chart.xlsx" }
+  s.check_text(target("office-output-destination"), name)
+  s
+  .screenshot("office-chart-" + (if slides { "slides" } else { "book" }))
+  .wait()
+  s.tap(target("office-output-generate"))
+  s.tap(target("office-output-result"))
+  assert_true(
+    s.binary("sales.csv") == @base64.encode(csv),
+    msg="Source CSV changed",
+  )
+  let generated = @zip.read_all(@base64.decode(s.binary(name)))
+  if slides {
+    let chart = office_xml(generated, "ppt/charts/chart1.xml")
+    assert_true(
+      chart.contains("Sheet1!$B$2:$B$3") && chart.contains("externalData"),
+    )
+    let embedded = @zip.read_all(
+      generated.get("ppt/embeddings/Microsoft_Excel_Worksheet1.xlsx").unwrap(),
+    )
+    let data = office_xml(embedded, "xl/worksheets/sheet1.xml")
+    assert_true(data.contains(">12<") && data.contains(">17<"))
+    ignore(
+      s.until(
+        "PowerPoint opened",
+        state => state.chartVisible && state.targetText != "",
+        selector=target("office-pptx-preview"),
+      ),
+    )
+    s.screenshot("office-slides-open").wait()
+    println("Editable PowerPoint with embedded workbook passed")
+    return @base64.decode(s.binary(name))
+  }
+  let chart = office_xml(generated, "xl/charts/chart1.xml")
+  assert_true(chart.contains("Data!$B$2:$B$3"))
+  let pivot = office_xml(generated, "xl/pivotTables/pivotTable1.xml")
+  let slicer = office_xml(generated, "xl/slicers/slicer1.xml")
+  let cell = "button[data-anchor-reference=B4]"
+  s.check_text(cell, "29")
+  ignore(s.until("Workbook chart", state => state.chartVisible))
+  s.tap(cell)
+  s.check_text(target("office-formula"), "SUM(B2:B3)")
+  s.fill("office-formula", "SUM(1,2,3)")
+  s.tap(target("office-save"))
+  s.check_text(cell, "6")
+  s.screenshot("office-formula-saved").wait()
+  let fresh = @base64.decode(s.binary(name))
+  let saved = @zip.read_all(fresh)
+  assert_true(office_xml(saved, "xl/charts/chart1.xml") == chart)
+  assert_true(office_xml(saved, "xl/pivotTables/pivotTable1.xml") == pivot)
+  assert_true(office_xml(saved, "xl/slicers/slicer1.xml") == slicer)
+  let sheet = office_xml(saved, "xl/worksheets/sheet1.xml")
+  assert_true(sheet.contains("SUM(1,2,3)") && sheet.contains(">6<"))
+  fresh
+}
+
+///|
+async fn reopen_sheet(mode : String, fresh : Bytes) -> Unit {
+  // A second app process proves this is neither a draft nor a stale view.
+  let reopened = office_session(mode, "sales-chart.xlsx", fresh)
+  defer @async.protect_from_cancel(() => reopened.shutdown().wait())
+  let cell = "button[data-anchor-reference=B4]"
+  let start = reopened.until(
+    "Open workbook",
+    state => state.targetText != "",
+    selector=target("wiki-open-document") + ", " + cell,
+  )
+  if start.targetText != "6" {
+    reopened.tap(target("wiki-open-document"))
+  }
+  reopened.check_text(cell, "6")
+  ignore(reopened.until("Saved chart", state => state.chartVisible))
+  reopened.tap(cell)
+  reopened.check_text(target("office-formula"), "SUM(1,2,3)")
+  reopened.screenshot("office-formula-reopened").wait()
+  println("CSV → chart → formula 29 → 6 → save and reopen passed")
+  // Change a plotted input and verify its dependent SUM and SVG change.
+  reopened.tap("button[data-anchor-reference=C2]")
+  reopened.check_text(target("office-text"), "8")
+  reopened.fill("office-text", "12")
+  reopened.tap(target("office-save"))
+  reopened.check_text("button[data-anchor-reference=C4]", "15")
+  ignore(
+    reopened.until("Live chart point", state => {
+      state.chartVisible && state.pointUpdated
+    }),
+  )
+  reopened.screenshot("office-chart-edited").wait()
+  let saved = @zip.read_all(@base64.decode(reopened.binary("sales-chart.xlsx")))
+  let sheet = office_xml(saved, "xl/worksheets/sheet1.xml")
+  assert_true(sheet.contains("SUM(C2:C3)") && sheet.contains(">15<"))
+  let chart = office_xml(saved, "xl/charts/chart1.xml")
+  assert_true(chart.contains("Data!$C$2:$C$3"))
+  reopened.tap(".sheet-grid-host button[title=Pivot]")
+  reopened.check_text("button[data-anchor-reference=C4]", "12")
+  reopened.screenshot("office-pivot-edited").wait()
+  println(
+    "Saved numeric edit updates the dependent total, chart and pivot passed",
+  )
+}
+
+///|
+async fn exercise_word(mode : String) -> Unit {
+  let source = office_fixture()
+  let s = office_session(mode, "budget.docx", source)
+  defer @async.protect_from_cancel(() => s.shutdown().wait())
+  s.tap(target("office-output-open"))
+  s.fill("word-field-company", "acme")
+  s.fill("word-row-0-0-item", "pen")
+  s.fill("word-row-0-0-qty", "4")
+  s.tap(target("word-add-0"))
+  s.fill("word-row-0-1-item", "book")
+  s.fill("word-row-0-1-qty", "6")
+  s.screenshot("office-template").wait()
+  s.tap(target("word-generate"))
+  s.tap(target("office-output-result"))
+  assert_true(
+    s.binary("budget.docx") == @base64.encode(source),
+    msg="Source DOCX changed",
+  )
+  let copy = s.binary("budget-review.docx")
+  let filled = @zip.read_all(@base64.decode(copy))
+  let body = office_xml(filled, "word/document.xml")
+  for
+    text in [
+      "acme", "pen", "4 pcs", "book", "6 pcs", "Updated budget", "Old estimate",
+    ] {
+    assert_true(
+      body.contains(text),
+      msg="Missing repeated content or revision " + text,
+    )
+  }
+  assert_true(!body.contains("{{"))
+  s.tap(target("office-output-open"))
+  s.tap(target("word-changes"))
+  s.screenshot("office-changes").wait()
+  s.tap(target("word-accept-9"))
+  s.tap(target("office-output-result"))
+  assert_true(s.binary("budget-review.docx") == copy)
+  let revised = @zip.read_all(@base64.decode(s.binary("budget-review-2.docx")))
+  let text = office_xml(revised, "word/document.xml")
+  assert_true(
+    text.contains("Updated budget") &&
+    !text.contains("<w:ins ") &&
+    text.contains("<w:del "),
+  )
+  assert_true(
+    office_xml(revised, "word/comments.xml").contains("Check the company name."),
+  )
+  ignore(
+    s.until(
+      "Reviewed Word copy opened",
+      state => state.targetText.contains("acme"),
+      selector=target("wiki-docx-document"),
+    ),
+  )
+  s.screenshot("office-word-open").wait()
+  println("DOCX repeated rows, one tracked change and preserved comment passed")
+  s.tap(target("office-output-open"))
+  s.tap(target("word-comments"))
+  s.fill("office-output-destination", "reply.docx")
+  s.tap(target("word-reply-0"))
+  s.fill("word-author", "li")
+  s.press("Tab")
+  ignore(s.until("Reply field", state => state.focused == "word-text"))
+  s.type_text("confirmed")
+  s.screenshot("office-reply").wait()
+  s.tap(target("word-send-reply"))
+  s.tap(target("office-output-result"))
+  let replied = @zip.read_all(@base64.decode(s.binary("reply.docx")))
+  let comments = office_xml(replied, "word/comments.xml")
+  assert_true(
+    comments.contains("confirmed") &&
+    comments.contains("Check the company name."),
+  )
+  s.tap(target("office-output-open"))
+  s.tap(target("word-comments"))
+  ignore(
+    s.until(
+      "Reply reopened",
+      state => state.targetText.contains("confirmed"),
+      selector=".word-replies",
+    ),
+  )
+  s.tap(target("word-resolve-0"))
+  s.tap(target("office-output-result"))
+  s.tap(target("office-output-open"))
+  s.tap(target("word-comments"))
+  ignore(
+    s.until(
+      "Resolved comment",
+      state => state.point is Some(_),
+      selector=target("word-reopen-0"),
+    ),
+  )
+  s.screenshot("office-resolved").wait()
+  println("Word comment reply, resolve and reopen as resolved passed")
+}
+
+///|
+async fn exercise_pdf(mode : String) -> Unit {
+  let doc = @zip.read_all(office_fixture())
+  let content =
+    #|<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+    #|  <w:body>
+    #|    <w:p><w:r><w:t>Cover</w:t><w:br w:type="page"/></w:r></w:p>
+    #|    <w:tbl><w:tblGrid><w:gridCol w:w="2400"/><w:gridCol w:w="2400"/></w:tblGrid>
+    #|      <w:tr><w:tc><w:p><w:r><w:t>地区</w:t></w:r></w:p></w:tc>
+    #|      <w:tc><w:p><w:r><w:t>East</w:t></w:r></w:p></w:tc></w:tr>
+    #|    </w:tbl>
+    #|  </w:body>
+    #|</w:document>
+  assert_true(doc.replace("word/document.xml", @utf8.encode(content)))
+  let source = @zip.write(doc)
+  let s = office_session(mode, "brief.docx", source)
+  defer @async.protect_from_cancel(() => s.shutdown().wait())
+  s.tap(target("office-output-open"))
+  s.tap(target("word-pdf"))
+  s.check_text(target("office-output-destination"), "brief.pdf")
+  s.tap(target("office-output-generate"))
+  s.tap(target("office-output-result"))
+  assert_true(s.binary("brief.docx") == @base64.encode(source))
+  let original = s.binary("brief.pdf")
+  s.tap(target("office-output-open"))
+  s.check_text(target("office-output-pages"), "1-2")
+  s.fill("office-output-pages", "2")
+  // AXPress on a native WebKit textarea may hit its placeholder node.
+  // Also verify that the append box follows the page range in tab order.
+  s.press("Tab")
+  ignore(s.until("Append PDFs focus", s => s.focused == "office-output-append"))
+  s.type_text("brief.pdf")
+  s.check_text(target("office-output-append"), "brief.pdf")
+  s.screenshot("office-pdf-assemble").wait()
+  s.tap(target("office-output-generate"))
+  s.tap(target("office-output-result"))
+  assert_true(s.binary("brief.pdf") == original)
+  assert_true(s.binary("brief-pages.pdf") != original)
+  s.tap(target("office-output-open"))
+  s.check_text(target("office-output-pages"), "1-3")
+  println("Mixed-script Word → two-page PDF → extract and append passed")
+}
+
+///|
+async fn exercise_office(mode : String) -> Unit {
+  reopen_sheet(mode, exercise_table(mode, false))
+  ignore(exercise_table(mode, true))
+  exercise_word(mode)
+  exercise_pdf(mode)
+  println("Office workflow passed")
+}
+
+///|
+/// Chromium supplies an IME driver. WebKit exposes composition events on the
+/// real input but cannot drive a system candidate window via Playwright.
+extern "js" fn Session::compose(
+  self : Session,
+  mode : String,
+) -> @host.Promise[Unit] =
+  #| async ({page}, mode) => {
+  #|   const cdp = mode === "chromium" ? await page.context().newCDPSession(page) : null
+  #|   const event = (type, data) => page.evaluate(({type,data}) => {
+  #|     const field = document.activeElement
+  #|     field.dispatchEvent(new CompositionEvent(type, {bubbles:true, data}))
+  #|     if (type === "compositionupdate") {
+  #|       field.value = data
+  #|       field.dispatchEvent(new InputEvent("input", {bubbles:true, inputType:"insertCompositionText", data, isComposing:true}))
+  #|     }
+  #|   }, {type,data})
+  #|   try {
+  #|     if (!cdp) await event("compositionstart", "")
+  #|     for (const text of ["zh", "zhong", "中文"]) {
+  #|       if (cdp) await cdp.send("Input.imeSetComposition", {text, selectionStart:text.length, selectionEnd:text.length})
+  #|       else await event("compositionupdate", text)
+  #|       await page.waitForFunction(part => window.readSourceProbe("").tail.endsWith("月😀"+part), text, {timeout:3000})
+  #|     }
+  #|     if (cdp) await cdp.send("Input.insertText", {text:"中文"})
+  #|     else await event("compositionend", "中文")
+  #|   } finally { await cdp?.detach() }
+  #| }
+
+///|
+/// Navigating Back and Forward must restore the viewport as well as the caret.
+async fn Session::check_locations(self : Session, source : String) -> Unit {
+  ignore(self.open("main.mbt", source.length()))
+  self.tap(".source-edit-tools>summary")
+  let lines = source.split("\n").to_array()
+  async fn jump(line : Int32, column : Int32) -> State {
+    self.tap("[data-source-location]")
+    self.press("Meta+a")
+    let value = line.to_string() + ":" + column.to_string()
+    self.type_text(value)
+    self.check_text("[data-source-location]", value)
+    self.tap("[data-action=source-navigation-go]")
+    let offset = lines[:line - 1].fold(init=column - 1, fn(acc, l) {
+      acc + l.length() + 1
+    })
+    self.until("jump to " + value, s => {
+      s.focused == "editor" && s.start == offset
+    })
+  }
+  let first = jump(2500, 7)
+  let second = jump(4000, 9)
+  assert_true(first.scroll > 0 && second.scroll > first.scroll)
+  for entry in [("back", first), ("forward", second)] {
+    let (direction, expected) = entry
+    self.tap("[data-action=source-navigation-" + direction + "]")
+    ignore(
+      self.until("restore " + direction, s => {
+        s.focused == "editor" &&
+        s.start == expected.start &&
+        s.scroll == expected.scroll
+      }),
+    )
+  }
+}
+
+///|
+async fn exercise_composition(
+  s : Session,
+  mode : String,
+  other : String,
+  source : String,
+) -> Unit {
+  guard mode != "native" else {
+    fail("Use webkit or chromium for the composition fixture")
+  }
+  ignore(s.until("initialization", state => state.asset != ""))
+  let tab = "#code-workbench-tab-source"
+  if !s.until("Files control", state => state.point is Some(_), selector=tab).files {
+    s.tap(tab)
+  }
+  ignore(s.open("second.md", other.replace_all(old="\r\n", new="\n").length()))
+  ignore(s.until("editor", state => state.cm && state.ready))
+  s.focus_editor()
+  s.press("Meta+ArrowDown")
+  ignore(
+    s.until("after emoji", state => {
+      state.start == state.length && state.tail.has_suffix("月😀")
+    }),
+  )
+  s.compose(mode).wait()
+  ignore(
+    s.until("committed text", state => state.tail.has_suffix("月😀中文")),
+  )
+  s.press("Meta+z")
+  ignore(
+    s.until("single undo", state => {
+      !state.dirty && state.tail.has_suffix("月😀")
+    }),
+  )
+  s.press("Meta+Shift+z")
+  ignore(
+    s.until("redo", state => {
+      state.dirty && state.tail.has_suffix("月😀中文")
+    }),
+  )
+  s.press("Shift+ArrowLeft")
+  ignore(
+    s.until("selection actions", state => {
+      state.selected == "文" && state.selectionActions
+    }),
+  )
+  s.press("Meta+f")
+  ignore(
+    s.until("dismiss selection actions", state => {
+      state.focused == "source-find" && !state.selectionActions
+    }),
+  )
+  s.press("Escape")
+  ignore(
+    s.until("restore focus", state => !state.find && state.focused == "editor"),
+  )
+  s.press("Meta+f")
+  s.tap(target("source-replacement"))
+  s.press("Meta+s")
+  ignore(s.until("save from Replace", state => !state.dirty && state.ready))
+  assert_eq(s.read("second.md"), other + "中文")
+  s.press("Escape")
+  ignore(
+    s.until("resume editing", state => !state.find && state.focused == "editor"),
+  )
+  s.press("Meta+ArrowDown")
+  s.press("a")
+  ignore(
+    s.until("unsaved edit", state => {
+      state.dirty && state.tail.has_suffix("中文a")
+    }),
+  )
+  s.tap(".source-file-actions>summary")
+  s.tap(target("source-discard"))
+  ignore(
+    s.until("discard", state => !state.dirty && state.tail.has_suffix("中文")),
+  )
+  s.focus_editor()
+  s.press("Meta+z")
+  assert_false(s.until("after discard", _ => true).dirty)
+  s.check_locations(source)
+  println("Composition, Find focus, CRLF save, discard and navigation passed")
+}
+
+///|
+async fn main {
+  let args = @env.args()
+  guard args.length() >= 3 && ["native", "webkit", "chromium"].contains(args[2]) else {
+    fail(
+      "Usage: moon run scripts/verify-code-editor.mbtx --target js -- webkit|chromium|native [--baseline|--office|--review|--composition]",
+    )
+  }
+  if args.contains("--office") {
+    exercise_office(args[2])
+    return
+  }
+  let source = Array::makei(5000, i => {
+    match i {
+      0 => "fn demo() -> Int {"
+      1 => "  42"
+      2 => "}"
+      _ if i % 100 == 50 =>
+        "let searchkey = 1234567890 // abcdefghijklmnopqrstuvwxyz"
+      _ => "let x = 1234567890 // abcdefghijklmnopqrstuvwxyz"
+    }
+  }).join("\n")
+  let other = "# 另一个文件\r\n\r\n```moonbit\r\nlet x = 0\r\n```\r\n月😀"
+  let session = launch(args[2], source, other, observer(), native_driver(), "").wait()
+  defer @async.protect_from_cancel(() => session.shutdown().wait())
+  if args.contains("--composition") {
+    exercise_composition(session, args[2], other, source)
+    return
+  }
+  if args.contains("--review") {
+    session.prepare_review()
+    if args[2] == "native" {
+      session.native_review(source)
+    } else {
+      session.review(source).wait()
+    }
+    return
+  }
+  exercise(session, source, other, args.contains("--baseline"))
+  println(
+    if args.contains("--baseline") {
+      "Baseline captured"
+    } else {
+      "Editor workflow passed"
+    },
+  )
+}

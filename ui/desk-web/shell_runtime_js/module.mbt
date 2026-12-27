@@ -1163,9 +1163,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     let v_result : @bridge.V = @bridge.call(v_surface, "querySelector", [
       @bridge.value("[data-testid=\"source-find-result\"]"),
     ])
-    let v_gutter : @bridge.V = @bridge.call(v_surface, "querySelector", [
-      @bridge.value("[data-testid=\"source-line-numbers\"]"),
-    ])
     let v_cursor : @bridge.V = @bridge.call(v_surface, "querySelector", [
       @bridge.value("[data-testid=\"source-cursor-position\"]"),
     ])
@@ -1187,7 +1184,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ("editor", v_editor),
       ("find", v_find),
       ("result", v_result),
-      ("gutter", v_gutter),
       ("cursor", v_cursor),
     ])
   })
@@ -1285,41 +1281,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     }
     let group_10708 : @bridge.V = v_parts
     let v_editor : @bridge.V = @bridge.get(group_10708, "editor")
-    let v_gutter : @bridge.V = @bridge.get(group_10708, "gutter")
+    if @bridge.present(@bridge.get(v_editor, "moonSelect")) {
+      return @bridge.missing
+    }
     let v_cursor : @bridge.V = @bridge.get(group_10708, "cursor")
     let v_result : @bridge.V = @bridge.get(group_10708, "result")
-    let v_line_count : @bridge.V = @bridge.get(
-      @bridge.call(@bridge.get(v_editor, "value"), "split", [
-        @bridge.value("\n"),
-      ]),
-      "length",
-    )
-    @bridge.invoke(v_set_text_content.val, [
-      v_gutter,
-      @bridge.call(
-        @bridge.call(@bridge.global("Array"), "from", [
-          @bridge.object([("length", v_line_count)]),
-          @bridge.value((_v__ : @bridge.V, v_index : @bridge.V) => {
-            @bridge.invoke(@bridge.global("String"), [
-              @bridge.add(v_index, @bridge.value(1)),
-            ])
-          }),
-        ]),
-        "join",
-        [@bridge.value("\n")],
-      ),
-    ])
-    |> ignore
-    if @bridge.truth(
-        @bridge.call(
-          @bridge.get(@bridge.global("HTMLElement"), "prototype"),
-          "isPrototypeOf",
-          [v_gutter],
-        ),
-      ) {
-      @bridge.put(v_gutter, "scrollTop", @bridge.get(v_editor, "scrollTop"))
-      |> ignore
-    }
     let v_before_cursor : @bridge.V = @bridge.call(
       @bridge.get(v_editor, "value"),
       "slice",
@@ -2183,62 +2149,55 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         if @bridge.truth(@bridge.value(!@bridge.truth(v_parts))) {
           return @bridge.missing
         }
-        if @bridge.truth(
-            @bridge.and_then(
-              @bridge.call(
-                @bridge.get(@bridge.global("HTMLInputElement"), "prototype"),
-                "isPrototypeOf",
-                [v_target.val],
-              ),
-              () => {
-                @bridge.call(v_target.val, "matches", [
-                  @bridge.value("[data-testid=\"source-find\"]"),
-                ])
-              },
-            ),
+        if @bridge.truth(@bridge.get(v_event, "isComposing")) {
+          return @bridge.missing
+        }
+        let key = @bridge.text(@bridge.get(v_event, "key")).to_lower()
+        let find_panel = @bridge.method_if(v_target.val, "closest", [
+          @bridge.value(".source-find-disclosure"),
+        ])
+        let input = @bridge.get(v_parts, "editor")
+        if (@bridge.present(find_panel) || @bridge.equal(v_target.val, input)) &&
+          key == "s" &&
+          (
+            @bridge.truth(@bridge.get(v_event, "metaKey")) ||
+            @bridge.truth(@bridge.get(v_event, "ctrlKey"))
           ) {
-          if @bridge.truth(
-              @bridge.value(
-                @bridge.equal(
-                  @bridge.get(v_event, "key"),
-                  @bridge.value("Enter"),
-                ),
-              ),
-            ) {
+          @bridge.call(v_event, "preventDefault", []) |> ignore
+          let save = @bridge.call(
+            @bridge.get(v_parts, "surface"),
+            "querySelector",
+            [@bridge.value("[data-testid=source-save]")],
+          )
+          if @bridge.present(save) &&
+            !@bridge.truth(@bridge.get(save, "disabled")) {
+            @bridge.call(save, "click", []) |> ignore
+          }
+          return @bridge.missing
+        }
+        if @bridge.present(find_panel) {
+          if key == "escape" {
+            @bridge.call(v_event, "preventDefault", []) |> ignore
+            @bridge.put(find_panel, "open", @bridge.value(false)) |> ignore
+            if @bridge.present(@bridge.get(input, "moonFocus")) {
+              @bridge.call(input, "moonFocus", []) |> ignore
+            } else {
+              @bridge.call(input, "focus", []) |> ignore
+            }
+          } else if key == "enter" &&
+            @bridge.equal(v_target.val, @bridge.get(v_parts, "find")) {
             @bridge.call(v_event, "preventDefault", []) |> ignore
             @bridge.invoke(v_select_source_editor_match.val, [
               v_target.val,
-              if @bridge.truth(@bridge.get(v_event, "shiftKey")) {
-                @bridge.value(-@bridge.number(@bridge.value(1)))
-              } else {
-                @bridge.value(1)
-              },
+              @bridge.value(
+                if @bridge.truth(@bridge.get(v_event, "shiftKey")) {
+                  -1
+                } else {
+                  1
+                },
+              ),
             ])
             |> ignore
-          } else if @bridge.truth(
-              @bridge.value(
-                @bridge.equal(
-                  @bridge.get(v_event, "key"),
-                  @bridge.value("Escape"),
-                ),
-              ),
-            ) {
-            @bridge.call(v_event, "preventDefault", []) |> ignore
-            let v_disclosure : @bridge.V = @bridge.call(
-              @bridge.get(v_parts, "find"),
-              "closest",
-              [@bridge.value(".source-find-disclosure")],
-            )
-            if @bridge.truth(
-                @bridge.call(
-                  @bridge.get(@bridge.global("HTMLDetailsElement"), "prototype"),
-                  "isPrototypeOf",
-                  [v_disclosure],
-                ),
-              ) {
-              @bridge.put(v_disclosure, "open", @bridge.value(false)) |> ignore
-            }
-            @bridge.call(@bridge.get(v_parts, "editor"), "focus", []) |> ignore
           }
           return @bridge.missing
         }
@@ -2367,44 +2326,6 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           ])
           |> ignore
           return @bridge.missing
-        }
-        if @bridge.truth(
-            @bridge.and_then(
-              @bridge.alternative(@bridge.get(v_event, "metaKey"), () => {
-                @bridge.get(v_event, "ctrlKey")
-              }),
-              () => {
-                @bridge.value(
-                  @bridge.equal(
-                    @bridge.call(@bridge.get(v_event, "key"), "toLowerCase", []),
-                    @bridge.value("s"),
-                  ),
-                )
-              },
-            ),
-          ) {
-          let v_save : @bridge.V = @bridge.method_if(
-            @bridge.call(v_editor.val, "closest", [
-              @bridge.value(".source-editor"),
-            ]),
-            "querySelector",
-            [@bridge.value("[data-testid=\"source-save\"]")],
-          )
-          if @bridge.truth(
-              @bridge.and_then(
-                @bridge.call(
-                  @bridge.get(@bridge.global("HTMLButtonElement"), "prototype"),
-                  "isPrototypeOf",
-                  [v_save],
-                ),
-                () => {
-                  @bridge.value(!@bridge.truth(@bridge.get(v_save, "disabled")))
-                },
-              ),
-            ) {
-            @bridge.call(v_event, "preventDefault", []) |> ignore
-            @bridge.call(v_save, "click", []) |> ignore
-          }
         }
         if @bridge.truth(
             @bridge.and_then(

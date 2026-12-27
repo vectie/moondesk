@@ -58,10 +58,19 @@ fn office_supported_json(model : OfficeSupportedModel) -> Json {
             {
               "part": sheet.part,
               "name": sheet.name,
+              "chart": match sheet.chart {
+                Some(svg) =>
+                  Json::string(
+                    "data:image/svg+xml;base64," +
+                    @base64.encode(@encoding/utf8.encode(svg)),
+                  )
+                None => Json::null()
+              },
               "cells": sheet.cells.map(cell => {
                 (
                   {
                     "reference": cell.reference,
+                    "value_type": cell.value_type,
                     "value": cell.value,
                     "formula": match cell.formula {
                       Some(value) => Json::string(value)
@@ -253,6 +262,7 @@ fn apply_workspace_office_edit(
         json_string(payload, "reference", default=""),
         json_string(payload, "value", default=""),
         json_string_opt(payload, "formula"),
+        value_type=json_string(payload, "value_type", default=""),
       )
     "pptx-object" =>
       office_document_set_pptx_object(
@@ -280,6 +290,9 @@ async fn save_workspace_office(
   baseline : String,
   payload : Json,
 ) -> Result[Json, Json] {
+  if payload is { "operation": "output-inspect" | "output-create", .. } {
+    return workspace_office_output(workspace, path, payload)
+  }
   if json_string(payload, "operation", default="") == "pptx-from-template" {
     let template_path = json_string(payload, "template_path", default="")
     let (_, template_doc) = match

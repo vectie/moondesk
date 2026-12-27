@@ -1,0 +1,11 @@
+import {
+  "bobzhang/codemirror/commands",
+  "bobzhang/codemirror/js",
+  "bobzhang/codemirror/mode",
+  "bobzhang/codemirror/selection",
+  "bobzhang/codemirror/model",
+}
+
+supported_targets = "js"
+
+warnings = "-unused_value-unused_field-unused_mut"

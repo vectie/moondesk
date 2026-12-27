@@ -175,6 +175,8 @@ test "Book file failures expose retry instead of indefinite loading" {
 fn wiki_focus_test_model(warnings : Array[String]) -> Model {
   let item : OfficeEditorItem = {
     section: "paragraph 0",
+    sheet_name: "",
+    value_type: "text",
     reference: "run 0",
     section_index: 0,
     item_index: 0,
@@ -191,6 +193,7 @@ fn wiki_focus_test_model(warnings : Array[String]) -> Model {
   let document : OfficeEditorDocument = {
     path: "documents/brief.docx",
     kind: OfficeDocx,
+    sheet_charts: Map([]),
     items: [item],
     warnings,
     baseline: "baseline",

@@ -2591,9 +2591,17 @@
 .wiki-office-view {
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(112px, 156px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
 }
+
+.wiki-office-view:has(> .wiki-office-navigation) {
+  grid-template-columns: minmax(112px, 156px) minmax(0, 1fr);
+}
+
+.wiki-document-viewer:has(.office-output) .document-review-map { display: none; }
+.wiki-office-view .office-preview-pptx { width: 100%; grid-template-columns: minmax(0,1fr); }
+.pptx-ops-panel .moon-icon-button { flex-shrink: 0; }
 
 .wiki-office-navigation {
   min-width: 0;
@@ -2742,7 +2750,7 @@
     flex: 1;
   }
 
-  .wiki-office-view {
+  .wiki-office-view:has(> .wiki-office-navigation) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }

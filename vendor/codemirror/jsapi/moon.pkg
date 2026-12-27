@@ -1,0 +1,13 @@
+import {
+  "bobzhang/codemirror/commands",
+  "bobzhang/codemirror/selection",
+  "bobzhang/codemirror/js",
+  "bobzhang/codemirror/mode",
+  "bobzhang/codemirror/core",
+  "bobzhang/codemirror/model",
+  "moonbitlang/core/json",
+}
+
+supported_targets = "js"
+
+warnings = "-unused_value"

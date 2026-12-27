@@ -81,35 +81,38 @@ fn save_source_pane_cmd(
     "content": request.content,
     "expected_content": request.baseline,
   }
-  @http.post(
+  post_workspace_edit(
     @desk.workspace_endpoint_url(request.source.workspace_id, "source"),
+    body,
+    fn(result : Result[Json, Error]) {
+      let outcome = match result {
+        Ok(payload) =>
+          // An empty external file is a real conflict. Only the host's explicit
+          // save acknowledgement retires the draft.
+          if payload
+            is {
+              "code": Number(409, ..),
+              "current_content": String(current),
+              ..
+            } {
+            SourceConflict(current)
+          } else if payload is { "ok": True, "content": String(_), .. } {
+            SourceSaved(payload)
+          } else {
+            SourceSaveFailed(
+              json_field_string(
+                payload,
+                "error",
+                default="Could not save source file; the draft is preserved",
+              ),
+            )
+          }
+        Err(_) =>
+          SourceSaveFailed("Could not save source file; the draft is preserved")
+      }
+      dispatch(SourcePane(SaveResult(request, outcome)))
+    },
   )
-  .with_json(body)
-  .expect_json(fn(result : Result[Json, Error]) {
-    let outcome = match result {
-      Ok(payload) =>
-        // Rabbita returns parsed error bodies as Ok too. Only the host's
-        // explicit save acknowledgement retires the draft; an empty external
-        // file is still a conflict, not a missing conflict response.
-        if payload
-          is { "code": Number(409, ..), "current_content": String(current), .. } {
-          SourceConflict(current)
-        } else if payload is { "ok": True, "content": String(_), .. } {
-          SourceSaved(payload)
-        } else {
-          SourceSaveFailed(
-            json_field_string(
-              payload,
-              "error",
-              default="Could not save source file; the draft is preserved",
-            ),
-          )
-        }
-      Err(_) =>
-        SourceSaveFailed("Could not save source file; the draft is preserved")
-    }
-    dispatch(SourcePane(SaveResult(request, outcome)))
-  })
 }
 
 ///|

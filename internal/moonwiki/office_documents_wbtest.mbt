@@ -47,7 +47,7 @@ test "structured XLSX edit changes value and formula and independently reopens s
     opened,
     "xl/worksheets/sheet1.xml",
     "A1",
-    "6",
+    "2",
     Some("SUM(1,2,3)"),
   ).unwrap()
   let saved = office_document_save_bytes(edited)
@@ -167,7 +167,7 @@ test "Office model rejects invalid packages and states limited support" {
 ///|
 test "XLSX workbook relationships define sheet order names and preserve attributed cell XML" {
   let workbook = "<workbook><sheets><sheet name=\"First real\" r:id=\"rel-A\"/><sheet name=\"Second real\" r:id=\"rel-Z\"/></sheets></workbook>"
-  let rels = "<Relationships><Relationship Id=\"rel-A\" Target=\"worksheets/alpha.xml\"/><Relationship Id=\"rel-Z\" Target=\"worksheets/zeta.xml\"/></Relationships>"
+  let rels = "<Relationships><Relationship Id=\"rel-A\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/alpha.xml\"/><Relationship Id=\"rel-Z\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/zeta.xml\"/></Relationships>"
   let alpha = "<worksheet><sheetData><row><c r=\"A1\" s=\"7\" custom=\"keep\"><extLst><ext uri=\"unknown\"/></extLst><f>1+1</f><v>2</v></c></row></sheetData></worksheet>"
   let zeta = "<worksheet><sheetData><row><c r=\"Z9\"><v>9</v></c></row></sheetData></worksheet>"
   let archive_bytes = @moonzip.zip_sync([
@@ -179,11 +179,6 @@ test "XLSX workbook relationships define sheet order names and preserve attribut
     ("xl/workbook.xml", office_xml(workbook)),
   ])
   let opened = office_document_open_bytes("ordered.xlsx", archive_bytes).unwrap()
-  assert_true(
-    opened.warnings.any(warning => {
-      warning.has_prefix("MoonLeaf could not validate")
-    }),
-  )
   guard opened.supported is Spreadsheet(sheets) else {
     fail("expected spreadsheet")
   }

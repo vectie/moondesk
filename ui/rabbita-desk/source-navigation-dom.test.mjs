@@ -619,12 +619,15 @@ function _M0FP36vectie14moondesk_2dweb34source__navigation__dom__test__mjs10init
     };
     const v_status = _p$40;
     const v_original = _M0FP36vectie14moondesk_2dweb6bridge3get(v_editor, "value");
+    const scroll = _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "scrollTop", _1: 217 }, { _0: "scrollLeft", _1: 35 }], 2));
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_editor, "moonScroller", scroll);
     const _p$41 = "3:2";
     _M0FP36vectie14moondesk_2dweb6bridge3put(v_location, "value", _p$41);
     const _p$42 = "go";
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6invoke(v_control, [_p$42]), "click", []);
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [_M0FP36vectie14moondesk_2dweb6bridge3get(v_editor, "selectionStart"), 14]);
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [_M0FP36vectie14moondesk_2dweb6bridge3get(v_editor, "selectionEnd"), 14]);
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [_M0FP36vectie14moondesk_2dweb6bridge3get(scroll, "scrollTop"), 0]);
     const _p$43 = "back";
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6invoke(v_control, [_p$43]), "click", []);
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [_M0FP36vectie14moondesk_2dweb6bridge3get(v_editor, "selectionStart"), 1]);
@@ -635,6 +638,8 @@ function _M0FP36vectie14moondesk_2dweb34source__navigation__dom__test__mjs10init
     _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$29, "equal", [_tmp$30, _p$44]);
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [_M0FP36vectie14moondesk_2dweb6bridge3get(v_editor, "scrollTop"), 12]);
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [_M0FP36vectie14moondesk_2dweb6bridge3get(v_editor, "scrollLeft"), 7]);
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [_M0FP36vectie14moondesk_2dweb6bridge3get(scroll, "scrollTop"), 217]);
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [_M0FP36vectie14moondesk_2dweb6bridge3get(scroll, "scrollLeft"), 35]);
     const _p$45 = "forward";
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6invoke(v_control, [_p$45]), "click", []);
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(bindings, "assert"), "equal", [_M0FP36vectie14moondesk_2dweb6bridge3get(v_editor, "selectionStart"), 14]);

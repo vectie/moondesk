@@ -1,0 +1,9 @@
+import {
+  "bobzhang/codemirror/model",
+  "bobzhang/codemirror/selection",
+  "bobzhang/codemirror/mode",
+  "bobzhang/codemirror-lang/tokenizer",
+  "moonbit-community/unicode-data/case_mapping",
+}
+
+supported_targets = "js"

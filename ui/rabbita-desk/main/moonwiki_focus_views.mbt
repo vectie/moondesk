@@ -113,7 +113,8 @@ fn render_wiki_chat(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
           } else {
             @html.nothing
           },
-          if wiki_document_path_supported(model.selected_path) {
+          if wiki_document_path_supported(model.selected_path) &&
+            current_work_title(model) != @desk.display_name(model.selected_path) {
             span(
               class="wiki-document-chip",
               title=model.selected_path,
@@ -508,141 +509,166 @@ fn render_wiki_document_viewer(
             None => @html.nothing
           },
         ]),
-        div(class="wiki-viewer-actions", [
-          if versioned_work_file(model.selected_path) &&
-            !markdown_editor_active(model) {
-            work_version_action(dispatch)
-          } else {
-            @html.nothing
-          },
-          if model.selected_path.to_lower().has_suffix(".docx") &&
-            model.office_editor.document_editing &&
-            model.office_editor.path == model.selected_path {
-            div(class="wiki-document-edit-actions", [
-              button(
-                class="primary-button",
-                attrs=@html.Attrs::build()
-                  .data_set("testid", "wiki-docx-save")
-                  .data_set(
-                    "i18n",
-                    if model.office_editor.saving {
-                      "common.saving_ellipsis"
-                    } else {
-                      "document.save"
-                    },
-                  ),
-                disabled=model.office_editor.saving ||
-                  !office_editor_dirty(model.office_editor),
-                flow_system_text(
-                  if model.office_editor.saving {
-                    "Saving…"
-                  } else {
-                    "Save document"
-                  },
-                ),
-              ),
-              button(
-                class="secondary-button",
-                attrs=@html.Attrs::build()
-                  .data_set("testid", "wiki-docx-cancel")
-                  .data_set("i18n", "document.cancel_edit"),
-                disabled=model.office_editor.saving,
-                on_click=dispatch(OfficeEditor(OfficeCancelDocumentEdit)),
-                flow_system_text("Cancel editing"),
-              ),
-            ])
-          } else if model.selected_path.to_lower().has_suffix(".docx") {
-            button(
-              class="secondary-button",
-              attrs=@html.Attrs::build().data_set("testid", "wiki-edit-office"),
-              disabled=model.office_editor.loading ||
-                model.office_editor.saving ||
-                model.office_editor.document is None ||
-                model.office_editor.path != model.selected_path,
-              on_click=dispatch(OfficeEditor(OfficeStartDocumentEdit)),
-              flow_system_text("Edit document"),
-            )
-          } else if markdown_editor_active(model) {
-            div(class="wiki-document-edit-actions", [
-              button(
-                class="moon-icon-button",
-                title="Save document (⌘S)",
-                attrs=@html.Attrs::build()
-                  .aria_label("Save document")
-                  .data_set("markdown-action", "save"),
-                on_click=dispatch(SaveMarkdownEdit),
-                [ui_icon("save")],
-              ),
-              work_icon_action(
-                dispatch,
-                "Cancel editing",
-                "close",
-                CancelMarkdownEdit,
-              ),
-            ])
-          } else if can_edit_markdown_selection(model) {
-            work_icon_action(
-              dispatch,
-              "Edit document",
-              "edit",
-              StartMarkdownEdit,
-            )
-          } else if office_editor_path_supported(model.selected_path) {
-            button(
-              class="moon-icon-button",
-              title="Edit supported Office text",
-              attrs=@html.Attrs::build()
-                .aria_label("Edit document")
-                .data_set("testid", "wiki-edit-office"),
-              disabled=model.office_editor.loading ||
-                model.office_editor.saving ||
-                (
-                  office_editor_dirty(model.office_editor) &&
-                  model.office_editor.path != model.selected_path
-                ),
-              on_click=@rabbita.batch([
-                dispatch(OfficeEditor(OfficeOpenPath(model.selected_path))),
-                dispatch(SelectWorkspaceMode(MoonCode)),
-                dispatch(SourcePane(SetOpen(true))),
-              ]),
-              [ui_icon("edit")],
-            )
-          } else {
-            @html.nothing
-          },
-          if model.selected_path != "" {
+        if model.office_output is Some(output) {
+          let close = interface_label("office.output_close", "Close")
+          div(class="wiki-viewer-actions", [
+            span(office_output_label(output.path)),
             button(
               class="secondary-button moon-icon-button",
-              attrs=@html.Attrs::build().aria_label("Choose document"),
-              title="Choose document",
-              disabled=model.office_editor.document_editing ||
-                model.office_editor.saving,
-              on_click=dispatch(
-                workspace_feature_msg("open-search", first="document"),
-              ),
-              [ui_icon("folder")],
-            )
-          } else {
-            @html.nothing
-          },
-          if wiki_document_path_supported(model.selected_path) &&
-            !wiki_living_artifact_path_supported(model.selected_path) {
-            a(
-              class="secondary-button link-button moon-icon-button",
-              href=raw_url(model, model.selected_path),
-              target=Blank,
-              rel="noreferrer",
+              title=close,
               attrs=@html.Attrs::build()
-                .aria_label("Open original")
-                .data_set("testid", "wiki-open-original"),
-              [ui_icon("external-link")],
-            )
-          } else {
-            @html.nothing
-          },
-        ]),
+                .aria_label(close)
+                .data_set("testid", "office-output-close"),
+              on_click=dispatch(OutputAction(CloseOutput)),
+              [ui_icon("close")],
+            ),
+          ])
+        } else {
+          div(class="wiki-viewer-actions", [
+            office_output_trigger(dispatch, model),
+            if versioned_work_file(model.selected_path) &&
+              !markdown_editor_active(model) {
+              work_version_action(dispatch)
+            } else {
+              @html.nothing
+            },
+            if model.selected_path.to_lower().has_suffix(".docx") &&
+              model.office_editor.document_editing &&
+              model.office_editor.path == model.selected_path {
+              div(class="wiki-document-edit-actions", [
+                button(
+                  class="primary-button",
+                  attrs=@html.Attrs::build()
+                    .data_set("testid", "wiki-docx-save")
+                    .data_set(
+                      "i18n",
+                      if model.office_editor.saving {
+                        "common.saving_ellipsis"
+                      } else {
+                        "document.save"
+                      },
+                    ),
+                  disabled=model.office_editor.saving ||
+                    !office_editor_dirty(model.office_editor),
+                  flow_system_text(
+                    if model.office_editor.saving {
+                      "Saving…"
+                    } else {
+                      "Save document"
+                    },
+                  ),
+                ),
+                button(
+                  class="secondary-button",
+                  attrs=@html.Attrs::build()
+                    .data_set("testid", "wiki-docx-cancel")
+                    .data_set("i18n", "document.cancel_edit"),
+                  disabled=model.office_editor.saving,
+                  on_click=dispatch(OfficeEditor(OfficeCancelDocumentEdit)),
+                  flow_system_text("Cancel editing"),
+                ),
+              ])
+            } else if model.selected_path.to_lower().has_suffix(".docx") {
+              button(
+                class="secondary-button",
+                attrs=@html.Attrs::build().data_set(
+                  "testid", "wiki-edit-office",
+                ),
+                disabled=model.office_editor.loading ||
+                  model.office_editor.saving ||
+                  model.office_editor.document is None ||
+                  model.office_editor.path != model.selected_path,
+                on_click=dispatch(OfficeEditor(OfficeStartDocumentEdit)),
+                flow_system_text("Edit document"),
+              )
+            } else if markdown_editor_active(model) {
+              div(class="wiki-document-edit-actions", [
+                button(
+                  class="moon-icon-button",
+                  title="Save document (⌘S)",
+                  attrs=@html.Attrs::build()
+                    .aria_label("Save document")
+                    .data_set("markdown-action", "save"),
+                  on_click=dispatch(SaveMarkdownEdit),
+                  [ui_icon("save")],
+                ),
+                work_icon_action(
+                  dispatch,
+                  "Cancel editing",
+                  "close",
+                  CancelMarkdownEdit,
+                ),
+              ])
+            } else if can_edit_markdown_selection(model) {
+              work_icon_action(
+                dispatch,
+                "Edit document",
+                "edit",
+                StartMarkdownEdit,
+              )
+            } else if model.selected_path.to_lower().has_suffix(".xlsx") {
+              // A selected cell is edited directly in the formula bar.
+              @html.nothing
+            } else if office_editor_path_supported(model.selected_path) {
+              button(
+                class="moon-icon-button",
+                title="Edit supported Office text",
+                attrs=@html.Attrs::build()
+                  .aria_label("Edit document")
+                  .data_set("testid", "wiki-edit-office"),
+                disabled=model.office_editor.loading ||
+                  model.office_editor.saving ||
+                  (
+                    office_editor_dirty(model.office_editor) &&
+                    model.office_editor.path != model.selected_path
+                  ),
+                on_click=@rabbita.batch([
+                  dispatch(OfficeEditor(OfficeOpenPath(model.selected_path))),
+                  dispatch(SelectWorkspaceMode(MoonCode)),
+                  dispatch(SourcePane(SetOpen(true))),
+                ]),
+                [ui_icon("edit")],
+              )
+            } else {
+              @html.nothing
+            },
+            if model.selected_path != "" {
+              button(
+                class="secondary-button moon-icon-button",
+                attrs=@html.Attrs::build().aria_label("Choose document"),
+                title="Choose document",
+                disabled=model.office_editor.document_editing ||
+                  model.office_editor.saving,
+                on_click=dispatch(
+                  workspace_feature_msg("open-search", first="document"),
+                ),
+                [ui_icon("folder")],
+              )
+            } else {
+              @html.nothing
+            },
+            if wiki_document_path_supported(model.selected_path) &&
+              !wiki_living_artifact_path_supported(model.selected_path) {
+              a(
+                class="secondary-button link-button moon-icon-button",
+                href=raw_url(model, model.selected_path),
+                target=Blank,
+                rel="noreferrer",
+                attrs=@html.Attrs::build()
+                  .aria_label("Open original")
+                  .data_set("testid", "wiki-open-original"),
+                [ui_icon("external-link")],
+              )
+            } else {
+              @html.nothing
+            },
+          ])
+        },
       ]),
-      render_wiki_office_document(dispatch, model),
+      match model.office_output {
+        Some(state) => render_office_output(dispatch, model, state)
+        None => render_wiki_office_document(dispatch, model)
+      },
     ],
   )
 }
@@ -756,6 +782,9 @@ fn render_wiki_office_document(
     Some(document) if state.path == model.selected_path => {
       if document.kind == OfficeDocx {
         return render_wiki_docx(dispatch, state)
+      }
+      if document.kind == OfficeXlsx {
+        return render_office_spreadsheet(dispatch, state)
       }
       let selected = if state.selected >= 0 &&
         state.selected < state.draft_items.length() {

@@ -25961,6 +25961,36 @@ fn wire_try_select_typed_location(
     )
     let v_index : @bridge.V = @bridge.call(v_items, "findIndex", [
       @bridge.value((v_item : @bridge.V) => {
+        if @bridge.text(
+            @bridge.get(@bridge.get(v_server_state.val, "office"), "kind"),
+          ) ==
+          "xlsx" {
+          let sheet = @bridge.alternative(@bridge.get(v_value, "sheet"), () => {
+            @bridge.get(v_value, "section")
+          })
+          let cell = @bridge.alternative(@bridge.get(v_value, "cell_range"), () => {
+            @bridge.get(v_value, "anchor")
+          })
+          if @bridge.truth(sheet) &&
+            !@bridge.equal(sheet, @bridge.get(v_item, "sheet_name")) &&
+            !@bridge.equal(sheet, @bridge.get(v_item, "section")) {
+            return @bridge.value(false)
+          }
+          return @bridge.value(
+            if @bridge.truth(cell) {
+              @bridge.equal(
+                @bridge.get(v_item, "reference"),
+                @bridge.call(
+                  @bridge.call(cell, "split", [@bridge.value(":")]),
+                  "at",
+                  [@bridge.value(0)],
+                ),
+              )
+            } else {
+              @bridge.truth(sheet)
+            },
+          )
+        }
         @bridge.alternative(
           @bridge.alternative(
             @bridge.alternative(
@@ -26072,6 +26102,28 @@ fn wire_try_select_typed_location(
         @bridge.value(@bridge.compare(v_index, @bridge.value(0), "<")),
       ) {
       return @bridge.value(false)
+    }
+    let sheet_control = @bridge.call(
+      @bridge.environment(bindings, "document"),
+      "querySelector",
+      [@bridge.value("[data-sheet-selection]")],
+    )
+    if @bridge.truth(sheet_control) {
+      @bridge.put(sheet_control, "value", v_index) |> ignore
+      @bridge.call(sheet_control, "dispatchEvent", [
+        @bridge.construct(@bridge.global("Event"), [
+          @bridge.value("input"),
+          @bridge.object([("bubbles", @bridge.value(true))]),
+        ]),
+      ])
+      |> ignore
+      @bridge.put(
+        v_feature_state.val,
+        "pending_source_location",
+        @bridge.null_value,
+      )
+      |> ignore
+      return @bridge.value(true)
     }
     let v_buttons : @bridge.V = @bridge.call(
       @bridge.environment(bindings, "document"),

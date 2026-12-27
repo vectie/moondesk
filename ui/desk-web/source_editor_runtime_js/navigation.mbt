@@ -788,6 +788,7 @@ fn reveal_source_location(
 ///|
 fn install_source_editor_runtime(
   bindings : @bridge.V,
+  detach_editor : () -> Unit,
   v_install_source_editor_runtime : Ref[@bridge.V],
   v_installed : Ref[@bridge.V],
   v_editor_parts : Ref[@bridge.V],
@@ -1900,6 +1901,7 @@ fn install_source_editor_runtime(
             v_editor_sync_pending
           })
           |> ignore
+          detach_editor()
           for
             item_41767 in @bridge.entries(
               @bridge.call(@bridge.global("document"), "querySelectorAll", [
@@ -1918,7 +1920,15 @@ fn install_source_editor_runtime(
     @bridge.call(
       @bridge.construct(@bridge.global("MutationObserver"), [
         @bridge.value((v_records : @bridge.V) => {
-          if @observers.transcript_only(v_records) {
+          if @observers.transcript_only(v_records) ||
+            @bridge.entries(v_records).all(record => {
+              let target = @bridge.get(record, "target")
+              @bridge.truth(
+                @bridge.method_if(target, "closest", [
+                  @bridge.value(".source-editor-canvas"),
+                ]),
+              )
+            }) {
             return @bridge.missing
           }
           for item_41924 in @bridge.entries(v_records) {
@@ -1992,7 +2002,14 @@ fn install_source_editor_runtime(
           ("attributes", @bridge.value(true)),
           (
             "attributeFilter",
-            @bridge.list([@bridge.value("data-source-dirty")]),
+            @bridge.list([
+              @bridge.value("data-source-dirty"),
+              @bridge.value("data-source-path"),
+              @bridge.value("data-source-ready"),
+              @bridge.value("data-source-revision"),
+              @bridge.value("data-source-indent"),
+              @bridge.value("disabled"),
+            ]),
           ),
         ]),
       ],

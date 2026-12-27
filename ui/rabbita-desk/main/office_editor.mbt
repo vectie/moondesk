@@ -10,6 +10,8 @@ enum OfficeEditorKind {
 #derive(Eq, Debug)
 struct OfficeEditorItem {
   section : String
+  sheet_name : String
+  value_type : String
   reference : String
   section_index : Int32
   item_index : Int32
@@ -29,6 +31,7 @@ struct OfficeEditorItem {
 struct OfficeEditorDocument {
   path : String
   kind : OfficeEditorKind
+  sheet_charts : Map[String, String]
   items : Array[OfficeEditorItem]
   warnings : Array[String]
   baseline : String
@@ -80,6 +83,7 @@ enum OfficeEditorMsg {
   OfficeDocumentPending(Bool)
   OfficeCommitDocument(Array[(Int32, String)])
   OfficeEditFormula(String)
+  OfficeEditCellType(String)
   OfficeToggleBold
   OfficeToggleItalic
   OfficeToggleUnderline
@@ -275,6 +279,8 @@ fn update_office_editor(
     OfficeSelect(selected) =>
       if selected == state.selected {
         state
+      } else if state.loading || state.saving {
+        state
       } else if office_editor_selected_dirty(state) {
         {
           ..state,
@@ -286,7 +292,13 @@ fn update_office_editor(
         state
       }
     OfficeEditText(text) =>
-      office_editor_update_selected(state, item => { ..item, text, })
+      office_editor_update_selected(state, item => {
+        if item.value_type == "formula" {
+          { ..item, text, formula: "", value_type: "text", }
+        } else {
+          { ..item, text, }
+        }
+      })
     OfficeStartDocumentEdit =>
       if state.loading || state.saving {
         state
@@ -310,7 +322,36 @@ fn update_office_editor(
         state
       }
     OfficeEditFormula(formula) =>
-      office_editor_update_selected(state, item => { ..item, formula, })
+      office_editor_update_selected(state, item => {
+        let original = state.document.unwrap().items[state.selected]
+        if original.value_type == "formula" && original.formula == formula {
+          original
+        } else {
+          { ..item, value_type: "formula", formula, text: "", }
+        }
+      })
+    OfficeEditCellType(value_type) =>
+      office_editor_update_selected(state, item => {
+        let original = state.document.unwrap().items[state.selected]
+        if item.value_type == value_type {
+          item
+        } else if value_type == "formula" {
+          if original.value_type == "formula" {
+            original
+          } else {
+            { ..item, value_type, formula: "", text: "", }
+          }
+        } else {
+          // Converting a formula freezes its last saved result, never the
+          // contents of an unsaved expression.
+          let text = if item.value_type == "formula" {
+            original.text
+          } else {
+            item.text
+          }
+          { ..item, value_type, text, formula: "", }
+        }
+      })
     OfficeDocumentPending(pending) =>
       if state.document_editing && !state.saving {
         {
@@ -369,11 +410,16 @@ fn update_office_editor(
       office_editor_update_selected(state, item => { ..item, height, })
     OfficeDiscard =>
       match state.document {
-        Some(document) if office_editor_dirty(state) =>
+        Some(document) if office_editor_dirty(state) && !state.saving =>
           {
             ..state,
             draft_items: document.items,
             document_pending: false,
+            document_editing: if document.kind == OfficeXlsx {
+              false
+            } else {
+              state.document_editing
+            },
             conflict_baseline: None,
             status: "Discarded unsaved Office changes",
           }
@@ -413,7 +459,11 @@ fn update_office_editor(
             {
               ..state,
               saving: false,
-              status: error + "; dirty draft preserved",
+              status: if state.document is Some({ kind: OfficeXlsx, .. }) {
+                error
+              } else {
+                error + "; dirty draft preserved"
+              },
             }
         }
       } else {
@@ -523,11 +573,18 @@ fn office_editor_update_selected(
     state.selected >= state.draft_items.length() {
     return state
   }
+  let selected = update(state.draft_items[state.selected])
+  let document = state.document.unwrap()
   {
     ..state,
+    document_editing: if document.kind == OfficeXlsx {
+      selected != document.items[state.selected]
+    } else {
+      state.document_editing
+    },
     draft_items: state.draft_items.mapi((index, item) => {
       if index == state.selected {
-        update(item)
+        selected
       } else {
         item
       }

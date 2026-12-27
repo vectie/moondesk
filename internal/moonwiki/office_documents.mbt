@@ -24,7 +24,10 @@ struct DocxParagraph {
 ///|
 #derive(Eq, Debug)
 struct XlsxCell {
+  row : Int32
+  column : Int32
   reference : String
+  value_type : String
   value : String
   formula : String?
 }
@@ -34,6 +37,7 @@ struct XlsxCell {
 struct XlsxSheet {
   part : String
   name : String
+  chart : String?
   cells : Array[XlsxCell]
 }
 
@@ -221,14 +225,6 @@ fn office_opening_tags(xml : String, tag_name : String) -> Array[String] {
 }
 
 ///|
-fn office_first_tag_text(xml : String, tag_name : String) -> String? {
-  match office_tag_contents(xml, tag_name) {
-    [first, ..] => Some(office_unescape_xml(first))
-    _ => None
-  }
-}
-
-///|
 fn office_attribute(xml : String, name : String) -> String? {
   let needle = name + "=\""
   let start = match xml.find(needle) {
@@ -337,76 +333,6 @@ fn render_docx_into(
       paragraphs.map(render_docx_paragraph),
     ),
   )
-}
-
-///|
-fn parse_xlsx_sheet(part : String, xml : String) -> XlsxSheet {
-  let cells = office_tag_ranges(xml, "c").map(range => {
-    let cell = range.3
-    {
-      reference: office_attribute(range.2, "r").unwrap_or(""),
-      value: office_first_tag_text(cell, "v").unwrap_or(""),
-      formula: office_first_tag_text(cell, "f"),
-    }
-  })
-  { part, name: part, cells, }
-}
-
-///|
-fn render_xlsx_cell_into(
-  original : String,
-  cell : XlsxCell,
-) -> Result[String, String] {
-  let with_formula = match cell.formula {
-    Some(value) =>
-      match office_tag_ranges(original, "f") {
-        [(start, end, opening, _), ..] =>
-          Ok(
-            original[:start].to_owned() +
-            opening +
-            office_escape_xml(value) +
-            "</f>" +
-            original[end:].to_owned(),
-          )
-        _ => Err("Adding a formula is outside the supported XLSX subset")
-      }
-    None => Ok(original)
-  }
-  let formula_xml = match with_formula {
-    Ok(value) => value
-    Err(error) => return Err(error)
-  }
-  match office_tag_ranges(formula_xml, "v") {
-    [(start, end, opening, _), ..] =>
-      Ok(
-        formula_xml[:start].to_owned() +
-        opening +
-        office_escape_xml(cell.value) +
-        "</v>" +
-        formula_xml[end:].to_owned(),
-      )
-    _ => Err("Supported XLSX value node is missing")
-  }
-}
-
-///|
-fn render_xlsx_into(
-  original : String,
-  sheet : XlsxSheet,
-) -> Result[String, String] {
-  let ranges = office_tag_ranges(original, "c")
-  if ranges.length() != sheet.cells.length() {
-    return Err("Adding cells is outside the supported XLSX subset")
-  }
-  let replacements : Array[String] = []
-  for index, range in ranges {
-    let current = original[range.0:range.1].to_owned()
-    match render_xlsx_cell_into(current, sheet.cells[index]) {
-      Ok(value) => replacements.push(value)
-      Err(error) => return Err(error)
-    }
-  }
-  Ok(office_replace_ranges(original, ranges, replacements))
 }
 
 ///|
@@ -570,41 +496,6 @@ fn office_join_part(base : String, target : String) -> String {
 }
 
 ///|
-fn ordered_xlsx_sheets(
-  entries : Array[(String, FixedArray[Byte])],
-) -> Result[Array[XlsxSheet], String] {
-  let workbook = match office_entry_text(entries, "xl/workbook.xml") {
-    Ok(value) => value
-    Err(error) => return Err(error)
-  }
-  let relationships = match
-    office_entry_text(entries, "xl/_rels/workbook.xml.rels") {
-    Ok(value) => office_relationship_targets(value)
-    Err(error) => return Err(error)
-  }
-  let sheets : Array[XlsxSheet] = []
-  for tag in office_opening_tags(workbook, "sheet") {
-    let name = office_attribute(tag, "name").unwrap_or("")
-    let id = office_attribute(tag, "r:id").unwrap_or("")
-    match relationships.get(id) {
-      Some(target) => {
-        let part = office_join_part("xl", target)
-        match office_entry_text(entries, part) {
-          Ok(xml) => sheets.push({ ..parse_xlsx_sheet(part, xml), name, })
-          Err(error) => return Err(error)
-        }
-      }
-      None => return Err("XLSX sheet relationship is missing")
-    }
-  }
-  if sheets.length() == 0 {
-    Err("XLSX workbook has no supported sheets")
-  } else {
-    Ok(sheets)
-  }
-}
-
-///|
 fn ordered_pptx_slides(
   entries : Array[(String, FixedArray[Byte])],
 ) -> Result[Array[PptxSlide], String] {
@@ -639,23 +530,6 @@ fn ordered_pptx_slides(
 }
 
 ///|
-fn office_supported_model(
-  kind : OfficeDocumentKind,
-  entries : Array[(String, FixedArray[Byte])],
-  _editable_parts : Array[String],
-) -> Result[OfficeSupportedModel, String] {
-  match kind {
-    Docx =>
-      match office_entry_text(entries, "word/document.xml") {
-        Ok(xml) => Ok(Word(parse_docx(xml)))
-        Err(error) => Err(error)
-      }
-    Xlsx => ordered_xlsx_sheets(entries).map(sheets => Spreadsheet(sheets))
-    Pptx => ordered_pptx_slides(entries).map(slides => Presentation(slides))
-  }
-}
-
-///|
 fn office_document_open_bytes(
   path : String,
   bytes : FixedArray[Byte],
@@ -664,12 +538,15 @@ fn office_document_open_bytes(
     Some(kind) => kind
     None => return Err("Unsupported Office document type")
   }
-  // Prefer MoonLeaf's bounded ZIP/OPC session and diagnostics before the host
-  // projection reads any parts. A small compatibility fallback remains for
-  // legacy minimal fixtures that intentionally omit the relationships a full
-  // Office package contains; those packages still use the established parser.
-  // Diagnostics are copied into the warning-only UI without exposing
-  // implementation details.
+  // The spreadsheet projection shares the same relationship resolver and
+  // cell coordinates as typed edits. Don't unzip or render it a second time.
+  if kind == Xlsx {
+    let archive = @leafopc.open(bytes) catch {
+      _ => return Err("Invalid or unsupported Office ZIP package")
+    }
+    return office_spreadsheet(archive)
+  }
+  // Legacy DOCX/PPTX files may omit relationships used by full sessions.
   let mut moonleaf_fallback = false
   let moonleaf_diagnostics = try {
     let session = @moonleaf.open_session(path, bytes)
@@ -698,9 +575,16 @@ fn office_document_open_bytes(
   if editable_parts.length() == 0 {
     return Err("Office package has no supported editable content")
   }
-  let supported = match office_supported_model(kind, entries, editable_parts) {
-    Ok(model) => model
-    Err(error) => return Err(error)
+  let supported : OfficeSupportedModel = if kind == Docx {
+    match office_entry_text(entries, "word/document.xml") {
+      Ok(xml) => Word(parse_docx(xml))
+      Err(error) => return Err(error)
+    }
+  } else {
+    match ordered_pptx_slides(entries) {
+      Ok(slides) => Presentation(slides)
+      Err(error) => return Err(error)
+    }
   }
   let warnings = [
     "Supported subset only. MoonDesk edits DOCX paragraphs and bold/italic/underline runs, XLSX cells and formulas, and PPTX text objects with position and size. Unsupported features and unedited package members are preserved.",
@@ -863,61 +747,6 @@ fn office_document_set_docx_run(
     "word/document.xml",
     edited_xml,
     Word(next),
-  )
-}
-
-///|
-fn office_document_set_xlsx_cell(
-  document : OfficeDocumentModel,
-  sheet_part : String,
-  reference : String,
-  value : String,
-  formula : String?,
-) -> Result[OfficeDocumentModel, String] {
-  guard document.supported is Spreadsheet(sheets) else {
-    return Err("Not an XLSX document")
-  }
-  let mut found_sheet = false
-  let mut found_cell = false
-  let next = sheets.map(sheet => {
-    if sheet.part == sheet_part {
-      found_sheet = true
-      let cells = sheet.cells.map(cell => {
-        if cell.reference == reference {
-          found_cell = true
-          { reference, value, formula, }
-        } else {
-          cell
-        }
-      })
-      { ..sheet, cells, }
-    } else {
-      sheet
-    }
-  })
-  if !found_sheet {
-    return Err("Worksheet is outside the supported document model")
-  }
-  if !found_cell {
-    return Err("Adding cells is outside the supported XLSX subset")
-  }
-  let index = next.search_by(sheet => sheet.part == sheet_part)
-  guard index is Some(selected_index) else {
-    return Err("Worksheet is outside the supported document model")
-  }
-  let original = match office_document_part_text(document, sheet_part) {
-    Ok(value) => value
-    Err(error) => return Err(error)
-  }
-  let rendered = match render_xlsx_into(original, next[selected_index]) {
-    Ok(value) => value
-    Err(error) => return Err(error)
-  }
-  office_document_replace_part(
-    document,
-    sheet_part,
-    rendered,
-    Spreadsheet(next),
   )
 }
 

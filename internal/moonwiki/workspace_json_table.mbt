@@ -31,11 +31,18 @@ async fn read_workspace_json_table(
   if !json_table_path(clean) || is_directory(absolute) {
     return Err("Choose JSON, JSONL, CSV, TSV or XLSX data")
   }
+  parse_workspace_table(clean, @fs.read_file(absolute).binary(), sheet?)
+}
+
+///|
+/// Inspect and export the exact bytes of one saved revision.
+fn parse_workspace_table(
+  clean : String,
+  bytes : Bytes,
+  sheet? : String,
+) -> Result[WorkspaceTableSource, String] {
   if clean.to_lower().has_suffix(".xlsx") {
-    let document = @moonleaf.open(
-      clean,
-      @fs.read_file(absolute).binary().to_fixedarray(),
-    ) catch {
+    let document = @moonleaf.open(clean, bytes.to_fixedarray()) catch {
       error => return Err("\{Repr(error)}")
     }
     guard document is WorkbookDocument(workbook) && !workbook.sheets.is_empty() else {
@@ -58,7 +65,7 @@ async fn read_workspace_json_table(
   if sheet is Some(_) {
     return Err("Worksheet selection is only available for XLSX files")
   }
-  let text = @fs.read_file(absolute).text() catch {
+  let text = @encoding/utf8.decode(bytes) catch {
     _ => return Err("JSON table could not be read as UTF-8")
   }
   if clean.to_lower().has_suffix(".csv") || clean.to_lower().has_suffix(".tsv") {

@@ -1,0 +1,121 @@
+// DOCUMENT DATA STRUCTURE
+
+///|
+/// Updates that start and end at the beginning of a line are treated
+/// specially, to make the association of line widgets and marker elements
+/// with the text behave more intuitively.
+pub fn is_whole_line_update(doc : Doc, change : ChangeObj) -> Bool {
+  change.from.ch == 0 &&
+  change.to.ch == 0 &&
+  // Upstream's `lst([])` is undefined, so a change with no text (a
+  // marker-only history event) is not a whole-line update.
+  change.text.length() > 0 &&
+  lst(change.text) == "" &&
+  (match doc.host {
+    None => true
+    Some(host) => host.whole_line_update_before()
+  })
+}
+
+///|
+/// Perform a change on the document data structure.
+pub fn update_doc(
+  doc : Doc,
+  change : ChangeObj,
+  marked_spans : Array[Array[MarkedSpan]?]?,
+  estimate_height : ((Line) -> Double)?,
+) -> Unit {
+  let spans_for = (n : Int32) => {
+    match marked_spans {
+      Some(ms) => if n < ms.length() { ms[n] } else { None }
+      None => None
+    }
+  }
+  let update = (line : Line, text : String, spans : Array[MarkedSpan]?) => {
+    update_line(line, text, spans, estimate_height)
+    signal_later_line(line, "change", [LineArg(line), Change(change)])
+  }
+  let text = change.text
+  let lines_for = (start : Int32, end : Int32) => {
+    let result = []
+    for i in start..<end {
+      result.push(Line::new(text[i], spans_for(i), estimate_height))
+    }
+    result
+  }
+  let from = change.from
+  let to = change.to
+  exact_update_started(doc, if change.full { doc.first } else { from.line })
+  let first_line = get_line(doc, from.line)
+  let last_line = get_line(doc, to.line)
+  let last_spans = spans_for(text.length() - 1)
+  let nlines = to.line - from.line
+
+  // Adjust the line structure
+  if change.full {
+    doc.insert(0, lines_for(0, text.length()))
+    doc.remove(text.length(), doc.size() - text.length())
+  } else if is_whole_line_update(doc, change) {
+    // This is a whole-line replace. Treated specially to make sure line
+    // objects move the way they are supposed to.
+    let added = lines_for(0, text.length() - 1)
+    update(last_line, last_line.text, last_spans)
+    if nlines != 0 {
+      doc.remove(from.line, nlines)
+    }
+    if added.length() > 0 {
+      doc.insert(from.line, added)
+    }
+  } else {
+    let (first, last) = @line_text.replacement_edges(
+      js_slice(first_line.text, 0, from.ch),
+      js_slice(last_line.text, to.ch, last_line.text.length()),
+      text,
+    )
+    if text.length() == 1 {
+      update(first_line, first, spans_for(0))
+      if nlines > 0 {
+        doc.remove(from.line + 1, nlines)
+      }
+    } else if physical_equal(first_line, last_line) {
+      let added = lines_for(1, text.length() - 1)
+      added.push(Line::new(last, last_spans, estimate_height))
+      update(first_line, first, spans_for(0))
+      doc.insert(from.line + 1, added)
+    } else {
+      update(first_line, first, spans_for(0))
+      update(last_line, last, last_spans)
+      let added = lines_for(1, text.length() - 1)
+      if nlines > 1 {
+        doc.remove(from.line + 1, nlines - 1)
+      }
+      doc.insert(from.line + 1, added)
+    }
+  }
+  exact_update_finished(doc)
+  signal_later(doc.emitter, "change", [DocArg(doc), Change(change)])
+}
+
+///|
+/// Call f for all linked documents.
+fn linked_docs(
+  doc : Doc,
+  f : (Doc, Bool) -> Unit,
+  shared_hist_only~ : Bool = false,
+) -> Unit {
+  fn propagate(doc : Doc, skip : Doc?, shared_hist : Bool) -> Unit {
+    for rel in doc.linked {
+      if skip is Some(s) && physical_equal(rel.doc, s) {
+        continue
+      }
+      let shared = shared_hist && rel.shared_hist
+      if shared_hist_only && !shared {
+        continue
+      }
+      f(rel.doc, shared)
+      propagate(rel.doc, Some(doc), shared)
+    }
+  }
+
+  propagate(doc, None, true)
+}

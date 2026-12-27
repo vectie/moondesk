@@ -1,0 +1,13 @@
+import {
+  "bobzhang/codemirror-lang/tokenizer",
+  "bobzhang/codemirror-lang/syntax/fold/cm5",
+  "moonbit-community/unicode-data/case_mapping",
+  "moonbitlang/core/cmp",
+}
+
+#cfg(target="js")
+import {
+  "bobzhang/codemirror/js",
+}
+
+supported_targets = "js"

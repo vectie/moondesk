@@ -1,5 +1,56 @@
 # MoonDesk handoff notes
 
+## Code viewport and Office outputs
+
+See [the editor and document workflow notes](docs/qualification/MOONEDIT_MOONLEAF_WORKFLOWS.md).
+In the source view a hidden textarea mirrors the draft for workspace actions.
+Assigning its value puts its selection at EOF. Import only a saved position
+or an explicit jump, and consume a jump after the target document has mounted.
+On macOS, Option+[ can report a smart quote. Match the physical key too.
+
+Use CodeMirror's scroller for Back and Forward. The hidden textarea always
+reports zero scroll. Restoring only the caret can move the viewport by several
+lines. The browser `--composition` check compares both across two distant jumps.
+In the browser driver, use a locator for Files. During initial book loading the
+header can move and leave the schedule button under the old Files coordinates.
+
+Check a one-slide presentation with the real preview open. A missing navigation
+rail must leave a single full-width column. The sheet toolbar has text and
+sheet names, so it cannot inherit fixed widths from formatting icon buttons.
+Keep the native sidecar and the Book panel together when updating the app.
+The inspector returns the source revision and available names for each format.
+
+Verify a generated workbook before opening it in a spreadsheet app that
+refreshes pivots on load. After changing Data!C2 from 8 to 12, check the
+saved Data!C4 total of 15, the changed chart point and Pivot!C4 of 12.
+The initial grouped values can remain stale even when the chart and total
+are correct. See the [chart workbook contract](../moonleaf/docs/CHART_WORKBOOKS.md)
+for the supported summary layout.
+
+## Workspace edit conflicts
+
+Rabbita 0.17.2 discards non-2xx response bodies. The requested-selection
+test scheduler still decodes all JSON, so an HTTP fixture can miss a broken
+409 flow. Use `post_workspace_edit` for editor mutations that need the
+external version or error message. Exercise the real sidecar by changing
+the file on disk after typing, then save, merge and save again. Merging is
+one draft edit. Only Save writes back against the reviewed external version.
+
+## Editing source files and spreadsheet formulas
+
+The `xlsx-cell` route uses MoonLeaf's `read_sheets` and `set_cell_value`.
+Keep the worksheet part for identity and resolve its actual name and
+one-based coordinates before editing. Supply the expression alone for
+formulas. A cached value supplied by the client can be stale. The Book
+grid shows the saved workbook while the formula bar holds a draft.
+Verify Sheet1 A1 changes from `1+1` to `SUM(1,2,3)` and reopens with 6,
+including dependent cells. If recalculation fails the file stays unchanged.
+
+Time source Replace All separately from composer input. MoonEdit batches
+matches against one document snapshot and records one undo transaction.
+Avoid copying the document per match during equality checks or application.
+See the [comparison and reproduction notes](docs/qualification/MOONEDIT_MOONLEAF_COMPARISON_e799a655.md).
+
 ## MoonCode streaming in the packaged WebKit view
 
 Several Rabbita commands may finish before one paint. An AfterRender

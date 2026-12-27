@@ -1,5 +1,6 @@
 {
   "name": "source_editor_runtime_js",
+  "split": true,
   "path": "ui/rabbita-desk/source-editor-runtime.js",
   "imports": [
     {

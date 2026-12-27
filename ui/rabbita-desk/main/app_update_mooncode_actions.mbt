@@ -1585,18 +1585,56 @@ fn update_mooncode_actions(
           },
         )
       }
-    OpenGitChange(path) => {
+    OpenGitChange(path) | OpenGitLine(path, _) => {
       guard model.git_projection is Some(projection) &&
-        projection.changes.any(change => change.path == path) &&
+        projection.changes.any(change => {
+          change.path == path &&
+          change.index_status != "D" &&
+          change.worktree_status != "D"
+        }) &&
         model.git_projection_workspace_id == mooncode_git_workspace_id(model) else {
         return (@rabbita.none, model)
+      }
+      if msg is OpenGitLine(_, line) {
+        guard line > 0 &&
+          model.git_diff_workspace_id == model.git_projection_workspace_id &&
+          model.git_diff_path == path &&
+          model.git_diff is Some(diff) &&
+          diff.path == path &&
+          diff.head == projection.head &&
+          diff.state == "ready" else {
+          return (@rabbita.none, model)
+        }
       }
       let (command, next) = source_pane_action(
         dispatch,
         RequestSource(path),
         model,
       )
-      (command, { ..next, source_pane: { ..next.source_pane, open: true, }, })
+      let source = { ..next.source_pane, open: true, collapsed: false, }
+      if msg is OpenGitLine(_, line) &&
+        !source.saving &&
+        source.requested_path == path {
+        match source.content {
+          Ready(_) => {
+            let source_pane = source_pane_show_line(source, line - 1)
+            return (
+              source_literal_selection_cmd(source_pane),
+              { ..next, source_pane, },
+            )
+          }
+          Loading =>
+            return (
+              command,
+              {
+                ..next,
+                source_pane: { ..source, pending_line: Some(line - 1), },
+              },
+            )
+          _ => ()
+        }
+      }
+      (command, { ..next, source_pane: source, })
     }
     RefreshGitRepositoryProjection(workspace_id) =>
       if workspace_id == "" || workspace_id != mooncode_git_workspace_id(model) {

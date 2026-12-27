@@ -47,6 +47,8 @@ fn render_git_diff_panel(
             let lines : Array[@rabbita.Html] = []
             let mut old_line = 0
             let mut new_line = 0
+            let mut target = 0
+            let mut deletion = 0
             for line in hunks[hunk_index] {
               let kind = if line.has_prefix("@@") {
                 "hunk"
@@ -70,10 +72,16 @@ fn render_git_diff_panel(
               if kind == "add" {
                 side = "right"
                 number = new_line
+                if target == 0 {
+                  target = number
+                }
                 new_line += 1
               } else if kind == "delete" {
                 side = "left"
                 number = old_line
+                if deletion == 0 {
+                  deletion = new_line.max(1)
+                }
                 old_line += 1
               } else if kind == "context" && line.has_prefix(" ") {
                 side = "right"
@@ -84,6 +92,9 @@ fn render_git_diff_panel(
               let selected = side == model.git_diff_selected_side &&
                 number > 0 &&
                 number == model.git_diff_selected_line
+              if selected && side == "right" {
+                target = number
+              }
               lines.push(
                 div(
                   class="mooncode-git-diff-line " +
@@ -111,43 +122,64 @@ fn render_git_diff_panel(
                 ),
               )
             }
+            let line = if target > 0 { target } else { deletion }
+            let can_jump = line > 0 &&
+              model.git_projection is Some(projection) &&
+              projection.changes.any(change => {
+                change.path == diff.path &&
+                change.index_status != "D" &&
+                change.worktree_status != "D"
+              })
             div([
-              if hunks.length() > 1 {
+              if hunks.length() > 1 || can_jump {
                 div(class="mooncode-git-hunk-nav", [
-                  span(
-                    "Hunk " +
-                    (hunk_index + 1).to_string() +
-                    " of " +
-                    hunks.length().to_string(),
-                  ),
-                  button(
-                    class="mooncode-git-open",
-                    attrs=@html.Attrs::build()
-                      .aria_label("Previous diff hunk")
-                      .data_set(
-                        "i18n-aria-label", "code.repo_previous_hunk_aria",
-                      )
-                      .data_set("i18n", "code.repo_previous_hunk"),
-                    on_click=dispatch(
-                      SelectGitDiffHunk((hunk_index - 1).max(0)),
-                    ),
-                    disabled=hunk_index == 0,
-                    "Previous hunk",
-                  ),
-                  button(
-                    class="mooncode-git-open",
-                    attrs=@html.Attrs::build()
-                      .aria_label("Next diff hunk")
-                      .data_set("i18n-aria-label", "code.repo_next_hunk_aria")
-                      .data_set("i18n", "code.repo_next_hunk"),
-                    on_click=dispatch(
-                      SelectGitDiffHunk(
-                        (hunk_index + 1).min(hunks.length() - 1),
+                  if hunks.length() > 1 {
+                    let previous = interface_label(
+                      "code.repo_previous_hunk_aria", "Previous diff hunk",
+                    )
+                    let next = interface_label(
+                      "code.repo_next_hunk_aria", "Next diff hunk",
+                    )
+                    div(class="source-review-actions", [
+                      button(
+                        class="secondary-button moon-icon-button",
+                        attrs=@html.Attrs::build().aria_label(previous),
+                        title=previous,
+                        on_click=dispatch(SelectGitDiffHunk(hunk_index - 1)),
+                        disabled=hunk_index == 0,
+                        [ui_icon("chevron-left")],
                       ),
-                    ),
-                    disabled=hunk_index == hunks.length() - 1,
-                    "Next hunk",
-                  ),
+                      span("\{hunk_index + 1}/\{hunks.length()}"),
+                      button(
+                        class="secondary-button moon-icon-button",
+                        attrs=@html.Attrs::build().aria_label(next),
+                        title=next,
+                        on_click=dispatch(SelectGitDiffHunk(hunk_index + 1)),
+                        disabled=hunk_index == hunks.length() - 1,
+                        [ui_icon("chevron-right")],
+                      ),
+                    ])
+                  } else {
+                    @html.nothing
+                  },
+                  if can_jump {
+                    let label = interface_label(
+                      "code.source_show_line", "Show in editor",
+                    )
+                    button(
+                      class="secondary-button",
+                      attrs=@html.Attrs::build()
+                        .data_set("action", "git-open-source")
+                        .data_set("testid", "git-review-line")
+                        .aria_label(label + " " + line.to_string()),
+                      title=label,
+                      on_click=dispatch(OpenGitLine(diff.path, line)),
+                      disabled=model.source_pane.saving,
+                      "L\{line}",
+                    )
+                  } else {
+                    @html.nothing
+                  },
                 ])
               } else {
                 @html.nothing

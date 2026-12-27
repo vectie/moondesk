@@ -1,3 +1,5 @@
+@import "./source-codemirror.css";
+
 /* MoonCode product pass: focused neutral workspace with compact, aligned input. */
 :root {
   --mooncode-bg: #f6f8fb;
@@ -781,96 +783,71 @@
 .source-editor-find {
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(140px, 1fr) auto auto minmax(64px, auto);
-  align-items: end;
-  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr) max-content max-content;
+  grid-template-areas:
+    "query query previous next"
+    "replacement replacement replace all"
+    "match result undo redo";
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
 }
+
+.source-editor-find label:first-of-type { grid-area: query; }
+.source-editor-find label:last-of-type { grid-area: replacement; }
+.source-editor-find [data-testid="source-find-previous"] { grid-area: previous; }
+.source-editor-find [data-testid="source-find-next"] { grid-area: next; }
+.source-editor-find [data-testid="source-match-case"] { grid-area: match; }
+.source-editor-find [data-testid="source-replace-next"] { grid-area: replace; }
+.source-editor-find [data-testid="source-replace-all"] { grid-area: all; }
+.source-editor-find [data-testid="source-undo"] { grid-area: undo; }
+.source-editor-find [data-testid="source-redo"] { grid-area: redo; }
 
 .source-editor-find label {
   min-width: 0;
   display: grid;
-  gap: 4px;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1);
   color: var(--mooncode-muted);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--text-meta);
+  font-weight: var(--weight-label);
 }
 
-.source-editor-find input {
+.source-editor .source-editor-find input {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  padding: 0 var(--space-2);
+  color: var(--mooncode-ink);
+  background: var(--mooncode-panel);
+  border: 1px solid var(--mooncode-line-strong);
+  font-weight: var(--weight-regular);
 }
 
-.source-editor-find .secondary-button {
-  min-height: 36px;
+.source-editor .source-editor-find :is(input, .secondary-button) {
+  min-height: var(--control-height-dense);
+  padding-block: 0;
 }
 
 .source-find-result {
-  align-self: center;
+  grid-area: result;
   color: var(--mooncode-muted);
-  font-size: 11px;
+  font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .source-editor-workbench {
+  position: relative;
   min-width: 0;
   min-height: 220px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--mooncode-line);
   border-radius: 8px;
   background: var(--mooncode-field);
-}
-
-.source-editor-highlight,
-.source-editor-input {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.source-editor-highlight {
-  width: 100%;
-  min-height: 220px;
-  margin: 0;
-  overflow: hidden;
-  padding: 12px;
-  pointer-events: none;
-  white-space: pre;
-  color: var(--mooncode-ink);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.55;
-  tab-size: 2;
-}
-
-.source-editor-highlight code {
-  font: inherit;
-}
-
-.source-token-keyword { color: #7c3aed; font-weight: 620; }
-.source-token-type { color: #0369a1; }
-.source-token-string { color: #047857; }
-.source-token-number { color: #b45309; }
-.source-token-comment { color: var(--mooncode-subtle); font-style: italic; }
-
-.source-editor-line-numbers {
-  min-width: 42px;
-  height: 100%;
-  max-height: 100%;
-  margin: 0;
-  overflow: hidden;
-  padding: 12px 9px 12px 7px;
-  border-right: 1px solid var(--mooncode-line);
-  background: color-mix(in srgb, var(--mooncode-field) 84%, var(--mooncode-line));
-  color: var(--mooncode-subtle);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.55;
-  text-align: right;
-  user-select: none;
 }
 
 .source-editor-input {
@@ -887,13 +864,6 @@
   line-height: 1.55;
   outline: 0;
   tab-size: 2;
-}
-
-.source-editor.is-highlight-ready:has(.source-editor-highlight code:not(:empty)) .source-editor-input:not(:disabled) {
-  background: transparent;
-  color: transparent;
-  caret-color: var(--mooncode-ink);
-  -webkit-text-fill-color: transparent;
 }
 
 .source-editor-input::selection {
@@ -1080,17 +1050,16 @@
   }
 }
 
-@container (max-width: 420px) {
+@container (max-width: 465px) {
   .source-editor-find {
-    grid-template-columns: 1fr 1fr auto;
-  }
-
-  .source-editor-find label {
-    grid-column: 1 / -1;
-  }
-
-  .source-find-result {
-    min-width: 58px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "query query"
+      "previous next"
+      "replacement replacement"
+      "replace all"
+      "match result"
+      "undo redo";
   }
 }
 

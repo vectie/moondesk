@@ -30,6 +30,8 @@ struct Model {
   work_handoff : WorkHandoffState
   source_pane : SourcePaneState
   office_editor : OfficeEditorState
+  office_output : OfficeOutput?
+  output_request : Int32
   bootstrapped : Bool
   workspace_mode : WorkspaceMode
   book_positions : Array[BookWorkPosition]
@@ -363,6 +365,7 @@ enum Msg {
   WorkHandoff(WorkHandoffMsg)
   SourcePane(SourcePaneMsg)
   OfficeEditor(OfficeEditorMsg)
+  OutputAction(OfficeOutputMsg)
   Bootstrap
   RetryBootstrap
   LoadedWorkspaceMetadata(Result[WorkspaceMetadata, String])
@@ -543,6 +546,7 @@ enum Msg {
     Result[GitRepositoryProjection, String],
   )
   OpenGitChange(String)
+  OpenGitLine(String, Int32)
   OpenGitDiff(String)
   RefreshGitDiff
   LoadedGitDiff(String, String, String, Result[GitDiffProjection, String])

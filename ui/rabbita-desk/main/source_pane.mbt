@@ -43,6 +43,7 @@ struct SourcePaneBuffer {
   baseline : String
   draft : String
   server_content : String?
+  review : SourceReview?
   status : String
   search : SourceLiteralState
 }
@@ -56,11 +57,14 @@ struct SourcePaneState {
   session_id : String
   path_input : String
   requested_path : String
+  pending_line : Int32?
+  pending_patch : String?
   request_generation : Int32
   content : SourcePaneContent
   baseline : String
   draft : String
   server_content : String?
+  review : SourceReview?
   saving : Bool
   save_generation : Int32
   pending_save : SourcePaneSaveRequest?
@@ -79,14 +83,17 @@ enum SourcePaneMsg {
   Rebind(String, String)
   OpenPathInput
   RequestSource(String)
+  PreviewSourcePatch(String, String)
   PreviewResult(SourcePaneRequestIdentity, Result[@desk.DeskPreview, String])
   PreviewUnsupported(SourcePaneRequestIdentity, String)
   EditDraft(String)
+  EditorDraft(String, Bool, Bool)
   DiscardDraft
   Save
   SaveResult(SourcePaneSaveRequest, SourceSaveOutcome)
   ReloadServer
   ReplaceServer
+  ReviewSource(SourceReviewAction)
   SwitchBuffer(String)
   CloseBuffer(String)
   FindQuery(String)
@@ -122,11 +129,14 @@ fn init_source_pane(
     session_id,
     path_input: "",
     requested_path: "",
+    pending_line: None,
+    pending_patch: None,
     request_generation: 0,
     content: Empty,
     baseline: "",
     draft: "",
     server_content: None,
+    review: None,
     saving: false,
     save_generation: 0,
     pending_save: None,
@@ -162,6 +172,7 @@ fn source_pane_active_buffer(state : SourcePaneState) -> SourcePaneBuffer? {
     baseline: state.baseline,
     draft: state.draft,
     server_content: state.server_content,
+    review: state.review,
     status: state.status,
     search: state.search,
   })
@@ -189,6 +200,12 @@ fn source_pane_capture_active(
 
 ///|
 fn source_pane_commit_active(state : SourcePaneState) -> SourcePaneState {
+  let state = if state.review is Some(review) &&
+    !source_review_current(state, review) {
+    { ..state, review: None, }
+  } else {
+    state
+  }
   { ..state, buffers: source_pane_capture_active(state), }
 }
 
@@ -201,10 +218,13 @@ fn source_pane_activate_buffer(
     ..state,
     path_input: buffer.path,
     requested_path: buffer.path,
+    pending_line: None,
+    pending_patch: None,
     content: buffer.content,
     baseline: buffer.baseline,
     draft: buffer.draft,
     server_content: buffer.server_content,
+    review: buffer.review,
     status: buffer.status,
     search: buffer.search,
   }
@@ -256,6 +276,7 @@ fn source_pane_begin_save(
   {
     ..state,
     saving: true,
+    review: None,
     save_generation: generation,
     pending_save: Some({
       generation,
@@ -273,17 +294,19 @@ fn source_pane_editable(state : SourcePaneState) -> Bool {
 }
 
 ///|
-fn source_pane_line_count(state : SourcePaneState) -> Int32 {
-  state.draft.split("\n").count()
-}
-
-///|
-fn source_pane_line_numbers(state : SourcePaneState) -> String {
-  let lines : Array[String] = []
-  for line in 1..<=source_pane_line_count(state) {
-    lines.push(line.to_string())
+fn source_input_action(value : String) -> SourcePaneMsg {
+  let input = @bridge.method_if(@bridge.global("document"), "querySelector", [
+    @bridge.value("[data-testid=\"source-editor-input\"]"),
+  ])
+  if @bridge.present(@bridge.get(input, "moonSelect")) {
+    EditorDraft(
+      value,
+      @bridge.truth(@bridge.get(input, "moonCanUndo")),
+      @bridge.truth(@bridge.get(input, "moonCanRedo")),
+    )
+  } else {
+    EditDraft(value)
   }
-  lines.join("\n")
 }
 
 ///|
@@ -329,6 +352,7 @@ fn update_source_pane(
   msg : SourcePaneMsg,
 ) -> SourcePaneState {
   match msg {
+    ReviewSource(action) => update_source_review(state, action)
     ConvertDelimitedTable(delimiter) =>
       update_source_table_import(state, delimiter)
     SetLineIndent(_)
@@ -371,6 +395,16 @@ fn update_source_pane(
         }
       }
     OpenPathInput => update_source_pane(state, RequestSource(state.path_input))
+    PreviewSourcePatch(path, patch) => {
+      let next = update_source_pane(state, RequestSource(path))
+      let opened = { ..next, open: true, collapsed: false, }
+      guard !opened.saving else { return opened }
+      match opened.content {
+        Loading => { ..opened, pending_patch: Some(patch), }
+        Ready(_) => source_patch_preview(opened, patch)
+        _ => opened
+      }
+    }
     RequestSource(path) => {
       guard !state.saving else {
         {
@@ -403,12 +437,15 @@ fn update_source_pane(
             ..state,
             path_input: path,
             requested_path: path,
+            pending_line: None,
+            pending_patch: None,
             request_generation: state.request_generation + 1,
             content,
             baseline: "",
             draft: "",
             status,
             server_content: None,
+            review: None,
             buffers,
             search: init_source_literal(),
           }
@@ -418,28 +455,76 @@ fn update_source_pane(
     PreviewResult(identity, result) =>
       if !state.saving && source_pane_is_current(state, identity) {
         match result {
-          Ok(preview) =>
-            source_pane_commit_active({
+          Ok(preview) => {
+            let opened = {
               ..state,
+              pending_line: None,
+              pending_patch: None,
               content: Ready(preview),
               baseline: preview.body,
               draft: preview.body,
               server_content: None,
               status: "Ready",
               search: init_source_literal(),
-            })
+            }
+            match (state.pending_line, state.pending_patch) {
+              (Some(line), _) => source_pane_show_line(opened, line)
+              (_, Some(patch)) => source_patch_preview(opened, patch)
+              _ => source_pane_commit_active(opened)
+            }
+          }
           Err(problem) =>
-            { ..state, content: Failed(problem), status: problem, }
+            {
+              ..state,
+              pending_line: None,
+              pending_patch: None,
+              content: Failed(problem),
+              status: problem,
+            }
         }
       } else {
         state
       }
     PreviewUnsupported(identity, reason) =>
       if !state.saving && source_pane_is_current(state, identity) {
-        { ..state, content: Unsupported(reason), status: reason, }
+        {
+          ..state,
+          pending_line: None,
+          pending_patch: None,
+          content: Unsupported(reason),
+          status: reason,
+        }
       } else {
         state
       }
+    EditorDraft(value, undo, redo) => {
+      guard source_pane_editable(state) else { return state }
+      // Textarea offsets and the mounted editor both use LF. Retain the file's
+      // original line endings when returning the editable text to MoonEdit.
+      let draft = if state.baseline.contains("\r\n") {
+        value.replace_all(old="\n", new="\r\n")
+      } else {
+        value
+      }
+      let search = {
+        ..state.search,
+        selection: None,
+        undo: [],
+        redo: [],
+        editor_history: Some((undo, redo)),
+        revision: state.search.revision + 1,
+      }
+      source_pane_commit_active({
+        ..state,
+        draft,
+        search,
+        status: if draft == state.baseline {
+          "Saved"
+        } else {
+          "Unsaved changes"
+        },
+      })
+    }
     EditDraft(draft) =>
       if source_pane_editable(state) {
         source_pane_commit_active(source_literal_record(state, draft, None))
@@ -573,10 +658,13 @@ fn update_source_pane(
             ..state,
             path_input: "",
             requested_path: "",
+            pending_line: None,
+            pending_patch: None,
             content: Empty,
             baseline: "",
             draft: "",
             server_content: None,
+            review: None,
             status: "Closed source tab",
             search: init_source_literal(),
             buffers: [],

@@ -1,4 +1,18 @@
 ///|
+fn slide_message(key : String, fallback : String) -> String {
+  let tr = @bridge.method_if(
+    @bridge.get(@bridge.global("window"), "MoonSuiteI18n"),
+    "message",
+    [@bridge.value("office.pptx_" + key)],
+  )
+  if @bridge.truth(tr) {
+    @bridge.text(tr)
+  } else {
+    fallback
+  }
+}
+
+///|
 /// ui/rabbita-desk/wiki-pptx-runtime.js
 #export_name("initialize")
 pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
@@ -284,27 +298,51 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
       "createElement",
       [@bridge.value("button")],
     )
+    let (title, icon) = match @bridge.text(v_label) {
+      "◀ Prev" => (slide_message("prev", "Previous slide"), "chevron-left")
+      "Next ▶" => (slide_message("next", "Next slide"), "chevron-right")
+      "Move ◀" => (slide_message("earlier", "Move earlier"), "")
+      "Move ▶" => (slide_message("later", "Move later"), "")
+      "+ Duplicate" => (slide_message("clone", "Duplicate slide"), "copy")
+      "Delete slide" => (slide_message("delete", "Delete slide"), "trash")
+      "Export Notes" => (slide_message("export", "Export notes"), "download")
+      "Export PDF" => (slide_message("print", "Print slides"), "")
+      "↻" => (slide_message("reload", "Reload slides"), "refresh")
+      "✨ Ask AI" => (slide_message("ask", "Ask about this slide"), "chat")
+      "Save text" => (slide_message("shape", "Save text"), "")
+      "Save notes" => (slide_message("save", "Save notes"), "")
+      _ => (@bridge.text(v_title), "")
+    }
     @bridge.put(v_btn, "type", @bridge.value("button")) |> ignore
-    @bridge.put(
-      v_btn,
-      "className",
-      if @bridge.truth(v_primary) {
-        @bridge.value("primary-button")
-      } else {
-        @bridge.value("secondary-button")
-      },
-    )
+    let style = if @bridge.truth(v_primary) {
+      "primary-button"
+    } else {
+      "secondary-button"
+    }
+    if icon == "" {
+      @bridge.put(v_btn, "className", @bridge.value(style)) |> ignore
+      @bridge.put(v_btn, "textContent", @bridge.value(title)) |> ignore
+    } else {
+      @bridge.put(
+        v_btn,
+        "className",
+        @bridge.value(style + " moon-icon-button"),
+      )
+      |> ignore
+      let item = @bridge.call(@bridge.global("document"), "createElement", [
+        @bridge.value("span"),
+      ])
+      @bridge.put(item, "className", @bridge.value("moon-icon")) |> ignore
+      @bridge.put(@bridge.get(item, "dataset"), "icon", @bridge.value(icon))
+      |> ignore
+      @bridge.call(v_btn, "appendChild", [item]) |> ignore
+    }
+    @bridge.call(v_btn, "setAttribute", [
+      @bridge.value("aria-label"),
+      @bridge.value(title),
+    ])
     |> ignore
-    @bridge.put(
-      @bridge.get(v_btn, "style"),
-      "cssText",
-      @bridge.value(
-        "height:28px;padding:0 10px;font-size:12px;border-radius:6px;",
-      ),
-    )
-    |> ignore
-    @bridge.put(v_btn, "textContent", v_label) |> ignore
-    @bridge.put(v_btn, "title", v_title) |> ignore
+    @bridge.put(v_btn, "title", @bridge.value(title)) |> ignore
     @bridge.call(v_btn, "addEventListener", [@bridge.value("click"), v_on_click])
     |> ignore
     return v_btn
@@ -585,19 +623,14 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
               @bridge.value("margin-left:auto;color:#64748b;font-size:11px;"),
             )
             |> ignore
-            @bridge.put(
-              v_status,
-              "textContent",
-              @bridge.value(
-                "Slide " +
-                @bridge.text(@bridge.add(v_idx, @bridge.value(1))) +
-                " / " +
-                @bridge.text(
-                  @bridge.get(@bridge.get(v_preview, "slides"), "length"),
-                ) +
-                "",
-              ),
-            )
+            let multiple = @bridge.number(
+                @bridge.get(@bridge.get(v_preview, "slides"), "length"),
+              ) >
+              1
+            @bridge.call(v_status, "setAttribute", [
+              @bridge.value("role"),
+              @bridge.value("status"),
+            ])
             |> ignore
             let v_slide_select : @bridge.V = @bridge.checked_call(
               @bridge.global("document"),
@@ -610,7 +643,11 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
               @bridge.value("pptx-slide-select"),
             )
             |> ignore
-            @bridge.put(v_slide_select, "title", @bridge.value("Jump to slide"))
+            @bridge.put(
+              v_slide_select,
+              "title",
+              @bridge.value(slide_message("jump", "Jump to slide")),
+            )
             |> ignore
             @bridge.put(
               @bridge.get(v_slide_select, "style"),
@@ -1615,10 +1652,16 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
                 }),
               ],
             )
+            if multiple {
+              @bridge.checked_call(v_bar, "append", [
+                v_prev_btn, v_slide_select, v_next_btn, v_move_left_btn, v_move_right_btn,
+                v_delete_btn,
+              ])
+              |> ignore
+            }
             @bridge.checked_call(v_bar, "append", [
-              v_prev_btn, v_slide_select, v_next_btn, v_move_left_btn, v_move_right_btn,
-              v_duplicate_btn, v_delete_btn, v_export_notes_btn, v_export_pdf_btn,
-              v_refresh_btn, v_ask_ai_btn, v_status,
+              v_duplicate_btn, v_export_notes_btn, v_export_pdf_btn, v_refresh_btn,
+              v_ask_ai_btn, v_status,
             ])
             |> ignore
             let v_shape_editor : @bridge.V = @bridge.checked_call(
@@ -1913,7 +1956,7 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
               v_notes_input,
               "placeholder",
               @bridge.value(
-                "Speaker notes / spoken script for this slide (Cmd/Ctrl+Enter to save)…",
+                slide_message("notes", "Speaker notes") + " · ⌘/Ctrl+Enter",
               ),
             )
             |> ignore
@@ -1952,7 +1995,8 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
                 v_notes_title,
                 "textContent",
                 @bridge.value(
-                  "Speaker Script · Slide " +
+                  slide_message("notes", "Speaker notes") +
+                  " · " +
                   @bridge.text(@bridge.add(v_idx, @bridge.value(1))) +
                   "",
                 ),
@@ -1967,12 +2011,12 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
                   @bridge.value(
                     "" +
                     @bridge.text(v_len) +
-                    " chars · ~" +
+                    " · ~" +
                     @bridge.text(v_sec) +
                     "s",
                   )
                 } else {
-                  @bridge.value("Empty")
+                  @bridge.value("")
                 },
               )
               |> ignore

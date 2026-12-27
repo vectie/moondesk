@@ -1,0 +1,18 @@
+import {
+  "bobzhang/codemirror-lang/syntax",
+  "bobzhang/codemirror-lang/syntax/languages",
+  "bobzhang/codemirror/core",
+  "bobzhang/codemirror/mode",
+  "bobzhang/codemirror/native_mode",
+  "bobzhang/codemirror/modes/python",
+  "bobzhang/codemirror/modes/typst",
+  "bobzhang/codemirror/addon/fold",
+  "bobzhang/codemirror/jsapi",
+}
+
+import {
+  "bobzhang/codemirror/headless",
+  "bobzhang/codemirror/selection",
+} for "wbtest"
+
+supported_targets = "js"

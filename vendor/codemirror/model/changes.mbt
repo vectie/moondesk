@@ -1,0 +1,494 @@
+// UPDATING
+
+///|
+pub fn BeforeChange::cancel(self : BeforeChange) -> Unit {
+  self.canceled = true
+}
+
+///|
+/// Change the pending change. Only allowed for changes not coming from the
+/// undo history.
+pub fn BeforeChange::update(
+  self : BeforeChange,
+  from? : Pos,
+  to? : Pos,
+  text? : Array[String],
+  origin? : String,
+) -> Unit {
+  if !self.can_update {
+    return
+  }
+  if from is Some(f) {
+    self.from = clip_pos(self.doc, f)
+  }
+  if to is Some(t) {
+    self.to = clip_pos(self.doc, t)
+  }
+  if text is Some(t) {
+    self.text = t
+  }
+  if origin is Some(_) {
+    self.origin = origin
+  }
+}
+
+///|
+/// Allow "beforeChange" event handlers to influence a change.
+fn filter_change(doc : Doc, change : ChangeObj, update : Bool) -> ChangeObj? {
+  let obj : BeforeChange = {
+    canceled: false,
+    from: change.from,
+    to: change.to,
+    text: change.text,
+    origin: change.origin,
+    can_update: update,
+    doc,
+  }
+  doc.emitter.signal("beforeChange", [DocArg(doc), BeforeChangeArg(obj)])
+  match doc.host {
+    Some(host) => host.signal_before_change(obj)
+    None => ()
+  }
+  if obj.canceled {
+    match doc.host {
+      Some(host) => host.change_canceled()
+      None => ()
+    }
+    return None
+  }
+  Some(ChangeObj::new(obj.from, obj.to, obj.text, origin?=obj.origin))
+}
+
+///|
+fn has_before_change(doc : Doc) -> Bool {
+  doc.emitter.has_handler("beforeChange") ||
+  (match doc.host {
+    Some(host) => host.has_handler("beforeChange")
+    None => false
+  })
+}
+
+///|
+/// Apply a change to a document, and add it to the document's history, and
+/// propagate it to all linked documents.
+pub fn make_change(
+  doc : Doc,
+  change : ChangeObj,
+  ignore_read_only~ : Bool = false,
+) -> Unit {
+  match doc.host {
+    Some(host) => {
+      if !host.in_operation() {
+        return host.run_in_operation(() => {
+          make_change(doc, change, ignore_read_only~)
+        })
+      }
+      if host.suppress_edits() {
+        return
+      }
+    }
+    None => ()
+  }
+  let mut change = change
+  if has_before_change(doc) {
+    match filter_change(doc, change, true) {
+      Some(c) => change = c
+      None => return
+    }
+  }
+  // Possibly split or suppress the update based on the presence of
+  // read-only spans in its range.
+  let split = if saw_read_only_spans.val && !ignore_read_only {
+    remove_read_only_ranges(doc, change.from, change.to)
+  } else {
+    None
+  }
+  match split {
+    Some(split) =>
+      for i = split.length() - 1; i >= 0; i = i - 1 {
+        let (from, to) = split[i]
+        make_change_inner(
+          doc,
+          ChangeObj::new(
+            from,
+            to,
+            if i != 0 {
+              [""]
+            } else {
+              change.text
+            },
+            origin?=change.origin,
+          ),
+        )
+      }
+    None => make_change_inner(doc, change)
+  }
+}
+
+///|
+fn make_change_inner(doc : Doc, change : ChangeObj) -> Unit {
+  if change.text.length() == 1 &&
+    change.text[0] == "" &&
+    cmp(change.from, change.to) == 0 {
+    return
+  }
+  let sel_after = compute_sel_after_change(doc, change)
+  add_change_to_history(
+    doc,
+    change,
+    sel_after,
+    match doc.host {
+      Some(host) => host.operation_id().unwrap()
+      None => -1
+    },
+  )
+  make_change_single_doc(
+    doc,
+    change,
+    Some(sel_after),
+    stretch_spans_over_change(doc, change),
+  )
+  let rebased : Array[History] = []
+  linked_docs(doc, (d, shared_hist) => {
+    if !shared_hist && index_of_phys(rebased, d.history) == -1 {
+      rebase_hist(d.history, change)
+      rebased.push(d.history)
+    }
+    make_change_single_doc(
+      d,
+      change,
+      None,
+      stretch_spans_over_change(d, change),
+    )
+  })
+}
+
+///|
+/// Revert a change stored in a document's history.
+fn make_change_from_history(
+  doc : Doc,
+  type_ : String,
+  allow_selection_only~ : Bool = false,
+) -> Unit {
+  let suppress = match doc.host {
+    Some(host) => host.suppress_edits()
+    None => false
+  }
+  if suppress && !allow_selection_only {
+    return
+  }
+  let hist = doc.history
+  let mut sel_after = doc.sel
+  let source = if type_ == "undo" { hist.done } else { hist.undone }
+  let dest = if type_ == "undo" { hist.undone } else { hist.done }
+
+  // Verify that there is a useable event (so that ctrl-z won't needlessly
+  // clear selection events)
+  let mut i = 0
+  while i < source.length() {
+    let ok = match source[i] {
+      Sel(s) => allow_selection_only && !s.equals(doc.sel)
+      Changes(_) => !allow_selection_only
+    }
+    if ok {
+      break
+    }
+    i += 1
+  }
+  if i == source.length() {
+    return
+  }
+  hist.last_origin = None
+  hist.last_sel_origin = None
+  let mut event : ChangeEvent? = None
+  while true {
+    match source.pop() {
+      Some(Sel(s)) => {
+        push_selection_to_history(s, dest)
+        if allow_selection_only && !s.equals(doc.sel) {
+          set_selection(doc, s, clear_redo=false)
+          return
+        }
+        sel_after = s
+      }
+      Some(Changes(c)) =>
+        if suppress {
+          source.push(Changes(c))
+          return
+        } else {
+          event = Some(c)
+          break
+        }
+      None => return
+    }
+  }
+  let event = event.unwrap()
+
+  // Build up a reverse change object to add to the opposite history stack
+  // (redo when undoing, and vice versa).
+  let anti_changes = []
+  push_selection_to_history(sel_after, dest)
+  dest.push(Changes({ changes: anti_changes, generation: hist.generation, }))
+  hist.generation = if event.generation != 0 {
+    event.generation
+  } else {
+    hist.max_generation += 1
+    hist.max_generation
+  }
+  let filter = has_before_change(doc)
+  for i = event.changes.length() - 1; i >= 0; i = i - 1 {
+    let hchange = event.changes[i]
+    hchange.origin = Some(type_)
+    let change = hchange.to_change()
+    if filter && filter_change(doc, change, false) is None {
+      source.clear()
+      return
+    }
+    anti_changes.push(history_change_from_change(doc, change))
+    let after = if i != 0 {
+      Some(compute_sel_after_change(doc, change))
+    } else {
+      match source.last() {
+        Some(Sel(s)) => Some(s)
+        _ => None
+      }
+    }
+    make_change_single_doc(
+      doc,
+      change,
+      after,
+      merge_old_spans(doc, hchange),
+      clip_saved_selection=i == 0 && after is Some(_),
+    )
+    if i == 0 {
+      match doc.host {
+        Some(host) =>
+          host.scroll_range_into_view(change.from, change_end(change))
+        None => ()
+      }
+    }
+    let rebased : Array[History] = []
+
+    // Propagate to the linked documents
+    linked_docs(doc, (d, shared_hist) => {
+      if !shared_hist && index_of_phys(rebased, d.history) == -1 {
+        rebase_hist(d.history, change)
+        rebased.push(d.history)
+      }
+      make_change_single_doc(d, change, None, merge_old_spans(d, hchange))
+    })
+  }
+}
+
+///|
+/// Sub-views need their line numbers shifted when text is added above or
+/// below them in the parent document.
+fn shift_doc(doc : Doc, distance : Int32) -> Unit {
+  if distance == 0 {
+    return
+  }
+  doc.first += distance
+  // Positions in the exact cache are relative to `first`, but a replay in
+  // progress counts in absolute lines.
+  doc.exact.generation += 1
+  doc.sel = Selection::new(
+    doc.sel.ranges.map(range => {
+      Range::new(
+        Pos::new(range.anchor.line + distance, range.anchor.ch),
+        Pos::new(range.head.line + distance, range.head.ch),
+      )
+    }),
+    doc.sel.prim_index,
+  )
+  match doc.host {
+    Some(host) => host.lines_shifted(doc.first, distance)
+    None => {
+      // The editor resets these when it attaches the document; a document
+      // without one keeps them in step with its lines.
+      doc.mode_frontier += distance
+      doc.highlight_frontier += distance
+    }
+  }
+}
+
+///|
+/// More lower-level change function, handling only a single document (not
+/// linked ones).
+fn make_change_single_doc(
+  doc : Doc,
+  change : ChangeObj,
+  sel_after : Selection?,
+  spans : Array[Array[MarkedSpan]?]?,
+  clip_saved_selection~ : Bool = false,
+) -> Unit {
+  match doc.host {
+    Some(host) =>
+      if !host.in_operation() {
+        return host.run_in_operation(() => {
+          make_change_single_doc(
+            doc,
+            change,
+            sel_after,
+            spans,
+            clip_saved_selection~,
+          )
+        })
+      }
+    None => ()
+  }
+  if change.to.line < doc.first {
+    shift_doc(
+      doc,
+      change.text.length() - 1 - (change.to.line - change.from.line),
+    )
+    return
+  }
+  if change.from.line > doc.last_line() {
+    return
+  }
+  let mut change = change
+  // Clip the change to the size of this doc
+  if change.from.line < doc.first {
+    let shift = change.text.length() - 1 - (doc.first - change.from.line)
+    shift_doc(doc, shift)
+    change = ChangeObj::new(
+      Pos::new(doc.first, 0),
+      Pos::new(change.to.line + shift, change.to.ch),
+      [lst(change.text)],
+      origin?=change.origin,
+    )
+  }
+  let last = doc.last_line()
+  if change.to.line > last {
+    change = ChangeObj::new(
+      change.from,
+      Pos::new(last, get_line(doc, last).text.length()),
+      [change.text[0]],
+      origin?=change.origin,
+    )
+  }
+  change.removed = Some(get_between(doc, change.from, change.to))
+  let sel_after = match sel_after {
+    Some(s) => s
+    None => compute_sel_after_change(doc, change)
+  }
+  match doc.host {
+    Some(host) => host.apply_change(change, spans)
+    None => {
+      update_doc(doc, change, spans, None)
+      // As the editor does after its update (`make_change_single_doc_in_editor`).
+      retreat_frontier(doc, change.from.line)
+    }
+  }
+  let selection = if clip_saved_selection {
+    clip_history_selection(doc, sel_after)
+  } else {
+    sel_after
+  }
+  set_selection_no_undo(doc, selection, scroll=false)
+  if doc.cant_edit &&
+    skip_atomic(doc, Pos::new(doc.first_line(), 0), None, 0, false) is Some(_) {
+    doc.cant_edit = false
+  }
+}
+
+///|
+pub fn replace_range_inner(
+  doc : Doc,
+  code : Array[String],
+  from : Pos,
+  to : Pos,
+  origin : String?,
+) -> Unit {
+  let (from, to) = if cmp(to, from) < 0 { (to, from) } else { (from, to) }
+  make_change(doc, ChangeObj::new(from, to, code, origin?))
+}
+
+// Rebasing/resetting history to deal with externally-sourced changes
+
+///|
+/// Tries to rebase an array of history events given a change in the
+/// document. If the change touches the same lines as the event, the event,
+/// and everything 'behind' it, is discarded.
+fn rebase_hist_array(
+  array : Array[HistEvent],
+  from : Int32,
+  to : Int32,
+  diff : Int32,
+) -> Unit {
+  let mut i = 0
+  while i < array.length() {
+    match array[i] {
+      Sel(sub) => {
+        let saved = rebase_hist_selection(sub, from, to, diff)
+        if !physical_equal(saved, sub) {
+          array[i] = Sel(saved)
+        }
+        i += 1
+      }
+      Changes(sub) => {
+        let mut ok = true
+        for cur in sub.changes {
+          if to < cur.from.line {
+            cur.from = Pos::new(cur.from.line + diff, cur.from.ch)
+            cur.to = Pos::new(cur.to.line + diff, cur.to.ch)
+          } else if from <= cur.to.line {
+            ok = false
+            break
+          }
+        }
+        if !ok {
+          for _ in 0..<=i {
+            array.remove(0) |> ignore
+          }
+          // Mirrors the original loop, which continues at index 1.
+          i = 1
+        } else {
+          i += 1
+        }
+      }
+    }
+  }
+}
+
+///|
+fn rebase_hist(hist : History, change : ChangeObj) -> Unit {
+  let from = change.from.line
+  let to = change.to.line
+  let diff = change.text.length() - (to - from) - 1
+  rebase_hist_array(hist.done, from, to, diff)
+  rebase_hist_array(hist.undone, from, to, diff)
+}
+
+///|
+/// Utility for applying a change to a line by handle or number, returning
+/// the line and optionally registering it as changed.
+fn change_line(
+  doc : Doc,
+  handle : LineRef,
+  change_type : String,
+  op : (Line, Int32) -> Bool,
+) -> Line? {
+  let (line, no) = match handle {
+    Num(n) => {
+      let l = get_line(doc, clip_line(doc, n))
+      (l, line_no(l))
+    }
+    Handle(l) => (l, line_no(l))
+  }
+  guard no is Some(no) else { return None }
+  if op(line, no) {
+    match doc.host {
+      Some(host) => host.line_changed(no, change_type)
+      None => ()
+    }
+  }
+  Some(line)
+}
+
+///|
+/// A line, referred to by number or by handle.
+pub(all) enum LineRef {
+  Num(Int32)
+  Handle(Line)
+}

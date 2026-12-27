@@ -18,6 +18,11 @@ fn sync_workspace_editor_context(model : Model) -> Model {
       model.office_editor,
       OfficeRebind(model.selected_workspace_id),
     ),
+    office_output: match model.office_output {
+      Some(output) if output.path != model.selected_path ||
+        output.workspace != model.selected_workspace_id => None
+      state => state
+    },
   }
 }
 
@@ -35,6 +40,8 @@ fn update(
   // also asks Book, Desk and Office to scan and project the entire document.
   if model.workspace_mode == MoonCode && !work_handoff_active(model) {
     match msg {
+      SourcePane(EditorDraft(_, _, _) as edit) =>
+        return source_pane_action(dispatch, edit, model)
       SetMoonCodePrompt(_) =>
         return update_mooncode_session_actions(dispatch, msg, model)
       RefreshMoonCodeMetadata(_) | ResumeMoonCodeWatch(_, _) =>
@@ -94,6 +101,7 @@ fn update(
     SourcePane(source_msg) => source_pane_action(dispatch, source_msg, model)
     OfficeEditor(office_msg) =>
       office_editor_action(dispatch, office_msg, model)
+    OutputAction(action) => office_output_action(dispatch, action, model)
     Bootstrap => bootstrap_action(dispatch, model)
     RetryBootstrap => bootstrap_retry_action(dispatch, model)
     LoadedWorkspaceMetadata(_) => update_app_results(dispatch, msg, model)
@@ -309,6 +317,7 @@ fn update(
     | SetGitChangeFilter(_)
     | LoadedGitRepositoryProjection(_, _, _)
     | OpenGitChange(_)
+    | OpenGitLine(_, _)
     | OpenGitDiff(_)
     | RefreshGitDiff
     | LoadedGitDiff(_, _, _, _)

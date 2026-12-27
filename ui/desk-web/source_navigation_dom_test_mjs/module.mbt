@@ -694,6 +694,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         )
       })
       let v_original : @bridge.V = @bridge.get(v_editor, "value")
+      let scroll = @bridge.object([
+        ("scrollTop", @bridge.value(217)),
+        ("scrollLeft", @bridge.value(35)),
+      ])
+      @bridge.put(v_editor, "moonScroller", scroll) |> ignore
       @bridge.put(v_location, "value", @bridge.value("3:2")) |> ignore
       @bridge.call(@bridge.invoke(v_control, [@bridge.value("go")]), "click", [])
       |> ignore
@@ -705,6 +710,11 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.call(@bridge.get(bindings, "assert"), "equal", [
         @bridge.get(v_editor, "selectionEnd"),
         @bridge.value(14),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.get(scroll, "scrollTop"),
+        @bridge.value(0),
       ])
       |> ignore
       @bridge.call(
@@ -736,6 +746,16 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.call(@bridge.get(bindings, "assert"), "equal", [
         @bridge.get(v_editor, "scrollLeft"),
         @bridge.value(7),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.get(scroll, "scrollTop"),
+        @bridge.value(217),
+      ])
+      |> ignore
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.get(scroll, "scrollLeft"),
+        @bridge.value(35),
       ])
       |> ignore
       @bridge.call(

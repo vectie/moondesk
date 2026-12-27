@@ -79,35 +79,37 @@ fn save_office_editor_cmd(
   identity : OfficeEditorRequestIdentity,
 ) -> @rabbita.Cmd {
   let body = office_editor_save_body(state)
-  @http.post(@desk.workspace_endpoint_url(state.workspace_id, "office/save"))
-  .with_json(body)
-  .expect_json(result => {
-    match result {
-      Ok(payload) =>
-        if json_field_int(payload, "code", default=0) == 409 {
-          dispatch(
-            OfficeEditor(
-              OfficeConflict(
-                identity,
-                json_field_string(payload, "current_baseline", default=""),
+  post_workspace_edit(
+    @desk.workspace_endpoint_url(state.workspace_id, "office/save"),
+    body,
+    result => {
+      match result {
+        Ok(payload) =>
+          if json_field_int(payload, "code", default=0) == 409 {
+            dispatch(
+              OfficeEditor(
+                OfficeConflict(
+                  identity,
+                  json_field_string(payload, "current_baseline", default=""),
+                ),
               ),
-            ),
-          )
-        } else {
+            )
+          } else {
+            dispatch(
+              OfficeEditor(
+                OfficeSaved(identity, parse_office_editor_http(Ok(payload))),
+              ),
+            )
+          }
+        Err(error) =>
           dispatch(
             OfficeEditor(
-              OfficeSaved(identity, parse_office_editor_http(Ok(payload))),
+              OfficeSaved(identity, parse_office_editor_http(Err(error))),
             ),
           )
-        }
-      Err(error) =>
-        dispatch(
-          OfficeEditor(
-            OfficeSaved(identity, parse_office_editor_http(Err(error))),
-          ),
-        )
-    }
-  })
+      }
+    },
+  )
 }
 
 ///|
@@ -160,16 +162,22 @@ fn office_editor_save_body(state : OfficeEditorState) -> Json {
             "italic": item.italic,
             "underline": item.underline,
           }
-        OfficeXlsx =>
-          {
-            "path": state.path,
-            "baseline": state.saved_baseline,
+        OfficeXlsx => {
+          let fields : Map[String, Json] = {
+            "path": Json::string(state.path),
+            "baseline": Json::string(state.saved_baseline),
             "operation": "xlsx-cell",
-            "sheet_part": item.section,
-            "reference": item.reference,
-            "value": item.text,
-            "formula": item.formula,
+            "sheet_part": Json::string(item.section),
+            "reference": Json::string(item.reference),
+            "value_type": Json::string(item.value_type),
           }
+          if item.value_type == "formula" {
+            fields["formula"] = Json::string(item.formula)
+          } else {
+            fields["value"] = Json::string(item.text)
+          }
+          Json::object(fields)
+        }
         OfficePptx =>
           {
             "path": state.path,
@@ -219,6 +227,7 @@ fn parse_office_editor_http(
     return Err("Office response has no structured model")
   }
   let items : Array[OfficeEditorItem] = []
+  let sheet_charts : Map[String, String] = Map([])
   let warnings = match payload {
     { "warnings": Array(values), .. } =>
       values.filter_map(value => {
@@ -253,16 +262,21 @@ fn parse_office_editor_http(
       guard model is { "sheets": Array(sheets), .. } else {
         return Err("XLSX response has no sheets")
       }
-      for sheet in sheets {
+      for sheet_index, sheet in sheets {
         let section = json_field_string(sheet, "part", default="")
+        if sheet is { "chart": String(src), .. } {
+          sheet_charts[section] = src
+        }
+        let sheet_name = json_field_string(sheet, "name", default=section)
         guard sheet is { "cells": Array(cells), .. } else { continue }
         for cell_index, cell in cells {
           items.push(
             office_editor_item_from_json(
               cell,
               section~,
+              sheet_name~,
               reference=json_field_string(cell, "reference", default=""),
-              section_index=0,
+              section_index=sheet_index,
               item_index=cell_index,
             ),
           )
@@ -290,19 +304,22 @@ fn parse_office_editor_http(
       }
     }
   }
-  Ok({ path, kind, items, warnings, baseline, })
+  Ok({ path, kind, sheet_charts, items, warnings, baseline, })
 }
 
 ///|
 fn office_editor_item_from_json(
   json : Json,
   section~ : String,
+  sheet_name~ : String = "",
   reference~ : String,
   section_index~ : Int32,
   item_index~ : Int32,
 ) -> OfficeEditorItem {
   {
     section,
+    sheet_name,
+    value_type: json_field_string(json, "value_type", default="text"),
     reference,
     section_index,
     item_index,

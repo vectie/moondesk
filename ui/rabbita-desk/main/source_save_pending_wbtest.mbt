@@ -301,7 +301,8 @@ test "pending source replacement disables the existing conflict controls" {
   )
   assert_true(source_save_disabled_label(markup, "Replace external"))
   assert_true(source_save_disabled_label(markup, "Reload external"))
-  assert_true(source_save_disabled_label(markup, "Reload external version"))
+  assert_true(source_save_disabled_label(markup, "Review and merge"))
+  assert_eq(markup.split("data-testid=\"source-reload\"").count(), 2)
   assert_true(update_source_pane(replacing, ReloadServer) == replacing)
   assert_true(update_source_pane(replacing, DiscardDraft) == replacing)
   let rebound = update_source_pane(

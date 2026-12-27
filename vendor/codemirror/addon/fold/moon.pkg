@@ -1,0 +1,12 @@
+import {
+  "bobzhang/codemirror/selection",
+  "bobzhang/codemirror/js",
+  "bobzhang/codemirror/core",
+  "bobzhang/codemirror/model",
+  "bobzhang/codemirror-lang/syntax/fold" @syntax_fold,
+  "bobzhang/codemirror-lang/syntax/fold/cm5",
+  "bobzhang/codemirror/jsapi",
+  "bobzhang/codemirror/mode",
+}
+
+supported_targets = "js"

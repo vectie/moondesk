@@ -1422,10 +1422,22 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
     |> ignore
     @bridge.missing
   })
-  v_capture_selection.val = @bridge.value((v_target : @bridge.V) => {
+  v_capture_selection.val = @bridge.value((target : @bridge.V) => {
     let v_surface : @bridge.V = @bridge.invoke(v_root.val, [])
     if @bridge.truth(@bridge.value(!@bridge.truth(v_surface))) {
       return @bridge.null_value
+    }
+    // CodeMirror paints selections as DOM spans and mirrors the range on
+    // the source input. Its internal textarea is for composition and paste.
+    let canvas = @bridge.method_if(target, "closest", [
+      @bridge.value(".source-editor-canvas"),
+    ])
+    let v_target = if @bridge.present(canvas) {
+      @bridge.method_if(@bridge.get(canvas, "parentElement"), "querySelector", [
+        @bridge.value("[data-testid=source-editor-input]"),
+      ])
+    } else {
+      target
     }
     if @bridge.truth(
         @bridge.and_then(
@@ -1444,6 +1456,21 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           },
         ),
       ) {
+      if @bridge.present(@bridge.get(v_target, "moonSelect")) {
+        let active = @bridge.get(
+          @bridge.environment(bindings, "document"),
+          "activeElement",
+        )
+        if !@bridge.truth(
+            @bridge.method_if(
+              @bridge.get(v_target, "parentElement"),
+              "contains",
+              [active],
+            ),
+          ) {
+          return @bridge.null_value
+        }
+      }
       let v_text : @bridge.V = @bridge.call(
         @bridge.get(v_target, "value"),
         "slice",
@@ -1570,34 +1597,31 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
   })
   v_show_selection_actions.val = @bridge.value((v_selection : @bridge.V) => {
     let v_surface : @bridge.V = @bridge.invoke(v_root.val, [])
-    if @bridge.truth(
-        @bridge.alternative(@bridge.value(!@bridge.truth(v_surface)), () => {
-          @bridge.value(
-            !@bridge.truth(
-              @bridge.method_if(@bridge.get(v_selection, "text"), "trim", []),
-            ),
-          )
-        }),
-      ) {
-      return @bridge.missing
+    guard @bridge.present(v_surface) else { return @bridge.missing }
+    let selected = @bridge.truth(
+      @bridge.method_if(@bridge.get(v_selection, "text"), "trim", []),
+    )
+    v_last_selection.val = if selected {
+      v_selection
+    } else {
+      @bridge.null_value
     }
-    ({
-      v_last_selection.val = v_selection
-      v_last_selection.val
-    })
-    |> ignore
     let v_selection_control : @bridge.V = @bridge.call(
       v_surface,
       "querySelector",
       [@bridge.value("[data-workbench-action=\"selection\"]")],
     )
     if @bridge.truth(v_selection_control) {
-      @bridge.put(v_selection_control, "disabled", @bridge.value(false))
+      @bridge.put(v_selection_control, "disabled", @bridge.value(!selected))
       |> ignore
     }
     let mut v_actions : @bridge.V = @bridge.call(v_surface, "querySelector", [
       @bridge.value(".code-selection-actions"),
     ])
+    if !selected {
+      @bridge.method_if(v_actions, "remove", []) |> ignore
+      return @bridge.missing
+    }
     if @bridge.truth(@bridge.value(!@bridge.truth(v_actions))) {
       ({
         v_actions = @bridge.call(
@@ -2124,6 +2148,17 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             [@bridge.value("button[data-workbench-view]")],
           )
           if @bridge.truth(v_tab) {
+            return @bridge.missing
+          }
+          if @bridge.truth(
+              @bridge.call(@bridge.get(v_event, "target"), "closest", [
+                @bridge.value(
+                  "[data-action=\"git-open-source\"],[data-action=\"preview-source-patch\"]",
+                ),
+              ]),
+            ) {
+            @bridge.invoke(v_set_view.val, [v_surface, @bridge.value("source")])
+            |> ignore
             return @bridge.missing
           }
           if @bridge.truth(
@@ -3458,6 +3493,27 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         @bridge.missing
       }),
     ])
+    |> ignore
+    @bridge.call(
+      @bridge.environment(bindings, "document"),
+      "addEventListener",
+      [
+        @bridge.value("focusin"),
+        @bridge.value((event : @bridge.V) => {
+          if @bridge.text(@bridge.get(v_last_selection.val, "kind")) == "code" &&
+            !@bridge.truth(
+              @bridge.method_if(@bridge.get(event, "target"), "closest", [
+                @bridge.value(
+                  ".source-editor-workbench, .code-selection-actions, .code-workbench-actions",
+                ),
+              ]),
+            ) {
+            @bridge.invoke(v_show_selection_actions.val, [@bridge.null_value])
+            |> ignore
+          }
+        }),
+      ],
+    )
     |> ignore
     @bridge.call(
       @bridge.environment(bindings, "document"),

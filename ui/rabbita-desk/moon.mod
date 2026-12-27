@@ -8,7 +8,7 @@ import {
   "moonbit-community/rabbita@0.17.2",
   "moonbitlang/async@0.22.11",
   "vectie/moondesk@0.1.0",
-  "vectie/moonedit@0.1.0",
+  "vectie/moonedit@0.1.12",
 }
 
 readme = "README.md"

@@ -384,30 +384,21 @@ function _M0DTP36vectie14moondesk_2dweb6bridge52_24vectie_2fmoondesk_2dweb_2fbri
   this._0 = param0;
 }
 _M0DTP36vectie14moondesk_2dweb6bridge52_24vectie_2fmoondesk_2dweb_2fbridge_2eattempt__asyncL5StateS22912_2atry_2f186.prototype.$tag = 1;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2208State__0(param0, param1, param2) {
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2438State__0(param0, param1, param2) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2208State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2208State__1(param0, param1, param2, param3, param4) {
-  this._0 = param0;
-  this._1 = param1;
-  this._2 = param2;
-  this._3 = param3;
-  this._4 = param4;
-}
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2208State__1.prototype.$tag = 1;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__0(param0, param1, param2, param3, param4, param5) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2438State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2438State__1(param0, param1, param2, param3, param4) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
   this._3 = param3;
   this._4 = param4;
-  this._5 = param5;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__1(param0, param1, param2, param3, param4, param5) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2438State__1.prototype.$tag = 1;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__0(param0, param1, param2, param3, param4, param5) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -415,19 +406,17 @@ function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmo
   this._4 = param4;
   this._5 = param5;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__1.prototype.$tag = 1;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__2(param0, param1, param2, param3, param4, param5, param6, param7) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__1(param0, param1, param2, param3, param4, param5) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
   this._3 = param3;
   this._4 = param4;
   this._5 = param5;
-  this._6 = param6;
-  this._7 = param7;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__2.prototype.$tag = 2;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__3(param0, param1, param2, param3, param4, param5, param6, param7) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__1.prototype.$tag = 1;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__2(param0, param1, param2, param3, param4, param5, param6, param7) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -437,8 +426,19 @@ function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmo
   this._6 = param6;
   this._7 = param7;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__3.prototype.$tag = 3;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__4(param0, param1, param2, param3, param4, param5, param6) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__2.prototype.$tag = 2;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__3(param0, param1, param2, param3, param4, param5, param6, param7) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+  this._3 = param3;
+  this._4 = param4;
+  this._5 = param5;
+  this._6 = param6;
+  this._7 = param7;
+}
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__3.prototype.$tag = 3;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__4(param0, param1, param2, param3, param4, param5, param6) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -447,7 +447,7 @@ function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmo
   this._5 = param5;
   this._6 = param6;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__4.prototype.$tag = 4;
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__4.prototype.$tag = 4;
 function _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
@@ -455,39 +455,25 @@ function _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE(param0, para
 function _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(param0) {
   this.val = param0;
 }
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3278State__0(param0) {
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3508State__0(param0) {
   this._0 = param0;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3278State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS32719_2adefer__try_2f143(param0, param1) {
-  this._0 = param0;
-  this._1 = param1;
-}
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS32719_2adefer__try_2f143.prototype.$tag = 1;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3278State__2(param0, param1) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3508State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS35019_2adefer__try_2f166(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3278State__2.prototype.$tag = 2;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3418State__0(param0) {
-  this._0 = param0;
-}
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3418State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3418State__1(param0, param1, param2, param3, param4, param5, param6) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS35019_2adefer__try_2f166.prototype.$tag = 1;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3508State__2(param0, param1) {
   this._0 = param0;
   this._1 = param1;
-  this._2 = param2;
-  this._3 = param3;
-  this._4 = param4;
-  this._5 = param5;
-  this._6 = param6;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3418State__1.prototype.$tag = 1;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3858State__0(param0) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3508State__2.prototype.$tag = 2;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3648State__0(param0) {
   this._0 = param0;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3858State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3858State__1(param0, param1, param2, param3, param4, param5, param6) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3648State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3648State__1(param0, param1, param2, param3, param4, param5, param6) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -496,12 +482,12 @@ function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmo
   this._5 = param5;
   this._6 = param6;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3858State__1.prototype.$tag = 1;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4298State__0(param0) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3648State__1.prototype.$tag = 1;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4088State__0(param0) {
   this._0 = param0;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4298State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4298State__1(param0, param1, param2, param3, param4, param5, param6) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4088State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4088State__1(param0, param1, param2, param3, param4, param5, param6) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -510,24 +496,38 @@ function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmo
   this._5 = param5;
   this._6 = param6;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4298State__1.prototype.$tag = 1;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4878State__0(param0) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4088State__1.prototype.$tag = 1;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4528State__0(param0) {
   this._0 = param0;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4878State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4878State__1(param0, param1, param2, param3, param4) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4528State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4528State__1(param0, param1, param2, param3, param4, param5, param6) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+  this._3 = param3;
+  this._4 = param4;
+  this._5 = param5;
+  this._6 = param6;
+}
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4528State__1.prototype.$tag = 1;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5108State__0(param0) {
+  this._0 = param0;
+}
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5108State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5108State__1(param0, param1, param2, param3, param4) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
   this._3 = param3;
   this._4 = param4;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4878State__1.prototype.$tag = 1;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5298State__0(param0) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5108State__1.prototype.$tag = 1;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5528State__0(param0) {
   this._0 = param0;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5298State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5298State__1(param0, param1, param2, param3, param4, param5) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5528State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5528State__1(param0, param1, param2, param3, param4, param5) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -535,37 +535,37 @@ function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmo
   this._4 = param4;
   this._5 = param5;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5298State__1.prototype.$tag = 1;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3378State__0(param0, param1) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5528State__1.prototype.$tag = 1;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3608State__0(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3378State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3818State__0(param0, param1) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3608State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4048State__0(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3818State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4258State__0(param0, param1) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4048State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4488State__0(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4258State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4698State__0(param0) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4488State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4928State__0(param0) {
   this._0 = param0;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4698State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4838State__0(param0, param1) {
-  this._0 = param0;
-  this._1 = param1;
-}
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4838State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5258State__0(param0, param1) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4928State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5068State__0(param0, param1) {
   this._0 = param0;
   this._1 = param1;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5258State__0.prototype.$tag = 0;
-function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3328State__0(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9) {
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5068State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5488State__0(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5488State__0.prototype.$tag = 0;
+function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3558State__0(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
@@ -577,7 +577,7 @@ function _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmo
   this._8 = param8;
   this._9 = param9;
 }
-_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3328State__0.prototype.$tag = 0;
+_M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3558State__0.prototype.$tag = 0;
 var _M0FP052String_24as_24_40moonbitlang_2fcore_2fbuiltin_2eShow = { method_0: _M0IP016_24default__implPB4Show6outputGsE, method_1: _M0IPC16string6StringPB4Show10to__string };
 var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
 function _M0FP15Error22_2ato__string__default(_e) {
@@ -2883,7 +2883,13 @@ function _M0FP36vectie14moondesk_2dweb6bridge19checked__method__if(target, key, 
 function _M0FP36vectie14moondesk_2dweb6bridge18checked__construct(target, args) {
   return _M0FP36vectie14moondesk_2dweb6bridge7checked(() => _M0FP36vectie14moondesk_2dweb6bridge9construct(target, args));
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS881(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message(key, fallback) {
+  const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge6global("window"), "MoonSuiteI18n");
+  const _p$2 = `office.pptx_${key}`;
+  const tr = _M0FP36vectie14moondesk_2dweb6bridge10method__if(_tmp$2, "message", [_p$2]);
+  return _M0FP36vectie14moondesk_2dweb6bridge5truth(tr) ? _M0FP36vectie14moondesk_2dweb6bridge4text(tr) : fallback;
+}
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS884(_state) {
   let _tmp$2 = _state;
   while (true) {
     const _state$2 = _tmp$2;
@@ -2922,7 +2928,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       const _bind$4 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$3, (_cont_param$2) => {
         let _err;
         _L: {
-          const _bind$5 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS881(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2208State__0(_cont_param$2, v_cache, v_key));
+          const _bind$5 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS884(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2438State__0(_cont_param$2, v_cache, v_key));
           let _tmp$4;
           if (_bind$5.$tag === 1) {
             const _ok = _bind$5;
@@ -2955,7 +2961,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       if (_tmp$5.$tag === 1) {
         const _Some = _tmp$5;
         const _payload = _Some._0;
-        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2208State__0(_payload, v_cache, v_key);
+        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2438State__0(_payload, v_cache, v_key);
         continue;
       } else {
         return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
@@ -2963,7 +2969,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     }
   }
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS882(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS885(_state) {
   let _tmp$2 = _state;
   _L: while (true) {
     const _state$2 = _tmp$2;
@@ -3022,7 +3028,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
         const _cont_param = _State_1._0;
         v_data$2.val = _cont_param;
         v_data$2.val;
-        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__0(undefined, v_cache$2, v_workspace_id$2, v_path$2, v_res$2, v_data$2);
+        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__0(undefined, v_cache$2, v_workspace_id$2, v_path$2, v_res$2, v_data$2);
         continue _L;
       }
       case 2: {
@@ -3057,7 +3063,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
         const _bind$6 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$6, (_cont_param$3) => {
           let _err;
           _L$2: {
-            const _bind$7 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS882(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__1(_cont_param$3, v_cache$3, v_workspace_id$3, v_path$3, v_res$3, v_data$3));
+            const _bind$7 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS885(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__1(_cont_param$3, v_cache$3, v_workspace_id$3, v_path$3, v_res$3, v_data$3));
             let _tmp$7;
             if (_bind$7.$tag === 1) {
               const _ok = _bind$7;
@@ -3090,7 +3096,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
         if (_tmp$8.$tag === 1) {
           const _Some = _tmp$8;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__1(_payload, v_cache$3, v_workspace_id$3, v_path$3, v_res$3, v_data$3);
+          _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__1(_payload, v_cache$3, v_workspace_id$3, v_path$3, v_res$3, v_data$3);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
@@ -3120,7 +3126,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
           const _bind$8 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$9, (_cont_param$4) => {
             let _err;
             _L$2: {
-              const _bind$9 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS882(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__2(_cont_param$4, v_cache$4, v_workspace_id$4, v_path$4, v_res$4, v_data$4, _cont$2, _err_cont$2));
+              const _bind$9 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS885(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__2(_cont_param$4, v_cache$4, v_workspace_id$4, v_path$4, v_res$4, v_data$4, _cont$2, _err_cont$2));
               let _tmp$10;
               if (_bind$9.$tag === 1) {
                 const _ok = _bind$9;
@@ -3153,13 +3159,13 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
           if (_tmp$11.$tag === 1) {
             const _Some = _tmp$11;
             const _payload = _Some._0;
-            _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__2(_payload, v_cache$4, v_workspace_id$4, v_path$4, v_res$4, v_data$4, _cont$2, _err_cont$2);
+            _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__2(_payload, v_cache$4, v_workspace_id$4, v_path$4, v_res$4, v_data$4, _cont$2, _err_cont$2);
             continue _L;
           } else {
             return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
           }
         } else {
-          _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__0(undefined, v_cache$4, v_workspace_id$4, v_path$4, v_res$4, v_data$4);
+          _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__0(undefined, v_cache$4, v_workspace_id$4, v_path$4, v_res$4, v_data$4);
           continue _L;
         }
       }
@@ -3194,7 +3200,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
         const _bind$9 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$11, (_cont_param$5) => {
           let _err;
           _L$2: {
-            const _bind$10 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS882(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__3(_cont_param$5, v_cache$5, v_workspace_id$5, v_path$5, v_send$2, v_res$5, _cont$3, _err_cont$3));
+            const _bind$10 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS885(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__3(_cont_param$5, v_cache$5, v_workspace_id$5, v_path$5, v_send$2, v_res$5, _cont$3, _err_cont$3));
             let _tmp$12;
             if (_bind$10.$tag === 1) {
               const _ok = _bind$10;
@@ -3227,7 +3233,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
         if (_tmp$13.$tag === 1) {
           const _Some = _tmp$13;
           const _payload = _Some._0;
-          _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__3(_payload, v_cache$5, v_workspace_id$5, v_path$5, v_send$2, v_res$5, _cont$3, _err_cont$3);
+          _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__3(_payload, v_cache$5, v_workspace_id$5, v_path$5, v_send$2, v_res$5, _cont$3, _err_cont$3);
           continue _L;
         } else {
           return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
@@ -3236,7 +3242,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     }
   }
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS883(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS886(_state) {
   let _tmp$2 = _state;
   _L: while (true) {
     const _state$2 = _tmp$2;
@@ -3245,9 +3251,9 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
         return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
       }
       case 1: {
-        const _$42$defer_try$47$143 = _state$2;
-        const _defer = _$42$defer_try$47$143._1;
-        const _err = _$42$defer_try$47$143._0;
+        const _$42$defer_try$47$166 = _state$2;
+        const _defer = _$42$defer_try$47$166._1;
+        const _err = _$42$defer_try$47$166._0;
         _defer();
         return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE3Err(_err);
       }
@@ -3283,20 +3289,20 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
               }
               break _L$2;
             }
-            _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS32719_2adefer__try_2f143(_err$2, _defer$2);
+            _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS35019_2adefer__try_2f166(_err$2, _defer$2);
             continue _L;
           }
           _defer$2();
           return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_bind$3));
         }
         _defer$2();
-        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3278State__0(_defer_result);
+        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3508State__0(_defer_result);
         continue _L;
       }
     }
   }
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS884(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS887(_state) {
   const _State_0 = _state;
   const v_status = _State_0._1;
   const _cont_param = _State_0._0;
@@ -3323,7 +3329,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   }
   return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS885(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS888(_state) {
   let _tmp$2 = _state;
   while (true) {
     const _state$2 = _tmp$2;
@@ -3363,7 +3369,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       const _bind$5 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$6, (_cont_param) => {
         let _err;
         _L: {
-          const _bind$6 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS885(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3418State__0(_cont_param));
+          const _bind$6 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS888(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3648State__0(_cont_param));
           let _bind$7;
           if (_bind$6.$tag === 1) {
             const _ok = _bind$6;
@@ -3395,7 +3401,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       if (_tmp$8.$tag === 1) {
         const _Some = _tmp$8;
         const _payload = _Some._0;
-        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3418State__0(_payload);
+        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3648State__0(_payload);
         continue;
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -3403,7 +3409,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     }
   }
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS886(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS889(_state) {
   const _State_0 = _state;
   const v_status = _State_0._1;
   const _cont_param = _State_0._0;
@@ -3430,7 +3436,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   }
   return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS887(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS890(_state) {
   let _tmp$2 = _state;
   while (true) {
     const _state$2 = _tmp$2;
@@ -3470,7 +3476,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       const _bind$5 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$6, (_cont_param) => {
         let _err;
         _L: {
-          const _bind$6 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS887(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3858State__0(_cont_param));
+          const _bind$6 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS890(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4088State__0(_cont_param));
           let _bind$7;
           if (_bind$6.$tag === 1) {
             const _ok = _bind$6;
@@ -3502,7 +3508,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       if (_tmp$8.$tag === 1) {
         const _Some = _tmp$8;
         const _payload = _Some._0;
-        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3858State__0(_payload);
+        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4088State__0(_payload);
         continue;
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -3510,7 +3516,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     }
   }
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS888(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS891(_state) {
   const _State_0 = _state;
   const v_status = _State_0._1;
   const _cont_param = _State_0._0;
@@ -3537,7 +3543,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   }
   return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS889(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS892(_state) {
   let _tmp$2 = _state;
   while (true) {
     const _state$2 = _tmp$2;
@@ -3588,7 +3594,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       const _bind$6 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$9, (_cont_param) => {
         let _err;
         _L: {
-          const _bind$7 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS889(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4298State__0(_cont_param));
+          const _bind$7 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS892(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4528State__0(_cont_param));
           let _bind$8;
           if (_bind$7.$tag === 1) {
             const _ok = _bind$7;
@@ -3620,7 +3626,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       if (_tmp$11.$tag === 1) {
         const _Some = _tmp$11;
         const _payload = _Some._0;
-        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4298State__0(_payload);
+        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4528State__0(_payload);
         continue;
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -3628,10 +3634,10 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     }
   }
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS890(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS893(_state) {
   return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS891(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS894(_state) {
   const _State_0 = _state;
   const v_status = _State_0._1;
   const _cont_param = _State_0._0;
@@ -3658,7 +3664,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   }
   return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS892(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS895(_state) {
   let _tmp$2 = _state;
   while (true) {
     const _state$2 = _tmp$2;
@@ -3684,7 +3690,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       const _bind$4 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$4, (_cont_param) => {
         let _err;
         _L: {
-          const _bind$5 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS892(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4878State__0(_cont_param));
+          const _bind$5 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS895(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5108State__0(_cont_param));
           let _bind$6;
           if (_bind$5.$tag === 1) {
             const _ok = _bind$5;
@@ -3716,7 +3722,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       if (_tmp$6.$tag === 1) {
         const _Some = _tmp$6;
         const _payload = _Some._0;
-        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4878State__0(_payload);
+        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5108State__0(_payload);
         continue;
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -3724,7 +3730,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     }
   }
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS893(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS896(_state) {
   const _State_0 = _state;
   const v_status = _State_0._1;
   const _cont_param = _State_0._0;
@@ -3751,7 +3757,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   }
   return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS894(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS897(_state) {
   let _tmp$2 = _state;
   while (true) {
     const _state$2 = _tmp$2;
@@ -3780,7 +3786,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       const _bind$4 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$4, (_cont_param) => {
         let _err;
         _L: {
-          const _bind$5 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS894(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5298State__0(_cont_param));
+          const _bind$5 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS897(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5528State__0(_cont_param));
           let _bind$6;
           if (_bind$5.$tag === 1) {
             const _ok = _bind$5;
@@ -3812,7 +3818,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       if (_tmp$6.$tag === 1) {
         const _Some = _tmp$6;
         const _payload = _Some._0;
-        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5298State__0(_payload);
+        _tmp$2 = new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5528State__0(_payload);
         continue;
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
@@ -3820,7 +3826,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     }
   }
 }
-function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS895(_state) {
+function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS898(_state) {
   const _State_0 = _state;
   const v_render_key = _State_0._9;
   const v_path = _State_0._8;
@@ -4030,11 +4036,13 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   const _tmp$17 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_status, "style");
   const _p$21 = "margin-left:auto;color:#64748b;font-size:11px;";
   _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$17, "cssText", _p$21);
-  const _p$22 = `Slide ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3add(v_idx, 1))} / ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length"))}`;
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$22);
+  const multiple = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length")) > 1;
+  const _p$22 = "role";
+  const _p$23 = "status";
+  _M0FP36vectie14moondesk_2dweb6bridge4call(v_status, "setAttribute", [_p$22, _p$23]);
   const _tmp$18 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-  const _p$23 = "select";
-  const _bind$17 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$18, "createElement", [_p$23]);
+  const _p$24 = "select";
+  const _bind$17 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$18, "createElement", [_p$24]);
   let v_slide_select;
   if (_bind$17.$tag === 1) {
     const _ok = _bind$17;
@@ -4042,20 +4050,20 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   } else {
     return _bind$17;
   }
-  const _p$24 = "pptx-slide-select";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_slide_select, "id", _p$24);
-  const _p$25 = "Jump to slide";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_slide_select, "title", _p$25);
+  const _p$25 = "pptx-slide-select";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_slide_select, "id", _p$25);
+  const _p$26 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("jump", "Jump to slide");
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_slide_select, "title", _p$26);
   const _tmp$19 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_slide_select, "style");
-  const _p$26 = "height:28px;max-width:220px;padding:0 6px;font-size:12px;border:1px solid rgba(15,23,42,0.16);border-radius:6px;background:var(--bg-raised,#fff);color:inherit;";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$19, "cssText", _p$26);
+  const _p$27 = "height:28px;max-width:220px;padding:0 6px;font-size:12px;border:1px solid rgba(15,23,42,0.16);border-radius:6px;background:var(--bg-raised,#fff);color:inherit;";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$19, "cssText", _p$27);
   let v_si = 0;
   while (true) {
-    const _p$27 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_si, _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length"), "<");
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$27)) {
+    const _p$28 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_si, _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length"), "<");
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$28)) {
       const _tmp$20 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-      const _p$28 = "option";
-      const _bind$18 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$20, "createElement", [_p$28]);
+      const _p$29 = "option";
+      const _bind$18 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$20, "createElement", [_p$29]);
       let v_opt;
       if (_bind$18.$tag === 1) {
         const _ok = _bind$18;
@@ -4073,8 +4081,8 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       }
       _M0FP36vectie14moondesk_2dweb6bridge3put(v_opt, "value", _tmp$21);
       const _bind$20 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("String"), [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), _M0FP36vectie14moondesk_2dweb6bridge4text(v_si)), "title"), () => {
-        const _p$29 = "";
-        return _p$29;
+        const _p$30 = "";
+        return _p$30;
       })]);
       let _tmp$22;
       if (_bind$20.$tag === 1) {
@@ -4102,15 +4110,15 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
         } else {
           return _bind$22;
         }
-        const _p$29 = `${_tmp$24}. ${_M0FP36vectie14moondesk_2dweb6bridge4text(_tmp$25)}`;
-        _tmp$23 = _p$29;
+        const _p$30 = `${_tmp$24}. ${_M0FP36vectie14moondesk_2dweb6bridge4text(_tmp$25)}`;
+        _tmp$23 = _p$30;
       } else {
-        const _p$29 = `Slide ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3add(v_si, 1))}`;
-        _tmp$23 = _p$29;
+        const _p$30 = `Slide ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3add(v_si, 1))}`;
+        _tmp$23 = _p$30;
       }
       _M0FP36vectie14moondesk_2dweb6bridge3put(v_opt, "textContent", _tmp$23);
-      const _p$29 = _M0FP36vectie14moondesk_2dweb6bridge5equal(v_si, v_idx);
-      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$29)) {
+      const _p$30 = _M0FP36vectie14moondesk_2dweb6bridge5equal(v_si, v_idx);
+      if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$30)) {
         _M0FP36vectie14moondesk_2dweb6bridge3put(v_opt, "selected", true);
       }
       const _bind$22 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_slide_select, "appendChild", [v_opt]);
@@ -4127,36 +4135,36 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       break;
     }
   }
-  const _p$27 = "change";
-  const _p$28 = () => {
+  const _p$28 = "change";
+  const _p$29 = () => {
     _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge3get(v_host, "dataset"), "pptxSlideIndex", _M0FP36vectie14moondesk_2dweb6bridge3get(v_slide_select, "value"));
     const _tmp$20 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_host, "dataset");
-    const _p$29 = "";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$20, "pptxRenderedKey", _p$29);
+    const _p$30 = "";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$20, "pptxRenderedKey", _p$30);
     _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_enhance_pptx_host.val, [v_host]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  const _bind$18 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_slide_select, "addEventListener", [_p$27, _p$28]);
+  const _bind$18 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_slide_select, "addEventListener", [_p$28, _p$29]);
   if (_bind$18.$tag === 1) {
     const _ok = _bind$18;
     _ok._0;
   } else {
     return _bind$18;
   }
-  const _p$29 = (v_delta) => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
+  const _p$30 = (v_delta) => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
     const v_target = _M0FP36vectie14moondesk_2dweb6bridge3add(v_idx, v_delta);
-    const _p$30 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_target, 0, "<");
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_p$30, () => {
-      const _p$31 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_target, _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length"), ">=");
-      return _p$31;
+    const _p$31 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_target, 0, "<");
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_p$31, () => {
+      const _p$32 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_target, _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length"), ">=");
+      return _p$32;
     }))) {
       return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
     }
-    const _p$31 = "Reordering…";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$31);
+    const _p$32 = "Reordering…";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$32);
     const _tmp$20 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides");
-    const _p$32 = (_v__, v_i) => v_i;
-    const _bind$19 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$20, "map", [_p$32]);
+    const _p$33 = (_v__, v_i) => v_i;
+    const _bind$19 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$20, "map", [_p$33]);
     let v_order;
     if (_bind$19.$tag === 1) {
       const _ok = _bind$19;
@@ -4183,8 +4191,8 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     const _bind$22 = _M0FP36vectie14moondesk_2dweb6bridge14attempt__async((_cont$2, _err_cont$2) => {
       const _tmp$21 = v_save_pptx_ops.val;
       const _tmp$22 = _M0FP36vectie14moondesk_2dweb6bridge3get(_cont_param, "baseline");
-      const _p$33 = "reorder_slides";
-      const _bind$23 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$21, [v_workspace_id, v_path, _tmp$22, _M0FP36vectie14moondesk_2dweb6bridge4list([_M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "op", _1: _p$33 }, { _0: "order", _1: v_order }], 2))])]);
+      const _p$34 = "reorder_slides";
+      const _bind$23 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$21, [v_workspace_id, v_path, _tmp$22, _M0FP36vectie14moondesk_2dweb6bridge4list([_M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "op", _1: _p$34 }, { _0: "order", _1: v_order }], 2))])]);
       let _tmp$23;
       if (_bind$23.$tag === 1) {
         const _ok = _bind$23;
@@ -4195,7 +4203,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       const _bind$24 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$23, (_cont_param$2) => {
         let _err;
         _L: {
-          const _bind$25 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS885(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3418State__1(_cont_param$2, v_enhance_pptx_host, v_host, v_status, v_target, _cont$2, _err_cont$2));
+          const _bind$25 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS888(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3648State__1(_cont_param$2, v_enhance_pptx_host, v_host, v_status, v_target, _cont$2, _err_cont$2));
           let _bind$26;
           if (_bind$25.$tag === 1) {
             const _ok = _bind$25;
@@ -4227,14 +4235,14 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       if (_tmp$25.$tag === 1) {
         const _Some = _tmp$25;
         const _payload = _Some._0;
-        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS885(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3418State__1(_payload, v_enhance_pptx_host, v_host, v_status, v_target, _cont$2, _err_cont$2));
+        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS888(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3648State__1(_payload, v_enhance_pptx_host, v_host, v_status, v_target, _cont$2, _err_cont$2));
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
       }
     }, (_cont_param$2) => {
       let _err;
       _L: {
-        const _bind$23 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS884(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3378State__0(_cont_param$2, v_status));
+        const _bind$23 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS887(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3608State__0(_cont_param$2, v_status));
         let _tmp$21;
         if (_bind$23.$tag === 1) {
           const _ok = _bind$23;
@@ -4268,19 +4276,19 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     } else {
       const _Some = _bind$23;
       const _payload = _Some;
-      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS884(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3378State__0(_payload, v_status));
+      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS887(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3608State__0(_payload, v_status));
     }
   });
-  const v_move_slide = _p$29;
+  const v_move_slide = _p$30;
   const _tmp$20 = v_make_btn.val;
-  const _p$30 = "Move ◀";
-  const _p$31 = "Move slide earlier";
-  const _p$32 = () => {
-    const _p$33 = -_M0FP36vectie14moondesk_2dweb6bridge6number(1);
-    _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_move_slide, [_p$33]);
+  const _p$31 = "Move ◀";
+  const _p$32 = "Move slide earlier";
+  const _p$33 = () => {
+    const _p$34 = -_M0FP36vectie14moondesk_2dweb6bridge6number(1);
+    _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_move_slide, [_p$34]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  const _bind$19 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$20, [_p$30, _p$31, _p$32]);
+  const _bind$19 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$20, [_p$31, _p$32, _p$33]);
   let v_move_left_btn;
   if (_bind$19.$tag === 1) {
     const _ok = _bind$19;
@@ -4288,16 +4296,16 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   } else {
     return _bind$19;
   }
-  const _p$33 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, 0, "<=");
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_move_left_btn, "disabled", _p$33);
+  const _p$34 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, 0, "<=");
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_move_left_btn, "disabled", _p$34);
   const _tmp$21 = v_make_btn.val;
-  const _p$34 = "Move ▶";
-  const _p$35 = "Move slide later";
-  const _p$36 = () => {
+  const _p$35 = "Move ▶";
+  const _p$36 = "Move slide later";
+  const _p$37 = () => {
     _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_move_slide, [1]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  const _bind$20 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$21, [_p$34, _p$35, _p$36]);
+  const _bind$20 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$21, [_p$35, _p$36, _p$37]);
   let v_move_right_btn;
   if (_bind$20.$tag === 1) {
     const _ok = _bind$20;
@@ -4305,20 +4313,20 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   } else {
     return _bind$20;
   }
-  const _p$37 = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length")) - _M0FP36vectie14moondesk_2dweb6bridge6number(1);
-  const _p$38 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, _p$37, ">=");
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_move_right_btn, "disabled", _p$38);
+  const _p$38 = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length")) - _M0FP36vectie14moondesk_2dweb6bridge6number(1);
+  const _p$39 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, _p$38, ">=");
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_move_right_btn, "disabled", _p$39);
   const _tmp$22 = v_make_btn.val;
-  const _p$39 = "+ Duplicate";
-  const _p$40 = "Clone this slide after current";
-  const _p$41 = () => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
-    const _p$42 = "Duplicating…";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$42);
+  const _p$40 = "+ Duplicate";
+  const _p$41 = "Clone this slide after current";
+  const _p$42 = () => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
+    const _p$43 = "Duplicating…";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$43);
     const _bind$21 = _M0FP36vectie14moondesk_2dweb6bridge14attempt__async((_cont$2, _err_cont$2) => {
       const _tmp$23 = v_save_pptx_ops.val;
       const _tmp$24 = _M0FP36vectie14moondesk_2dweb6bridge3get(_cont_param, "baseline");
-      const _p$43 = "clone_slide";
-      const _bind$22 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$23, [v_workspace_id, v_path, _tmp$24, _M0FP36vectie14moondesk_2dweb6bridge4list([_M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "op", _1: _p$43 }, { _0: "template_slide", _1: v_idx }, { _0: "insert_at", _1: _M0FP36vectie14moondesk_2dweb6bridge3add(v_idx, 1) }], 3))])]);
+      const _p$44 = "clone_slide";
+      const _bind$22 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$23, [v_workspace_id, v_path, _tmp$24, _M0FP36vectie14moondesk_2dweb6bridge4list([_M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "op", _1: _p$44 }, { _0: "template_slide", _1: v_idx }, { _0: "insert_at", _1: _M0FP36vectie14moondesk_2dweb6bridge3add(v_idx, 1) }], 3))])]);
       let _tmp$25;
       if (_bind$22.$tag === 1) {
         const _ok = _bind$22;
@@ -4329,7 +4337,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       const _bind$23 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$25, (_cont_param$2) => {
         let _err;
         _L: {
-          const _bind$24 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS887(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3858State__1(_cont_param$2, v_enhance_pptx_host, v_host, v_idx, v_status, _cont$2, _err_cont$2));
+          const _bind$24 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS890(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4088State__1(_cont_param$2, v_enhance_pptx_host, v_host, v_idx, v_status, _cont$2, _err_cont$2));
           let _bind$25;
           if (_bind$24.$tag === 1) {
             const _ok = _bind$24;
@@ -4361,14 +4369,14 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       if (_tmp$27.$tag === 1) {
         const _Some = _tmp$27;
         const _payload = _Some._0;
-        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS887(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3858State__1(_payload, v_enhance_pptx_host, v_host, v_idx, v_status, _cont$2, _err_cont$2));
+        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS890(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4088State__1(_payload, v_enhance_pptx_host, v_host, v_idx, v_status, _cont$2, _err_cont$2));
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
       }
     }, (_cont_param$2) => {
       let _err;
       _L: {
-        const _bind$22 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS886(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3818State__0(_cont_param$2, v_status));
+        const _bind$22 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS889(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4048State__0(_cont_param$2, v_status));
         let _tmp$23;
         if (_bind$22.$tag === 1) {
           const _ok = _bind$22;
@@ -4402,10 +4410,10 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     } else {
       const _Some = _bind$22;
       const _payload = _Some;
-      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS886(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3818State__0(_payload, v_status));
+      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS889(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4048State__0(_payload, v_status));
     }
   });
-  const _bind$21 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$22, [_p$39, _p$40, _p$41]);
+  const _bind$21 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$22, [_p$40, _p$41, _p$42]);
   let v_duplicate_btn;
   if (_bind$21.$tag === 1) {
     const _ok = _bind$21;
@@ -4414,20 +4422,20 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$21;
   }
   const _tmp$23 = v_make_btn.val;
-  const _p$42 = "Delete slide";
-  const _p$43 = "Delete current slide from PPTX";
-  const _p$44 = () => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
-    const _p$45 = _M0FP36vectie14moondesk_2dweb6bridge7compare(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length"), 1, "<=");
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$45)) {
+  const _p$43 = "Delete slide";
+  const _p$44 = "Delete current slide from PPTX";
+  const _p$45 = () => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
+    const _p$46 = _M0FP36vectie14moondesk_2dweb6bridge7compare(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length"), 1, "<=");
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$46)) {
       return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
     }
-    const _p$46 = "Deleting…";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$46);
+    const _p$47 = "Deleting…";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$47);
     const _bind$22 = _M0FP36vectie14moondesk_2dweb6bridge14attempt__async((_cont$2, _err_cont$2) => {
       const _tmp$24 = v_save_pptx_ops.val;
       const _tmp$25 = _M0FP36vectie14moondesk_2dweb6bridge3get(_cont_param, "baseline");
-      const _p$47 = "delete_slide";
-      const _bind$23 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$24, [v_workspace_id, v_path, _tmp$25, _M0FP36vectie14moondesk_2dweb6bridge4list([_M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "op", _1: _p$47 }, { _0: "slide", _1: v_idx }], 2))])]);
+      const _p$48 = "delete_slide";
+      const _bind$23 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$24, [v_workspace_id, v_path, _tmp$25, _M0FP36vectie14moondesk_2dweb6bridge4list([_M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "op", _1: _p$48 }, { _0: "slide", _1: v_idx }], 2))])]);
       let _tmp$26;
       if (_bind$23.$tag === 1) {
         const _ok = _bind$23;
@@ -4438,7 +4446,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       const _bind$24 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$26, (_cont_param$2) => {
         let _err;
         _L: {
-          const _bind$25 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS889(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4298State__1(_cont_param$2, v_enhance_pptx_host, v_host, v_idx, v_status, _cont$2, _err_cont$2));
+          const _bind$25 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS892(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4528State__1(_cont_param$2, v_enhance_pptx_host, v_host, v_idx, v_status, _cont$2, _err_cont$2));
           let _bind$26;
           if (_bind$25.$tag === 1) {
             const _ok = _bind$25;
@@ -4470,14 +4478,14 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       if (_tmp$28.$tag === 1) {
         const _Some = _tmp$28;
         const _payload = _Some._0;
-        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS889(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4298State__1(_payload, v_enhance_pptx_host, v_host, v_idx, v_status, _cont$2, _err_cont$2));
+        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS892(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4528State__1(_payload, v_enhance_pptx_host, v_host, v_idx, v_status, _cont$2, _err_cont$2));
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
       }
     }, (_cont_param$2) => {
       let _err;
       _L: {
-        const _bind$23 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS888(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4258State__0(_cont_param$2, v_status));
+        const _bind$23 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS891(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4488State__0(_cont_param$2, v_status));
         let _tmp$24;
         if (_bind$23.$tag === 1) {
           const _ok = _bind$23;
@@ -4511,10 +4519,10 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     } else {
       const _Some = _bind$23;
       const _payload = _Some;
-      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS888(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4258State__0(_payload, v_status));
+      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS891(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4488State__0(_payload, v_status));
     }
   });
-  const _bind$22 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$23, [_p$42, _p$43, _p$44]);
+  const _bind$22 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$23, [_p$43, _p$44, _p$45]);
   let v_delete_btn;
   if (_bind$22.$tag === 1) {
     const _ok = _bind$22;
@@ -4522,65 +4530,65 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   } else {
     return _bind$22;
   }
-  const _p$45 = _M0FP36vectie14moondesk_2dweb6bridge7compare(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length"), 1, "<=");
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_delete_btn, "disabled", _p$45);
+  const _p$46 = _M0FP36vectie14moondesk_2dweb6bridge7compare(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length"), 1, "<=");
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_delete_btn, "disabled", _p$46);
   const _tmp$24 = v_make_btn.val;
-  const _p$46 = "Export Notes";
-  const _p$47 = "Download page-by-page speaker script (.md)";
-  const _p$48 = () => {
+  const _p$47 = "Export Notes";
+  const _p$48 = "Download page-by-page speaker script (.md)";
+  const _p$49 = () => {
     const _tmp$25 = _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_summary, "slides"), () => _M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"));
-    const _p$49 = (v_sm, v_si$2) => {
+    const _p$50 = (v_sm, v_si$2) => {
       const v_title = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
       const v_notes = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
       v_title.val = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("String"), [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), _M0FP36vectie14moondesk_2dweb6bridge4text(v_si$2)), "title"), () => {
-        const _p$50 = `Slide ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3add(v_si$2, 1))}`;
-        return _p$50;
+        const _p$51 = `Slide ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3add(v_si$2, 1))}`;
+        return _p$51;
       })]), "trim", []);
       v_notes.val = _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("String"), [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_sm, "notes"), () => {
-        const _p$50 = "";
-        return _p$50;
+        const _p$51 = "";
+        return _p$51;
       })]), "trim", []), () => {
-        const _p$50 = "(No speaker notes)";
-        return _p$50;
+        const _p$51 = "(No speaker notes)";
+        return _p$51;
       });
       const _tmp$26 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("String"), [_M0FP36vectie14moondesk_2dweb6bridge3add(v_si$2, 1)]);
-      const _p$50 = "0";
-      const _p$51 = `## Slide ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$26, "padStart", [2, _p$50]))}｜${_M0FP36vectie14moondesk_2dweb6bridge4text(v_title.val)}\n\n${_M0FP36vectie14moondesk_2dweb6bridge4text(v_notes.val)}\n`;
-      return _p$51;
+      const _p$51 = "0";
+      const _p$52 = `## Slide ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$26, "padStart", [2, _p$51]))}｜${_M0FP36vectie14moondesk_2dweb6bridge4text(v_title.val)}\n\n${_M0FP36vectie14moondesk_2dweb6bridge4text(v_notes.val)}\n`;
+      return _p$52;
     };
-    const _tmp$26 = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$25, "map", [_p$49]);
-    const _p$50 = "\n---\n\n";
-    const v_md = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$26, "join", [_p$50]);
+    const _tmp$26 = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$25, "map", [_p$50]);
+    const _p$51 = "\n---\n\n";
+    const v_md = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$26, "join", [_p$51]);
     const _tmp$27 = _M0FP36vectie14moondesk_2dweb6bridge6global("Blob");
     const _tmp$28 = _M0FP36vectie14moondesk_2dweb6bridge4list([v_md]);
-    const _p$51 = "text/markdown;charset=utf-8";
-    const v_blob = _M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$27, [_tmp$28, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "type", _1: _p$51 }], 1))]);
+    const _p$52 = "text/markdown;charset=utf-8";
+    const v_blob = _M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$27, [_tmp$28, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "type", _1: _p$52 }], 1))]);
     const v_url = _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("URL"), "createObjectURL", [v_blob]);
     const _tmp$29 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-    const _p$52 = "a";
-    const v_a = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$29, "createElement", [_p$52]);
+    const _p$53 = "a";
+    const v_a = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$29, "createElement", [_p$53]);
     _M0FP36vectie14moondesk_2dweb6bridge3put(v_a, "href", v_url);
-    const _p$53 = "/";
-    const _tmp$30 = _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge4call(v_path, "split", [_p$53]), "pop", []), () => {
-      const _p$54 = "presentation";
-      return _p$54;
+    const _p$54 = "/";
+    const _tmp$30 = _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge4call(v_path, "split", [_p$54]), "pop", []), () => {
+      const _p$55 = "presentation";
+      return _p$55;
     });
     const _tmp$31 = _M0FP36vectie14moondesk_2dweb6bridge6global("RegExp");
-    const _p$54 = "\\.pptx$";
-    const _p$55 = "i";
-    const _tmp$32 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$31, [_p$54, _p$55]);
-    const _p$56 = "";
-    const _p$57 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$30, "replace", [_tmp$32, _p$56]))}-speaker-notes.md`;
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_a, "download", _p$57);
+    const _p$55 = "\\.pptx$";
+    const _p$56 = "i";
+    const _tmp$32 = _M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$31, [_p$55, _p$56]);
+    const _p$57 = "";
+    const _p$58 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$30, "replace", [_tmp$32, _p$57]))}-speaker-notes.md`;
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_a, "download", _p$58);
     _M0FP36vectie14moondesk_2dweb6bridge4call(v_a, "click", []);
     const _tmp$33 = _M0FP36vectie14moondesk_2dweb6bridge6global("globalThis");
-    const _p$58 = () => _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("URL"), "revokeObjectURL", [v_url]);
-    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$33, "setTimeout", [_p$58, 1000]);
-    const _p$59 = "Notes exported";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$59);
+    const _p$59 = () => _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("URL"), "revokeObjectURL", [v_url]);
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$33, "setTimeout", [_p$59, 1000]);
+    const _p$60 = "Notes exported";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$60);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  const _bind$23 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$24, [_p$46, _p$47, _p$48]);
+  const _bind$23 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$24, [_p$47, _p$48, _p$49]);
   let v_export_notes_btn;
   if (_bind$23.$tag === 1) {
     const _ok = _bind$23;
@@ -4589,14 +4597,14 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$23;
   }
   const _tmp$25 = v_make_btn.val;
-  const _p$49 = "↻";
-  const _p$50 = "Reload PPTX from disk";
-  const _p$51 = () => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
-    const _p$52 = "Reloading…";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$52);
+  const _p$50 = "↻";
+  const _p$51 = "Reload PPTX from disk";
+  const _p$52 = () => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
+    const _p$53 = "Reloading…";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$53);
     const _tmp$26 = v_cache.val;
-    const _p$53 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(v_workspace_id)}::${_M0FP36vectie14moondesk_2dweb6bridge4text(v_path)}`;
-    const _bind$24 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$26, "delete", [_p$53]);
+    const _p$54 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(v_workspace_id)}::${_M0FP36vectie14moondesk_2dweb6bridge4text(v_path)}`;
+    const _bind$24 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$26, "delete", [_p$54]);
     if (_bind$24.$tag === 1) {
       const _ok = _bind$24;
       _ok._0;
@@ -4604,8 +4612,8 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       return _bind$24;
     }
     const _tmp$27 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_host, "dataset");
-    const _p$54 = "";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$27, "pptxRenderedKey", _p$54);
+    const _p$55 = "";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$27, "pptxRenderedKey", _p$55);
     const _bind$25 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(v_enhance_pptx_host.val, [v_host]);
     let _tmp$28;
     if (_bind$25.$tag === 1) {
@@ -4617,7 +4625,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     const _bind$26 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$28, (_cont_param$2) => {
       let _err;
       _L: {
-        const _bind$27 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS890(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4698State__0(_cont_param$2));
+        const _bind$27 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS893(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4928State__0(_cont_param$2));
         let _tmp$29;
         if (_bind$27.$tag === 1) {
           const _ok = _bind$27;
@@ -4650,12 +4658,12 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     if (_tmp$30.$tag === 1) {
       const _Some = _tmp$30;
       const _payload = _Some._0;
-      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS890(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4698State__0(_payload));
+      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS893(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4928State__0(_payload));
     } else {
       return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
     }
   });
-  const _bind$24 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$25, [_p$49, _p$50, _p$51]);
+  const _bind$24 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$25, [_p$50, _p$51, _p$52]);
   let v_refresh_btn;
   if (_bind$24.$tag === 1) {
     const _ok = _bind$24;
@@ -4664,32 +4672,32 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$24;
   }
   const _tmp$26 = v_make_btn.val;
-  const _p$52 = "✨ Ask AI";
-  const _p$53 = "Send slide context to Wiki Chat";
-  const _p$54 = () => {
-    const _p$55 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(v_path)} · Slide ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3add(v_idx, 1))}`;
-    const v_label = _p$55;
+  const _p$53 = "✨ Ask AI";
+  const _p$54 = "Send slide context to Wiki Chat";
+  const _p$55 = () => {
+    const _p$56 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(v_path)} · Slide ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3add(v_idx, 1))}`;
+    const v_label = _p$56;
     const _tmp$27 = _M0FP36vectie14moondesk_2dweb6bridge6global("globalThis");
     const _tmp$28 = _M0FP36vectie14moondesk_2dweb6bridge6global("CustomEvent");
-    const _p$56 = "moondesk:docx-chat-action";
-    const _p$57 = "add-context";
-    const _tmp$29 = { _0: "type", _1: _p$57 };
+    const _p$57 = "moondesk:docx-chat-action";
+    const _p$58 = "add-context";
+    const _tmp$29 = { _0: "type", _1: _p$58 };
     const _tmp$30 = { _0: "focusChat", _1: true };
-    const _p$58 = `pptx:${_M0FP36vectie14moondesk_2dweb6bridge4text(v_path)}:${_M0FP36vectie14moondesk_2dweb6bridge4text(v_idx)}`;
-    const _tmp$31 = { _0: "id", _1: _M0FP36vectie14moondesk_2dweb6bridge4call(_p$58, "slice", [0, 150]) };
-    const _p$59 = "selection";
-    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$27, "dispatchEvent", [_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$28, [_p$56, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "detail", _1: _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$29, _tmp$30, { _0: "item", _1: _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$31, { _0: "kind", _1: _p$59 }, { _0: "label", _1: _M0FP36vectie14moondesk_2dweb6bridge4call(v_label, "slice", [0, 150]) }, { _0: "value", _1: v_path }, { _0: "detail", _1: _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("JSON"), "stringify", [_M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "path", _1: v_path }, { _0: "slide_index", _1: v_idx }, { _0: "slide_count", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length") }, { _0: "title", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_slide, "title"), () => {
-      const _p$60 = "";
-      return _p$60;
+    const _p$59 = `pptx:${_M0FP36vectie14moondesk_2dweb6bridge4text(v_path)}:${_M0FP36vectie14moondesk_2dweb6bridge4text(v_idx)}`;
+    const _tmp$31 = { _0: "id", _1: _M0FP36vectie14moondesk_2dweb6bridge4call(_p$59, "slice", [0, 150]) };
+    const _p$60 = "selection";
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$27, "dispatchEvent", [_M0FP36vectie14moondesk_2dweb6bridge9construct(_tmp$28, [_p$57, _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "detail", _1: _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$29, _tmp$30, { _0: "item", _1: _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([_tmp$31, { _0: "kind", _1: _p$60 }, { _0: "label", _1: _M0FP36vectie14moondesk_2dweb6bridge4call(v_label, "slice", [0, 150]) }, { _0: "value", _1: v_path }, { _0: "detail", _1: _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge6global("JSON"), "stringify", [_M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "path", _1: v_path }, { _0: "slide_index", _1: v_idx }, { _0: "slide_count", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length") }, { _0: "title", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_slide, "title"), () => {
+      const _p$61 = "";
+      return _p$61;
     }) }, { _0: "shapes", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_slide_meta, "shapes"), () => _M0FP36vectie14moondesk_2dweb6bridge4list([])) }, { _0: "notes", _1: _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_slide_meta, "notes"), () => {
-      const _p$60 = "";
-      return _p$60;
+      const _p$61 = "";
+      return _p$61;
     }) }], 6))]) }], 5)) }], 3)) }], 1))])]);
-    const _p$60 = "Sent to Wiki Chat";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$60);
+    const _p$61 = "Sent to Wiki Chat";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$61);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  const _bind$25 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$26, [_p$52, _p$53, _p$54, true]);
+  const _bind$25 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$26, [_p$53, _p$54, _p$55, true]);
   let v_ask_ai_btn;
   if (_bind$25.$tag === 1) {
     const _ok = _bind$25;
@@ -4698,24 +4706,24 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$25;
   }
   const _tmp$27 = v_make_btn.val;
-  const _p$55 = "◀ Prev";
-  const _p$56 = "Previous slide";
-  const _p$57 = () => {
-    const _p$58 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, 0, "<=");
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$58)) {
+  const _p$56 = "◀ Prev";
+  const _p$57 = "Previous slide";
+  const _p$58 = () => {
+    const _p$59 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, 0, "<=");
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$59)) {
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     }
     const _tmp$28 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_host, "dataset");
     const _tmp$29 = _M0FP36vectie14moondesk_2dweb6bridge6global("String");
-    const _p$59 = _M0FP36vectie14moondesk_2dweb6bridge6number(v_idx) - _M0FP36vectie14moondesk_2dweb6bridge6number(1);
-    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$28, "pptxSlideIndex", _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$29, [_p$59]));
+    const _p$60 = _M0FP36vectie14moondesk_2dweb6bridge6number(v_idx) - _M0FP36vectie14moondesk_2dweb6bridge6number(1);
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$28, "pptxSlideIndex", _M0FP36vectie14moondesk_2dweb6bridge6invoke(_tmp$29, [_p$60]));
     const _tmp$30 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_host, "dataset");
-    const _p$60 = "";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$30, "pptxRenderedKey", _p$60);
+    const _p$61 = "";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$30, "pptxRenderedKey", _p$61);
     _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_enhance_pptx_host.val, [v_host]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  const _bind$26 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$27, [_p$55, _p$56, _p$57]);
+  const _bind$26 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$27, [_p$56, _p$57, _p$58]);
   let v_prev_btn;
   if (_bind$26.$tag === 1) {
     const _ok = _bind$26;
@@ -4723,25 +4731,25 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   } else {
     return _bind$26;
   }
-  const _p$58 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, 0, "<=");
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_prev_btn, "disabled", _p$58);
+  const _p$59 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, 0, "<=");
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_prev_btn, "disabled", _p$59);
   const _tmp$28 = v_make_btn.val;
-  const _p$59 = "Next ▶";
-  const _p$60 = "Next slide";
-  const _p$61 = () => {
-    const _p$62 = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length")) - _M0FP36vectie14moondesk_2dweb6bridge6number(1);
-    const _p$63 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, _p$62, ">=");
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$63)) {
+  const _p$60 = "Next ▶";
+  const _p$61 = "Next slide";
+  const _p$62 = () => {
+    const _p$63 = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length")) - _M0FP36vectie14moondesk_2dweb6bridge6number(1);
+    const _p$64 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, _p$63, ">=");
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$64)) {
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     }
     _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge3get(v_host, "dataset"), "pptxSlideIndex", _M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("String"), [_M0FP36vectie14moondesk_2dweb6bridge3add(v_idx, 1)]));
     const _tmp$29 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_host, "dataset");
-    const _p$64 = "";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$29, "pptxRenderedKey", _p$64);
+    const _p$65 = "";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$29, "pptxRenderedKey", _p$65);
     _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_enhance_pptx_host.val, [v_host]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  const _bind$27 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$28, [_p$59, _p$60, _p$61]);
+  const _bind$27 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$28, [_p$60, _p$61, _p$62]);
   let v_next_btn;
   if (_bind$27.$tag === 1) {
     const _ok = _bind$27;
@@ -4749,74 +4757,74 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   } else {
     return _bind$27;
   }
-  const _p$62 = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length")) - _M0FP36vectie14moondesk_2dweb6bridge6number(1);
-  const _p$63 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, _p$62, ">=");
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_next_btn, "disabled", _p$63);
+  const _p$63 = _M0FP36vectie14moondesk_2dweb6bridge6number(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides"), "length")) - _M0FP36vectie14moondesk_2dweb6bridge6number(1);
+  const _p$64 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_idx, _p$63, ">=");
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_next_btn, "disabled", _p$64);
   const _tmp$29 = v_make_btn.val;
-  const _p$64 = "Export PDF";
-  const _p$65 = "Export all slides to PDF";
-  const _p$66 = () => {
+  const _p$65 = "Export PDF";
+  const _p$66 = "Export all slides to PDF";
+  const _p$67 = () => {
     const _tmp$30 = _M0FP36vectie14moondesk_2dweb6bridge6global("globalThis");
-    const _p$67 = "";
-    const _p$68 = "_blank";
-    const _p$69 = "width=1024,height=640";
-    const v_win = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$30, "open", [_p$67, _p$68, _p$69]);
-    const _p$70 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_win);
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$70)) {
-      const _p$71 = "Allow popups to export PDF";
-      _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$71);
+    const _p$68 = "";
+    const _p$69 = "_blank";
+    const _p$70 = "width=1024,height=640";
+    const v_win = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$30, "open", [_p$68, _p$69, _p$70]);
+    const _p$71 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_win);
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$71)) {
+      const _p$72 = "Allow popups to export PDF";
+      _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$72);
       return _M0FP36vectie14moondesk_2dweb6bridge7missing;
     }
     const _tmp$31 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_preview, "slides");
-    const _p$71 = (v_s, v_si$2) => {
-      const _p$72 = `s${_M0FP36vectie14moondesk_2dweb6bridge4text(v_si$2)}_`;
-      const v_p = _p$72;
+    const _p$72 = (v_s, v_si$2) => {
+      const _p$73 = `s${_M0FP36vectie14moondesk_2dweb6bridge4text(v_si$2)}_`;
+      const v_p = _p$73;
       const _tmp$32 = _M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("String"), [_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_s, "svg"), () => {
-        const _p$73 = "";
-        return _p$73;
+        const _p$74 = "";
+        return _p$74;
       })]);
-      const _p$73 = "id=\"";
-      const _p$74 = `id=\"${_M0FP36vectie14moondesk_2dweb6bridge4text(v_p)}`;
-      const _tmp$33 = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$32, "replaceAll", [_p$73, _p$74]);
-      const _p$75 = "url(#";
-      const _p$76 = `url(#${_M0FP36vectie14moondesk_2dweb6bridge4text(v_p)}`;
-      const _tmp$34 = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$33, "replaceAll", [_p$75, _p$76]);
-      const _p$77 = "href=\"#";
-      const _p$78 = `href=\"#${_M0FP36vectie14moondesk_2dweb6bridge4text(v_p)}`;
-      const v_scoped = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$34, "replaceAll", [_p$77, _p$78]);
-      const _p$79 = `<section class=\"slide\">${_M0FP36vectie14moondesk_2dweb6bridge4text(v_scoped)}</section>`;
-      return _p$79;
+      const _p$74 = "id=\"";
+      const _p$75 = `id=\"${_M0FP36vectie14moondesk_2dweb6bridge4text(v_p)}`;
+      const _tmp$33 = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$32, "replaceAll", [_p$74, _p$75]);
+      const _p$76 = "url(#";
+      const _p$77 = `url(#${_M0FP36vectie14moondesk_2dweb6bridge4text(v_p)}`;
+      const _tmp$34 = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$33, "replaceAll", [_p$76, _p$77]);
+      const _p$78 = "href=\"#";
+      const _p$79 = `href=\"#${_M0FP36vectie14moondesk_2dweb6bridge4text(v_p)}`;
+      const v_scoped = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$34, "replaceAll", [_p$78, _p$79]);
+      const _p$80 = `<section class=\"slide\">${_M0FP36vectie14moondesk_2dweb6bridge4text(v_scoped)}</section>`;
+      return _p$80;
     };
-    const _tmp$32 = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$31, "map", [_p$71]);
-    const _p$72 = "";
-    const v_slides_html = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$32, "join", [_p$72]);
+    const _tmp$32 = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$31, "map", [_p$72]);
+    const _p$73 = "";
+    const v_slides_html = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$32, "join", [_p$73]);
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(v_win, "document"), "open", []);
     const _tmp$33 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_win, "document");
-    const _p$73 = "/";
-    const _p$74 = `<!doctype html><html><head><meta charset=\"utf-8\"><title>${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge4call(v_path, "split", [_p$73]), "pop", []), () => {
-      const _p$75 = "presentation";
-      return _p$75;
+    const _p$74 = "/";
+    const _p$75 = `<!doctype html><html><head><meta charset=\"utf-8\"><title>${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge4call(v_path, "split", [_p$74]), "pop", []), () => {
+      const _p$76 = "presentation";
+      return _p$76;
     }))}.pdf</title><style>`;
-    const _p$75 = "@page { size: 960pt 540pt; margin: 0; }";
-    const _tmp$34 = _M0FP36vectie14moondesk_2dweb6bridge3add(_p$74, _p$75);
-    const _p$76 = "html, body { margin: 0; padding: 0; background: #fff; }";
-    const _tmp$35 = _M0FP36vectie14moondesk_2dweb6bridge3add(_tmp$34, _p$76);
-    const _p$77 = ".slide { width: 960pt; height: 540pt; page-break-after: always; break-after: page; overflow: hidden; }";
-    const _tmp$36 = _M0FP36vectie14moondesk_2dweb6bridge3add(_tmp$35, _p$77);
-    const _p$78 = ".slide:last-child { page-break-after: auto; break-after: auto; }";
-    const _tmp$37 = _M0FP36vectie14moondesk_2dweb6bridge3add(_tmp$36, _p$78);
-    const _p$79 = ".slide svg { width: 100%; height: 100%; display: block; }";
-    const _tmp$38 = _M0FP36vectie14moondesk_2dweb6bridge3add(_tmp$37, _p$79);
-    const _p$80 = `</style></head><body>${_M0FP36vectie14moondesk_2dweb6bridge4text(v_slides_html)}</body></html>`;
-    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$33, "write", [_M0FP36vectie14moondesk_2dweb6bridge3add(_tmp$38, _p$80)]);
+    const _p$76 = "@page { size: 960pt 540pt; margin: 0; }";
+    const _tmp$34 = _M0FP36vectie14moondesk_2dweb6bridge3add(_p$75, _p$76);
+    const _p$77 = "html, body { margin: 0; padding: 0; background: #fff; }";
+    const _tmp$35 = _M0FP36vectie14moondesk_2dweb6bridge3add(_tmp$34, _p$77);
+    const _p$78 = ".slide { width: 960pt; height: 540pt; page-break-after: always; break-after: page; overflow: hidden; }";
+    const _tmp$36 = _M0FP36vectie14moondesk_2dweb6bridge3add(_tmp$35, _p$78);
+    const _p$79 = ".slide:last-child { page-break-after: auto; break-after: auto; }";
+    const _tmp$37 = _M0FP36vectie14moondesk_2dweb6bridge3add(_tmp$36, _p$79);
+    const _p$80 = ".slide svg { width: 100%; height: 100%; display: block; }";
+    const _tmp$38 = _M0FP36vectie14moondesk_2dweb6bridge3add(_tmp$37, _p$80);
+    const _p$81 = `</style></head><body>${_M0FP36vectie14moondesk_2dweb6bridge4text(v_slides_html)}</body></html>`;
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$33, "write", [_M0FP36vectie14moondesk_2dweb6bridge3add(_tmp$38, _p$81)]);
     _M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(v_win, "document"), "close", []);
     _M0FP36vectie14moondesk_2dweb6bridge4call(v_win, "focus", []);
     const _tmp$39 = _M0FP36vectie14moondesk_2dweb6bridge6global("globalThis");
-    const _p$81 = () => _M0FP36vectie14moondesk_2dweb6bridge4call(v_win, "print", []);
-    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$39, "setTimeout", [_p$81, 150]);
+    const _p$82 = () => _M0FP36vectie14moondesk_2dweb6bridge4call(v_win, "print", []);
+    _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$39, "setTimeout", [_p$82, 150]);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  const _bind$28 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$29, [_p$64, _p$65, _p$66]);
+  const _bind$28 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$29, [_p$65, _p$66, _p$67]);
   let v_export_pdf_btn;
   if (_bind$28.$tag === 1) {
     const _ok = _bind$28;
@@ -4824,7 +4832,16 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   } else {
     return _bind$28;
   }
-  const _bind$29 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_bar, "append", [v_prev_btn, v_slide_select, v_next_btn, v_move_left_btn, v_move_right_btn, v_duplicate_btn, v_delete_btn, v_export_notes_btn, v_export_pdf_btn, v_refresh_btn, v_ask_ai_btn, v_status]);
+  if (multiple) {
+    const _bind$29 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_bar, "append", [v_prev_btn, v_slide_select, v_next_btn, v_move_left_btn, v_move_right_btn, v_delete_btn]);
+    if (_bind$29.$tag === 1) {
+      const _ok = _bind$29;
+      _ok._0;
+    } else {
+      return _bind$29;
+    }
+  }
+  const _bind$29 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_bar, "append", [v_duplicate_btn, v_export_notes_btn, v_export_pdf_btn, v_refresh_btn, v_ask_ai_btn, v_status]);
   if (_bind$29.$tag === 1) {
     const _ok = _bind$29;
     _ok._0;
@@ -4832,8 +4849,8 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$29;
   }
   const _tmp$30 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-  const _p$67 = "div";
-  const _bind$30 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$30, "createElement", [_p$67]);
+  const _p$68 = "div";
+  const _bind$30 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$30, "createElement", [_p$68]);
   let v_shape_editor;
   if (_bind$30.$tag === 1) {
     const _ok = _bind$30;
@@ -4842,11 +4859,11 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$30;
   }
   const _tmp$31 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_shape_editor, "style");
-  const _p$68 = "display:none;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(15,23,42,0.08);";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$31, "cssText", _p$68);
+  const _p$69 = "display:none;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(15,23,42,0.08);";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$31, "cssText", _p$69);
   const _tmp$32 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-  const _p$69 = "strong";
-  const _bind$31 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$32, "createElement", [_p$69]);
+  const _p$70 = "strong";
+  const _bind$31 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$32, "createElement", [_p$70]);
   let v_shape_label;
   if (_bind$31.$tag === 1) {
     const _ok = _bind$31;
@@ -4855,8 +4872,8 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$31;
   }
   const _tmp$33 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-  const _p$70 = "textarea";
-  const _bind$32 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$33, "createElement", [_p$70]);
+  const _p$71 = "textarea";
+  const _bind$32 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$33, "createElement", [_p$71]);
   let v_shape_input;
   if (_bind$32.$tag === 1) {
     const _ok = _bind$32;
@@ -4864,36 +4881,36 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   } else {
     return _bind$32;
   }
-  const _p$71 = "pptx-shape-text-input";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_shape_input, "id", _p$71);
-  const _p$72 = "pptx_shape_text";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_shape_input, "name", _p$72);
+  const _p$72 = "pptx-shape-text-input";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_shape_input, "id", _p$72);
+  const _p$73 = "pptx_shape_text";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_shape_input, "name", _p$73);
   _M0FP36vectie14moondesk_2dweb6bridge3put(v_shape_input, "rows", 3);
   const _tmp$34 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_shape_input, "style");
-  const _p$73 = "width:100%;padding:6px 8px;border:1px solid rgba(15,23,42,0.16);border-radius:6px;font-size:12px;font-family:inherit;";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$34, "cssText", _p$73);
-  const _p$74 = "";
-  const v_active_shape_id = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(_p$74);
+  const _p$74 = "width:100%;padding:6px 8px;border:1px solid rgba(15,23,42,0.16);border-radius:6px;font-size:12px;font-family:inherit;";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$34, "cssText", _p$74);
+  const _p$75 = "";
+  const v_active_shape_id = new _M0TPB8MutLocalGRP319moonbit_2dcommunity7rabbita2js5ValueE(_p$75);
   const _tmp$35 = v_make_btn.val;
-  const _p$75 = "Save text";
-  const _p$76 = "Save shape text to PPTX";
-  const _p$77 = () => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
-    const _p$78 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_active_shape_id.val);
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$78)) {
+  const _p$76 = "Save text";
+  const _p$77 = "Save shape text to PPTX";
+  const _p$78 = () => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
+    const _p$79 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_active_shape_id.val);
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$79)) {
       return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(new _M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4Some(_M0FP36vectie14moondesk_2dweb6bridge7missing));
     }
-    const _p$79 = "Saving…";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$79);
+    const _p$80 = "Saving…";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$80);
     const _bind$33 = _M0FP36vectie14moondesk_2dweb6bridge14attempt__async((_cont$2, _err_cont$2) => {
       const _tmp$36 = v_save_pptx_ops.val;
       const _tmp$37 = _M0FP36vectie14moondesk_2dweb6bridge3get(_cont_param, "baseline");
-      const _p$80 = "replace_shape_text";
-      const _tmp$38 = { _0: "op", _1: _p$80 };
+      const _p$81 = "replace_shape_text";
+      const _tmp$38 = { _0: "op", _1: _p$81 };
       const _tmp$39 = { _0: "slide", _1: v_idx };
       const _tmp$40 = { _0: "shape_id", _1: v_active_shape_id.val };
       const _tmp$41 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_shape_input, "value");
-      const _p$81 = "\n";
-      const _bind$34 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$41, "split", [_p$81]);
+      const _p$82 = "\n";
+      const _bind$34 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$41, "split", [_p$82]);
       let _tmp$42;
       if (_bind$34.$tag === 1) {
         const _ok = _bind$34;
@@ -4912,7 +4929,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       const _bind$36 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$43, (_cont_param$2) => {
         let _err;
         _L: {
-          const _bind$37 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS892(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4878State__1(_cont_param$2, v_enhance_pptx_host, v_host, _cont$2, _err_cont$2));
+          const _bind$37 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS895(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5108State__1(_cont_param$2, v_enhance_pptx_host, v_host, _cont$2, _err_cont$2));
           let _bind$38;
           if (_bind$37.$tag === 1) {
             const _ok = _bind$37;
@@ -4944,14 +4961,14 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       if (_tmp$45.$tag === 1) {
         const _Some = _tmp$45;
         const _payload = _Some._0;
-        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS892(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4878State__1(_payload, v_enhance_pptx_host, v_host, _cont$2, _err_cont$2));
+        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS895(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5108State__1(_payload, v_enhance_pptx_host, v_host, _cont$2, _err_cont$2));
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
       }
     }, (_cont_param$2) => {
       let _err;
       _L: {
-        const _bind$34 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS891(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4838State__0(_cont_param$2, v_status));
+        const _bind$34 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS894(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5068State__0(_cont_param$2, v_status));
         let _tmp$36;
         if (_bind$34.$tag === 1) {
           const _ok = _bind$34;
@@ -4985,10 +5002,10 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     } else {
       const _Some = _bind$34;
       const _payload = _Some;
-      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS891(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS4838State__0(_payload, v_status));
+      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS894(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5068State__0(_payload, v_status));
     }
   });
-  const _bind$33 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$35, [_p$75, _p$76, _p$77, true]);
+  const _bind$33 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$35, [_p$76, _p$77, _p$78, true]);
   let v_save_shape_btn;
   if (_bind$33.$tag === 1) {
     const _ok = _bind$33;
@@ -5003,8 +5020,8 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   } else {
     return _bind$34;
   }
-  const _p$78 = "g[data-shape-id]";
-  const _bind$35 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_svg_stage, "querySelectorAll", [_p$78]);
+  const _p$79 = "g[data-shape-id]";
+  const _bind$35 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_svg_stage, "querySelectorAll", [_p$79]);
   let _tmp$36;
   if (_bind$35.$tag === 1) {
     const _ok = _bind$35;
@@ -5021,8 +5038,8 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     if (_ < _bind$37) {
       const item_13514 = _bind$38[_];
       _L: {
-        const _p$79 = "data-shape-id";
-        const _bind$39 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(item_13514, "getAttribute", [_p$79]);
+        const _p$80 = "data-shape-id";
+        const _bind$39 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(item_13514, "getAttribute", [_p$80]);
         let _tmp$38;
         if (_bind$39.$tag === 1) {
           const _ok = _bind$39;
@@ -5031,15 +5048,15 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
           return _bind$39;
         }
         const v_sid = _M0FP36vectie14moondesk_2dweb6bridge11alternative(_tmp$38, () => {
-          const _p$80 = "";
-          return _p$80;
+          const _p$81 = "";
+          return _p$81;
         });
         const _tmp$39 = _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_slide_meta, "shapes"), () => _M0FP36vectie14moondesk_2dweb6bridge4list([]));
-        const _p$80 = (v_s) => {
-          const _p$81 = _M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("String"), [_M0FP36vectie14moondesk_2dweb6bridge3get(v_s, "id")]), v_sid);
-          return _p$81;
+        const _p$81 = (v_s) => {
+          const _p$82 = _M0FP36vectie14moondesk_2dweb6bridge5equal(_M0FP36vectie14moondesk_2dweb6bridge6invoke(_M0FP36vectie14moondesk_2dweb6bridge6global("String"), [_M0FP36vectie14moondesk_2dweb6bridge3get(v_s, "id")]), v_sid);
+          return _p$82;
         };
-        const _bind$40 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$39, "find", [_p$80]);
+        const _bind$40 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$39, "find", [_p$81]);
         let v_meta;
         if (_bind$40.$tag === 1) {
           const _ok = _bind$40;
@@ -5047,33 +5064,33 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
         } else {
           return _bind$40;
         }
-        const _p$81 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_meta);
-        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$81)) {
+        const _p$82 = !_M0FP36vectie14moondesk_2dweb6bridge5truth(v_meta);
+        if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$82)) {
           break _L;
         }
         const _tmp$40 = _M0FP36vectie14moondesk_2dweb6bridge3get(item_13514, "style");
-        const _p$82 = "pointer";
-        _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$40, "cursor", _p$82);
-        const _p$83 = "click";
-        const _p$84 = () => {
+        const _p$83 = "pointer";
+        _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$40, "cursor", _p$83);
+        const _p$84 = "click";
+        const _p$85 = () => {
           v_active_shape_id.val = v_sid;
           v_active_shape_id.val;
-          const _p$85 = `Edit ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_meta, "name"), () => {
-            const _p$86 = `Shape #${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3add(_M0FP36vectie14moondesk_2dweb6bridge3get(v_meta, "index"), 1))}`;
-            return _p$86;
+          const _p$86 = `Edit ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_meta, "name"), () => {
+            const _p$87 = `Shape #${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3add(_M0FP36vectie14moondesk_2dweb6bridge3get(v_meta, "index"), 1))}`;
+            return _p$87;
           }))}`;
-          _M0FP36vectie14moondesk_2dweb6bridge3put(v_shape_label, "textContent", _p$85);
+          _M0FP36vectie14moondesk_2dweb6bridge3put(v_shape_label, "textContent", _p$86);
           _M0FP36vectie14moondesk_2dweb6bridge3put(v_shape_input, "value", _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_meta, "text"), () => {
-            const _p$86 = "";
-            return _p$86;
+            const _p$87 = "";
+            return _p$87;
           }));
           const _tmp$41 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_shape_editor, "style");
-          const _p$86 = "flex";
-          _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$41, "display", _p$86);
+          const _p$87 = "flex";
+          _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$41, "display", _p$87);
           _M0FP36vectie14moondesk_2dweb6bridge4call(v_shape_input, "focus", []);
           return _M0FP36vectie14moondesk_2dweb6bridge7missing;
         };
-        const _bind$41 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(item_13514, "addEventListener", [_p$83, _p$84]);
+        const _bind$41 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(item_13514, "addEventListener", [_p$84, _p$85]);
         if (_bind$41.$tag === 1) {
           const _ok = _bind$41;
           _ok._0;
@@ -5089,8 +5106,8 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     }
   }
   const _tmp$38 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-  const _p$79 = "div";
-  const _bind$39 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$38, "createElement", [_p$79]);
+  const _p$80 = "div";
+  const _bind$39 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$38, "createElement", [_p$80]);
   let v_notes_box;
   if (_bind$39.$tag === 1) {
     const _ok = _bind$39;
@@ -5099,11 +5116,11 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$39;
   }
   const _tmp$39 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_notes_box, "style");
-  const _p$80 = "display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(15,23,42,0.08);";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$39, "cssText", _p$80);
+  const _p$81 = "display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(15,23,42,0.08);";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$39, "cssText", _p$81);
   const _tmp$40 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-  const _p$81 = "div";
-  const _bind$40 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$40, "createElement", [_p$81]);
+  const _p$82 = "div";
+  const _bind$40 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$40, "createElement", [_p$82]);
   let v_notes_header;
   if (_bind$40.$tag === 1) {
     const _ok = _bind$40;
@@ -5112,11 +5129,11 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$40;
   }
   const _tmp$41 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_notes_header, "style");
-  const _p$82 = "display:flex;align-items:center;justify-content:space-between;gap:8px;";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$41, "cssText", _p$82);
+  const _p$83 = "display:flex;align-items:center;justify-content:space-between;gap:8px;";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$41, "cssText", _p$83);
   const _tmp$42 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-  const _p$83 = "strong";
-  const _bind$41 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$42, "createElement", [_p$83]);
+  const _p$84 = "strong";
+  const _bind$41 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$42, "createElement", [_p$84]);
   let v_notes_title;
   if (_bind$41.$tag === 1) {
     const _ok = _bind$41;
@@ -5125,11 +5142,11 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$41;
   }
   const _tmp$43 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_notes_title, "style");
-  const _p$84 = "font-size:12px;";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$43, "cssText", _p$84);
+  const _p$85 = "font-size:12px;";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$43, "cssText", _p$85);
   const _tmp$44 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-  const _p$85 = "span";
-  const _bind$42 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$44, "createElement", [_p$85]);
+  const _p$86 = "span";
+  const _bind$42 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$44, "createElement", [_p$86]);
   let v_notes_meta;
   if (_bind$42.$tag === 1) {
     const _ok = _bind$42;
@@ -5138,11 +5155,11 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$42;
   }
   const _tmp$45 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_notes_meta, "style");
-  const _p$86 = "font-size:11px;color:#64748b;";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$45, "cssText", _p$86);
+  const _p$87 = "font-size:11px;color:#64748b;";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$45, "cssText", _p$87);
   const _tmp$46 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-  const _p$87 = "textarea";
-  const _bind$43 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$46, "createElement", [_p$87]);
+  const _p$88 = "textarea";
+  const _bind$43 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$46, "createElement", [_p$88]);
   let v_notes_input;
   if (_bind$43.$tag === 1) {
     const _ok = _bind$43;
@@ -5150,42 +5167,42 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   } else {
     return _bind$43;
   }
-  const _p$88 = "pptx-slide-notes-input";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_notes_input, "id", _p$88);
-  const _p$89 = "pptx_slide_notes";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_notes_input, "name", _p$89);
+  const _p$89 = "pptx-slide-notes-input";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_notes_input, "id", _p$89);
+  const _p$90 = "pptx_slide_notes";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_notes_input, "name", _p$90);
   _M0FP36vectie14moondesk_2dweb6bridge3put(v_notes_input, "rows", 5);
   _M0FP36vectie14moondesk_2dweb6bridge3put(v_notes_input, "value", _M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_slide_meta, "notes"), () => {
-    const _p$90 = "";
-    return _p$90;
+    const _p$91 = "";
+    return _p$91;
   }));
-  const _p$90 = "Speaker notes / spoken script for this slide (Cmd/Ctrl+Enter to save)…";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(v_notes_input, "placeholder", _p$90);
+  const _p$91 = `${_M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("notes", "Speaker notes")} · ⌘/Ctrl+Enter`;
+  _M0FP36vectie14moondesk_2dweb6bridge3put(v_notes_input, "placeholder", _p$91);
   const _tmp$47 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_notes_input, "style");
-  const _p$91 = "width:100%;min-height:92px;padding:8px 10px;border:1px solid rgba(15,23,42,0.16);border-radius:6px;font-size:12.5px;line-height:1.55;font-family:inherit;resize:vertical;";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$47, "cssText", _p$91);
-  const _p$92 = () => {
+  const _p$92 = "width:100%;min-height:92px;padding:8px 10px;border:1px solid rgba(15,23,42,0.16);border-radius:6px;font-size:12.5px;line-height:1.55;font-family:inherit;resize:vertical;";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$47, "cssText", _p$92);
+  const _p$93 = () => {
     const v_len = _M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(v_notes_input, "value"), "trim", []), "length");
     const _tmp$48 = _M0FP36vectie14moondesk_2dweb6bridge6global("Math");
     const _tmp$49 = _M0FP36vectie14moondesk_2dweb6bridge6global("Math");
-    const _p$93 = _M0FP36vectie14moondesk_2dweb6bridge6number(v_len) / _M0FP36vectie14moondesk_2dweb6bridge6number(220);
-    const _p$94 = _M0FP36vectie14moondesk_2dweb6bridge6number(_p$93) * _M0FP36vectie14moondesk_2dweb6bridge6number(60);
-    const v_sec = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$48, "max", [0, _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$49, "round", [_p$94])]);
-    const _p$95 = `Speaker Script · Slide ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3add(v_idx, 1))}`;
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_notes_title, "textContent", _p$95);
+    const _p$94 = _M0FP36vectie14moondesk_2dweb6bridge6number(v_len) / _M0FP36vectie14moondesk_2dweb6bridge6number(220);
+    const _p$95 = _M0FP36vectie14moondesk_2dweb6bridge6number(_p$94) * _M0FP36vectie14moondesk_2dweb6bridge6number(60);
+    const v_sec = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$48, "max", [0, _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$49, "round", [_p$95])]);
+    const _p$96 = `${_M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("notes", "Speaker notes")} · ${_M0FP36vectie14moondesk_2dweb6bridge4text(_M0FP36vectie14moondesk_2dweb6bridge3add(v_idx, 1))}`;
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_notes_title, "textContent", _p$96);
     let _tmp$50;
-    const _p$96 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_len, 0, ">");
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$96)) {
-      const _p$97 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(v_len)} chars · ~${_M0FP36vectie14moondesk_2dweb6bridge4text(v_sec)}s`;
-      _tmp$50 = _p$97;
+    const _p$97 = _M0FP36vectie14moondesk_2dweb6bridge7compare(v_len, 0, ">");
+    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_p$97)) {
+      const _p$98 = `${_M0FP36vectie14moondesk_2dweb6bridge4text(v_len)} · ~${_M0FP36vectie14moondesk_2dweb6bridge4text(v_sec)}s`;
+      _tmp$50 = _p$98;
     } else {
-      const _p$97 = "Empty";
-      _tmp$50 = _p$97;
+      const _p$98 = "";
+      _tmp$50 = _p$98;
     }
     _M0FP36vectie14moondesk_2dweb6bridge3put(v_notes_meta, "textContent", _tmp$50);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  const v_sync_notes_meta = _p$92;
+  const v_sync_notes_meta = _p$93;
   const _bind$44 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(v_sync_notes_meta, []);
   if (_bind$44.$tag === 1) {
     const _ok = _bind$44;
@@ -5193,22 +5210,22 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
   } else {
     return _bind$44;
   }
-  const _p$93 = "input";
-  const _bind$45 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_notes_input, "addEventListener", [_p$93, v_sync_notes_meta]);
+  const _p$94 = "input";
+  const _bind$45 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_notes_input, "addEventListener", [_p$94, v_sync_notes_meta]);
   if (_bind$45.$tag === 1) {
     const _ok = _bind$45;
     _ok._0;
   } else {
     return _bind$45;
   }
-  const _p$94 = () => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
-    const _p$95 = "Saving notes…";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$95);
+  const _p$95 = () => _M0FP36vectie14moondesk_2dweb6bridge7promise((_cont, _err_cont) => {
+    const _p$96 = "Saving notes…";
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_status, "textContent", _p$96);
     const _bind$46 = _M0FP36vectie14moondesk_2dweb6bridge14attempt__async((_cont$2, _err_cont$2) => {
       const _tmp$48 = v_save_pptx_ops.val;
       const _tmp$49 = _M0FP36vectie14moondesk_2dweb6bridge3get(_cont_param, "baseline");
-      const _p$96 = "set_notes";
-      const _bind$47 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$48, [v_workspace_id, v_path, _tmp$49, _M0FP36vectie14moondesk_2dweb6bridge4list([_M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "op", _1: _p$96 }, { _0: "slide", _1: v_idx }, { _0: "text", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(v_notes_input, "value") }], 3))])]);
+      const _p$97 = "set_notes";
+      const _bind$47 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$48, [v_workspace_id, v_path, _tmp$49, _M0FP36vectie14moondesk_2dweb6bridge4list([_M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "op", _1: _p$97 }, { _0: "slide", _1: v_idx }, { _0: "text", _1: _M0FP36vectie14moondesk_2dweb6bridge3get(v_notes_input, "value") }], 3))])]);
       let _tmp$50;
       if (_bind$47.$tag === 1) {
         const _ok = _bind$47;
@@ -5219,7 +5236,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       const _bind$48 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$50, (_cont_param$2) => {
         let _err;
         _L: {
-          const _bind$49 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS894(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5298State__1(_cont_param$2, v_enhance_pptx_host, v_host, v_status, _cont$2, _err_cont$2));
+          const _bind$49 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS897(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5528State__1(_cont_param$2, v_enhance_pptx_host, v_host, v_status, _cont$2, _err_cont$2));
           let _bind$50;
           if (_bind$49.$tag === 1) {
             const _ok = _bind$49;
@@ -5251,14 +5268,14 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
       if (_tmp$52.$tag === 1) {
         const _Some = _tmp$52;
         const _payload = _Some._0;
-        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS894(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5298State__1(_payload, v_enhance_pptx_host, v_host, v_status, _cont$2, _err_cont$2));
+        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS897(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5528State__1(_payload, v_enhance_pptx_host, v_host, v_status, _cont$2, _err_cont$2));
       } else {
         return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
       }
     }, (_cont_param$2) => {
       let _err;
       _L: {
-        const _bind$47 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS893(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5258State__0(_cont_param$2, v_status));
+        const _bind$47 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS896(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5488State__0(_cont_param$2, v_status));
         let _tmp$48;
         if (_bind$47.$tag === 1) {
           const _ok = _bind$47;
@@ -5292,24 +5309,24 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     } else {
       const _Some = _bind$47;
       const _payload = _Some;
-      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS893(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5258State__0(_payload, v_status));
+      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS896(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS5488State__0(_payload, v_status));
     }
   });
-  const v_do_save_notes = _p$94;
-  const _p$95 = "keydown";
-  const _p$96 = (v_e) => {
+  const v_do_save_notes = _p$95;
+  const _p$96 = "keydown";
+  const _p$97 = (v_e) => {
     if (_M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge9and__then(_M0FP36vectie14moondesk_2dweb6bridge11alternative(_M0FP36vectie14moondesk_2dweb6bridge3get(v_e, "metaKey"), () => _M0FP36vectie14moondesk_2dweb6bridge3get(v_e, "ctrlKey")), () => {
       const _tmp$48 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_e, "key");
-      const _p$97 = "Enter";
-      const _p$98 = _M0FP36vectie14moondesk_2dweb6bridge5equal(_tmp$48, _p$97);
-      return _p$98;
+      const _p$98 = "Enter";
+      const _p$99 = _M0FP36vectie14moondesk_2dweb6bridge5equal(_tmp$48, _p$98);
+      return _p$99;
     }))) {
       _M0FP36vectie14moondesk_2dweb6bridge4call(v_e, "preventDefault", []);
       _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_do_save_notes, []);
     }
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  const _bind$46 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_notes_input, "addEventListener", [_p$95, _p$96]);
+  const _bind$46 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_notes_input, "addEventListener", [_p$96, _p$97]);
   if (_bind$46.$tag === 1) {
     const _ok = _bind$46;
     _ok._0;
@@ -5317,13 +5334,13 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$46;
   }
   const _tmp$48 = v_make_btn.val;
-  const _p$97 = "Save notes";
-  const _p$98 = "Save multi-line speaker notes to PPTX";
-  const _p$99 = () => {
+  const _p$98 = "Save notes";
+  const _p$99 = "Save multi-line speaker notes to PPTX";
+  const _p$100 = () => {
     _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_do_save_notes, []);
     return _M0FP36vectie14moondesk_2dweb6bridge7missing;
   };
-  const _bind$47 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$48, [_p$97, _p$98, _p$99, true]);
+  const _bind$47 = _M0FP36vectie14moondesk_2dweb6bridge15checked__invoke(_tmp$48, [_p$98, _p$99, _p$100, true]);
   let v_save_notes_btn;
   if (_bind$47.$tag === 1) {
     const _ok = _bind$47;
@@ -5332,8 +5349,8 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$47;
   }
   const _tmp$49 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
-  const _p$100 = "div";
-  const _bind$48 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$49, "createElement", [_p$100]);
+  const _p$101 = "div";
+  const _bind$48 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(_tmp$49, "createElement", [_p$101]);
   let v_notes_left;
   if (_bind$48.$tag === 1) {
     const _ok = _bind$48;
@@ -5342,8 +5359,8 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2
     return _bind$48;
   }
   const _tmp$50 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_notes_left, "style");
-  const _p$101 = "display:flex;align-items:center;gap:8px;";
-  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$50, "cssText", _p$101);
+  const _p$102 = "display:flex;align-items:center;gap:8px;";
+  _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$50, "cssText", _p$102);
   const _bind$49 = _M0FP36vectie14moondesk_2dweb6bridge13checked__call(v_notes_left, "append", [v_notes_title, v_notes_meta]);
   if (_bind$49.$tag === 1) {
     const _ok = _bind$49;
@@ -5513,7 +5530,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initialize(_bin
       const _bind$7 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$8, (_cont_param) => {
         let _err;
         _L: {
-          const _bind$8 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS881(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2208State__1(_cont_param, v_cache, v_key, _cont, _err_cont));
+          const _bind$8 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS884(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2438State__1(_cont_param, v_cache, v_key, _cont, _err_cont));
           let _tmp$9;
           if (_bind$8.$tag === 1) {
             const _ok = _bind$8;
@@ -5546,7 +5563,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initialize(_bin
       if (_tmp$10.$tag === 1) {
         const _Some = _tmp$10;
         const _payload = _Some._0;
-        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS881(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2208State__1(_payload, v_cache, v_key, _cont, _err_cont));
+        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS884(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2438State__1(_payload, v_cache, v_key, _cont, _err_cont));
       } else {
         return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
       }
@@ -5605,7 +5622,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initialize(_bin
     const _bind$4 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$2, (_cont_param) => {
       let _err;
       _L: {
-        const _bind$5 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS882(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__4(_cont_param, v_cache, v_workspace_id, v_path, v_send, _cont, _err_cont));
+        const _bind$5 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS885(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__4(_cont_param, v_cache, v_workspace_id, v_path, v_send, _cont, _err_cont));
         let _tmp$3;
         if (_bind$5.$tag === 1) {
           const _ok = _bind$5;
@@ -5638,7 +5655,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initialize(_bin
     if (_tmp$4.$tag === 1) {
       const _Some = _tmp$4;
       const _payload = _Some._0;
-      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS882(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2498State__4(_payload, v_cache, v_workspace_id, v_path, v_send, _cont, _err_cont));
+      return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS885(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS2728State__4(_payload, v_cache, v_workspace_id, v_path, v_send, _cont, _err_cont));
     } else {
       return new _M0DTPC16result6ResultGORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(_M0DTPC16option6OptionGRP319moonbit_2dcommunity7rabbita2js5ValueE4None__);
     }
@@ -5649,22 +5666,98 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initialize(_bin
     const _tmp$2 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
     const _p$7 = "button";
     const v_btn = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$2, "createElement", [_p$7]);
+    let title;
+    let icon;
+    _L: {
+      const _bind$3 = _M0FP36vectie14moondesk_2dweb6bridge4text(v_label);
+      switch (_bind$3) {
+        case "◀ Prev": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("prev", "Previous slide");
+          icon = "chevron-left";
+          break _L;
+        }
+        case "Next ▶": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("next", "Next slide");
+          icon = "chevron-right";
+          break _L;
+        }
+        case "Move ◀": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("earlier", "Move earlier");
+          icon = "";
+          break _L;
+        }
+        case "Move ▶": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("later", "Move later");
+          icon = "";
+          break _L;
+        }
+        case "+ Duplicate": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("clone", "Duplicate slide");
+          icon = "copy";
+          break _L;
+        }
+        case "Delete slide": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("delete", "Delete slide");
+          icon = "trash";
+          break _L;
+        }
+        case "Export Notes": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("export", "Export notes");
+          icon = "download";
+          break _L;
+        }
+        case "Export PDF": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("print", "Print slides");
+          icon = "";
+          break _L;
+        }
+        case "↻": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("reload", "Reload slides");
+          icon = "refresh";
+          break _L;
+        }
+        case "✨ Ask AI": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("ask", "Ask about this slide");
+          icon = "chat";
+          break _L;
+        }
+        case "Save text": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("shape", "Save text");
+          icon = "";
+          break _L;
+        }
+        case "Save notes": {
+          title = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js14slide__message("save", "Save notes");
+          icon = "";
+          break _L;
+        }
+        default: {
+          title = _M0FP36vectie14moondesk_2dweb6bridge4text(v_title);
+          icon = "";
+          break _L;
+        }
+      }
+    }
     const _p$8 = "button";
     _M0FP36vectie14moondesk_2dweb6bridge3put(v_btn, "type", _p$8);
-    let _tmp$3;
-    if (_M0FP36vectie14moondesk_2dweb6bridge5truth(v_primary)) {
-      const _p$9 = "primary-button";
-      _tmp$3 = _p$9;
+    const style = _M0FP36vectie14moondesk_2dweb6bridge5truth(v_primary) ? "primary-button" : "secondary-button";
+    if (icon === "") {
+      _M0FP36vectie14moondesk_2dweb6bridge3put(v_btn, "className", style);
+      _M0FP36vectie14moondesk_2dweb6bridge3put(v_btn, "textContent", title);
     } else {
-      const _p$9 = "secondary-button";
-      _tmp$3 = _p$9;
+      const _p$9 = `${style} moon-icon-button`;
+      _M0FP36vectie14moondesk_2dweb6bridge3put(v_btn, "className", _p$9);
+      const _tmp$3 = _M0FP36vectie14moondesk_2dweb6bridge6global("document");
+      const _p$10 = "span";
+      const item = _M0FP36vectie14moondesk_2dweb6bridge4call(_tmp$3, "createElement", [_p$10]);
+      const _p$11 = "moon-icon";
+      _M0FP36vectie14moondesk_2dweb6bridge3put(item, "className", _p$11);
+      _M0FP36vectie14moondesk_2dweb6bridge3put(_M0FP36vectie14moondesk_2dweb6bridge3get(item, "dataset"), "icon", icon);
+      _M0FP36vectie14moondesk_2dweb6bridge4call(v_btn, "appendChild", [item]);
     }
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_btn, "className", _tmp$3);
-    const _tmp$4 = _M0FP36vectie14moondesk_2dweb6bridge3get(v_btn, "style");
-    const _p$9 = "height:28px;padding:0 10px;font-size:12px;border-radius:6px;";
-    _M0FP36vectie14moondesk_2dweb6bridge3put(_tmp$4, "cssText", _p$9);
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_btn, "textContent", v_label);
-    _M0FP36vectie14moondesk_2dweb6bridge3put(v_btn, "title", v_title);
+    const _p$9 = "aria-label";
+    _M0FP36vectie14moondesk_2dweb6bridge4call(v_btn, "setAttribute", [_p$9, title]);
+    _M0FP36vectie14moondesk_2dweb6bridge3put(v_btn, "title", title);
     const _p$10 = "click";
     _M0FP36vectie14moondesk_2dweb6bridge4call(v_btn, "addEventListener", [_p$10, v_on_click]);
     return v_btn;
@@ -5769,7 +5862,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initialize(_bin
         const _bind$8 = _M0FP36vectie14moondesk_2dweb6bridge7resolve(_tmp$5, (_cont_param) => {
           let _err$2;
           _L$2: {
-            const _bind$9 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS895(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3328State__0(_cont_param, v_cache, v_slide_index_from_host, v_save_pptx_ops, v_make_btn, v_enhance_pptx_host, v_host, v_workspace_id, v_path, v_render_key));
+            const _bind$9 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS898(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3558State__0(_cont_param, v_cache, v_slide_index_from_host, v_save_pptx_ops, v_make_btn, v_enhance_pptx_host, v_host, v_workspace_id, v_path, v_render_key));
             let _bind$10;
             if (_bind$9.$tag === 1) {
               const _ok = _bind$9;
@@ -5801,14 +5894,14 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initialize(_bin
         if (_tmp$7.$tag === 1) {
           const _Some = _tmp$7;
           const _payload = _Some._0;
-          return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS895(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3328State__0(_payload, v_cache, v_slide_index_from_host, v_save_pptx_ops, v_make_btn, v_enhance_pptx_host, v_host, v_workspace_id, v_path, v_render_key));
+          return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS898(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3558State__0(_payload, v_cache, v_slide_index_from_host, v_save_pptx_ops, v_make_btn, v_enhance_pptx_host, v_host, v_workspace_id, v_path, v_render_key));
         } else {
           return new _M0DTPC16result6ResultGOORP319moonbit_2dcommunity7rabbita2js5ValueRPC15error5ErrorE2Ok(undefined);
         }
       }, (_cont_param) => {
         let _err$2;
         _L$2: {
-          const _bind$7 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS883(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3278State__2(_cont_param, _defer));
+          const _bind$7 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS886(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3508State__2(_cont_param, _defer));
           let _tmp$5;
           if (_bind$7.$tag === 1) {
             const _ok = _bind$7;
@@ -5832,7 +5925,7 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initialize(_bin
       }, (_cont_param) => {
         let _err$2;
         _L$2: {
-          const _bind$7 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS883(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS32719_2adefer__try_2f143(_cont_param, _defer));
+          const _bind$7 = _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS886(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS35019_2adefer__try_2f166(_cont_param, _defer));
           let _tmp$5;
           if (_bind$7.$tag === 1) {
             const _ok = _bind$7;
@@ -5868,10 +5961,10 @@ function _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initialize(_bin
       } else {
         const _Some = _bind$7;
         const _payload = _Some;
-        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS883(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3278State__2(_payload, _defer));
+        return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS886(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS3508State__2(_payload, _defer));
       }
     }
-    return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS883(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS32719_2adefer__try_2f143(_err, _defer));
+    return _M0FP36vectie14moondesk_2dweb23wiki__pptx__runtime__js10initializeN16_2aasync__driverS886(new _M0DTP36vectie14moondesk_2dweb23wiki__pptx__runtime__js65_24vectie_2fmoondesk_2dweb_2fwiki__pptx__runtime__js_2einitializeL5StateS35019_2adefer__try_2f166(_err, _defer));
   });
   v_enhance_pptx_host.val = _p$7;
   const _p$8 = () => {

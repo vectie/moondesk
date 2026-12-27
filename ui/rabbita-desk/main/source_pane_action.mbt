@@ -1,7 +1,5 @@
-///| Apply the source-pane reducer before deriving the command identity. Only a
-
 ///|
-/// valid RequestSource starts I/O; all other messages are reducer-only.
+/// Derive the command identity from the newly selected buffer.
 fn source_pane_action(
   dispatch : Dispatch[Msg],
   msg : SourcePaneMsg,
@@ -13,6 +11,8 @@ fn source_pane_action(
     msg
   }
   let previous = match resolved_msg {
+    ReviewSource(RevertHunk(_) | MergeDraft(_) | ApplyProposal(_)) =>
+      source_literal_capture_selection(model.source_pane)
     FindNext
     | FindPrevious
     | ReplaceNext
@@ -32,6 +32,15 @@ fn source_pane_action(
   let source_pane = update_source_pane(previous, resolved_msg)
   let next = { ..model, source_pane, }
   match resolved_msg {
+    PreviewResult(identity, Ok(_)) if (
+        previous.pending_line is Some(_) ||
+        (previous.pending_patch is Some(_) && source_pane.review is Some(_))
+      ) &&
+      source_pane_is_current(previous, identity) &&
+      source_pane.content is Ready(_) =>
+      (source_literal_selection_cmd(source_pane), next)
+    ReviewSource(ShowLine(_)) =>
+      (source_literal_selection_cmd(source_pane), next)
     FindNext
     | FindPrevious
     | ReplaceNext
@@ -49,7 +58,9 @@ fn source_pane_action(
     | SelectMarkdownSection(_)
     | MoveMarkdownSection(_, _) =>
       (source_literal_selection_cmd(source_pane), next)
-    RequestSource(_) => {
+    PreviewSourcePatch(_, _) if source_pane.review is Some(_) =>
+      (source_literal_selection_cmd(source_pane), next)
+    RequestSource(_) | PreviewSourcePatch(_, _) => {
       let identity = source_pane_identity(source_pane)
       if identity.workspace_id.trim() != "" &&
         identity.path != "" &&

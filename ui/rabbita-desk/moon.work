@@ -6,5 +6,6 @@ members = [
   "../../../pdflite",
   "../../../moonlib",
   "../../../moonedit",
+  "../../vendor/codemirror",
   "../../vendor/moonzip",
 ]

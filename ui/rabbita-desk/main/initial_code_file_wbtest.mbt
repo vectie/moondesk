@@ -1,4 +1,28 @@
 ///|
+test "Book deep links load sheets and presentations directly" {
+  for path in ["sales.xlsx", "slides.pptx"] {
+    let pending = {
+      ..init_model(),
+      workspace_mode: MoonWiki,
+      loading: true,
+      selected_workspace_id: "lab",
+      selected_path: path,
+    }
+    let ready = {
+      ..pending,
+      loading: false,
+      workspaces: [requested_selection_test_workspace("lab")],
+    }
+    let (_, opened) = open_initial_code_file(
+      code_mode_test_dispatch, pending, ready,
+    )
+    assert_eq(opened.office_editor.path, path)
+    assert_true(opened.office_editor.loading)
+    assert_true(opened.workspace_mode is MoonWiki)
+  }
+}
+
+///|
 test "initial code file opens only after its known Book loads" {
   let previous = {
     ..init_model(),

@@ -1,0 +1,75 @@
+.word-output :is(.word-template, .word-region, .word-composer, .word-thread) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.word-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-2);
+}
+.word-output label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--space-1);
+  font: inherit;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.word-output :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  background: var(--bg-panel);
+  color: var(--ink);
+}
+.word-output textarea { resize: vertical; }
+.word-output .word-region > button { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-1); }
+.word-template > .primary-button { justify-self: end; }
+.word-output :is(.word-actions, .word-change, .word-record) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.word-output .word-actions { flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); }
+.word-output .word-record { align-items: flex-end; }
+.word-record > .word-fields, .word-change > div:first-child { min-width: 0; flex: 1; }
+.word-output .word-icon {
+  width: var(--control-height);
+  height: var(--control-height);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.word-output .word-icon:hover { color: var(--ink); background: var(--bg); }
+.word-output .word-change, .word-output .word-thread, .word-output .word-region {
+  padding-block: var(--space-2);
+  border-top: 1px solid var(--line-soft);
+  overflow-wrap: anywhere;
+}
+.word-output .word-changes > .word-actions, .word-comments > .word-composer { margin-bottom: var(--space-2); }
+.word-output :is(.word-change, .word-message) strong {
+  display: block;
+  font-weight: var(--weight-label);
+  color: var(--muted);
+  font-size: var(--text-meta);
+}
+.word-change small { color: var(--muted); max-width: 40%; }
+.word-change ins { color: var(--success, var(--accent)); text-underline-offset: 2px; }
+.word-change del { color: var(--danger, #b44133); }
+.word-thread .word-replies:empty { display: none; }
+.word-thread .word-replies { margin-left: var(--space-2); padding-left: var(--space-2); border-left: 2px solid var(--line); }
+.word-message span, .word-change :is(ins, del) { white-space: pre-wrap; }
+.word-message + .word-message { margin-top: var(--space-2); }

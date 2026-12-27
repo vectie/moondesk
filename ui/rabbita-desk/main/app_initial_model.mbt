@@ -19,6 +19,8 @@ fn init_model() -> Model {
     work_handoff: handoff,
     source_pane: init_source_pane(initial_workspace_id, initial_session_id),
     office_editor: init_office_editor(initial_workspace_id),
+    office_output: None,
+    output_request: 0,
     bootstrapped: false,
     workspace_mode: if handoff.target is Some(_) {
       MoonCode

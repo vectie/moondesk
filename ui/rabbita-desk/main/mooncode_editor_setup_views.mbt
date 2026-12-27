@@ -14,6 +14,23 @@ fn render_source_editor(
       .data_set("workspace-id", source.workspace_id)
       .data_set("source-path", source.requested_path)
       .data_set(
+        "source-ready",
+        if source.content is Ready(_) {
+          "true"
+        } else {
+          "false"
+        },
+      )
+      .data_set("source-revision", source.search.revision.to_string())
+      .data_set(
+        "source-indent",
+        match source.search.indentation {
+          TwoSpaces => "2"
+          FourSpaces => "4"
+          Tab => "tab"
+        },
+      )
+      .data_set(
         "source-dirty",
         if source_pane_dirty(source) {
           "true"
@@ -51,7 +68,15 @@ fn render_source_editor(
                     .aria_controls("source-buffer-panel")
                     .tabindex(if active { 0 } else { -1 })
                     .title(buffer.path)
-                    .aria_label(buffer.path)
+                    .aria_label(
+                      if source_pane_buffer_dirty(buffer) {
+                        buffer.path +
+                        " · " +
+                        interface_label("desk.modified", "Modified")
+                      } else {
+                        buffer.path
+                      },
+                    )
                     .data_set("i18n-preserve", "aria-label title")
                     .data_set("testid", "source-tab-" + buffer.path),
                   on_click=dispatch(SourcePane(SwitchBuffer(buffer.path))),
@@ -67,7 +92,10 @@ fn render_source_editor(
                     if source_pane_buffer_dirty(buffer) {
                       span(
                         class="source-editor-tab-modified",
-                        interface_label("desk.modified", "Modified"),
+                        attrs=@html.Attrs::build()
+                          .aria_hidden("true")
+                          .title(interface_label("desk.modified", "Modified")),
+                        "",
                       )
                     } else {
                       @html.nothing
@@ -139,6 +167,11 @@ fn render_source_editor(
             span(if source.saving { "Saving..." } else { "Save" }),
           ],
         ),
+        if source.review is None && source.server_content is None {
+          render_source_review(dispatch, source)
+        } else {
+          @html.nothing
+        },
         if versioned_work_file(source.requested_path) &&
           source.content is Ready(_) {
           work_version_action(dispatch)
@@ -170,17 +203,15 @@ fn render_source_editor(
                 on_click=dispatch(SourcePane(DiscardDraft)),
                 "Discard",
               ),
-              button(
-                class="secondary-button",
-                attrs=@html.Attrs::build().data_set("testid", "source-reload"),
-                disabled=source.server_content is None || source.saving,
-                on_click=dispatch(SourcePane(ReloadServer)),
-                "Reload external version",
-              ),
             ]),
           ],
         ),
       ]),
+      if source.review is Some(_) || source.server_content is Some(_) {
+        render_source_review(dispatch, source)
+      } else {
+        @html.nothing
+      },
       div(class="source-quiet-tools", [
         details(
           class="source-quiet-disclosure source-find-disclosure",
@@ -209,19 +240,12 @@ fn render_source_editor(
       ]),
       div(class="source-editor-document", [
         div(class="source-editor-workbench", [
-          pre(
-            class="source-editor-line-numbers",
+          div(
+            class="source-editor-canvas",
             attrs=@html.Attrs::build()
-              .data_set("testid", "source-line-numbers")
-              .aria_hidden("true"),
-            source_pane_line_numbers(source),
-          ),
-          pre(
-            class="source-editor-highlight",
-            attrs=@html.Attrs::build()
-              .data_set("testid", "source-highlight")
-              .aria_hidden("true"),
-            code(""),
+              .data_set("testid", "source-canvas")
+              .data_set("i18n-scope", "content"),
+            ([] : Array[@rabbita.Html]),
           ),
           textarea(
             class="source-editor-input",
@@ -260,7 +284,9 @@ fn render_source_editor(
               Unsupported(reason) | Failed(reason) => reason
               Ready(_) => ""
             },
-            on_input=fn(value) { dispatch(SourcePane(EditDraft(value))) },
+            on_input=fn(value) {
+              dispatch(SourcePane(source_input_action(value)))
+            },
             "",
           ),
         ]),
@@ -326,7 +352,7 @@ fn render_source_editor(
               .data_set("testid", "source-local-diagnostics")
               .role("status")
               .aria_live("polite"),
-            "Local diagnostics ready",
+            "",
           ),
           div(
             class="source-semantic-results",
@@ -339,18 +365,6 @@ fn render_source_editor(
       ),
       div(class="source-editor-meta", [
         span(
-          if source.requested_path == "" {
-            "No file open"
-          } else {
-            source.requested_path
-          },
-        ),
-        if source.content is Ready(_) {
-          span(if source_pane_dirty(source) { "Modified" } else { "Saved" })
-        } else {
-          @html.nothing
-        },
-        span(
           attrs=@html.Attrs::build().data_set("testid", "source-language"),
           source_pane_language_label(source),
         ),
@@ -360,48 +374,31 @@ fn render_source_editor(
           ),
           "Ln 1, Col 1",
         ),
-        span("UTF-8 · LF"),
+        span(
+          if source.baseline.contains("\r\n") {
+            "UTF-8 · CRLF"
+          } else {
+            "UTF-8 · LF"
+          },
+        ),
       ]),
       p(
-        class="source-editor-status",
+        class=if source.status
+          is ("" | "Ready" | "Saved" | "Unsaved changes" | "No changes to save") {
+          "visually-hidden"
+        } else {
+          "source-editor-status"
+        },
         attrs=@html.Attrs::build()
           .role("status")
           .aria_live("polite")
           .data_set("testid", "source-status"),
-        source.status,
+        if source.content is Empty && source.status.is_empty() {
+          interface_label("code.no_file_open", "No file open")
+        } else {
+          source_review_status(source.status)
+        },
       ),
-      if source_pane_dirty(source) {
-        details(class="source-editor-diff", [
-          summary("Diff and diagnostics"),
-          pre(
-            "Saved baseline:\n" +
-            source.baseline +
-            "\n\nDraft:\n" +
-            source.draft,
-          ),
-          if source.server_content is Some(current) {
-            div([
-              pre("External version:\n" + current),
-              button(
-                class="secondary-button",
-                disabled=source.saving,
-                on_click=dispatch(SourcePane(ReloadServer)),
-                "Reload external",
-              ),
-              button(
-                class="primary-button",
-                disabled=source.saving,
-                on_click=dispatch(SourcePane(ReplaceServer)),
-                "Replace external",
-              ),
-            ])
-          } else {
-            @html.nothing
-          },
-        ])
-      } else {
-        @html.nothing
-      },
     ],
   )
 }

@@ -1,7 +1,18 @@
 import {
+  "moonbitlang/core/json",
+  "bobzhang/codemirror-lang/syntax",
+  "bobzhang/codemirror/core" @cm,
+  "bobzhang/codemirror/commands" @keys,
+  "bobzhang/codemirror/selection" @pos,
+  "bobzhang/codemirror/model" @doc,
+  "vectie/moondesk-web/source_syntax",
   "vectie/moondesk-web/bridge",
   "vectie/moondesk-web/workspace_observers" @observers,
 }
+
+import {
+  "bobzhang/codemirror/headless",
+} for "wbtest"
 
 supported_targets = "js"
 

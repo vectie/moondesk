@@ -70,7 +70,7 @@
 .code-workbench .source-editor-tab:hover { background: var(--mooncode-field); }
 .code-workbench .source-editor-tab-select { display: inline-flex; align-items: center; gap: 7px; max-width: 320px; min-width: 0; }
 .code-workbench .source-editor-tab-path { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.code-workbench .source-editor-tab-modified { flex: 0 0 auto; font-size: 10px; color: var(--mooncode-ink); }
+.code-workbench .source-editor-tab-modified { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--mooncode-accent); }
 .code-workbench .source-editor-tab.is-active .source-editor-tab-select { color: var(--mooncode-ink); }
 .code-workbench .source-editor-tab-close { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 30px; }
 .code-workbench .source-editor-tab-close .moon-icon { width: 14px; height: 14px; }

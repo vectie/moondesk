@@ -7,6 +7,8 @@ fn office_test_item(
 ) -> OfficeEditorItem {
   {
     section,
+    sheet_name: "",
+    value_type: "text",
     reference,
     section_index,
     item_index,
@@ -30,6 +32,7 @@ fn office_test_state(
   let document = {
     path: "file",
     kind,
+    sheet_charts: Map([]),
     items: [item],
     warnings: ["Supported subset only"],
     baseline: "baseline",
@@ -71,7 +74,7 @@ test "Office editor renders honest live previews for every supported kind" {
     component_of_html(
       render_office_editor(office_view_test_dispatch, {
         ..office_test_state(OfficeXlsx, item),
-        draft_items: [{ ..item, text: "42", formula: "SUM(A1:A6)", }],
+        draft_items: [{ ..item, value_type: "formula", formula: "SUM(A1:A6)", }],
       }),
     ),
   )
@@ -166,7 +169,7 @@ test "DOCX styles produce paragraph-local structured save payload" {
 }
 
 ///|
-test "XLSX payload keeps sheet cell value and formula" {
+test "XLSX payload sends the selected formula without a stale value" {
   let initial = office_test_state(
     OfficeXlsx,
     office_test_item("xl/worksheets/sheet2.xml", "C7", 1, 4),
@@ -181,7 +184,8 @@ test "XLSX payload keeps sheet cell value and formula" {
     "xl/worksheets/sheet2.xml",
   )
   assert_eq(json_field_string(payload, "reference", default=""), "C7")
-  assert_eq(json_field_string(payload, "value", default=""), "42")
+  assert_false(payload is { "value": _, .. })
+  assert_eq(json_field_string(payload, "value_type", default=""), "formula")
   assert_eq(json_field_string(payload, "formula", default=""), "SUM(A1:A6)")
 }
 
@@ -290,6 +294,50 @@ test "Office conflict supports explicit reload and deliberate replacement withou
 }
 
 ///|
+async test "Office transport retains the baseline on a conflict and the message on a rejected edit" {
+  let fixture = source_save_http_fixture()
+  let initial = office_test_state(
+    OfficeDocx,
+    office_test_item("paragraph 0", "run 0", 0, 0),
+  )
+  let draft = update_office_editor(initial, OfficeEditText("Pending draft"))
+  let cell = Ref(update_office_editor(draft, OfficeSave))
+  let scheduler : RequestedSelectionTestScheduler = RequestedSelectionTestScheduler::{
+  }
+  let send : Dispatch[Msg] = fn(message) {
+    if message is OfficeEditor(action) {
+      cell.val = update_office_editor(cell.val, action)
+    }
+    @rabbita.none
+  }
+  fn save() -> Unit {
+    let previous = source_save_http_activate(fixture)
+    defer source_save_http_restore(previous)
+    @cmd.Scheduler::add(
+      scheduler,
+      save_office_editor_cmd(send, cell.val, office_editor_identity(cell.val)),
+    )
+  }
+  save()
+  let conflict : Json = {
+    "current_baseline": "new version",
+    "error": "File changed",
+  }
+  ignore(source_save_http_resolve(fixture, 0, 409, conflict.stringify()).wait())
+  assert_eq(cell.val.conflict_baseline, Some("new version"))
+  assert_eq(cell.val.draft_items[0].text, "Pending draft")
+  assert_false(cell.val.saving)
+  cell.val = update_office_editor(draft, OfficeSave)
+  save()
+  let rejected : Json = { "error": "Unsupported expression" }
+  ignore(source_save_http_resolve(fixture, 1, 422, rejected.stringify()).wait())
+  assert_eq(cell.val.status, "Unsupported expression; dirty draft preserved")
+  assert_eq(cell.val.draft_items[0].text, "Pending draft")
+  assert_true(office_editor_dirty(cell.val))
+  assert_false(cell.val.saving)
+}
+
+///|
 test "Office request identity rejects stale results after workspace rebind" {
   let opening = update_office_editor(
     { ..init_office_editor("book-a"), path_input: "documents/a.docx", },
@@ -306,6 +354,7 @@ test "Office request identity rejects stale results after workspace rebind" {
       Ok({
         path: "documents/a.docx",
         kind: OfficeDocx,
+        sheet_charts: Map([]),
         items: [],
         warnings: [],
         baseline: "old",
@@ -322,6 +371,7 @@ test "Office item changes must be saved or discarded before selection moves" {
   let document : OfficeEditorDocument = {
     path: "documents/report.docx",
     kind: OfficeDocx,
+    sheet_charts: Map([]),
     items: [first, second],
     warnings: [],
     baseline: "baseline",
