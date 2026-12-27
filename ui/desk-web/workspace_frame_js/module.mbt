@@ -3,7 +3,6 @@
 #export_name("initialize")
 pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
   let v_windows : Ref[@bridge.V] = Ref(@bridge.missing)
-  let v_frame_deadline : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_input_grace : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_watch_window : Ref[@bridge.V] = Ref(@bridge.missing)
   let v_request_workspace_frame : Ref[@bridge.V] = Ref(@bridge.missing)
@@ -136,7 +135,18 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
               |> ignore
               @bridge.missing
             }),
-            v_frame_deadline.val,
+            // WKWebView can keep running timers for hundreds of milliseconds
+            // between display callbacks. Commit pending visible work after
+            // two missed 60 Hz frames. Keep the slower background fallback.
+            @bridge.value(
+              if @bridge.truth(
+                  @bridge.get(@bridge.get(v_win, "document"), "hidden"),
+                ) {
+                120
+              } else {
+                40
+              },
+            ),
           ])
           v_timer.val
         })
@@ -157,7 +167,6 @@ pub fn initialize(_bindings : @bridge.V) -> @bridge.V {
     return v_frame.val
   })
   v_windows.val = @bridge.construct(@bridge.global("WeakMap"), [])
-  v_frame_deadline.val = @bridge.value(120)
   v_input_grace.val = @bridge.value(3000)
   @bridge.object([("requestWorkspaceFrame", v_request_workspace_frame.val)])
 }

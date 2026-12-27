@@ -413,9 +413,47 @@ test "watch history belongs to only one watch and clears after release" {
   newer.busy = true
   let other = mooncode_watch_history(cache, "b", 2)
   assert_true(other.items.is_empty())
+  assert_true(newer.detached)
   assert_eq(newer.items.length(), 1)
   newer.release()
   assert_true(newer.items.is_empty())
+  other.items = [{ "tool": "read" }]
+  ignore(stop_mooncode_watch_cmd(cache))
+  assert_true(cache.history is None)
+  assert_true(other.detached && other.items.is_empty())
+}
+
+///|
+test "a terminal watch releases worker and JSON without touching the next watch" {
+  let cache = mooncode_transcript_cache()
+  let history = mooncode_watch_history(cache, "a", 1)
+  let stopped = Ref(0)
+  history.worker = @bridge.object([
+    (
+      "terminate",
+      @bridge.value(() => {
+        stopped.val += 1
+        @bridge.missing
+      }),
+    ),
+  ])
+  history.items = [{ "tool": "read" }]
+  let cursor = @mooncode_core.mooncode_watch_origin_cursor()
+  history.after_reply(
+    Heartbeat(cursor~, session_id="a", retry_after_ms=50, terminal=false),
+  )
+  assert_eq(history.items.length(), 1)
+  assert_eq(stopped.val, 0)
+  history.after_reply(
+    Heartbeat(cursor~, session_id="a", retry_after_ms=50, terminal=true),
+  )
+  assert_true(history.items.is_empty())
+  assert_eq(stopped.val, 1)
+  let next = mooncode_watch_history(cache, "b", 2)
+  next.items = [{ "tool": "edit" }]
+  history.after_reply(Disconnected(cursor~, reason="replaced"))
+  assert_eq(stopped.val, 1)
+  assert_eq(next.items.length(), 1)
 }
 
 ///|

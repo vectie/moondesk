@@ -283,12 +283,20 @@ fn moonclaw_runtime_full_session_from_record(
   for turn in json_array_items(conversation, "turns") {
     let work = json_object_field_or_empty(turn, "work")
     for step in json_array_items(work, "steps") {
-      let lane = json_string(step, "lane", default="")
-      let kind = json_string(step, "kind", default="")
-      if lane == "diff" || kind == "edit" {
-        diff_count += 1
-      } else if lane == "test" || kind == "test" {
-        test_count += 1
+      // A completed tool call can report a failing command. Count the
+      // result the user can verify, never the presence of a lane alone.
+      if step is { "evidence": Object(evidence), .. } {
+        match evidence.get("kind") {
+          Some(String("test")) if evidence.get("state")
+            is Some(String("passed")) &&
+            evidence.get("exit_code") is Some(Number(0.0, ..)) =>
+            test_count += 1
+          Some(String("edit")) if evidence.get("state")
+            is Some(String("pending")) &&
+            evidence.get("diff") is Some(String(diff)) &&
+            diff != "" => diff_count += 1
+          _ => ()
+        }
       }
     }
   }

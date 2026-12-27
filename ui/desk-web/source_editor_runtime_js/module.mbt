@@ -1366,17 +1366,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             [v_button],
           ),
         ) {
-        @bridge.put(
+        set_source_disabled(
           v_button,
-          "disabled",
-          @bridge.alternative(
-            @bridge.alternative(v_busy, () => {
-              @bridge.value(!@bridge.truth(v_available.val))
-            }),
-            () => @bridge.get(@bridge.get(v_parts, "editor"), "disabled"),
-          ),
+          @bridge.truth(v_busy) ||
+          !@bridge.truth(v_available.val) ||
+          @bridge.truth(@bridge.get(@bridge.get(v_parts, "editor"), "disabled")),
         )
-        |> ignore
         if @bridge.truth(
             @bridge.value(
               @bridge.equal(

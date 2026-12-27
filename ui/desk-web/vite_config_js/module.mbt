@@ -226,6 +226,9 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
             (
               "terserOptions",
               @bridge.object([
+                // The main app, language service and editor are multi-MB
+                // chunks. Avoid keeping three large Terser ASTs live at once.
+                ("maxWorkers", @bridge.value(1)),
                 (
                   "compress",
                   @bridge.object([

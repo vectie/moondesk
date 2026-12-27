@@ -89,6 +89,16 @@ fn SourceView::apply_selection(self : SourceView) -> Unit {
 }
 
 ///|
+/// WebKit reports a disabled attribute mutation even when the value is
+/// unchanged. Writing it during every sync would schedule the next sync.
+fn set_source_disabled(button : @bridge.V, disabled : Bool) -> Unit {
+  if @bridge.present(button) &&
+    !@bridge.equal(@bridge.get(button, "disabled"), @bridge.value(disabled)) {
+    @bridge.put(button, "disabled", @bridge.value(disabled)) |> ignore
+  }
+}
+
+///|
 fn SourceView::publish_history(self : SourceView) -> Unit {
   let (undo, redo) = self.cm.get_doc().history_size()
   @bridge.put(self.input, "moonCanUndo", @bridge.value(undo > 0)) |> ignore
@@ -98,13 +108,10 @@ fn SourceView::publish_history(self : SourceView) -> Unit {
       self.surface,
       "[data-testid=\"source-" + item.0 + "\"]",
     )
-    if @bridge.present(button) {
-      let disabled = item.1 == 0 ||
-        @bridge.truth(@bridge.get(self.input, "disabled"))
-      if @bridge.truth(@bridge.get(button, "disabled")) != disabled {
-        @bridge.put(button, "disabled", @bridge.value(disabled)) |> ignore
-      }
-    }
+    set_source_disabled(
+      button,
+      item.1 == 0 || @bridge.truth(@bridge.get(self.input, "disabled")),
+    )
   }
 }
 
@@ -318,8 +325,23 @@ fn SourceView::connect(self : SourceView, remember : () -> Unit) -> Unit {
   ])
   |> ignore
   if @bridge.present(@bridge.global("ResizeObserver")) {
+    // ResizeObserver reports the initial size even without a resize. The
+    // constructor just measured this viewport and painted the visible lines.
+    let size = () => {
+      (
+        @bridge.number(@bridge.get(self.canvas, "clientWidth")),
+        @bridge.number(@bridge.get(self.canvas, "clientHeight")),
+      )
+    }
+    let mut measured = size()
     self.observer = @bridge.construct(@bridge.global("ResizeObserver"), [
-      @bridge.value(() => if self.current() { self.cm.refresh() }),
+      @bridge.value(() => {
+        let current = size()
+        if self.current() && current != measured {
+          measured = current
+          self.cm.refresh()
+        }
+      }),
     ])
     @bridge.call(self.observer, "observe", [self.canvas]) |> ignore
   }

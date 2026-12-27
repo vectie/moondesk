@@ -73,6 +73,12 @@ fn mode_spec(path : String) -> @mode.ModeSpec {
 }
 
 ///|
+/// Attach the correct grammar on the first paint, including on document swaps.
+pub fn new_document(text : String, path : String) -> @model.Doc {
+  @model.Doc::new(text, mode=mode_spec(path))
+}
+
+///|
 /// Configure after creating the editor or switching its document, e.g.
 /// `@source_syntax.configure(editor, "main.mbt")`. Repeated calls for the
 /// same mode keep its incremental state and never replace text or history.

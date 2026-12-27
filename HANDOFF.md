@@ -1,5 +1,30 @@
 # MoonDesk handoff notes
 
+## Live coding review and Office refresh
+
+See [the installed app checks](docs/qualification/MOONDESK_LIVE_REVIEW_AND_OFFICE.md).
+MoonClaw edits can already be on disk when the receipt arrives. For a
+review-first task, request a fenced, numbered single-file unified diff
+without a write. Keep leading context spaces in the completed answer.
+Preview checks the current draft, Apply updates the draft, and only Save
+writes it. An edit receipt is not a pending proposal. A successful tool
+transport with nonzero test exit code is not a successful test run.
+
+Watch the idle editor separately from typing. Assigning the same disabled
+state to an observed button can schedule another sync on every frame.
+Also check the generated workbook and an imported filtered PivotTable.
+The generated sheet alone misses offsets, field selection and subtotals.
+Run the release sidecar build as well as the native unit tests after
+changing PDF chart traversal. See the [MoonLeaf notes](../moonleaf/docs/project/HANDOFF.md).
+
+Measure macOS physical footprint including compressed memory. Group the
+runtime, sidecar and WebKit helpers by launch, and report build processes
+and independent daemons separately. Use the same watch replay and inspect
+the bottom offset and DOM changes alongside presentation timing. A paint
+deadline can unblock UI commits while WebKit still delays display callbacks.
+Vite consumes `maxWorkers` before calling Terser. Keep it out of direct
+minifier tests. The serial build reduces peak memory and can take longer.
+
 ## Code viewport and Office outputs
 
 See [the editor and document workflow notes](docs/qualification/MOONEDIT_MOONLEAF_WORKFLOWS.md).
@@ -13,6 +38,13 @@ reports zero scroll. Restoring only the caret can move the viewport by several
 lines. The browser `--composition` check compares both across two distant jumps.
 In the browser driver, use a locator for Files. During initial book loading the
 header can move and leave the schedule button under the old Files coordinates.
+
+Use both the default 5,000-line run and `--medium` for editor timing. The
+large fixture exceeds the declaration outline limit. It missed a scan that
+blocked every input in the smaller file. Keep Edit tools closed for normal
+typing, then open it and verify the current draft is indexed. Measure the
+time spent in the input handler separately from the next frame. WebKit can
+continue dispatching keys and timers between delayed animation callbacks.
 
 Check a one-slide presentation with the real preview open. A missing navigation
 rail must leave a single full-width column. The sheet toolbar has text and
@@ -73,7 +105,9 @@ with a false 404. Test listing, detail, watch and the next turn together.
 
 Watch reuse depends on immutable turns. Only the worker can establish that
 all fields match. Never reuse a decoded turn by its ID or position alone.
-Release both representations on idle or session replacement. Keep the blob
+Release both representations on a terminal reply, disconnect, idle timeout
+or session replacement. A worker reconstructing a delta still needs its
+previous turn list until conversion finishes. Keep the blob
 readable for fallback if worker startup, decoding or delivery fails.
 See [long conversation measurements](docs/qualification/MOONCODE_LONG_TRACE_3d845c71.md).
 
@@ -129,7 +163,8 @@ paste outside Book as well. See [keyboard measurements](docs/qualification/MOONC
 
 The watch worker and the UI must share the same preceding turn positions.
 Scope both to one session and watch generation. Release them together on
-failure or after 30 seconds of inactivity. Only the worker can send an
+completion, failure, navigation or after 30 seconds without a large update.
+Only the worker can send an
 undefined marker. Treat JSON null as data and validate every reconstructed
 snapshot through the normal protocol decoder. Regenerate the worker with
 `moon run scripts/build-web.mbtx` and check the installed asset over HTTP.

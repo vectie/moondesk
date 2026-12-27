@@ -90,7 +90,7 @@ fn update_mooncode_session_actions(
               model.git_projection_generation + 1,
             ),
             clear_mooncode_composer_cmd(),
-            stop_mooncode_watch_cmd(),
+            stop_mooncode_watch_cmd(model.mooncode_transcript_cache),
           ]),
           {
             ..model,

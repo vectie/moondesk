@@ -6,6 +6,15 @@ fn sync_code_outline(
   v_outline_cache : Ref[@bridge.V],
 ) -> Unit {
   v_sync_code_outline.val = @bridge.value((v_parts : @bridge.V) => {
+    // The outline is local to Edit tools. Closed drawers do not need a
+    // declaration scan or a fresh list of buttons on each keystroke.
+    let tools = source_query(
+      @bridge.get(v_parts, "surface"),
+      ".source-edit-tools",
+    )
+    if @bridge.present(tools) && !@bridge.truth(@bridge.get(tools, "open")) {
+      return @bridge.missing
+    }
     let v_filter : Ref[@bridge.V] = Ref(@bridge.missing)
     let v_entries : Ref[@bridge.V] = Ref(@bridge.missing)
     let mut v_panel : @bridge.V = @bridge.call(
@@ -105,42 +114,36 @@ fn sync_code_outline(
       ) {
       @bridge.put(v_filter.val, "value", @bridge.value("")) |> ignore
     }
-    let v_signature : @bridge.V = @bridge.value(
-      "" +
-      @bridge.text(v_identity) +
-      "\u{0000}" +
-      @bridge.text(@bridge.get(v_parts, "language")) +
-      "\u{0000}" +
-      @bridge.text(@bridge.get(@bridge.get(v_parts, "editor"), "disabled")) +
-      "\u{0000}" +
-      @bridge.text(@bridge.get(v_filter.val, "value")) +
-      "\u{0000}" +
-      @bridge.text(@bridge.get(@bridge.get(v_parts, "editor"), "value")) +
-      "",
-    )
-    if @bridge.truth(
-        @bridge.value(
-          @bridge.equal(@bridge.get(v_previous, "signature"), v_signature),
-        ),
-      ) {
+    let editor = @bridge.get(v_parts, "editor")
+    let text = @bridge.get(editor, "value")
+    let language = @bridge.get(v_parts, "language")
+    let disabled = @bridge.get(editor, "disabled")
+    let filter = @bridge.get(v_filter.val, "value")
+    let unchanged = @bridge.present(v_previous) &&
+      @bridge.equal(@bridge.get(v_previous, "identity"), v_identity) &&
+      @bridge.equal(@bridge.get(v_previous, "language"), language) &&
+      @bridge.equal(@bridge.get(v_previous, "text"), text)
+    if unchanged &&
+      @bridge.equal(@bridge.get(v_previous, "disabled"), disabled) &&
+      @bridge.equal(@bridge.get(v_previous, "filter"), filter) {
       return @bridge.missing
     }
-    let v_outline : @bridge.V = @bridge.invoke(
-      @bridge.get(bindings, "codeOutline"),
-      [
-        @bridge.get(@bridge.get(v_parts, "editor"), "value"),
-        @bridge.get(v_parts, "language"),
-      ],
-    )
-    v_entries.val = @bridge.call(@bridge.get(v_outline, "entries"), "filter", [
-      @bridge.value((v_entry : @bridge.V) => {
-        @bridge.call(
-          @bridge.call(@bridge.get(v_entry, "name"), "toLowerCase", []),
-          "includes",
-          [@bridge.call(@bridge.get(v_filter.val, "value"), "toLowerCase", [])],
-        )
-      }),
-    ])
+    let v_outline = if unchanged {
+      @bridge.get(v_previous, "outline")
+    } else {
+      @bridge.invoke(@bridge.get(bindings, "codeOutline"), [text, language])
+    }
+    let entries = @bridge.get(v_outline, "entries")
+    let query = @bridge.text(filter).to_lower()
+    v_entries.val = if query == "" {
+      entries
+    } else {
+      @bridge.call(entries, "filter", [
+        @bridge.value((entry : @bridge.V) => {
+          @bridge.text(@bridge.get(entry, "name")).to_lower().contains(query)
+        }),
+      ])
+    }
     @bridge.put(
       v_panel,
       "hidden",
@@ -254,8 +257,11 @@ fn sync_code_outline(
       v_panel,
       @bridge.object([
         ("identity", v_identity),
-        ("signature", v_signature),
-        ("text", @bridge.get(@bridge.get(v_parts, "editor"), "value")),
+        ("language", language),
+        ("disabled", disabled),
+        ("filter", filter),
+        ("outline", v_outline),
+        ("text", text),
         ("entries", v_entries.val),
       ]),
     ])
@@ -519,60 +525,28 @@ fn sync_navigation(
       )
       @bridge.call(v_tools, "append", [v_toolbar]) |> ignore
     }
-    for
-      item_28234 in @bridge.entries(
-        @bridge.list([@bridge.value("back"), @bridge.value("forward")]),
-      ) {
-      let v_direction : @bridge.V = item_28234
-      @bridge.put(
-        @bridge.call(v_toolbar, "querySelector", [
-          @bridge.value(
-            "[data-action=\"source-navigation-" +
-            @bridge.text(v_direction) +
-            "\"]",
-          ),
-        ]),
-        "disabled",
-        @bridge.alternative(
-          @bridge.alternative(
-            @bridge.get(@bridge.get(v_parts, "editor"), "disabled"),
-            () => {
-              @bridge.invoke(@bridge.global("Boolean"), [
-                @bridge.get(v_navigation.val, "pending"),
-              ])
-            },
-          ),
-          () => {
-            @bridge.value(
-              @bridge.equal(
-                @bridge.get(
-                  @bridge.get(v_navigation.val, @bridge.text(v_direction)),
-                  "length",
-                ),
-                @bridge.value(0),
-              ),
-            )
-          },
-        ),
-      )
-      |> ignore
-    }
-    @bridge.put(
-      @bridge.call(v_toolbar, "querySelector", [
-        @bridge.value("[data-action=\"source-navigation-cancel\"]"),
-      ]),
-      "disabled",
-      @bridge.value(!@bridge.truth(@bridge.get(v_navigation.val, "pending"))),
-    )
-    |> ignore
-    @bridge.put(
-      @bridge.call(v_toolbar, "querySelector", [
-        @bridge.value("[data-action=\"source-navigation-go\"]"),
-      ]),
-      "disabled",
+    let disabled = @bridge.truth(
       @bridge.get(@bridge.get(v_parts, "editor"), "disabled"),
     )
-    |> ignore
+    let pending = @bridge.truth(@bridge.get(v_navigation.val, "pending"))
+    for direction in ["back", "forward", "cancel", "go"] {
+      let button = source_query(
+        v_toolbar,
+        "[data-action=\"source-navigation-" + direction + "\"]",
+      )
+      let unavailable = match direction {
+        "cancel" => !pending
+        "go" => disabled
+        _ =>
+          disabled ||
+          pending ||
+          @bridge.number(
+            @bridge.get(@bridge.get(v_navigation.val, direction), "length"),
+          ) ==
+          0
+      }
+      set_source_disabled(button, unavailable)
+    }
     @bridge.missing
   })
 }
@@ -786,6 +760,21 @@ fn reveal_source_location(
 }
 
 ///|
+/// Only the host input controls editability. Ignore changes to derived
+/// buttons and the CodeMirror canvas, including updates from other panels.
+fn ignored_source_mutation(record : @bridge.V) -> Bool {
+  let target = @bridge.get(record, "target")
+  if @bridge.text(@bridge.get(record, "attributeName")) == "disabled" {
+    return source_data(target, "testid") != "source-editor-input"
+  }
+  @bridge.truth(
+    @bridge.method_if(target, "closest", [
+      @bridge.value(".source-editor-canvas"),
+    ]),
+  )
+}
+
+///|
 fn install_source_editor_runtime(
   bindings : @bridge.V,
   detach_editor : () -> Unit,
@@ -823,6 +812,25 @@ fn install_source_editor_runtime(
       v_installed.val = @bridge.value(true)
       v_installed.val
     })
+    |> ignore
+    @bridge.call(@bridge.global("document"), "addEventListener", [
+      @bridge.value("toggle"),
+      @bridge.value((event : @bridge.V) => {
+        let tools = @bridge.get(event, "target")
+        if @bridge.truth(@bridge.get(tools, "open")) &&
+          @bridge.truth(
+            @bridge.method_if(tools, "matches", [
+              @bridge.value(".source-edit-tools"),
+            ]),
+          ) {
+          let parts = @bridge.invoke(v_editor_parts.val, [tools])
+          if @bridge.present(parts) {
+            @bridge.invoke(v_sync_code_outline.val, [parts]) |> ignore
+          }
+        }
+      }),
+      @bridge.value(true),
+    ])
     |> ignore
     @bridge.call(@bridge.global("document"), "addEventListener", [
       @bridge.value("input"),
@@ -1921,14 +1929,7 @@ fn install_source_editor_runtime(
       @bridge.construct(@bridge.global("MutationObserver"), [
         @bridge.value((v_records : @bridge.V) => {
           if @observers.transcript_only(v_records) ||
-            @bridge.entries(v_records).all(record => {
-              let target = @bridge.get(record, "target")
-              @bridge.truth(
-                @bridge.method_if(target, "closest", [
-                  @bridge.value(".source-editor-canvas"),
-                ]),
-              )
-            }) {
+            @bridge.entries(v_records).all(ignored_source_mutation) {
             return @bridge.missing
           }
           for item_41924 in @bridge.entries(v_records) {

@@ -248,6 +248,7 @@ priv struct MoonCodeWatchHistory {
   mut worker : @js.Value
   mut idle_timer : @js.Value
   mut busy : Bool
+  mut detached : Bool
   mut disabled : Bool
   mut items : Array[Json]
   mut decoder : @mooncode_core.MoonCodeWatchDecoder
@@ -255,6 +256,11 @@ priv struct MoonCodeWatchHistory {
 
 ///|
 fn MoonCodeWatchHistory::release(self : MoonCodeWatchHistory) -> Unit {
+  if !@bridge.present(self.worker) &&
+    !@bridge.present(self.idle_timer) &&
+    self.items.is_empty() {
+    return
+  }
   if @bridge.present(self.idle_timer) {
     @bridge.invoke(@bridge.global("clearTimeout"), [self.idle_timer]) |> ignore
     self.idle_timer = @bridge.missing
@@ -268,6 +274,35 @@ fn MoonCodeWatchHistory::release(self : MoonCodeWatchHistory) -> Unit {
 }
 
 ///|
+fn MoonCodeWatchHistory::after_reply(
+  self : MoonCodeWatchHistory,
+  result : @mooncode_core.MoonCodeWatchResult,
+) -> Unit {
+  // The session owns the decoded result. A terminal reply or a transport
+  // failure can release the worker before the quiet-watch timer elapses.
+  match result {
+    Snapshot(terminal=true, ..)
+    | Heartbeat(terminal=true, ..)
+    | Malformed(..)
+    | Disconnected(..) => if !self.busy { self.release() }
+    _ => ()
+  }
+}
+
+///|
+// Finish a conversion that already owns a reply. Its delta still needs
+// the previous items until it has reconstructed the changed conversation.
+fn detach_mooncode_history(cache : MoonCodeTranscriptCache) -> Unit {
+  if cache.history is Some(history) {
+    cache.history = None
+    history.detached = true
+    if !history.busy {
+      history.release()
+    }
+  }
+}
+
+///|
 fn mooncode_watch_history(
   cache : MoonCodeTranscriptCache,
   session_id : String,
@@ -278,15 +313,14 @@ fn mooncode_watch_history(
     history.generation == generation {
     return history
   }
-  if cache.history is Some(old) && !old.busy {
-    old.release()
-  }
+  detach_mooncode_history(cache)
   let history = {
     generation,
     session_id,
     worker: @bridge.missing,
     idle_timer: @bridge.missing,
     busy: false,
+    detached: false,
     disabled: false,
     items: [],
     decoder: @mooncode_core.MoonCodeWatchDecoder::new(),
@@ -342,6 +376,7 @@ async fn mooncode_watch_body(
   data : @bridge.V,
 ) -> Json {
   if !large_watch_body(data) ||
+    history.detached ||
     history.disabled ||
     history.busy ||
     !@bridge.present(@bridge.global("Worker")) {
@@ -350,6 +385,9 @@ async fn mooncode_watch_body(
   history.busy = true
   defer {
     history.busy = false
+    if history.detached {
+      history.release()
+    }
   }
   if @bridge.present(history.idle_timer) {
     @bridge.invoke(@bridge.global("clearTimeout"), [history.idle_timer])
@@ -388,6 +426,7 @@ fn mooncode_watch_cmd(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Cmd {
   let url = @desk.mooncode_session_watch_url(session_id, revision, sequence)
   @rabbita.perform(
     fn(result : @mooncode_core.MoonCodeWatchResult) {
+      history.after_reply(result)
       // WKWebView can be occluded even as the watch delivers new work.
       // Give only a changed conversation a bounded paint deadline.
       if result is Snapshot(..) {
@@ -458,7 +497,8 @@ fn mooncode_watch_is_current(
 }
 
 ///|
-fn stop_mooncode_watch_cmd() -> @rabbita.Cmd {
+fn stop_mooncode_watch_cmd(cache : MoonCodeTranscriptCache) -> @rabbita.Cmd {
+  detach_mooncode_history(cache)
   @cmd.custom_cmd(_ => browser_stop_mooncode_watch(), kind=AfterRender)
 }
 

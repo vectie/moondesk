@@ -220,7 +220,6 @@ function _M0FP36vectie14moondesk_2dweb6bridge7compare(a, b, op) {
 }
 function _M0FP36vectie14moondesk_2dweb20workspace__frame__js10initialize(_bindings) {
   const v_windows = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
-  const v_frame_deadline = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_input_grace = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_watch_window = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
   const v_request_workspace_frame = _M0MPC13ref3Ref3RefGRP319moonbit_2dcommunity7rabbita2js5ValueE(_M0FP36vectie14moondesk_2dweb6bridge7missing);
@@ -317,7 +316,8 @@ function _M0FP36vectie14moondesk_2dweb20workspace__frame__js10initialize(_bindin
             _M0FP36vectie14moondesk_2dweb6bridge6invoke(v_finish.val, [_M0FP36vectie14moondesk_2dweb6bridge4call(_M0FP36vectie14moondesk_2dweb6bridge3get(v_win, "performance"), "now", [])]);
             return _M0FP36vectie14moondesk_2dweb6bridge7missing;
           };
-          v_timer.val = _M0FP36vectie14moondesk_2dweb6bridge4call(v_win, "setTimeout", [_p$7, v_frame_deadline.val]);
+          const _p$8 = _M0FP36vectie14moondesk_2dweb6bridge5truth(_M0FP36vectie14moondesk_2dweb6bridge3get(_M0FP36vectie14moondesk_2dweb6bridge3get(v_win, "document"), "hidden")) ? 120 : 40;
+          v_timer.val = _M0FP36vectie14moondesk_2dweb6bridge4call(v_win, "setTimeout", [_p$7, _p$8]);
           v_timer.val;
         }
       }
@@ -335,7 +335,6 @@ function _M0FP36vectie14moondesk_2dweb20workspace__frame__js10initialize(_bindin
   };
   v_request_workspace_frame.val = _p$2;
   v_windows.val = _M0FP36vectie14moondesk_2dweb6bridge9construct(_M0FP36vectie14moondesk_2dweb6bridge6global("WeakMap"), []);
-  v_frame_deadline.val = 120;
   v_input_grace.val = 3000;
   return _M0FP36vectie14moondesk_2dweb6bridge6object(new _M0TPB5ArrayGUsRP319moonbit_2dcommunity7rabbita2js5ValueEE([{ _0: "requestWorkspaceFrame", _1: v_request_workspace_frame.val }], 1));
 }

@@ -361,6 +361,7 @@ fn render_mooncode_transcript_row(
   } else {
     row.item_id
   }
+  let patches = source_answer_patches(row)
   let body = if row.role == "assistant" &&
     row.status == "failed" &&
     row.content ==
@@ -403,46 +404,57 @@ fn render_mooncode_transcript_row(
     [
       body,
       if row.role == "assistant" && row.status != "failed" {
-        div(class="mooncode-message-actions", [
-          button(
-            class="mooncode-inline-action moon-icon-button",
-            attrs=@html.Attrs::build()
-              .aria_label(
-                if model.mooncode_copied_item_id == message_id {
-                  "Copied answer"
-                } else {
-                  "Copy answer"
-                },
+        div(
+          class="mooncode-message-actions",
+          [
+            ..patches.map(pair => {
+              source_patch_button(
+                dispatch,
+                pair.0,
+                pair.1,
+                named=patches.length() > 1,
               )
-              .data_set(
-                "i18n-aria-label",
-                if model.mooncode_copied_item_id == message_id {
-                  "code.copied_answer_aria"
-                } else {
-                  "code.copy_answer_aria"
-                },
-              )
-              .data_set("testid", "mooncode-copy-answer"),
-            on_click=dispatch(CopyMoonCodeText(message_id, row.content)),
-            [
-              ui_icon(
-                if model.mooncode_copied_item_id == message_id {
-                  "check"
-                } else {
-                  "copy"
-                },
-              ),
-            ],
-          ),
-          button(
-            class="mooncode-inline-action moon-icon-button",
-            attrs=@html.Attrs::build()
-              .data_set("mooncode-compare-from", "true")
-              .aria_label("Try another implementation approach from here")
-              .data_set("i18n-aria-label", "code.try_another_approach_aria"),
-            [ui_icon("fork")],
-          ),
-        ])
+            }),
+            button(
+              class="mooncode-inline-action moon-icon-button",
+              attrs=@html.Attrs::build()
+                .aria_label(
+                  if model.mooncode_copied_item_id == message_id {
+                    "Copied answer"
+                  } else {
+                    "Copy answer"
+                  },
+                )
+                .data_set(
+                  "i18n-aria-label",
+                  if model.mooncode_copied_item_id == message_id {
+                    "code.copied_answer_aria"
+                  } else {
+                    "code.copy_answer_aria"
+                  },
+                )
+                .data_set("testid", "mooncode-copy-answer"),
+              on_click=dispatch(CopyMoonCodeText(message_id, row.content)),
+              [
+                ui_icon(
+                  if model.mooncode_copied_item_id == message_id {
+                    "check"
+                  } else {
+                    "copy"
+                  },
+                ),
+              ],
+            ),
+            button(
+              class="mooncode-inline-action moon-icon-button",
+              attrs=@html.Attrs::build()
+                .data_set("mooncode-compare-from", "true")
+                .aria_label("Try another implementation approach from here")
+                .data_set("i18n-aria-label", "code.try_another_approach_aria"),
+              [ui_icon("fork")],
+            ),
+          ],
+        )
       } else {
         @html.nothing
       },

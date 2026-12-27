@@ -86,6 +86,79 @@ test "native live listing reopens the same session with canonical turn state" {
 }
 
 ///|
+test "Code summary counts successful checks and outstanding proposals only" {
+  let session = moonclaw_runtime_full_session_from_record(
+    "/suite",
+    {
+      "session_id": "s",
+      "book_root": "/suite/books/a",
+      "mooncode_conversation": {
+        "kind": @mooncode.conversation_kind(),
+        "session_id": "s",
+        "turns": [
+          {
+            "status": "done",
+            "work": {
+              "steps": [
+                {
+                  "lane": "test",
+                  "status": "done",
+                  "evidence": {
+                    "kind": "test",
+                    "state": "passed",
+                    "exit_code": 2,
+                  },
+                },
+                {
+                  "lane": "test",
+                  "evidence": {
+                    "kind": "test",
+                    "state": "passed",
+                    "exit_code": 0,
+                  },
+                },
+                {
+                  "lane": "test",
+                  "evidence": { "kind": "test", "state": "pending" },
+                },
+                {
+                  "lane": "diff",
+                  "evidence": {
+                    "kind": "edit",
+                    "state": "applied",
+                    "diff": "written",
+                  },
+                },
+                {
+                  "lane": "diff",
+                  "evidence": {
+                    "kind": "edit",
+                    "state": "pending",
+                    "diff": "next",
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    row={ "id": "s", "workspace_id": "book-a" },
+  )
+  assert_true(
+    session
+    is {
+      "mooncode_summary": {
+        "verified_test_count": 1,
+        "pending_diff_count": 1,
+        ..
+      },
+      ..
+    },
+  )
+}
+
+///|
 async test "concurrent listing reads share work without reusing a previous reply or another scope" {
   let mut count = 0
   async fn read() -> Result[Array[Json], String] {

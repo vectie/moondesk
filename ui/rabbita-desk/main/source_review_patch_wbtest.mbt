@@ -1,4 +1,58 @@
 ///|
+test "review-only assistant answer preserves fenced patch context and never writes directly" {
+  let path = "dispatch-check/dispatch.mbt"
+  let patch = "--- a/\{path}\n+++ b/\{path}\n@@ -2,5 +2,5 @@ pub fn vans\n   }\n-  crates / capacity\n+  1 + (crates - 1) / capacity\n }\n \n ///|\n"
+  let row : MoonCodeTranscriptRow = {
+    role: "assistant",
+    status: "done",
+    item_id: "reply",
+    command_id: "cmd",
+    client_turn_id: "request",
+    content_parts: [],
+    content: "Fix\n```diff\n\{patch}```\nLeave the guard intact.",
+  }
+  assert_eq(source_answer_patches(row), [(path, patch)])
+  let base = "fn vans() {\n  }\n  crates / capacity\n}\n\n///|\n"
+  let ready = reviewed_source(base, base)
+  let preview = source_patch_preview({ ..ready, requested_path: path, }, patch)
+  assert_eq(preview.review.unwrap().proposal, Some(patch))
+  assert_eq(preview.draft, base)
+  assert_true(preview.pending_save is None)
+  let html = render_test_dom(
+    component_of_html(
+      render_mooncode_transcript_row(
+        code_mode_test_dispatch,
+        init_model(),
+        "s",
+        row,
+      ),
+    ),
+  )
+  assert_true(html.contains("source-preview-proposal"))
+  for
+    other in [
+      { ..row, role: "user", },
+      { ..row, status: "running", },
+      { ..row, status: "failed", },
+      { ..row, content: "```diff\n\{patch}", },
+      { ..row, content: "```diff\n\{patch}\{patch}```", },
+      { ..row, content: row.content.replace(old="b/dispatch", new="b/other"), },
+      {
+        ..row,
+        content: row.content.replace_all(old="dispatch-check", new=".."),
+      },
+    ] {
+    assert_true(source_answer_patches(other).is_empty())
+  }
+  let second = patch.replace_all(old=path, new="资料/工作.mbt")
+  let two = { ..row, content: row.content + "\n~~~patch\n\{second}~~~", }
+  assert_eq(source_answer_patches(two), [
+    (path, patch),
+    ("资料/工作.mbt", second),
+  ])
+}
+
+///|
 test "patch review applies two hunks in one draft transaction and rejects a stale click" {
   let path = "src/main.mbt"
   let patch = "--- a/src/main.mbt\n+++ b/src/main.mbt\n@@ -1 +1 @@\n-red\n+绿色\n@@ -3 +3 @@\n-blue\n+🌗\n"

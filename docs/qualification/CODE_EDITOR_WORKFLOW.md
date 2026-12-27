@@ -18,11 +18,13 @@ moon run scripts/verify-code-editor.mbtx --target js -- webkit
 # Native
 npm install --prefix "$drivers" --no-audit --no-fund koffi@3.5.1 ws@8
 moon run scripts/verify-code-editor.mbtx --target js -- native
+moon run scripts/verify-code-editor.mbtx --target js -- native --medium
 ```
 
 The default app is `/Applications/MoonDesk.app`. To test a staged bundle set `MOONDESK_APP` to its absolute path. To isolate a UI change, `MOONDESK_UI` can point at a built UI. Unset it to verify the installed assets. With `MOONDESK_SHOTS` pointing at a directory, the browser run also saves screenshots.
 
 - `webkit` runs Playwright's WebKit on the packaged server. It uses visible controls, mouse events and keyboard input.
+- Repeat with `--medium` to type in a 2,000-line file below the outline cutoff. The 5,000-line run alone skips that work. Compare input handling, key delivery and the next animation callback separately.
 - `native` starts the installed Lepusa runtime with a temporary copy of the manifest. The copy points at the disposable book, disables the duplicate service launch and adds a read-only observer. The bundle stays unchanged. Keep the window visible and the Mac unlocked. The driver uses macOS accessibility actions and targets key events at the scratch child process. It requires the host's existing Accessibility permission.
 - For an older release without CodeMirror, append `--baseline` to open the large file, select and replace its final character, and append 32 characters. This diagnostic does not pass the full release test.
 
@@ -45,6 +47,7 @@ With the same drivers and environment, use a new output directory for each build
 out="$(mktemp -d)"
 MOONDESK_SHOTS="$out/browser" moon run scripts/verify-code-editor.mbtx --target js -- webkit --office
 MOONDESK_SHOTS="$out/native" moon run scripts/verify-code-editor.mbtx --target js -- native --office
+MOONDESK_SHOTS="$out/pivot" moon run scripts/verify-code-editor.mbtx --target js -- native --pivot
 ```
 
 The script opens each file in Book using a fresh scratch workspace. Each step operates the visible controls and reads back saved packages with the MoonBit core ZIP reader. Inspect `office-slides-open.png` as well as the embedded workbook. The editable chart in PowerPoint has separate rendering and storage checks.
@@ -52,7 +55,9 @@ The script opens each file in Book using a fresh scratch workspace. Each step op
 | Workflow | Acceptance |
 | --- | --- |
 | CSV → Excel | Keep source bytes unchanged. Generate a chart with a PivotTable and slicer, change the B4 total from 29 to `SUM(1,2,3)`, and save. Verify the chart, PivotTable and slicer parts remain intact. Open the saved bytes in a new process and verify both 6 and the formula. Change Data!C2 from 8 to 12, verify Data!C4 becomes 15 and inspect the chart. Switch to Pivot and verify C4 also displays 12. |
-| CSV → PowerPoint | Open the deck, verify all four chart points render, inspect the series references and embedded worksheet cells, and confirm source bytes are unchanged. |
+| Linked worksheets | Back on Data, replace B4 with an IFERROR-wrapped INDEX and MATCH lookup on Pivot. Verify the saved formula and result of 12. |
+| Imported PivotTable | Run from the MoonDesk root with sibling MoonLeaf. The driver copies `xlsx/fixtures/hardware.xlsx`, changes Raw!E2 to `F2*4` and verifies the filtered Stats totals at G13, I15 and I23. |
+| CSV → PowerPoint → PDF | Open the deck, verify all four chart points render, inspect the series references and embedded worksheet cells, and confirm source bytes are unchanged. Export to PDF and reopen the single page. |
 | Word template → review | Fill the company and two records, then accept just the inserted budget text. Check the deletion and comment remain and the prior documents retain their bytes. Reply to the comment, resolve it and reopen the thread. |
 | Word → PDF → assemble pages | Export two pages with a page break and mixed Chinese and English text. Select page 2 and append the original document using keyboard navigation. Reopen to verify three pages and check the original PDF is unchanged. |
 

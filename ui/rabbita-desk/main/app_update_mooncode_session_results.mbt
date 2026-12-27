@@ -995,7 +995,7 @@ fn mooncode_listing_watch_cmd(
   if next.selected_mooncode_session_id == "" ||
     selected_mooncode_session(next) is None {
     if previous.selected_mooncode_session_id != "" {
-      stop_mooncode_watch_cmd()
+      stop_mooncode_watch_cmd(previous.mooncode_transcript_cache)
     } else {
       @rabbita.none
     }

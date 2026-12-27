@@ -155,6 +155,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           instance_572,
           "matches",
           @bridge.value((v_selector : @bridge.V) => {
+            if @bridge.text(v_selector) == ".source-edit-tools" {
+              return @bridge.value(
+                @bridge.text(@bridge.get(instance_572, "className")) ==
+                "source-edit-tools",
+              )
+            }
             if @bridge.truth(
                 @bridge.value(
                   @bridge.equal(v_selector, @bridge.value(".source-editor")),
@@ -673,8 +679,26 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ]),
       )
       |> ignore
+      let tools = @bridge.construct(v__element.val, [@bridge.value("details")])
+      @bridge.put(tools, "className", @bridge.value("source-edit-tools"))
+      |> ignore
+      @bridge.put(tools, "open", @bridge.value(false)) |> ignore
+      @bridge.call(v_surface, "append", [tools]) |> ignore
       @bridge.invoke(@bridge.get(bindings, "installSourceEditorRuntime"), [])
       |> ignore
+      @bridge.put(v_editor, "value", @bridge.value("fn initial() {}")) |> ignore
+      @bridge.invoke(v_emit.val, [@bridge.value("input"), v_editor]) |> ignore
+      let panel = @bridge.call(v_surface, "querySelector", [
+        @bridge.value("[data-code-outline]"),
+      ])
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.value(@bridge.present(panel)),
+        @bridge.value(false),
+        @bridge.value("editing with closed tools must not build the outline"),
+      ])
+      |> ignore
+      @bridge.put(tools, "open", @bridge.value(true)) |> ignore
+      @bridge.invoke(v_emit.val, [@bridge.value("toggle"), tools]) |> ignore
       let v_filter : @bridge.V = @bridge.call(v_surface, "querySelector", [
         @bridge.value("[data-code-outline-filter]"),
       ])
@@ -694,6 +718,12 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           "children",
         )
       })
+      @bridge.call(@bridge.get(bindings, "assert"), "equal", [
+        @bridge.get(@bridge.invoke(v_items, []), "length"),
+        @bridge.value(1),
+        @bridge.value("opening Edit tools reads the current draft"),
+      ])
+      |> ignore
       @bridge.put(
         v_editor,
         "value",

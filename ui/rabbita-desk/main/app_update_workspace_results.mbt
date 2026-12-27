@@ -1565,7 +1565,7 @@ fn open_created_or_imported_workspace(
       fetch_runs_cmd(dispatch, result.workspace_id),
       sync_workspace_context_cmd(result.workspace_id, selected_path),
       sync_mooncode_context_cmd(result.workspace_id, ""),
-      stop_mooncode_watch_cmd(),
+      stop_mooncode_watch_cmd(model.mooncode_transcript_cache),
     ]),
     {
       ..model,

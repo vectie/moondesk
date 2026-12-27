@@ -4,6 +4,7 @@ package "vectie/moondesk-web/source_syntax"
 import {
   "bobzhang/codemirror-lang/syntax",
   "bobzhang/codemirror/core",
+  "bobzhang/codemirror/model",
 }
 
 // Values
@@ -12,6 +13,8 @@ pub fn configure(@core.Editor, String) -> Unit
 pub fn diagnostic_tokenizer(String) -> @syntax.Tokenizer?
 
 pub fn language_label(String) -> String
+
+pub fn new_document(String, String) -> @model.Doc
 
 pub fn toggle_fold(@core.Editor) -> Unit
 

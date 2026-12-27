@@ -836,14 +836,7 @@ fn render_mooncode_diff(
         "Changes",
       ),
       if source_patch_available(row) {
-        button(
-          class="mooncode-copy-button",
-          attrs=@html.Attrs::build()
-            .data_set("testid", "source-preview-proposal")
-            .data_set("action", "preview-source-patch"),
-          on_click=dispatch(SourcePane(PreviewSourcePatch(row.path, diff))),
-          interface_label("code.patch_preview", "Preview patch"),
-        )
+        source_patch_button(dispatch, row.path, diff)
       } else {
         @html.nothing
       },

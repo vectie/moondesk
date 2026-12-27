@@ -397,7 +397,7 @@ fn select_workspace_fresh_action(
       ),
       sync_workspace_context_cmd(workspace_id, ""),
       sync_mooncode_context_cmd(workspace_id, ""),
-      stop_mooncode_watch_cmd(),
+      stop_mooncode_watch_cmd(model.mooncode_transcript_cache),
       stop_wiki_chat_stream_cmd(),
       if model.workspace_mode == MoonCode {
         fetch_git_repository_projection_cmd(
@@ -1283,7 +1283,7 @@ fn select_workspace_mode_action(
   } else if mode == MoonCode && next.selected_mooncode_session_id != "" {
     mooncode_watch_cmd(dispatch, next)
   } else if model.workspace_mode == MoonCode {
-    stop_mooncode_watch_cmd()
+    stop_mooncode_watch_cmd(model.mooncode_transcript_cache)
   } else {
     @rabbita.none
   }

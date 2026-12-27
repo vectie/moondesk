@@ -287,7 +287,7 @@ fn mooncode_session_management_result(
         (
           @rabbita.batch([
             refresh,
-            stop_mooncode_watch_cmd(),
+            stop_mooncode_watch_cmd(model.mooncode_transcript_cache),
             sync_mooncode_context_cmd(model.selected_workspace_id, ""),
           ]),
           next,

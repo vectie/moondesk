@@ -18,13 +18,13 @@ Use **⌘F** to find and replace. **⌘⌥[** toggles a fold on macOS. **⌘Z** 
 
 In **Changes**, choose a changed line to open the corresponding source. **Review changes** steps through hunks and reverts one at a time. **Preview patch** on a supported single-file agent proposal opens a draft preview at the first changed line. Applying a patch changes the draft. Saving is explicit.
 
-If another writer changed the file, inspect the disk version, choose between overlapping edits and merge into your draft before saving. A further disk change requires another review. [Review checks](CODE_REVIEW_WORKFLOW.md) cover real filesystem conflicts, Git jumps and a simulated agent proposal.
+If another writer changed the file, inspect the disk version, choose between overlapping edits and merge into your draft before saving. A further disk change requires another review. [Review checks](CODE_REVIEW_WORKFLOW.md) cover real filesystem conflicts, Git jumps and both replayed and live agent proposals.
 
 ## Phase 3 · Update a workbook in Book
 
 Open a saved workbook and choose a sheet and cell. Edit the value as text, a number or a formula. The formula bar keeps the current draft. Save and reopen to see the recalculated value. Text identifiers retain leading zeros. The worksheet relationship determines the target even when the package's part names and display names differ.
 
-MoonLeaf recalculates supported dependencies before saving. A stale cached answer supplied by a client cannot replace the calculated result. If a required formula is unsupported, the original file stays intact and the unsaved edit remains available. This is a bounded spreadsheet evaluator. Arbitrary Excel functions, cross-sheet evaluation and structural PivotTable editing are outside this workflow.
+MoonLeaf recalculates supported dependencies before saving. A stale cached answer supplied by a client cannot replace the calculated result. If a required formula is unsupported, the original file stays intact and the unsaved edit remains available. The [calculation engine](../../../moonleaf/docs/CELL_VALUE_EDIT.md) follows cross-sheet dependencies, shared formulas, names and table columns. Lookups, conditional aggregation, error handling and date calculations can be combined. External workbooks, spills and editing the structure of a PivotTable remain outside this workflow.
 
 ## Phase 4 · Produce an editable chart or report
 
@@ -34,15 +34,15 @@ For a DOCX, choose **Review & fill**. Available actions depend on the file. Fill
 
 Results appear next to the source by default. A subsequent review of `budget-review.docx` suggests `budget-review-2.docx`. The source revision is checked on generation and an existing destination is never overwritten. **Open** continues in the result with a return path. The download button makes a local copy.
 
-In the generated two-sheet workbook, editing the data also refreshes the saved grouped sums on **Pivot**. Rows 4 onward of this summary are generated output, including their cell formatting. Keep notes and custom formatting outside that grid. Customized pivots may need a refresh in Excel. Both sheets print in landscape, one page across.
+Editing a source value refreshes affected worksheet-backed PivotTables before recalculating formulas that read their output. Existing layouts can have row and column fields, multiple measures, filters and subtotals. Keep notes outside the results grid. Cell formatting stays at its original address. External sources, calculated fields, grouped dates and chains of PivotTables can require a refresh in Excel.
 
-See the [chart](https://github.com/vectie/moonleaf/blob/3d63eb9c7c38773d799f1657ed951a48eb61205d/docs/CHART_WORKBOOKS.md) and [Word](https://github.com/vectie/moonleaf/blob/3d63eb9c7c38773d799f1657ed951a48eb61205d/docs/WORD_REPORTS.md) format contracts at [MoonLeaf 3d63eb9](https://github.com/vectie/moonleaf/commit/3d63eb9c7c38773d799f1657ed951a48eb61205d).
+See the [chart](https://github.com/vectie/moonleaf/blob/c79907c9fbc4f5eb2bbd0fbe4298b69ee1cb14c6/docs/CHART_WORKBOOKS.md) and [Word](https://github.com/vectie/moonleaf/blob/c79907c9fbc4f5eb2bbd0fbe4298b69ee1cb14c6/docs/WORD_REPORTS.md) format contracts at [MoonLeaf c79907c](https://github.com/vectie/moonleaf/commit/c79907c9fbc4f5eb2bbd0fbe4298b69ee1cb14c6).
 
 ## Phase 5 · Assemble pages
 
 Export supported DOCX and PPTX content to PDF. For an existing PDF choose **Organize pages**. Enter page numbers in output order, for example `3,1-2`. To append more PDFs enter their paths relative to the current book, one per line. The output can repeat or reorder pages without changing the inputs.
 
-The [page renderer](../../../moonleaf/docs/PDF_OUTPUT.md) embeds fonts. Unsupported slide objects such as chart frames cause an explicit PDF export error, since a slide with only its title would misrepresent the source. The original PowerPoint stays editable. **Print slides** uses the slide preview. The workspace uses its local PDF decoder because the comparison found a font-state regression in the newer registry version.
+The [page renderer](../../../moonleaf/docs/PDF_OUTPUT.md) embeds fonts. It draws supported line, bar, column, pie and doughnut charts as vectors with selectable text. Mixed plots, 3D charts and incomplete series still produce an explicit error to avoid exporting a misleading slide. The original PowerPoint stays editable. **Print slides** uses the slide preview. The workspace uses its local PDF decoder because the comparison found a font-state regression in the newer registry version.
 
 ## Build and verification
 
@@ -50,7 +50,9 @@ Build with sibling MoonEdit, MoonLeaf, MoonLib and the workspace PDF decoder. Th
 
 The [driver](../../scripts/verify-code-editor.mbtx) uses disposable MoonBooks and a separate loopback service. In native mode it starts the packaged runtime with a temporary manifest and the installed assets. The user's live book is not a test fixture. Use the [driver instructions](CODE_EDITOR_WORKFLOW.md) for the browser, native, input method, review and Office checks.
 
-### Qualification results
+### Qualification results at the original rollout
+
+For the latest live sessions, installed timing and Office checks, see [live review and Office](MOONDESK_LIVE_REVIEW_AND_OFFICE.md).
 
 | Area | Evidence |
 | --- | --- |

@@ -67,77 +67,82 @@ fn SourceEditors::sync(
     self.forget_closed(surface, workspace)
     return
   }
-  let initial = self.active is None
-  let view = match self.active {
-    Some(view) => view
-    None => {
-      let cm = @cm.Editor::create(canvas.cast(), config={
-        "lineNumbers": true,
-        "smartIndent": true,
-        "indentUnit": 2,
-        "tabSize": 2,
-        "undoDepth": 100,
-        "viewportMargin": 8,
-        "screenReaderLabel": Json::string(
-          @bridge.text(
-            @bridge.call(input, "getAttribute", [@bridge.value("aria-label")]),
-          ),
-        ),
-      })
-      let view : SourceView = {
-        cm,
-        input,
-        canvas,
-        bindings,
-        surface,
-        observer: @bridge.missing,
-        identity: "",
-        path: "",
-        text: "",
-        indent: "",
-        last_selection: (-1, -1),
-        syncing: true,
-        revision: "0",
-      }
-      view.connect(remember)
-      self.active = Some(view)
-      view
-    }
-  }
-  let switching = view.identity != identity || view.syncing
   // Discard and reload clear the reducer's revision. Do not retain the
   // discarded text as an undo step, even if undo was available while typing.
   let revision = source_data(surface, "sourceRevision")
-  let reset = revision == "0" && view.revision != "0"
-  view.revision = revision
-  if switching || reset {
-    view.syncing = true
-    clear_diagnostics(view.cm, surface, bindings)
+  let view = if self.active is Some(view) &&
+    view.identity == identity &&
+    !view.syncing &&
+    !(revision == "0" && view.revision != "0") {
+    view.revision = revision
+    view.apply_host_text()
+    view
+  } else {
     let value = source_text(input)
-    let cached = self.documents.get(identity)
-    self.documents.remove(identity)
-    let (doc, restored) = match cached {
-      Some(doc) if doc.get_value() == value => (doc, true)
-      Some(old) => {
-        old.dispose()
-        (@doc.Doc::new(value), false)
-      }
-      None => (@doc.Doc::new(value), false)
-    }
-    let old = view.cm.swap_doc(doc)
-    if initial || view.identity == identity {
-      old.dispose()
-    } else {
-      self.documents[view.identity] = old
-    }
-    view.path = path
-    view.identity = identity
-    view.text = value
-    view.last_selection = (-1, -1)
+    let (doc, restored) = self.take_document(identity, path, value)
+    // Settle the host geometry before CodeMirror measures it. Creating an
+    // empty document and swapping the real one in would paint twice.
     @bridge.call(@bridge.get(host, "classList"), "add", [
       @bridge.value("has-code-mirror"),
     ])
     |> ignore
+    let view = match self.active {
+      Some(view) => {
+        view.syncing = true
+        clear_diagnostics(view.cm, surface, bindings)
+        let old = view.cm.swap_doc(doc)
+        if view.identity == identity {
+          old.dispose()
+        } else {
+          self.documents[view.identity] = old
+        }
+        view.path = path
+        view.identity = identity
+        view.text = value
+        view.revision = revision
+        view.last_selection = (-1, -1)
+        view
+      }
+      None => {
+        let x = doc.scroll_left()
+        let y = doc.scroll_top()
+        let cm = @cm.Editor::create(canvas.cast(), doc~, config={
+          "lineNumbers": true,
+          "gutters": ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
+          "smartIndent": true,
+          "indentUnit": 2,
+          "tabSize": 2,
+          "undoDepth": 100,
+          "viewportMargin": 8,
+          "screenReaderLabel": Json::string(
+            @bridge.text(
+              @bridge.call(input, "getAttribute", [@bridge.value("aria-label")]),
+            ),
+          ),
+        })
+        let view : SourceView = {
+          cm,
+          input,
+          canvas,
+          bindings,
+          surface,
+          identity,
+          path,
+          text: value,
+          revision,
+          observer: @bridge.missing,
+          indent: "",
+          last_selection: (-1, -1),
+          syncing: true,
+        }
+        view.connect(remember)
+        self.active = Some(view)
+        if restored && (x != 0 || y != 0) {
+          cm.scroll_to(x~, y~)
+        }
+        view
+      }
+    }
     @source_syntax.configure(view.cm, path)
     let label = source_query(surface, "[data-testid=\"source-language\"]")
     let language = @source_syntax.language_label(path)
@@ -147,7 +152,6 @@ fn SourceEditors::sync(
     ])
     |> ignore
     view.syncing = false
-    view.cm.refresh()
     // A programmatically populated textarea defaults to EOF. Only import a
     // previously recorded position. Explicit line jumps run after this swap.
     if !restored && @bridge.present(position) {
@@ -159,8 +163,7 @@ fn SourceEditors::sync(
     }
     view.publish_cursor()
     view.diagnose()
-  } else {
-    view.apply_host_text()
+    view
   }
   view.apply_selection()
   self.forget_closed(surface, workspace)
@@ -176,6 +179,23 @@ fn SourceEditors::sync(
     view.cm.set_option("tabSize", if indent == "4" { 4 } else { 2 })
   }
   view.publish_history()
+}
+
+///|
+fn SourceEditors::take_document(
+  self : SourceEditors,
+  identity : String,
+  path : String,
+  text : String,
+) -> (@doc.Doc, Bool) {
+  if self.documents.get(identity) is Some(doc) {
+    self.documents.remove(identity)
+    if doc.get_value() == text {
+      return (doc, true)
+    }
+    doc.dispose()
+  }
+  (@source_syntax.new_document(text, path), false)
 }
 
 ///|

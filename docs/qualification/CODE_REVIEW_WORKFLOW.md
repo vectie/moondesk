@@ -8,6 +8,8 @@ For a pending or recorded single-file unified diff with a matching path, the tra
 
 ## Reproduce
 
+For [a live test](MOONDESK_LIVE_REVIEW_AND_OFFICE.md), give the agent a small failing test and request a complete fenced unified diff for one existing file, without writing it. Include the workspace-relative path in both headers. Wait for the answer to finish, preview, apply, undo and redo. A tool that writes a change directly has already modified the source. Use Changes to inspect that result.
+
 Follow the [editor driver setup](CODE_EDITOR_WORKFLOW.md#run). Leave `MOONDESK_APP` and `MOONDESK_UI` unset to exercise the installed package. Set `MOONDESK_SHOTS` to a scratch directory for browser screenshots. Keep the native window visible through the final Git jump. Option-Tab includes buttons in WebKit’s focus order and reveals the hunk controls inside the scrollable Changes panel.
 
 ```sh

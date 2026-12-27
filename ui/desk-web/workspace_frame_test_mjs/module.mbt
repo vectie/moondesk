@@ -12,6 +12,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       @bridge.object([("hidden", v_hidden)]),
     ])
     let v_timers : @bridge.V = @bridge.construct(@bridge.global("Map"), [])
+    let delays = @bridge.list([])
     let v_paints : @bridge.V = @bridge.list([])
     let mut v_serial : @bridge.V = @bridge.value(0)
     let mut v_callback : @bridge.V = @bridge.missing
@@ -48,7 +49,8 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
         ),
         (
           "setTimeout",
-          @bridge.value((v_fn : @bridge.V) => {
+          @bridge.value((v_fn : @bridge.V, delay : @bridge.V) => {
+            @bridge.call(delays, "push", [delay]) |> ignore
             @bridge.call(v_timers, "set", [
               {
                 v_serial = @bridge.add(v_serial, @bridge.value(1))
@@ -81,6 +83,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ("doc", v_doc),
       ("paints", v_paints),
       ("timers", v_timers),
+      ("delays", delays),
       ("callback", v_callback),
       ("cancelled", @bridge.value(() => { return v_cancelled })),
       (
@@ -112,6 +115,31 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
       ),
     ])
   })
+  @bridge.invoke(@bridge.get(bindings, "test"), [
+    @bridge.value(
+      "visible work has a short deadline and hidden work waits for activity",
+    ),
+    @bridge.value(() => {
+      let visible = @bridge.invoke(v_fixture.val, [])
+      let hidden = @bridge.invoke(v_fixture.val, [@bridge.value(true)])
+      let check = fn(f, expected) {
+        @bridge.call(@bridge.get(bindings, "assert"), "deepEqual", [
+          @bridge.get(f, "delays"),
+          @bridge.list(expected),
+        ])
+        |> ignore
+      }
+      check(visible, [@bridge.value(40)])
+      check(hidden, [])
+      @bridge.call(@bridge.get(hidden, "doc"), "dispatchEvent", [
+        @bridge.construct(@bridge.global("Event"), [@bridge.value("keydown")]),
+      ])
+      |> ignore
+      check(hidden, [@bridge.value(120)])
+      @bridge.missing
+    }),
+  ])
+  |> ignore
   @bridge.invoke(@bridge.get(bindings, "test"), [
     @bridge.value("normal paint clears the deadline and cannot be woken again"),
     @bridge.value(() => {

@@ -592,6 +592,17 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
           @bridge.invoke(@bridge.get(bindings, "load:./vite.config.js"), []),
         )
         let v_config : @bridge.V = @bridge.get(group_5029, "default")
+        // Vite consumes maxWorkers before calling the minifier.
+        let options = @bridge.call(@bridge.global("Object"), "assign", [
+          @bridge.object([]),
+          @bridge.get(@bridge.get(v_config, "build"), "terserOptions"),
+        ])
+        @bridge.checked_call(@bridge.get(bindings, "assert"), "equal", [
+          @bridge.get(options, "maxWorkers"),
+          @bridge.value(1),
+        ])
+        |> ignore
+        @bridge.remove(options, "maxWorkers") |> ignore
         let v_result : @bridge.V = @bridge.resolve(
           @bridge.checked_invoke(v_minify, [
             @bridge.checked_invoke(@bridge.get(bindings, "readFileSync"), [
@@ -601,7 +612,7 @@ pub fn initialize(bindings : @bridge.V) -> @bridge.V {
               ]),
               @bridge.value("utf8"),
             ]),
-            @bridge.get(@bridge.get(v_config, "build"), "terserOptions"),
+            options,
           ]),
         )
         let v_vm : @bridge.V = @bridge.resolve(

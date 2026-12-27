@@ -118,7 +118,7 @@ async test "workspace XLSX save returns calculated values and rejects unsupporte
       "sheet_part": "xl/worksheets/sheet1.xml",
       "reference": "A1",
       "value_type": "formula",
-      "formula": "SUM(1,2,3)",
+      "formula": "XLOOKUP(3,B1:B2,C1:C2,SUM(1,2,3))",
     },
   ).unwrap()
   let baseline = json_string(receipt, "baseline", default="")
@@ -127,14 +127,14 @@ async test "workspace XLSX save returns calculated values and rejects unsupporte
   let sheet = @leafxlsx.read_sheets(@leafopc.open(saved.to_fixedarray()))[0].1
   assert_eq(
     sheet.cells[0].value,
-    Formula(expression="SUM(1,2,3)", cached=Some("6")),
+    Formula(expression="XLOOKUP(3,B1:B2,C1:C2,SUM(1,2,3))", cached=Some("6")),
   )
   let attempted = save_workspace_office(workspace, "sample.xlsx", baseline, {
     "operation": "xlsx-cell",
     "sheet_part": "xl/worksheets/sheet1.xml",
     "reference": "A1",
     "value_type": "formula",
-    "formula": "XLOOKUP(B1,C1:C2,D1:D2)",
+    "formula": "UNSUPPORTED_FUNCTION(B1,C1:C2,D1:D2)",
   })
   guard attempted is Err(error) else {
     fail("unsupported formula should not save")

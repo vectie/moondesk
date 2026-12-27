@@ -2,6 +2,7 @@ import {
   "bobzhang/codemirror-lang/syntax",
   "bobzhang/codemirror-lang/syntax/languages",
   "bobzhang/codemirror/core",
+  "bobzhang/codemirror/model",
   "bobzhang/codemirror/mode",
   "bobzhang/codemirror/native_mode",
   "bobzhang/codemirror/modes/python",
