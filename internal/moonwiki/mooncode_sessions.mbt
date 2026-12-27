@@ -76,10 +76,22 @@ async fn handle_mooncode_sessions(
     send_json(conn, method_, Json::array(rows))
     return
   }
+  let loaded : Array[Json?] = Array::make(rows.length(), None)
+  @async.with_task_group(group => {
+    for i, row in rows {
+      let idx = i
+      let item = row
+      group.spawn_bg(() => {
+        let session = moonclaw_runtime_full_session(workspace_root, item)
+        if json_string(session, "id", default="") != "" {
+          loaded[idx] = Some(session)
+        }
+      })
+    }
+  })
   let sessions : Array[Json] = []
-  for row in rows {
-    let session = moonclaw_runtime_full_session(workspace_root, row)
-    if json_string(session, "id", default="") != "" {
+  for item in loaded {
+    if item is Some(session) {
       sessions.push(session)
     }
   }
