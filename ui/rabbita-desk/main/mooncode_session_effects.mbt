@@ -151,6 +151,17 @@ fn mooncode_metadata_refresh_cmd(
   model : Model,
   _generation : Int32,
 ) -> @rabbita.Cmd {
+  // An active stream already delivers the selected session. Keep the
+  // lightweight listing for background tasks and recovery, but don't
+  // reload providers and the archive every five seconds while typing.
+  if model.workspace_mode == MoonCode &&
+    model.selected_mooncode_session_id != "" &&
+    model.mooncode_watch_status is ("watching-active" | "watching") &&
+    model.moonclaw_daemon is Some(daemon) &&
+    daemon.running &&
+    !model.mooncode_models.is_empty() {
+    return fetch_active_mooncode_sessions_cmd(dispatch, "")
+  }
   mooncode_session_effects_cmd(
     dispatch,
     model,

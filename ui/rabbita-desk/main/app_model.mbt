@@ -23,6 +23,7 @@ enum DeskDensity {
 
 ///|
 struct Model {
+  workspace_refresh_pending : Ref[Bool]
   agent_import : AgentImportState
   portable_book : PortableBookState
   native_work : NativeWorkState

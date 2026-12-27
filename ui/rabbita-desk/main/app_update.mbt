@@ -37,10 +37,26 @@ fn update(
     match msg {
       SetMoonCodePrompt(_) =>
         return update_mooncode_session_actions(dispatch, msg, model)
-      ResumeMoonCodeWatch(_, _) =>
+      RefreshMoonCodeMetadata(_) | ResumeMoonCodeWatch(_, _) =>
         return update_mooncode_transport_actions(dispatch, msg, model)
       LoadedMoonCodeWatch(_, _, Heartbeat(..) | Duplicate(..)) =>
         return update_mooncode_session_results(dispatch, msg, model)
+      LoadedMoonCodeWatch(_, _, Snapshot(..)) => {
+        let (cmd, next) = update_mooncode_session_results(dispatch, msg, model)
+        if same_watched_workspace_tasks(model, next) {
+          return (cmd, next)
+        }
+        return (
+          @rabbita.batch([
+            cmd,
+            workspace_features_bridge_cmd(
+              dispatch,
+              next.workspace_refresh_pending,
+            ),
+          ]),
+          next,
+        )
+      }
       _ => ()
     }
   }
@@ -521,7 +537,7 @@ fn update(
         ) {
         @rabbita.none
       } else {
-        workspace_features_bridge_cmd(dispatch)
+        workspace_features_bridge_cmd(dispatch, next.workspace_refresh_pending)
       },
     ]),
     sync_workspace_editor_context(next),

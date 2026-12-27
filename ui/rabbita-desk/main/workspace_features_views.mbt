@@ -322,19 +322,39 @@ fn workspace_features_action(
 }
 
 ///|
-fn workspace_features_bridge_cmd(dispatch : Dispatch[Msg]) -> @rabbita.Cmd {
-  @cmd.custom_cmd(
-    scheduler => {
-      workspace_features_bind_dispatch((action, first, second, third, fourth) => {
-        scheduler.add(
-          workspace_features_action(
-            dispatch, action, first, second, third, fourth,
-          ),
-        )
-      })
-    },
-    kind=AfterRender,
-  )
+fn workspace_features_bridge_cmd(
+  dispatch : Dispatch[Msg],
+  pending : Ref[Bool],
+) -> @rabbita.Cmd {
+  // Several effects can finish before one DOM commit. Each listener reads
+  // that commit's overlay payload, so signal it once per mounted app.
+  @cmd.custom_cmd(scheduler => {
+    if pending.val {
+      return
+    }
+    pending.val = true
+    scheduler.add(
+      @cmd.custom_cmd(
+        scheduler => {
+          pending.val = false
+          workspace_features_bind_dispatch((
+            action,
+            first,
+            second,
+            third,
+            fourth,
+          ) => {
+            scheduler.add(
+              workspace_features_action(
+                dispatch, action, first, second, third, fourth,
+              ),
+            )
+          })
+        },
+        kind=AfterRender,
+      ),
+    )
+  })
 }
 
 ///|

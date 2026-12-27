@@ -1,0 +1,86 @@
+///|
+/// Emit a WebKit initialization script for a temporary test manifest.
+/// No instrumentation is loaded by the shipped app. Avoid collecting key
+/// names, draft content, document URLs, tool arguments or message text.
+fn main {
+  let probe =
+    #|(() => {
+    #|  if (window !== window.top || window.mooncodeTiming) return
+    #|  const now = () => performance.now()
+    #|  const frame = window.requestAnimationFrame.bind(window)
+    #|  let run = null
+    #|  const stats = values => {
+    #|    const sorted = values.slice().sort((a,b) => a - b)
+    #|    const at = q => sorted.length ? sorted[Math.ceil(q * sorted.length) - 1] : null
+    #|    return { count: sorted.length, p50: at(.5), p95: at(.95), max: at(1) }
+    #|  }
+    #|  const capture = event => {
+    #|    const r = run
+    #|    if (!r || !event.isTrusted || !event.target.matches?.('.mooncode-input')) return
+    #|    const stamp = now()
+    #|    if (event.type === 'keydown') {
+    #|      r.delivery.push(stamp - event.timeStamp)
+    #|      r.key = stamp
+    #|      frame(() => r.keyFrame.push(now() - stamp))
+    #|    } else {
+    #|      if (r.key != null) r.edit.push(stamp - r.key)
+    #|      r.key = null
+    #|      frame(() => r.inputFrame.push(now() - stamp))
+    #|    }
+    #|  }
+    #|  const release = () => { if (run) run.key = null }
+    #|  const visibility = () => { if (run && document.hidden) run.hidden = true }
+    #|  window.mooncodeTiming = {
+    #|    start() {
+    #|      if (run) throw Error('Recording already active')
+    #|      if (document.hidden) throw Error('Bring MoonDesk to the foreground')
+    #|      const r = run = { delivery: [], edit: [], keyFrame: [], inputFrame: [],
+    #|        frames: [], gaps: [], hidden: false }
+    #|      let last, previousTick, ticks = 0, longest = 0
+    #|      r.timer = setInterval(() => {
+    #|        if (last == null) return
+    #|        const time = now()
+    #|        longest = Math.max(longest, time - previousTick)
+    #|        ticks++
+    #|        previousTick = time
+    #|      }, 6)
+    #|      function draw() {
+    #|        if (run !== r) return
+    #|        const time = now()
+    #|        if (last != null) {
+    #|          const gap = time - last
+    #|          r.frames.push(gap)
+    #|          if (gap > 50) r.gaps.push({ gap, ticks,
+    #|            longestSilence: Math.max(longest, time - previousTick) })
+    #|        }
+    #|        last = previousTick = time
+    #|        ticks = longest = 0
+    #|        r.frame = frame(draw)
+    #|      }
+    #|      document.addEventListener('visibilitychange', visibility)
+    #|      window.addEventListener('keydown', capture, true)
+    #|      window.addEventListener('keyup', release, true)
+    #|      window.addEventListener('blur', release, true)
+    #|      window.addEventListener('input', capture, true)
+    #|      r.frame = frame(draw)
+    #|    },
+    #|    stop() {
+    #|      const r = run
+    #|      if (!r) throw Error('No active recording')
+    #|      run = null
+    #|      clearInterval(r.timer)
+    #|      cancelAnimationFrame(r.frame)
+    #|      document.removeEventListener('visibilitychange', visibility)
+    #|      window.removeEventListener('keydown', capture, true)
+    #|      window.removeEventListener('keyup', release, true)
+    #|      window.removeEventListener('blur', release, true)
+    #|      window.removeEventListener('input', capture, true)
+    #|      return { valid: !r.hidden && !document.hidden && r.frames.length > 0,
+    #|        frame: stats(r.frames), over25: r.frames.filter(t => t > 25).length,
+    #|        over50: r.gaps, eventToCapture: stats(r.delivery), captureToInput: stats(r.edit),
+    #|        captureToFrame: stats(r.keyFrame), inputToFrame: stats(r.inputFrame) }
+    #|    }
+    #|  }
+    #|})()
+  println(probe)
+}

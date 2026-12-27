@@ -99,6 +99,52 @@ test "Code typing keeps every draft revision and only repaints control transitio
 }
 
 ///|
+test "Code keeps editor panels mounted across typing and watch paints" {
+  let a = {
+    ..code_mode_test_session("session-a", status="running"),
+    mooncode_conversation: Some(
+      code_mode_test_conversation("session-a", [
+        code_mode_test_turn("turn-a", "Check this file"),
+      ]),
+    ),
+  }
+  let base = {
+    ..init_model(),
+    workspace_mode: MoonCode,
+    selected_workspace_id: a.workspace_id,
+    selected_mooncode_session_id: a.id,
+    mooncode_sessions: [a],
+  }
+  let initial = CodePaint::initial()
+  let edit = SetMoonCodePrompt("你好")
+  let (_, draft) = update(code_mode_test_dispatch, edit, base)
+  assert_true(mooncode_needs_paint(base, edit, draft))
+  assert_true(physical_equal(initial, initial.advance(base, edit, draft)))
+  let watch = LoadedMoonCodeWatch(
+    0,
+    a.id,
+    code_mode_test_watch_snapshot(a, "2"),
+  )
+  let (_, live) = update(code_mode_test_dispatch, watch, draft)
+  assert_eq(live.mooncode_prompt, "你好")
+  assert_eq(live.mooncode_watch_cursor.revision(), "2")
+  let next = initial.advance(draft, watch, live)
+  assert_eq(next.shell, initial.shell)
+  assert_eq(next.session, initial.session + 1)
+  let unchanged = next.advance(live, watch, live)
+  assert_eq(unchanged.overlay, next.overlay)
+  let renamed = { ..live, mooncode_sessions: [{ ..a, title: "Renamed", }], }
+  let refreshed = unchanged.advance(live, watch, renamed)
+  assert_eq(refreshed.overlay, unchanged.overlay + 1)
+  assert_eq(refreshed.shell, unchanged.shell)
+  let switched = refreshed.advance(renamed, SelectMoonCodeSession("b"), base)
+  assert_eq(switched.shell, refreshed.shell + 1)
+  assert_eq(switched.overlay, refreshed.overlay + 1)
+  assert_eq(switched.session, refreshed.session + 1)
+  assert_false(mooncode_needs_paint(live, RefreshMoonCodeMetadata(0), live))
+}
+
+///|
 test "Code rail folds empty unselected MoonBooks without hiding the selected book" {
   let model = {
     ..init_model(),

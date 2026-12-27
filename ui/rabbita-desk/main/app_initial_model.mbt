@@ -141,6 +141,7 @@ fn init_model() -> Model {
     mooncode_visible_window_session_id: "",
     mooncode_visible_window_start: -1,
     mooncode_transcript_cache: mooncode_transcript_cache(),
+    workspace_refresh_pending: Ref(false),
     mooncode_capability: CapabilityPending,
     moonclaw_installing: false,
     moonclaw_install_feedback: "",

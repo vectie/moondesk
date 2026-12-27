@@ -892,6 +892,66 @@ fn browser_set_workspace_context(workspace_id : String, path : String) -> Unit {
 priv struct AppModel {
   state : Model
   paint : Int32
+  parts : CodePaint
+}
+
+///|
+// The rail and transcript follow the selected stream. The workspace overlay
+// also owns recent task order. The composer always uses the current draft.
+priv struct CodePaint {
+  shell : Int32
+  overlay : Int32
+  session : Int32
+}
+
+///|
+fn CodePaint::initial() -> CodePaint {
+  { shell: 0, overlay: 0, session: 0, }
+}
+
+///|
+fn CodePaint::advance(
+  self : CodePaint,
+  before : Model,
+  msg : Msg,
+  after : Model,
+) -> CodePaint {
+  if before.workspace_mode == MoonCode &&
+    after.workspace_mode == MoonCode &&
+    !work_handoff_active(before) &&
+    !work_handoff_active(after) &&
+    before.selected_workspace_id == after.selected_workspace_id &&
+    before.selected_mooncode_session_id == after.selected_mooncode_session_id {
+    match msg {
+      SetMoonCodePrompt(_) => return self
+      LoadedMoonCodeWatch(_, _, Snapshot(..)) =>
+        return {
+          ..self,
+          session: self.session + 1,
+          overlay: if same_watched_workspace_tasks(before, after) {
+            self.overlay
+          } else {
+            self.overlay + 1
+          },
+        }
+      _ => ()
+    }
+  }
+  // Unknown actions, including navigation and editor changes, repaint all.
+  {
+    shell: self.shell + 1,
+    overlay: self.overlay + 1,
+    session: self.session + 1,
+  }
+}
+
+///|
+fn code_panel(
+  model : Model,
+  revision : Int32,
+  render : (Model) -> @rabbita.Html,
+) -> @rabbita.Html {
+  @html.memo_by(model, render, by=fn(_) { revision })
 }
 
 ///|
@@ -914,7 +974,8 @@ fn mooncode_needs_paint(before : Model, msg : Msg, after : Model) -> Bool {
       before.mooncode_prompt.is_empty() != after.mooncode_prompt.is_empty() ||
       before.mooncode_prompt.trim().is_empty() !=
       after.mooncode_prompt.trim().is_empty()
-    ResumeMoonCodeWatch(_, _)
+    RefreshMoonCodeMetadata(_)
+    | ResumeMoonCodeWatch(_, _)
     | LoadedMoonCodeWatch(_, _, Heartbeat(..) | Duplicate(..)) => false
     _ => true
   }
@@ -926,26 +987,30 @@ fn main {
     let (model, dispatch) = @rabbita.create_state_with_init(
       init=dispatch => {
         (
-          AppModel::{ state: init_model(), paint: 0, },
+          AppModel::{
+            state: init_model(),
+            paint: 0,
+            parts: CodePaint::initial(),
+          },
           @rabbita.delay(dispatch(Bootstrap), 0),
         )
       },
       update=(model, msg, dispatch) => {
         let (cmd, next) = update(dispatch, msg, model.state)
-        let paint = if mooncode_needs_paint(model.state, msg, next) {
-          model.paint + 1
+        let (paint, parts) = if mooncode_needs_paint(model.state, msg, next) {
+          (model.paint + 1, model.parts.advance(model.state, msg, next))
         } else {
-          model.paint
+          (model.paint, model.parts)
         }
-        (AppModel::{ state: next, paint, }, cmd)
+        (AppModel::{ state: next, paint, parts, }, cmd)
       },
     )
     model.map(model => {
-      @html.memo_by(model.state, fn(state) { render_app(dispatch, state) }, by=fn(
-        _,
-      ) {
-        model.paint
-      })
+      @html.memo_by(
+        model.state,
+        fn(state) { render_app(dispatch, state, parts=model.parts) },
+        by=fn(_) { model.paint },
+      )
     })
   })
   app.mount("app")

@@ -2,6 +2,18 @@
 
 ## MoonCode streaming in the packaged WebKit view
 
+Several Rabbita commands may finish before one paint. An AfterRender
+callback per command used to tell every workspace listener to read the
+same DOM state repeatedly. Keep pending refreshes scoped to one mounted
+app. A prompt edit can update the controls without invalidating the rail
+or transcript. A watch can change task order, title, counts and status.
+Let editor, Git and navigation actions invalidate their own views.
+
+Reject a recording if the window became hidden, even when the app kept
+serving the session. Browser automation can bypass the native input queue.
+Use the [frame and input probe](docs/qualification/MOONCODE_FRAME_DELIVERY_940ec228.md)
+before attributing a long frame to JavaScript or a burst to the composer.
+
 Reopen and export the same long conversation after a live test. MoonClaw
 indents its session detail response and sends a compact watch snapshot.
 The same 28-turn journal measured 2,030,396 and 1,336,326 characters.

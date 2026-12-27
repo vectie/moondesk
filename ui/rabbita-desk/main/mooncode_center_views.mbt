@@ -2,6 +2,7 @@
 fn render_mooncode_center(
   dispatch : Dispatch[Msg],
   model : Model,
+  parts~ : CodePaint = CodePaint::initial(),
 ) -> @rabbita.Html {
   if work_handoff_active(model) {
     return render_work_handoff(dispatch, model)
@@ -244,7 +245,9 @@ fn render_mooncode_center(
             match session {
               Some(session) =>
                 div(class="mooncode-session-surface", [
-                  render_mooncode_transcript(dispatch, model, session),
+                  code_panel(model, parts.session, m => {
+                    render_mooncode_transcript(dispatch, m, session)
+                  }),
                 ])
               None => @html.nothing
             },
@@ -466,9 +469,13 @@ fn render_mooncode_center(
           ],
         ),
         div(class="code-workbench-work", [
-          render_git_repository_context(dispatch, model),
-          render_mooncode_workspace_editors(dispatch, model),
-          render_mooncode_developer_tools(model),
+          code_panel(model, parts.shell, m => {
+            render_git_repository_context(dispatch, m)
+          }),
+          code_panel(model, parts.shell, m => {
+            render_mooncode_workspace_editors(dispatch, m)
+          }),
+          code_panel(model, parts.shell, render_mooncode_developer_tools),
         ]),
       ]),
     ],

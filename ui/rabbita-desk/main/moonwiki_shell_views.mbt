@@ -1,5 +1,9 @@
 ///|
-fn render_app(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
+fn render_app(
+  dispatch : Dispatch[Msg],
+  model : Model,
+  parts~ : CodePaint = CodePaint::initial(),
+) -> @rabbita.Html {
   let mode = model.workspace_mode
   let class_name = match mode {
     PackHome => "pack-home-shell"
@@ -13,9 +17,15 @@ fn render_app(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
   // Keep the title bar, focus targets and overlays mounted across switches.
   let children : Map[String, @rabbita.Html] = Map([
     ("skip", render_skip_to_main()),
-    ("title", render_title_bar(dispatch, model)),
-    (workspace_mode_label(mode), render_destination(dispatch, model)),
-    ("palette", render_command_palette(dispatch, model)),
+    (
+      "title",
+      code_panel(model, parts.shell, m => render_title_bar(dispatch, m)),
+    ),
+    (workspace_mode_label(mode), render_destination(dispatch, model, parts~)),
+    (
+      "palette",
+      code_panel(model, parts.overlay, m => render_command_palette(dispatch, m)),
+    ),
   ])
   if mode == MoonWiki {
     children["unsaved"] = render_unsaved_markdown_navigation(dispatch, model)
@@ -24,15 +34,19 @@ fn render_app(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
 }
 
 ///|
-fn render_destination(dispatch : Dispatch[Msg], model : Model) -> @rabbita.Html {
+fn render_destination(
+  dispatch : Dispatch[Msg],
+  model : Model,
+  parts~ : CodePaint = CodePaint::initial(),
+) -> @rabbita.Html {
   match model.workspace_mode {
     PackHome => render_pack_home(dispatch, model)
     Desk => render_desk_mode(dispatch, model)
     MoonCode =>
       main_(class="desk-main code-main", attrs=main_content_attrs(MoonCode), [
         h1(class="visually-hidden", "Code"),
-        render_mooncode_pane(dispatch, model),
-        render_mooncode_center(dispatch, model),
+        code_panel(model, parts.session, m => render_mooncode_pane(dispatch, m)),
+        render_mooncode_center(dispatch, model, parts~),
       ])
     RequestsWorkspace =>
       main_(
