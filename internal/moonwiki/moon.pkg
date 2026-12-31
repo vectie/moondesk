@@ -4,6 +4,7 @@ import {
   "moonbitlang/async/http",
   "moonbitlang/async/io",
   "moonbitlang/async/os_error",
+  "moonbitlang/async/process",
   "moonbitlang/async/socket",
   "moonbitlang/core/env",
   "moonbitlang/core/debug",
@@ -18,6 +19,7 @@ import {
   "moonbitlang/x/crypto",
   "vectie/moonlib/fsx" @moonlib/fsx,
   "vectie/moonlib/moonsuite",
+  "vectie/moonlib/trace",
   "vectie/moondesk/adapters/moonbook",
   "vectie/moondesk/core" @desk,
   "vectie/moondesk/internal/fsx",
@@ -89,6 +91,7 @@ options(
   "native-stub": [ "retained_read.c" ],
   targets: {
     "api_router.mbt": [ "native" ],
+    "audio_transcribe_handlers.mbt": [ "native" ],
     "api_book_router.mbt": [ "native" ],
     "api_moonclaw_router.mbt": [ "native" ],
     "api_mooncode_router.mbt": [ "native" ],

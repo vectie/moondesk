@@ -7,6 +7,14 @@ async fn route_desktop_api(
   conn : @http.ServerConnection,
 ) -> Bool {
   match segments {
+    ["api", "audio", "transcribe"] => {
+      if method_ is Post {
+        handle_audio_transcribe(body, method_, conn)
+      } else {
+        send_method_not_allowed_with_methods(conn, method_, ["POST"])
+      }
+      true
+    }
     ["api", "desktop", "moongate-stats"] => {
       if method_ is Get {
         handle_desktop_moongate_stats(method_, conn, html=false)
