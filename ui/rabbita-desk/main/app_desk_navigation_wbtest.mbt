@@ -551,6 +551,46 @@ test "desk create item actions validate name and open created entry" {
 }
 
 ///|
+test "desk create entry directory targets sibling of clicked selection" {
+  // Clicking a file in a nested directory creates next to that file
+  assert_eq(
+    desk_create_entry_directory({
+      ..init_model(),
+      current_directory: "",
+      selected_path: "wiki/notes/a.md",
+    }),
+    "wiki/notes",
+  )
+  // Clicking a folder creates next to that folder (its parent directory)
+  assert_eq(
+    desk_create_entry_directory({
+      ..init_model(),
+      current_directory: "",
+      selected_path: "raw/archive",
+    }),
+    "raw",
+  )
+  // Opening a directory (selected_path == current_directory) creates inside it
+  assert_eq(
+    desk_create_entry_directory({
+      ..init_model(),
+      current_directory: "wiki",
+      selected_path: "wiki",
+    }),
+    "wiki",
+  )
+  // With no selection, falls back to current_directory
+  assert_eq(
+    desk_create_entry_directory({
+      ..init_model(),
+      current_directory: "wiki",
+      selected_path: "",
+    }),
+    "wiki",
+  )
+}
+
+///|
 test "desk new folder shortcut uses current directory" {
   let dispatch : Dispatch[Msg] = fn(_msg) { @rabbita.none }
   let (_, blocked) = desk_keydown_action(dispatch, "N", true, true, {

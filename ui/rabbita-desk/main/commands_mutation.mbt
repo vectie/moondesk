@@ -116,6 +116,15 @@ fn save_source_pane_cmd(
 }
 
 ///|
+fn desk_create_entry_directory(model : Model) -> String {
+  if model.selected_path != "" && model.selected_path != model.current_directory {
+    parent_path(model.selected_path)
+  } else {
+    model.current_directory
+  }
+}
+
+///|
 fn create_desk_entry_cmd(
   dispatch : Dispatch[Msg],
   model : Model,
@@ -123,7 +132,7 @@ fn create_desk_entry_cmd(
 ) -> @rabbita.Cmd {
   let body : Json = {
     "kind": kind,
-    "directory": model.current_directory,
+    "directory": desk_create_entry_directory(model),
     "name": model.desk_new_item_name,
   }
   @http.post(
